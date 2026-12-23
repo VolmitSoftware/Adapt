@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -53,6 +54,24 @@ class ReturnRiftTest {
     assertThat(arrow.location().z()).isGreaterThan(skeleton.location().z() + 1D);
     assertThat(arrow.velocity().z()).isNegative();
     assertThat(arrow.shooter()).isEqualTo(bench.player);
+  }
+
+  @Test
+  void aGhastsFireballComesOutBehindItThoughTheHitSpentIt() {
+    learn(1);
+    bench.player.setSprinting(true);
+    FakeLiving ghast = bench.world.add(new Ghast(new Loc(bench.world, 0.5D, SignatureBench.Y, 20.5D, 180F, 0F)));
+    FakeProjectile fireball = bench.world.add(new FakeProjectile(Id.minecraft("fireball"), bench.player.location()));
+    fireball.setShooter(ghast);
+    bench.adapt.post(new EntityDamageByEntityEvent(bench.player, fireball, ghast, DamageCause.PROJECTILE,
+        Id.minecraft("fireball"), 6D, false, FinalDamage.IDENTITY));
+    AfterHit.burst(bench, fireball);
+    bench.advance(2);
+
+    FakeProjectile back = AfterHit.only(bench, "fireball");
+    assertThat(back.shooter()).isEqualTo(bench.player);
+    assertThat(back.location().z()).as("clear of the ghast's own body").isGreaterThan(ghast.boundingBox().maxZ());
+    assertThat(back.velocity().z()).isNegative();
   }
 
   @Test
@@ -138,6 +157,22 @@ class ReturnRiftTest {
   private void learn(int level) {
     bench.ability("agility", "rift", AbilitySlot.THIRD, level);
     AgilityParents.learn(bench, "agility", Untouchable.class, 1);
+  }
+
+  private static final class Ghast extends FakeLiving {
+    Ghast(Loc at) {
+      super(Id.minecraft("ghast"), at);
+    }
+
+    @Override
+    public double width() {
+      return 4D;
+    }
+
+    @Override
+    public double height() {
+      return 4D;
+    }
   }
 
   private final class Shot {

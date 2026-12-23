@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.sword.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.engine.mutation.PairKeys;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -27,9 +28,11 @@ import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -258,6 +261,19 @@ class SwordUpgradesRuntimeTest {
 
       assertThat(spy.named("witherblade_wound").get(0).args().number("angle", 0D)).isCloseTo(90D, within(1.0E-6D));
     }
+  }
+
+  @Test
+  void whereTheWoundCueIsNotAttachedAClientWithTheModSeesTheAshFlakes() {
+    mutate();
+    learn(Witherblade.class, 1);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+
+    hit(zombie(), 4D, false);
+
+    assertThat(platform.fx().particles()).anyMatch((RecordingFx.Particle particle) ->
+        particle.viewer() == player && particle.spec().equals(Particles.ASH));
   }
 
   private void mutate() {

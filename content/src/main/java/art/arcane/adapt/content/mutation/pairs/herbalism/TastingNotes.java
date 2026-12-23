@@ -124,10 +124,10 @@ public final class TastingNotes extends PairAbility<TastingNotes.Config> {
       return Outcome.MISSED;
     }
     Set<String> foods = foods(player);
+    int before = hearts(foods, use.level());
     if (!foods.add(food.toString())) {
       return Outcome.MISSED;
     }
-    int before = hearts(foods, use.level());
     Adaptation<?> holder = holder();
     if (holder != null) {
       holder.setStorage(player, TASTED_KEY, String.join(",", foods));

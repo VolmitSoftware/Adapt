@@ -26,7 +26,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -42,6 +41,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.FlyInRig;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -182,7 +182,7 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     int ticks = Math.max(4, delayTicks);
     FlyInRig.fly(owner, AdaptApi.platform().host().items().create(BONE, 1), start, end,
         new FlyInSpec(1, ticks, 0D, null).endingAt(FlyInSpec.FlightEnd.POINT).turning(FlyInSpec.Orientation.NOSE_FIRST),
-        cause, DisplayRig::fallbackViewer);
+        cause, GearRigs.audience(CorpseLanceBolts.available()));
     double dx = end.x() - start.x();
     double dy = end.y() - start.y();
     double dz = end.z() - start.z();

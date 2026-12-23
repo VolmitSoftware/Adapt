@@ -107,7 +107,10 @@ public final class NextQuarry extends PairAbility<NextQuarry.Config> {
     Slipstream stream = AgilityMoves.slipstream();
     if (AgilityMoves.level(stream, player) > 0) {
       stream.resetSlide(player.uuid());
-      stream.fill(player.uuid(), byLevel(getConfig().topSpeedMillisByLevel, level));
+      long held = byLevel(getConfig().topSpeedMillisByLevel, level);
+      stream.fill(player.uuid(), held);
+      // The killing hit ends the sprint on the server; carried, the run keeps its speed until the player sprints again.
+      stream.carry(player, held);
       any = true;
     }
     return any;
@@ -166,6 +169,6 @@ public final class NextQuarry extends PairAbility<NextQuarry.Config> {
     @ConfigDoc(value = "Farthest hostile creature a kill marks as the next quarry, in blocks.", impact = "Higher values mark creatures further off.")
     double markRange = 16D;
     @ConfigDoc(value = "Ticks the horn cue stays on the hunter.", impact = "Higher values leave the tracer drawn longer.")
-    long cueTicks = 8L;
+    long cueTicks = 16L;
   }
 }

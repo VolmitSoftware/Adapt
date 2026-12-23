@@ -89,6 +89,7 @@ class SeabornePairsTest {
   void waterSkimHoldsASprinterOnTheSurface() {
     k.learn(AbilitySlot.SECOND, 1, WaterSkim.class);
     k.bench.world.set(0, Y - 1, 0, "water");
+    k.bench.player.moveTo(k.bench.player.location().add(0D, -1D / 9D, 0D));
     k.bench.player.setSprinting(true);
 
     move();

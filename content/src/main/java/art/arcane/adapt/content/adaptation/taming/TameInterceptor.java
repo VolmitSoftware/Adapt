@@ -28,6 +28,8 @@ import org.jetbrains.annotations.Nullable;
 /** Sends the owner's nearest eligible pet to take a shot aimed at the owner. */
 public final class TameInterceptor {
   private static final int INTERCEPT_TICKS = 40;
+  /** The pet is hurt where its leap ends, not where it started. */
+  private static final int LEAP_TICKS = 6;
   private static final double HOMING_DEGREES = 60.0D;
   private static final List<BiConsumer<PlayerRef, Interception>> DEFENSES = new CopyOnWriteArrayList<>();
 
@@ -125,9 +127,13 @@ public final class TameInterceptor {
       return;
     }
     if (hit.damage() > 0.01D) {
-      pet.damage(hit.damage(), (EntityRef) null);
       Vec3 heading = shot == null ? ownerChest.position().subtract(pet.location().position()) : shot.velocity();
-      TamingGuardianInstinct.hitFx(owner, player, pet, heading);
+      AdaptApi.scheduler().runEntity(pet, () -> {
+        if (pet.isValid() && !pet.isDead()) {
+          pet.damage(hit.damage(), (EntityRef) null);
+          TamingGuardianInstinct.hitFx(owner, player, pet, heading);
+        }
+      }, LEAP_TICKS);
     }
   }
 

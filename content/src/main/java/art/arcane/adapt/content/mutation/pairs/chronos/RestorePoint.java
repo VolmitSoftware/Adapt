@@ -174,7 +174,7 @@ public final class RestorePoint extends PairAbility<RestorePoint.Config> {
         MARK_TICKS)) {
       outline(player, minimum, size);
     }
-    Fx.sound(this, player, target.center(), Sounds.BLOCK_LEVER_CLICK, 0.5F, 1.2F);
+    Fx.sound(this, player, target.center(), Sounds.BLOCK_LEVER_CLICK, 0.5F, 1.2F, FxKind.AESTHETIC);
   }
 
   /** The cube's twelve edges in brass dust, for the owner alone, where marks do not draw. */

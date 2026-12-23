@@ -6,6 +6,8 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +25,7 @@ public final class FakeInventory implements PlayerInventoryRef {
   private int heldSlot;
   private ItemRef cursor = FakeItem.empty();
   private boolean copyingWrites;
+  private boolean mirroringReads;
 
   public FakeInventory() {
     this(0);
@@ -56,7 +59,18 @@ public final class FakeInventory implements PlayerInventoryRef {
   @Override
   public ItemRef item(int slot) {
     ItemRef item = slots[slot];
-    return item == null ? FakeItem.empty() : item;
+    return item == null ? FakeItem.empty() : mirroringReads ? mirror(item) : item;
+  }
+
+  /** Hands out a new reference to the stored stack on every slot read, as Bukkit does. */
+  public FakeInventory mirroringReads() {
+    mirroringReads = true;
+    return this;
+  }
+
+  private static ItemRef mirror(ItemRef stored) {
+    return (ItemRef) Proxy.newProxyInstance(ItemRef.class.getClassLoader(), new Class<?>[]{ItemRef.class},
+        (Object view, Method method, Object[] arguments) -> method.invoke(stored, arguments));
   }
 
   /** Stores a copy on every slot write, as Bukkit and vanilla inventories do, so a written stack is a new instance. */

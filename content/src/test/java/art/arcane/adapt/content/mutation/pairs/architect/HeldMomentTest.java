@@ -4,6 +4,7 @@ import art.arcane.adapt.TestCores;
 import art.arcane.adapt.api.AdaptClock;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -68,6 +69,17 @@ class HeldMomentTest {
     rig.place(2, Y, 0, "cobblestone");
 
     assertThat(frozen(zombie)).isTrue();
+  }
+
+  @Test
+  void aLitCreeperDoesNotExplodeWhileHeld() {
+    rig.learn(AbilitySlot.THIRD, 1, HeldMoment.class);
+    BurningCreeper creeper = BurningCreeper.at(rig.bench.world, 3.5D, Y, 0.5D, 10);
+
+    rig.place(2, Y, 0, "cobblestone");
+    creeper.burn(() -> rig.bench.advance(1), 40);
+
+    assertThat(creeper.exploded()).isFalse();
   }
 
   @Test

@@ -289,6 +289,15 @@ class EnchantingCuesTest {
         assertEquals(Id.minecraft("block.amethyst_block.hit"), soundsAtZero().get(0).id());
     }
 
+    @Test
+    void sigilCircleShowsToItsOwnerWhoLooksDown() {
+        Recorder sink = new Recorder();
+        Vec3 eye = ANCHOR.add(0.0D, 1.62D, 0.0D);
+        sink.camera = new CueKit.Camera(new UiCamera(eye.x(), eye.y(), eye.z(), 0.0F, 60.0F, 70.0D), 1920, 1080, true);
+        EnchantingBlockingCues.sigilCircle(kit(sink, 5, EnchantingBlockingCues.CIRCLE_LIFE, false, FxArgs.EMPTY));
+        assertEquals(2, sink.meshes);
+    }
+
     private static List<Sound> soundsAtZero() {
         Recorder sink = new Recorder();
         EnchantingBlockingCues.sigilCircle(kit(sink, 0, EnchantingBlockingCues.CIRCLE_LIFE, false, FxArgs.EMPTY));
@@ -491,6 +500,24 @@ class EnchantingCuesTest {
         for (Vec3 point : vertices(frame())) {
             assertTrue(point.y() < ANCHOR.y() + 0.5D, "the runes lie on the ground");
         }
+        assertEquals(Id.minecraft("block.enchantment_table.use"), start.sounds.get(0).id());
+    }
+
+    @Test
+    void runicNovaRingsTheFloorAndMarksEachStruckCreature() {
+        FxArgs args = FxArgs.builder().integer("hits", 2).vector("hit0", new Vec3(1.0D, 1.0D, 0.0D))
+                .vector("hit1", new Vec3(-1.0D, 1.0D, 0.0D)).flag("burning", true).color("rune", SkillMaterial.ENCHANTING_INK).build();
+        Recorder sink = new Recorder();
+        EnchantingCombatCues.runicNova(kit(sink, 3, EnchantingCombatCues.NOVA_LIFE, false, args));
+
+        assertEquals(4, sink.meshes, "the blood line, the glyph circle and two marks");
+        assertTrue(sink.particles.isEmpty());
+        assertTrue(runeTint(frame(), SkillMaterial.ENCHANTING_INK.packed()) > 0);
+
+        Recorder start = new Recorder();
+        EnchantingCombatCues.runicNova(kit(start, 0, EnchantingCombatCues.NOVA_LIFE, false, args));
+        assertEquals(6, start.particles.size());
+        assertEquals(1, start.sounds.size());
         assertEquals(Id.minecraft("block.enchantment_table.use"), start.sounds.get(0).id());
     }
 }

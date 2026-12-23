@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -22,6 +23,7 @@ import art.arcane.adapt.content.adaptation.ranged.upgraded.Quiver;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ArrowPickup;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -30,6 +32,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
@@ -41,6 +44,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Kinetics leading Ranged, first ability: a landed mace smash looses arrows from the inventory out of the crater, one
@@ -57,6 +61,7 @@ public final class SmashVolley extends PairAbility<SmashVolley.Config> {
   private static final int HOTBAR = 9;
   private static final double ARROW_GRAVITY = 0.05D;
   private static final ProjectileMemo<Integer> PUNCHED = ProjectileMemo.create();
+  private static final ProjectileMemo<UUID> SPARED = ProjectileMemo.create();
 
   public SmashVolley(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("heavy_core"));
@@ -96,7 +101,7 @@ public final class SmashVolley extends PairAbility<SmashVolley.Config> {
       if (ammo == null) {
         break;
       }
-      if (loose(p, ammo, bow, from, foes.get(i))) {
+      if (loose(p, ammo, bow, from, foes.get(i), smashed)) {
         fired++;
       }
     }
@@ -112,7 +117,7 @@ public final class SmashVolley extends PairAbility<SmashVolley.Config> {
     return Outcome.QUIET;
   }
 
-  private boolean loose(PlayerRef p, ItemRef ammo, @Nullable ItemRef bow, Loc from, LivingRef foe) {
+  private boolean loose(PlayerRef p, ItemRef ammo, @Nullable ItemRef bow, Loc from, LivingRef foe, @Nullable LivingRef smashed) {
     Config c = getConfig();
     Vec3 to = foe.location().add(0D, foe.height() * 0.5D, 0D).position().subtract(from.position());
     double distance = to.length();
@@ -142,14 +147,27 @@ public final class SmashVolley extends PairAbility<SmashVolley.Config> {
       p.inventory().addItem(ammo);
       return false;
     }
-    arrow.teleport(from.withRotation(arrow.location().yaw(), arrow.location().pitch()), TeleportCause.PLUGIN);
-    arrow.setVelocity(velocity);
+    if (smashed != null) {
+      SPARED.set(arrow, smashed.uuid());
+    }
+    // A teleport clears the arrow's speed on arrival.
+    arrow.teleport(from.withRotation(arrow.location().yaw(), arrow.location().pitch()), TeleportCause.PLUGIN)
+        .thenAccept((Boolean moved) -> AdaptApi.scheduler().runEntity(arrow, () -> arrow.setVelocity(velocity)));
     if (punch > 0) {
       PUNCHED.set(arrow, punch);
     }
     BoltPort.current().adopt(arrow, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(Id.adapt("fletch")).build())
         .ifPresent((Bolt bolt) -> bolt.home(foe, Math.toDegrees(c.homing)));
     return true;
+  }
+
+  /** A smashed creature that survives stands where the arrows start and would throw them back, so they pass it. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(ProjectileHitEvent e) {
+    EntityRef hit = e.hitEntity();
+    if (hit != null && hit.uuid().equals(SPARED.get(e.projectile()))) {
+      e.setCancelled(true);
+    }
   }
 
   /** Punch on a volley arrow: the knockback vanilla gives a bow with Punch, since an arrow carries none of its own. */

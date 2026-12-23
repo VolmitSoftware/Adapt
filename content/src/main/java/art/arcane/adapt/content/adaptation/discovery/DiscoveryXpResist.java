@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -195,14 +196,17 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
       }
 
       double startRadius = 0.8D + (getLevelPercent(level) * 1.6D);
-      FxArgs shell = FxArgs.builder().number("radius", startRadius).integer("levels", xpCost).build();
+      EntityRef striker = attacker(e);
+      Vec3 toward = striker == null ? p.location().direction() : striker.location().position().subtract(p.location().position());
+      FxArgs shell = FxArgs.builder().number("radius", startRadius).integer("levels", xpCost)
+          .vector("direction", toward.withY(0D)).build();
       CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_XP_SHIELD, shell, FxKind.AESTHETIC, p, 12, () -> timeline(p, FxKind.AESTHETIC, p)
           .duration(12)
           .priority(FxPriority.COMBAT)
           .cullRadius(24)
           .frame((f, tick, progress) -> {
             if (tick == 0) {
-              TradeLooks.pingRig(this, p.location(), startRadius, 0.25D, 12, new Rgb(120, 250, 90), FxKind.AESTHETIC, p);
+              TradeLooks.pingUncued(this, p.location(), startRadius, 0.25D, 12, new Rgb(120, 250, 90), FxKind.AESTHETIC, p);
               f.chord(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 0.8F, Sounds.ITEM_TOTEM_USE, 0.5F, 1.2F);
             }
             if ((tick & 3) == 0) {

@@ -15,8 +15,8 @@ final class AgilityPairCuesB {
     private static final Rgb FROST = new Rgb(200, 235, 255);
     private static final Id WOLF = Id.minecraft("wolf");
     private static final Id CAT = Id.minecraft("cat");
-    private static final double LINE_HEIGHT = 1.0D;
-    private static final double LINE_WIDTH = 0.012D;
+    private static final double LINE_HEIGHT = 0.7D;
+    private static final double LINE_WIDTH = 0.03D;
     private static final double LINE_NEAR = 1.5D;
     private static final double LINE_MIN_SPAN = 1.0D;
     private static final double LINE_BEAD = 0.06D;
@@ -36,7 +36,7 @@ final class AgilityPairCuesB {
     }
 
     static void register(CueSet cues) {
-        cues.cue("next_quarry", 8, AgilityPairCuesB::nextQuarry);
+        cues.cue("next_quarry", 16, AgilityPairCuesB::nextQuarry);
         cues.cue("reach_arc", 8, AgilityPairCuesB::reachArc);
         cues.cue("run_it_down", 6, AgilityPairCuesB::runItDown);
         cues.cue("running_pack", 8, AgilityPairCuesB::runningPack);
@@ -61,7 +61,7 @@ final class AgilityPairCuesB {
         }
     }
 
-    /** Owner only: a thin blood line from the runner's chest to the quarry, a bone bead running along it. */
+    /** Owner only: a thin blood line from the runner's waist to the quarry, a bone bead running along it. */
     static void runItDown(CueKit k) {
         Vec3 target = k.entity("target");
         if (target == null) {
@@ -197,7 +197,7 @@ final class AgilityPairCuesB {
 
     /**
      * Owner only: charge pips relight over the runner's shoulder one after another, and a blood tracer runs from the
-     * chest to the next quarry.
+     * waist to the next quarry.
      */
     static void nextQuarry(CueKit k) {
         int charges = Math.min(PIPS_MOST, k.integer("charges", 0));
@@ -220,7 +220,7 @@ final class AgilityPairCuesB {
                 widths[i] = i == 0 || i == LINE_POINTS - 1 ? 0.001D : LINE_WIDTH;
             }
             k.mesh(PIPS_MOST, WorldMeshes.ribbon(AgilityArt.SOLID, from, points, widths).tint(SkillMaterial.HUNTER_BLOOD.packed())
-                    .alpha(0.8D * AgilityArt.fade(k.age(), 3, k.lifetime()) * k.firstPersonFade(from.add(span.normalize().multiply(LINE_NEAR)))));
+                    .alpha(0.8D * AgilityArt.fade(k.age(), 9, k.lifetime()) * k.firstPersonFade(from.add(span.normalize().multiply(LINE_NEAR)))));
         }
         if (k.at(0)) {
             k.sound("minecraft:item.goat_horn.sound.1", 0.5D, 1.4D);

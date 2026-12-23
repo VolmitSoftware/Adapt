@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -67,7 +68,7 @@ public final class CounterHeave extends ShieldAbility<CounterHeave.Config> {
   }
 
   public CounterHeave(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("mace"), Hook.BLOCK, Hook.PARRY);
+    super(slot, Config.class, ContentIds.itemOr(Id.minecraft("mace"), Id.minecraft("anvil")), Hook.BLOCK, Hook.PARRY);
     requires(Landshaper.ID);
   }
 

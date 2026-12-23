@@ -42,7 +42,8 @@ import java.util.function.Predicate;
 
 /**
  * Sparse block world: unset positions are air, every chunk is loaded. Records experience, drops and lightning.
- * Display entities are not modelled ({@code spawn*Display} returns null).
+ * Display entities are not modelled ({@code spawn*Display} returns null) unless a test asks for block and item displays
+ * with {@link #spawnDisplays()}.
  */
 public final class FakeWorld implements WorldRef {
   private static final BlockStateRef AIR = FakeBlockState.of("air");
@@ -58,6 +59,7 @@ public final class FakeWorld implements WorldRef {
   private final Map<BlockPos, BlockStateRef> blocks = new HashMap<>();
   private final List<Vec3> lightningStrikes = new ArrayList<>();
   private final List<DisplayRequest> blockDisplays = new ArrayList<>();
+  private final List<FakeDisplay> displays = new ArrayList<>();
   private final Map<UUID, ArmorStandStyle> armorStandStyles = new HashMap<>();
   private final Map<BlockPos, MemoryData> blockData = new HashMap<>();
   private final Map<BlockPos, MemoryData> blockEntityData = new HashMap<>();
@@ -78,6 +80,7 @@ public final class FakeWorld implements WorldRef {
   private final Map<Id, List<ItemRef>> dropTable = new HashMap<>();
   private final Map<Id, Function<Loc, FakeEntity>> spawnKinds = new HashMap<>();
   private Environment environment = Environment.NORMAL;
+  private boolean displaysSpawn;
   private boolean storm;
   private boolean thundering;
   private boolean rainFalls = true;
@@ -551,16 +554,38 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public ItemDisplayRef spawnItemDisplay(Loc location, ItemRef item, Consumer<ItemDisplayRef> prepare) {
-    return null;
+    if (!displaysSpawn) {
+      return null;
+    }
+    FakeDisplay display = FakeDisplay.item(location, item);
+    prepare.accept(display);
+    displays.add(display);
+    return display;
   }
 
   @Override
   public BlockDisplayRef spawnBlockDisplay(Loc location, BlockStateRef block, Consumer<BlockDisplayRef> prepare) {
     blockDisplays.add(new DisplayRequest(location, block));
-    return null;
+    if (!displaysSpawn) {
+      return null;
+    }
+    FakeDisplay display = FakeDisplay.block(location, block);
+    prepare.accept(display);
+    displays.add(display);
+    return display;
   }
 
-  /** Every block display asked for, in order; none is spawned. */
+  /** From now on block and item displays are spawned; they are kept out of {@link #entities()}. */
+  public void spawnDisplays() {
+    displaysSpawn = true;
+  }
+
+  /** Every display spawned since {@link #spawnDisplays()}, in order, removed ones too. */
+  public List<FakeDisplay> displays() {
+    return List.copyOf(displays);
+  }
+
+  /** Every block display asked for, in order. */
   public List<DisplayRequest> blockDisplays() {
     return List.copyOf(blockDisplays);
   }

@@ -4070,6 +4070,7 @@ tag = "Capolavoro"
 bonus = "Capolavoro +{bonus}"
 attribute_tag = "Filo del capolavoro"
 lore = ["possibilità di forgiare un capolavoro", "durabilità bonus massima", "possibilità di un incantesimo compatibile di livello I", "Al livello massimo, possibilità di un bonus attributo minore"]
+reserve = "Riserva {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "Accovacciati e scambia mani per compattare le tue pile ovunque, senza banco da lavoro."
@@ -4164,7 +4165,7 @@ usage = "Accovacciati + clic destro con una bussola"
 name = "Impulso del cartografo"
 not_found = "Impulso della bussola: nessuna struttura trovata entro {range} blocchi."
 target = "Impulso della bussola: {x}, {z}"
-description = "Punta una bussola verso una struttura vicina e vedi una linea di direzione luminosa visibile solo a te. Ogni impulso costa fame."
+description = "Punta una bussola verso una struttura vicina e vedi una linea di direzione luminosa visibile solo a te. Con il client Adapt un raggio si alza anche sopra la struttura e la parte alta dello schermo ne mostra direzione e distanza. Ogni impulso costa fame."
 lore1 = "Raggio di ricerca delle strutture"
 lore2 = "Tempo di recupero dell'impulso"
 lore = ["Raggio di ricerca delle strutture", "Tempo di recupero dell'impulso"]
@@ -4195,6 +4196,7 @@ description = "La tua prima visita a ogni bioma o tipo di struttura dà una raff
 lore1 = "Scarica di XP alla prima visita"
 lore2 = "Durata dello scatto di velocità"
 lore = ["Scarica di XP alla prima visita", "Durata dello scatto di velocità"]
+long_road_logged = "{structure}: registrazione fatta. Sesto senso ora lo salta."
 
 [adapt.discovery.field_notes]
 masterwork = "Il bonus accumulato contro una specie riduce anche della stessa quantità il danno che quella specie ti infligge."
@@ -4203,6 +4205,7 @@ description = "La tua prima uccisione di ogni specie di mob dà molti XP, e ogni
 lore1 = "Bonus massimo al danno per specie"
 lore2 = "Taglia di XP per la prima uccisione"
 lore = ["Bonus massimo al danno per specie", "Taglia di XP per la prima uccisione"]
+guided = "Guida da Campo {factor}x: appunti su {species} +{bonus} danni su {cap}"
 
 [adapt.discovery.polymath]
 name = "Erudito"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Questo golem non combatte mai e continua a lavorare. Clicca p
 combat_locked_lore = "Un golem Guardiano difende sempre, quindi il suo combattimento non si può disattivare"
 pack = "Impacchetta"
 pack_lore = "Comprime questo golem in un blocco di Golem dormiente che puoi piazzare per risvegliarlo"
+
+[adapt.golemancy.rune_lattice]
+title = "Reticolo Runico"
+slot_locked = "Slot runa bloccato"
+slot_empty = "Slot runa vuoto"
 
 [adapt.golemancy.tools]
 needs_rod = "Serve una canna da pesca nel suo baule di casa"
@@ -5540,6 +5548,7 @@ lore3 = "x Fame cumulativa"
 lore4 = "x Durata di Fame"
 lore5 = "x Durata di fortuna"
 lore = ["Ottieni fortuna passiva quando vieni colpito", "x Fortuna quando colpito", "x Fame cumulativa", "x Durata di Fame", "x Durata di fortuna"]
+lucky_catch = "Fortuna del Cacciatore ha trovato {item}."
 
 [adapt.hunter.regen]
 masterwork = "La Rigenerazione è più forte quanto più bassa è la tua salute quando vieni colpito."
@@ -7163,6 +7172,10 @@ locked = "Il server imposta la carta per tutti."
 [adapt.snippets.xp]
 inspired = "Ispirato! Bonus per attività nuova"
 
+[adapt.snippets.hud]
+shown = "{line}: attivo."
+hidden = "{line}: disattivo."
+
 [adapt.stealth.ghost_armor]
 masterwork = "Quando l'armatura si rompe, il mob che l'ha rotta perde le tue tracce."
 name = "Armatura Fantasma"
@@ -7714,6 +7727,8 @@ lore1 = "Accumuli combo massimi"
 lore2 = "Danno per accumulo"
 lore3 = "Finestra della combo"
 lore = ["Accumuli combo massimi", "Danno per accumulo", "Finestra della combo"]
+hud = "Combo {stacks}/{max}"
+hud_lost = "Combo {stacks}/{max}, colpo mancato"
 
 [adapt.unarmed.disarm]
 masterwork = "Un colpo con il massimo dei cumuli di Catena Combo disarma sempre."
@@ -7869,6 +7884,8 @@ config_reset_target = "Un id di abilità, un id di adattamento, o all"
 debug_adaptation_permissions = "Stampa nella console il permesso d'uso di ogni adattamento"
 debug_skill_permissions = "Stampa nella console il permesso d'uso di ogni abilità"
 masterwork_preview = "Riproduci la cerimonia del capolavoro di un'abilità senza completarla"
+hud = "Mostra o nasconde i tuoi guadagni di XP delle abilità, gli avvisi di aumento di livello o gli elementi HUD del pacchetto"
+hud_line = "xp, level o widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} e {partner} ora sono {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Effetti estetici"
 dark_mode = "Modalità scura"
 light = "Chiaro"
 dark = "Scuro"
+xp_line = "Guadagni di XP delle abilità"
+level_line = "Avvisi di aumento di livello"
+pack_hud = "Elementi dell'HUD"
 
 [adapt.ranged.preferences]
 all = "Tutti quelli consentiti"
@@ -9528,7 +9548,6 @@ description = ["Limite massimo applicato alla sezione core.maxRecipeListPrecauti
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Notifica XP nella barra delle azioni"
-description = ["Mostra i guadagni aggregati di XP delle abilità nella barra delle azioni.", "Effetto: disattivalo per sopprimere solo il contatore di XP delle abilità; l'assegnazione di XP e la progressione continuano normalmente."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Durata XP nella barra delle azioni (ms)"
@@ -9536,7 +9555,6 @@ description = ["Millisecondi per cui un guadagno aggregato di XP delle abilità 
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Notifica livello nella barra delle azioni"
-description = ["Mostra le notifiche di livello delle abilità nella barra delle azioni.", "Effetto: disattivalo per sopprimere il testo di livello delle abilità, lasciando la progressione e i suoni di aumento di livello controllati separatamente."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Notifica livello master nella barra delle azioni"
@@ -34932,12 +34950,6 @@ lore1 = "Raggio di diffusione"
 lore2 = "Ostili avvizziti al massimo"
 lore3 = "Sangue da uno scheletro wither"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Banca dello slancio"
-description = "La velocità di corsa oltre un normale scatto che porti in una picchiata con la mazza su una creatura viene accumulata: l'onda d'urto di Cometa cresce con essa, fino al 50% più forte, e atterri mantenendo quella velocità."
-lore1 = "Bonus massimo dell'onda"
-lore2 = "Durata della velocità mantenuta"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Frutteto di chorus"
 lore1 = "Portata del frutto di chorus in blocchi"
@@ -35526,6 +35538,16 @@ restore_nothing = "Niente da ripristinare qui"
 restore_no_time = "Tempo conservato insufficiente"
 restore_drops_missing = "Mancano alcuni oggetti caduti"
 restore_protected = "Non puoi costruire qui"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Prolunga la bomba temporale"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Conserva il tempo"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Accovacciati + clic destro con un frammento d'ametista."
@@ -36445,11 +36467,6 @@ lore1 = "Moltiplicatore di accelerazione della cottura"
 name = "Accelerazione della Marea"
 description = "L'aura di Signore del tempo funziona anche sul mare: alghe, fanerogame e cetrioli di mare crescono vicino a te, e dal livello 2 le uova di tartaruga si schiudono prima."
 lore1 = "Probabilità di crescita per impulso"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Pennello Paziente"
-description = "Un blocco sospetto che finisci di spazzolare dentro l'aura di Signore del tempo può dare un secondo ritrovamento. Al livello 3 lo dà sempre."
-lore1 = "Probabilità di secondo ritrovamento"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Cura in Bottiglia"
@@ -37513,12 +37530,6 @@ name = "Risposta di rimbalzo"
 description = "Dopo che un colpo in mischia ti raggiunge, un salto di recupero verso l'attaccante prepara una risposta su di lui senza bisogno di scudo. Il tuo primo colpo di spada su di lui prima di atterrare è la risposta."
 lore1 = "Forza della risposta"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Scudo aquilone"
-description = "Mentre scatti con uno scudo nella mano secondaria, i tiri da dietro colpiscono lo scudo senza che tu lo alzi, e alcuni tornano al tiratore. Ogni tiro preso così consuma lo scudo come una parata normale."
-lore1 = "Arco posteriore, in gradi"
-lore2 = "Probabilità di rimandarlo indietro"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Capriola di scudo"
 description = "Una capriola con uno scudo nella mano secondaria ti porta dritto in Posizione del bastione, senza bisogno di stare fermo. Mantieni la sua resistenza al contraccolpo e la riduzione dei proiettili per qualche secondo."
@@ -37614,11 +37625,6 @@ description = "Le frecce che hai scoccato rimaste in un blocco diventano chiodi 
 lore1 = "Prese di freccia prima di atterrare"
 usage = "Accovacciati accanto a una freccia in volo per appenderti, rilascia per saltare via"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Tiro in scivolata"
-description = "Tendere un arco durante una scivolata mantiene la velocità della scivolata, che dura un po' di più mentre l'arco è teso. Scoccare la freccia termina la scivolata."
-lore1 = "Scivolata allungata di"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Fuoco di risposta"
 description = "Un tiro che schivi marca chi l'ha sparato. La tua prossima freccia contro di lui entro pochi secondi lo insegue come farebbe Cercacuori, senza bisogno di aggancio."
@@ -37675,11 +37681,6 @@ name = "Scatto di fase"
 description = "Uno scatto aereo diretto contro un muro sottile lo attraversa ed esce dall'altra parte, se lì c'è spazio per stare in piedi. Una volta per volo."
 lore1 = "Muro più spesso, in blocchi"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Tasca di scia"
-description = "Durante una scivolata, gli oggetti a terra che superi volano nel tuo forziere dell'Ender come li attirerebbe Magnete del vuoto. Non devi mai fermarti a raccogliere il bottino in corsa."
-lore1 = "Raggio di raccolta, in blocchi"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Calcio volante"
 description = "Un pugno a mano nuda subito dopo un salto dal muro o uno scatto aereo conta come un Pugno a Tradimento in scatto, e il suo contraccolpo cresce con la tua velocità."
@@ -37694,7 +37695,6 @@ usage = "Colpisci un mob mentre sei aggrappato a un muro"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Placcatura leggera"
-description = "Mentre hai addosso la corazzatura di Corazzatura, Cannone di Vetro di Pugni del titano conta meno la tua armatura indossata, così puoi entrare corazzato e colpire quasi come a corpo nudo."
 lore1 = "Armatura indossata ignorata"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Tempo del marchio"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Lancia e addenta"
-description = "Le creature sbalzate dal tuo Schianto a Terra sono prede lecite: gli animali a portata balzano e le mordono mentre sono in aria, con Danno dell'Addomesticato aggiunto al morso."
 lore1 = "Portata degli animali in blocchi"
 lore2 = "Moltiplicatore del morso"
 
@@ -39004,12 +39003,6 @@ lore1 = "Della durabilità dello scudo spesa"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Aggiustatore di Maglia"
 lore1 = "Meno usura dello scudo per pezzo"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Sorso Condiviso"
-lore1 = "Condiviso per"
-lore2 = "Attesa per giocatore tra le condivisioni"
-usage = "Accovacciati e para vicino a un alleato sotto il 40% di salute"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Dispensa Condivisa"
@@ -39932,12 +39925,6 @@ name = "Atlante del Botanico"
 description = "La prima visita a un bioma ti dà una delle sue piante native: un arboscello, dei semi o un fiore. Occhio acuto evidenzia anche le piante rare vicine: bacche luminose, cacao, piante caraffa e fiori di spore."
 lore1 = "Portata delle piante rare in blocchi"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Caveau dei Semi"
-description = "Spazzolare sabbia o ghiaia sospette può far emergere un seme antico: semi di fiore torcia, un baccello di pianta caraffa o, di rado, un uovo di sniffer."
-lore1 = "Probabilità di semi"
-lore2 = "Probabilità di uovo di sniffer"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Terra Natia"
 lore1 = "Portata della ricerca in blocchi"
@@ -40226,13 +40213,6 @@ lore3 = "Affilatezza dal livello"
 name = "Sapere Trattenuto"
 lore1 = "Esperienza contata per colpo parato"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Tomo di Guardia"
-description = "Alza un libro incantato contro un colpo quando non hai uno scudo. La Protezione conservata nel libro rende la parata più forte."
-lore1 = "Quota del colpo parata"
-lore2 = "Quota extra per livello di Protezione"
-usage = "Accovacciati con il libro nella mano secondaria e senza scudo"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Offerte Capolavoro"
 description = "Le offerte del tavolo da incantamento sull'equipaggiamento Capolavoro ottengono potenza di librerie extra."
@@ -40320,11 +40300,6 @@ name = "Sguardo al Destino"
 description = "Genera nuove offerte di incantamento in cambio di tempo da un Tempo in Bottiglia."
 lore1 = "Tempo in bottiglia per rigenerazione"
 usage = "Accovacciati + clic destro su un tavolo da incantamento con un Tempo in Bottiglia nella mano secondaria"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Tempo Speso"
-description = "Ogni incantesimo che confermi versa tempo nel Tempo in Bottiglia che porti."
-lore1 = "Tempo per incantamento"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Biblioteca di Pietranera"
@@ -41081,12 +41056,6 @@ lore1 = "Farina d'ossa per Mietitore"
 name = "Teste di Casa"
 description = "Ogni zucca che hai coltivato e raccolto tu fa partire con più salute un golem di neve che costruisci per Telaio di Brina."
 lore1 = "Salute extra del golem"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Fendente del Ferito"
-description = "Quando sei ferito, il bonus di Frenesia di sangue per la poca salute raggiunge i colpi laterali di Fendente frantumante, e il suo cono si allarga man mano che la salute cala."
-lore1 = "Bonus di Frenesia di sangue sui colpi laterali"
-lore2 = "Ampiezza dell'arco con salute quasi nulla"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Cura della Corteccia"
@@ -41860,11 +41829,6 @@ usage = "Scava il blocco sotto i tuoi piedi senza accovacciarti"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Sisma di Cava"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Esplosione del Filone"
-description = "Passiva: quando Filone madre rompe un filone (estrarre un minerale rompe ogni blocco collegato), una raffica esplode dall'ultimo blocco del filone e scaraventa i mob ostili intorno lontano da te, senza danneggiarli."
-lore1 = "Raggio dell'esplosione"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Schegge di Pietra"
 description = "Passiva: ogni blocco extra che Scuotiterra perfora (scavare la roccia con un piccone rompe anche la faccia di 3 per 3 intorno) può sparare una scheggia di pietra che ferisce il mob ostile più vicino a portata. Con Colpo della tempesta una scheggia colpisce anche il mob ostile successivo dietro, e con Rete del cacciatore rallenta il suo bersaglio."
@@ -42337,8 +42301,6 @@ lore2 = "Calci prima di atterrare"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Rilascio in Corsa"
-description = "Una freccia scoccata alla velocità massima di Accelerazione porta con sé parte della tua velocità di corsa e vola più veloce. Tirare non interrompe il tuo scatto."
-lore1 = "Velocità extra della freccia alla massima velocità di corsa"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Colpo Scavatore"
@@ -43072,7 +43034,6 @@ lore1 = "Fortuna raddoppiata per"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Gatto di Bordo"
-description = "Un tuo gatto vicino a te mentre peschi ti porta ogni tanto una pescata tutta sua."
 lore1 = "Portata del gatto (blocchi)"
 
 [adapt.mutated.signature.seaborne.taming.first]

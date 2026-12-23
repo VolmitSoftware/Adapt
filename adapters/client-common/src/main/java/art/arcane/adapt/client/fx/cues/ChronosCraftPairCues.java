@@ -7,12 +7,13 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** The cues of the mutation Chronos leads with Crafting: Heirloom, Unlost and Borrowed Makings. */
 final class ChronosCraftPairCues {
-    static final int HEIRLOOM_TICKS = 12;
+    static final int HEIRLOOM_TICKS = 28;
     static final int UNLOST_TICKS = 14;
     static final int BORROWED_TICKS = 12;
+    private static final int GLINT_TICKS = 12;
     private static final int MOTES = 6;
     private static final int MAX_MARKS = 8;
-    private static final double MARK_RADIUS = 0.22D;
+    private static final double MARK_RADIUS = 0.3D;
     private static final double GLINT_HALF = 0.16D;
 
     private ChronosCraftPairCues() {
@@ -38,7 +39,7 @@ final class ChronosCraftPairCues {
                 ChronosArt.closing(k, item, 0.3D, 12, 0.02D);
             }
         }
-        double t = Math.min(1.0D, (k.age() + 0.5D) / HEIRLOOM_TICKS);
+        double t = Math.min(1.0D, (k.age() + 0.5D) / GLINT_TICKS);
         double fade = t < 0.25D ? t / 0.25D : (1.0D - t) / 0.75D;
         Vec3 side = k.handSide(true).multiply(GLINT_HALF);
         double rise = -GLINT_HALF + 2.0D * GLINT_HALF * t;
@@ -46,13 +47,12 @@ final class ChronosCraftPairCues {
         Vec3 to = side.add(0.0D, rise + 0.05D, 0.0D);
         k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, item, new Vec3[]{from, to}, new double[]{0.025D, 0.025D})
                 .tint(SkillMaterial.CHRONOS_BRASS.packed()).alpha(0.85D * Math.max(0.0D, fade)));
-        if (k.at(2)) {
-            CueKit.Brush mark = k.dust(SkillMaterial.CHRONOS_BRASS, 0.4F);
-            for (int index = 0; index < stage; index++) {
-                double angle = Math.PI * (0.25D + 0.5D * (index + 0.5D) / Math.max(1, stage));
-                Vec3 out = k.handSide(true).multiply(Math.cos(angle) * MARK_RADIUS).add(0.0D, Math.sin(angle) * MARK_RADIUS, 0.0D);
-                k.point(mark, item.add(out), Vec3.ZERO);
-            }
+        double stand = Math.min(1.0D, Math.max(0.0D, Math.min((k.age() - 1) / 4.0D, (HEIRLOOM_TICKS - 1 - k.age()) / 6.0D)));
+        for (int index = 0; index < stage && stand > 0.0D; index++) {
+            double angle = Math.PI * (0.2D + 0.6D * (index + 0.5D) / stage);
+            Vec3 out = k.handSide(true).multiply(Math.cos(angle)).add(0.0D, Math.sin(angle), 0.0D);
+            k.mesh(1 + index, WorldMeshes.ribbon(MeshArt.BAND, item, new Vec3[]{out.multiply(MARK_RADIUS), out.multiply(MARK_RADIUS + 0.2D)},
+                    new double[]{0.07D, 0.07D}).tint(SkillMaterial.CHRONOS_BRASS.packed()).alpha(0.95D * stand));
         }
         if (save && (k.at(3) || k.at(6))) {
             ChronosArt.grain(k, SkillMaterial.CHRONOS_SAND, item.add(0.0D, 0.25D, 0.0D), new Vec3(0.0D, -0.02D, 0.0D));

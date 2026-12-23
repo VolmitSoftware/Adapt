@@ -46,14 +46,15 @@ public final class AgilityDodge {
       kernel.charge(p, 1, 0);
       return;
     }
+    Vec3 side = Vec3.ZERO;
     Vec3 look = p.location().direction().withY(0);
     if (look.lengthSquared() > 1.0E-4D) {
       look = look.normalize();
-      Vec3 side = new Vec3(-look.z(), 0, look.x()).multiply((ThreadLocalRandom.current().nextDouble() < 0.5D) ? SIDE_PUSH : -SIDE_PUSH);
+      side = new Vec3(-look.z(), 0, look.x()).multiply((ThreadLocalRandom.current().nextDouble() < 0.5D) ? SIDE_PUSH : -SIDE_PUSH);
       p.setVelocity(p.velocity().add(side));
     }
 
-    AgilityCatReflexes.sidestepFx(owner, p, projectile);
+    AgilityCatReflexes.sidestepFx(owner, p, side);
   }
 
   /** The melee sidestep: steps the player sideways out of {@code attacker}'s line after the hit was cancelled. */

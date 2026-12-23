@@ -76,11 +76,12 @@ public final class UnarmedCues {
             meter(k, tint, k.number("span", 60.0D));
             int lock = (int) k.number("lock", 0);
             if (lock > 0) {
+                Vec3 out = facing(k);
                 Vec3 cut = CueKit.side(k.heading()).multiply(.14);
                 double rise = .28 * Shells.ease(k.progress());
                 MeshArt.taper(k, 1, STAR.packed(), .047, MeshArt.fade(k.age(), 7),
-                        cut.add(0, -.34 + rise, 0), cut.multiply(2).add(0, -.13 + rise, 0),
-                        cut.multiply(2.4).add(0, .15 + rise, 0));
+                        out.add(cut).add(0, -.34 + rise, 0), out.add(cut.multiply(2)).add(0, -.13 + rise, 0),
+                        out.add(cut.multiply(2.4)).add(0, .15 + rise, 0));
             }
             if (lock > 0 && k.at(0)) {
                 k.sound("minecraft:block.anvil.place", 0.4D, 1.8D);
@@ -509,8 +510,8 @@ public final class UnarmedCues {
         });
         cues.cue("hand_to_hilt", 10, (CueKit k) -> {
             int stacks = Math.max(1, (int) k.number("stacks", 3.0D));
-            Vec3 fist = k.anchor().add(CueKit.flat(k.look()).multiply(0.4D));
-            Vec3 tip = fist.add(0.0D, 0.9D, 0.0D).add(CueKit.flat(k.look()).multiply(0.4D));
+            Vec3 fist = k.anchor().add(0.0D, 0.9D, 0.0D).add(k.facing().multiply(0.4D));
+            Vec3 tip = fist.add(0.0D, 0.9D, 0.0D).add(k.facing().multiply(0.4D));
             MotionArt.thrust(k, 0, fist, tip, 0.05D + 0.01D * Math.min(5, stacks), 0, 10, SWORDS.packed());
             if (k.at(0)) {
                 k.sound("minecraft:item.armor.equip_iron", 0.6D, 1.6D);
@@ -525,13 +526,20 @@ public final class UnarmedCues {
     }
 
     /** A longer brush mark under the hit counter as the chain builds. */
-    private static void meter(CueKit k, Rgb tint, double span) {
+    static void meter(CueKit k, Rgb tint, double span) {
         double reach = .13 + .42 * Math.clamp(span / 360, 0, 1);
+        Vec3 out = facing(k);
         Vec3 edge = CueKit.side(k.heading()).multiply(reach);
         double y = -.36 + .11 * k.progress();
         MeshArt.taper(k, 0, tint.packed(), .046, MeshArt.fade(k.age(), k.lifetime()),
-                edge.add(0, y + .09, 0), edge.multiply(.52).add(0, y, 0),
-                new Vec3(0, y - .02, 0), edge.multiply(-1).add(0, y + .04, 0));
+                out.add(edge).add(0, y + .09, 0), out.add(edge.multiply(.52)).add(0, y, 0),
+                out.add(0, y - .02, 0), out.add(edge.multiply(-1)).add(0, y + .04, 0));
+    }
+
+    /** Clear of the struck body on the attacker's side, or no offset when the server names no direction. */
+    private static Vec3 facing(CueKit k) {
+        Vec3 front = CueKit.flat(k.vector("direction", Vec3.ZERO));
+        return front.lengthSquared() > 1.0E-6D ? front.normalize().multiply(0.45D) : Vec3.ZERO;
     }
 
     /** Two loose ends draw together across the ribs, the shorter one catching up on the last beat. */

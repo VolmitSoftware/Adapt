@@ -57,7 +57,7 @@ public final class FirebrandQuarry extends PairAbility<FirebrandQuarry.Config> {
   private Subscription brimstone = Subscription.NONE;
 
   public FirebrandQuarry(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("blaze_powder"));
+    super(slot, Config.class, Id.minecraft("flint_and_steel"));
     setInterval(1000);
   }
 

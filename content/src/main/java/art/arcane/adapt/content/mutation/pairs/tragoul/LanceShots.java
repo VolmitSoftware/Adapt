@@ -63,11 +63,11 @@ final class LanceShots {
     double bestSquared = range * range;
     int examined = 0;
     for (EntityRef entity : from.world().nearbyEntities(from.position(), range, range, range)) {
-      if (examined++ >= MAX_CANDIDATES) {
-        break;
-      }
       if (!(entity instanceof LivingRef living) || !lanceable(owner, player, corpse, living) || !accept.test(living)) {
         continue;
+      }
+      if (examined++ >= MAX_CANDIDATES) {
+        break;
       }
       double squared = from.distanceSquared(living.location());
       if (squared <= bestSquared) {

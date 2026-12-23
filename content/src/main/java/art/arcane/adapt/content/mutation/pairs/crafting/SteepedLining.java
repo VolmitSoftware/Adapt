@@ -67,13 +67,13 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
   private static final long TICK_MILLIS = 2000L;
   private static final long TICK_LENGTH = 50L;
 
+  private final Set<Id> armor = new LinkedHashSet<>();
   /** Per player: when the pieces were last drained, and how many passes since the last drift. */
   private final Map<UUID, long[]> passes = playerState();
 
   public SteepedLining(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
     setInterval(TICK_MILLIS);
-    Set<Id> armor = new LinkedHashSet<>();
     for (String material : List.of("leather", "chainmail", "iron", "golden", "diamond", "netherite")) {
       for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) {
         armor.add(Id.minecraft(material + "_" + piece));
@@ -100,9 +100,30 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
     super.unregister();
   }
 
+  /** Infused Gear takes the same grid, so the server may have matched its recipe instead of this one. */
+  private boolean mine(@Nullable Id recipe, PlayerRef player, List<ItemRef> matrix) {
+    return RECIPE.equals(recipe) || (recipe != null && getActiveLevel(player) > 0 && steeps(matrix));
+  }
+
+  /** Whether the grid holds one piece of armor beside one potion and nothing else. */
+  private boolean steeps(List<ItemRef> matrix) {
+    int pieces = 0;
+    int potions = 0;
+    int filled = 0;
+    for (ItemRef cell : matrix) {
+      if (cell == null || cell.isEmpty()) {
+        continue;
+      }
+      filled++;
+      pieces += armor.contains(cell.type()) ? 1 : 0;
+      potions += POTION.equals(cell.type()) ? 1 : 0;
+    }
+    return filled == 2 && pieces == 1 && potions == 1;
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
-    if (RECIPE.equals(e.recipeKey())) {
+    if (mine(e.recipeKey(), e.player(), e.matrix())) {
       int level = getActiveLevel(e.player());
       ItemRef steeped = level > 0 ? steeped(e.matrix(), level) : null;
       e.setResult(steeped == null ? AdaptApi.platform().host().items().empty() : steeped);
@@ -111,7 +132,7 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
-    if (RECIPE.equals(e.recipeKey()) && steeped(e.matrix(), 1) != null
+    if (mine(e.recipeKey(), e.player(), e.matrix()) && steeped(e.matrix(), 1) != null
         && (!Refunds.takes(e) || !fire(e.player(), null, e.player().location(), false, e))) {
       e.setCancelled(true);
     }

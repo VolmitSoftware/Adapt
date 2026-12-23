@@ -1,16 +1,6 @@
 {
   "deepdiver": {
-    "site": "shore",
-    "view": "home",
     "shot": "both",
-    "set": "seaborne-pool",
-    "start": [
-      0.5,
-      1.5,
-      -1.5,
-      0,
-      4
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill seaborne 30 player={actor}",
@@ -21,12 +11,29 @@
       "adaptqa proof masterwork {actor} seaborne on mw",
       "adaptqa proof mastery {actor} seaborne/deepdiver grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Just climbed out of the lake onto the jetty, still dripping, the actor meets a zombie coming down the path with a trident stab and a lightning bolt cracks down on it under a clear sky."
+    },
+    "site": "shore",
+    "view": "home",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      1.5,
+      -1.5,
+      0,
+      4
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:trident",
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 12",
-      "adaptqa demo walkin ddZombie 1.5 3 12.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin ddZombie 1.5 3 6.6 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.08d}]}",
+      "execute at {actor} run tp @e[tag=ddZombie,limit=1] ~1 ~1.5 ~8.1"
     ],
     "subject": {
       "target": "tag:ddZombie"
@@ -36,11 +43,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.5,
+        2.4,
+        -0.8
+      ],
+      "fit": 2.3
     },
     "prelude": [
       {
@@ -50,40 +58,50 @@
         "style": "instant"
       },
       {
-        "verb": "press",
+        "verb": "keys",
         "hold": [
           "forward",
           "jump"
         ],
-        "ticks": 14
+        "ticks": 26
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          3,
+          3.5
+        ],
+        "stop": 0.4
       },
       {
         "verb": "waitFor",
         "state": "onGround",
-        "timeout": 20
+        "timeout": 40
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 6,
-        "pitch": 9
+        "yaw": 3,
+        "pitch": 8
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ddZombie",
-          "within": 5
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 350,
+        "pitch": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "spar",
         "target": "tag:ddZombie",
         "swings": 1,
         "range": [
-          2.2,
-          3.0
+          2.3,
+          2.9
         ],
         "gap": [
           12,
@@ -91,6 +109,17 @@
         ],
         "trigger": 1,
         "timeout": 60
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 15
       },
       {
         "verb": "mark",
@@ -102,12 +131,12 @@
       },
       {
         "verb": "look",
-        "yaw": 352,
-        "pitch": 4
+        "yaw": 350,
+        "pitch": 19
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -120,15 +149,12 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=ddZombie,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":[0-9](\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "seconds after climbing out of the lake the dry actor still calls lightning with the stab, taking the zombie from 20 to under 10; without Deepdiver a dry stab deals 9 and leaves it on 11"
       }
-    ],
-    "expect": {
-      "visual": "Just climbed out of the lake onto the jetty, still dripping, the actor meets a zombie coming down the path with a trident stab and a lightning bolt cracks down on it under a clear sky."
-    }
+    ]
   },
   "tideguard": {
     "site": "shore",
@@ -152,6 +178,13 @@
       "adaptqa proof mastery {actor} seaborne/tideguard grant ms"
     ],
     "pre": [
+      "execute as {actor} at @s run fill ~-2 ~2 ~3 ~2 ~4 ~13 minecraft:air",
+      "execute as {actor} at @s run fill ~-2 ~1 ~3 ~2 ~1 ~13 minecraft:spruce_planks",
+      "execute as {actor} at @s run fill ~-1 ~-1 ~ ~3 ~-1 ~ minecraft:spruce_stairs[facing=south,half=bottom,waterlogged=true]",
+      "execute as {actor} at @s run fill ~-1 ~ ~1 ~3 ~ ~1 minecraft:spruce_stairs[facing=south,half=bottom,waterlogged=true]",
+      "execute as {actor} at @s run fill ~-1 ~1 ~2 ~3 ~1 ~2 minecraft:spruce_stairs[facing=south,half=bottom]",
+      "execute at {actor} run summon minecraft:armor_stand ~1.5 ~1.7 ~13 {Tags:[\"tgStand\"],Rotation:[180f,0f]}",
+      "item replace entity @e[tag=tgStand,limit=1] armor.head with minecraft:turtle_helmet",
       "item replace entity {actor} weapon.mainhand with minecraft:trident",
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
@@ -159,11 +192,7 @@
       "adaptqa proof durability {actor} food 17 0 fd"
     ],
     "subject": {
-      "point": [
-        2.0,
-        3.0,
-        12.8
-      ]
+      "target": "tag:tgStand"
     },
     "interest": [
       "hud",
@@ -181,20 +210,29 @@
       },
       {
         "verb": "idle",
-        "ticks": 24
+        "ticks": 28
       },
       {
-        "verb": "press",
+        "verb": "keys",
         "hold": [
           "forward",
           "jump"
         ],
-        "ticks": 14
+        "ticks": 20
       },
       {
         "verb": "waitFor",
         "state": "onGround",
         "timeout": 20
+      },
+      {
+        "verb": "approach",
+        "to": [
+          1.0,
+          3,
+          2.5
+        ],
+        "stop": 0.5
       },
       {
         "verb": "approach",
@@ -208,16 +246,11 @@
       {
         "verb": "approach",
         "to": [
-          -1.0,
+          1.0,
           3,
-          14.0
+          2.5
         ],
         "stop": 0.5
-      },
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8
       },
       {
         "verb": "approach",
@@ -240,7 +273,8 @@
       {
         "verb": "look",
         "yaw": 0,
-        "pitch": 8
+        "pitch": 8,
+        "style": "instant"
       },
       {
         "verb": "hit",
@@ -251,35 +285,31 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 4,
-        "pitch": 9
+        "yaw": 354,
+        "pitch": 4,
+        "ticks": 12
       },
       {
-        "verb": "approach",
-        "to": [
-          1.5,
-          3,
-          5.5
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.5
-      },
-      {
-        "verb": "look",
-        "yaw": 350,
-        "pitch": 7
-      },
-      {
-        "verb": "approach",
-        "to": [
-          2.0,
-          3,
-          9.0
-        ],
-        "stop": 0.5
+        "ticks": 16
       },
       {
         "verb": "mark",
         "name": "trigger"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "mark",
@@ -287,16 +317,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "look",
-        "yaw": 14,
-        "pitch": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
+        "yaw": 354,
+        "pitch": 13,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -318,7 +345,7 @@
       }
     ],
     "expect": {
-      "visual": "Wounded, the actor climbs out of the lake and walks up the dry path toward the hut; long after leaving the water the hearts keep filling one after another."
+      "visual": "Wounded and already out of the lake, the actor walks up the dry path toward the hut; long after leaving the water the hearts keep filling one after another."
     }
   },
   "stormlord": {
@@ -344,12 +371,16 @@
       "adaptqa proof mastery {actor} seaborne/stormlord grant ms"
     ],
     "pre": [
+      "execute as {actor} at @s run fill ~-2 ~2 ~4 ~2 ~4 ~14 minecraft:air",
+      "execute as {actor} at @s run fill ~-2 ~1 ~4 ~2 ~1 ~14 minecraft:spruce_planks",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:trident",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
       "item replace entity {actor} hotbar.3 with minecraft:fishing_rod",
-      "adaptqa demo walkin slZombieA 0.5 3 8.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
-      "adaptqa demo walkin slZombieB 2.5 3 9.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin slZombieA 1.5 3 1.2 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.07d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+      "adaptqa demo walkin slZombieB -0.5 3 1.7 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.07d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}",
+      "execute at {actor} run tp @e[tag=slZombieA,limit=1] ~1 ~1.5 ~3.7",
+      "execute at {actor} run tp @e[tag=slZombieB,limit=1] ~-1 ~1.5 ~4.2"
     ],
     "subject": {
       "target": "tag:slZombieA"
@@ -362,8 +393,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
+      "panFrom": [
+        5.26,
+        2.15,
+        -0.66
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -372,28 +407,26 @@
       {
         "verb": "look",
         "yaw": 0,
-        "pitch": 6,
+        "pitch": -40,
         "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 4,
-        "pitch": 8
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:slZombieA",
-          "within": 4.5
-        },
-        "timeout": 70
+        "verb": "keys",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 45
       },
       {
-        "verb": "look",
-        "yaw": 2,
-        "pitch": -12
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "tap",
@@ -401,16 +434,43 @@
         "ticks": 3
       },
       {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 20
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          3,
+          5.3
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "look",
+        "yaw": -168,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "spar",
         "target": "tag:slZombieA",
         "swings": 1,
         "range": [
-          2.0,
+          2.3,
           3.0
         ],
         "gap": [
@@ -418,7 +478,18 @@
           12
         ],
         "trigger": 1,
-        "timeout": 40
+        "timeout": 60
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
       },
       {
         "verb": "mark",
@@ -426,16 +497,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 14
       },
       {
         "verb": "look",
-        "yaw": 20,
-        "pitch": 6
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": -172,
+        "pitch": 11
       },
       {
         "verb": "mark",
@@ -448,14 +515,14 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=slZombieA,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":[0-9](\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the dashed-out, dry actor calls lightning on the soaked zombie, taking it from 20 to under 10; without Stormlord a dry sword hit deals 6 and leaves it on 14"
       }
     ],
     "expect": {
-      "visual": "Two zombies come down to the jetty; the actor bursts out of the lake in a tide dash, splashing them so they drip water, lands on the dry planks and cuts the nearer one, and a lightning bolt cracks down on it."
+      "visual": "Two zombies soaked by the actor's surge out of the lake drip with water on the jetty; the actor walks up over the dry planks and cuts one of them with an iron sword, and a lightning bolt cracks down on it."
     }
   }
 }

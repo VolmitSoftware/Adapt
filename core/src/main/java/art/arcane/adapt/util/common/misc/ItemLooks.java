@@ -223,7 +223,14 @@ public final class ItemLooks {
       look(4_903_290, "golemancy-ui-angler-water-ready", "water_bucket"),
       look(4_903_291, "golemancy-ui-angler-water-needed", "barrier"),
       look(4_903_292, "golemancy-ui-angler-junk", "rotten_flesh"),
-      look(4_903_293, "golemancy-ui-angler-junk-off", "rotten_flesh"));
+      look(4_903_293, "golemancy-ui-angler-junk-off", "rotten_flesh"),
+      look(4_903_294, "golemancy-rune-swiftness-4", "explorer_pottery_sherd"),
+      look(4_903_295, "golemancy-rune-might-4", "arms_up_pottery_sherd"),
+      look(4_903_296, "golemancy-rune-ember-4", "burn_pottery_sherd"),
+      look(4_903_297, "golemancy-rune-tide-4", "angler_pottery_sherd"),
+      look(4_903_298, "golemancy-rune-order-4", "sheaf_pottery_sherd"),
+      look(4_903_299, "golemancy-rune-entropy-4", "danger_pottery_sherd"),
+      look(4_903_300, "golemancy-rune-bulwark-4", "shelter_pottery_sherd"));
 
   /**
    * Looks no stack is marked with any more, by number. A pack keeps drawing each one on its material so that stacks

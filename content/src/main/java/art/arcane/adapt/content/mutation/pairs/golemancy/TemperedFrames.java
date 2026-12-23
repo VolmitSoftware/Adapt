@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -36,11 +37,14 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class TemperedFrames extends PairAbility<TemperedFrames.Config> {
   private static final Id RESISTANCE = Id.minecraft("resistance");
+  private static final Id STONE = Id.minecraft("smooth_stone");
   private static final String BREAK = "break";
+  private static final double PLATE_GAP = 0.2D;
+  private static final int PLATE_TICKS = 30;
   private final Map<UUID, Temper> tempers = new ConcurrentHashMap<>();
 
   public TemperedFrames(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("smooth_stone"));
+    super(slot, Config.class, STONE);
   }
 
   @Override
@@ -83,9 +87,19 @@ public final class TemperedFrames extends PairAbility<TemperedFrames.Config> {
     if (before == null || before.stacks() != stacks) {
       cue(body.location().add(0, 1, 0), new FxCue(GolemancyDeclarations.CUE_TEMPER, FxArgs.builder().integer("stacks", stacks)
               .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.CRIT, 4, 0.4D));
+      if (!LayerPort.current().available()) {
+        plate(body, stacks, use);
+      }
       return Outcome.INSTANT;
     }
     return Outcome.MISSED;
+  }
+
+  /** Stone slabs standing up round the golem's frame, higher with every stack, that settle back into the ground. */
+  private void plate(MobRef body, int stacks, BlockUse use) {
+    double share = Math.min(1D, stacks / (double) byLevel(getConfig().maxStacksByLevel, use.level()));
+    GearRigs.fence(this, body.location(), body.width() * 0.5D + PLATE_GAP, body.height() * (0.35D + 0.4D * share), STONE,
+        PLATE_TICKS, FxKind.AESTHETIC, use.player(), GearRigs.EVERYONE);
   }
 
   private record Temper(int stacks, long at) {

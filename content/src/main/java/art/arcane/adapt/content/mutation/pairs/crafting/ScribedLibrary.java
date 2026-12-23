@@ -268,8 +268,7 @@ public final class ScribedLibrary extends PairAbility<ScribedLibrary.Config> {
     ItemRef written = AdaptApi.platform().host().items().create(ENCHANTED_BOOK, 1);
     written.setStoredEnchantment(writing.enchantment(), writing.level());
     Refunds.give(player, written);
-    Loc table = player.openMenuLocation();
-    Loc at = table == null ? player.location() : table.add(0.5D, 0.5D, 0.5D);
+    Loc at = use.at() == null ? player.location() : use.at();
     cue(at, new FxCue(CraftingPairCues.SCRIBED_LIBRARY, FxArgs.builder().integer("level", writing.level())
             .flag("treasure", treasure(writing.enchantment())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 24, 0, 1D, 0, 0.5D, 0.3D)

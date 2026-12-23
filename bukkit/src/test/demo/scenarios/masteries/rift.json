@@ -1,50 +1,17 @@
 {
   "blinkstrider": {
-    "site": "meadow-flower",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "start": [
-      0.5,
-      0,
-      6.5,
-      180,
-      6
-    ],
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill rift 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:rift/pearl_rebound 4",
-      "adaptqa proof mastery {actor} rift/blinkstrider reset rs",
-      "adaptqa proof masterwork {actor} rift on mw",
-      "adaptqa proof mastery {actor} rift/blinkstrider grant ms"
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 8,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta<=",
+        "path": [
+          "location",
+          "z"
+        ],
+        "probe": "snapshot",
+        "text": "the sneak lands the actor at the pearl mid-flight; without Blinkstrider the actor is still standing at the throw while the pearl flies on",
+        "value": -4
       }
     ],
     "beats": [
@@ -55,30 +22,40 @@
           0,
           4.5
         ],
-        "stop": 0.4
+        "stop": 0.4,
+        "face": [
+          0.5,
+          5.3,
+          -14.5
+        ]
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          5.0,
+          5.3,
           -14.5
         ],
-        "aimError": 1
+        "aimError": 0.5
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "track",
-        "target": "projectile",
-        "ticks": 8
+        "verb": "idle",
+        "ticks": 5
       },
       {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 3
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -86,7 +63,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 14
       },
       {
         "verb": "mark",
@@ -94,13 +71,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
-        "drift": 1
+        "ticks": 8
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 10
+        "pitch": -2
       },
       {
         "verb": "idle",
@@ -111,31 +87,72 @@
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta<=",
-        "value": -4,
-        "at": "result",
-        "control": true,
-        "text": "the sneak lands the actor at the pearl mid-flight; without Blinkstrider the actor is still standing at the throw while the pearl flies on"
-      }
-    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        6.5,
+        2.2,
+        -5.5
+      ],
+      "fit": 3.7
+    },
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "The actor lobs an ender pearl high up the meadow, crouches while it is still climbing and is instantly up beside it in the air, a slit closing behind them, then drops to the grass."
     },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:rift/pearl_rebound 4",
+      "adaptqa proof mastery {actor} rift/blinkstrider reset rs",
+      "adaptqa proof masterwork {actor} rift on mw",
+      "adaptqa proof mastery {actor} rift/blinkstrider grant ms"
+    ],
+    "interest": [
+      "subject"
+    ],
+    "maxTicks": 200,
     "povSubject": {
       "point": [
         0.5,
-        5.0,
-        -14.5
+        3.0,
+        -10
       ]
-    }
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "prelude": [
+      {
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      6.5,
+      180,
+      6
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        0
+      ]
+    },
+    "view": "home"
   },
   "last_door": {
     "site": "meadow-flower",
@@ -143,11 +160,11 @@
     "shot": "both",
     "set": "arena",
     "start": [
-      0.5,
+      -0.8,
       0,
-      1.5,
-      180,
-      8
+      1.0,
+      -90,
+      6
     ],
     "grants": [
       "adapt unmutate all player={actor}",
@@ -159,83 +176,89 @@
       "adaptqa proof mastery {actor} rift/last_door grant ms"
     ],
     "pre": [
+      "execute at {actor} run fill ~-10 ~ ~-10 ~10 ~6 ~10 minecraft:air replace #minecraft:leaves",
+      "execute at {actor} run fill ~-10 ~ ~-10 ~10 ~6 ~10 minecraft:air replace minecraft:oak_slab",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "adaptqa demo walkin doorHusk 3.6 0 1.0 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:40.0},{id:\"minecraft:movement_speed\",base:0.23},{id:\"minecraft:knockback_resistance\",base:1.0},{id:\"minecraft:follow_range\",base:7.0}]}",
       "damage {actor} 19 minecraft:generic",
-      "adaptqa demo walkin doorHusk -3.5 0 -6.0 minecraft:husk"
+      "adaptqa demo cooldown-reset {actor}"
     ],
     "subject": {
-      "target": "actor"
+      "target": "tag:doorHusk"
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:doorHusk"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 7,
-      "angle": -60
+      "panFrom": [
+        5.2,
+        2.4,
+        -6.6
+      ],
+      "fit": 3.6
     },
     "control": {
       "expect": "absent"
     },
-    "hurt": "the husk hit at half a heart is the lethal damage the Void Skin save answers",
+    "hurt": "the husk's lethal hit is the damage the Void Skin save answers",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": -90,
+        "pitch": 6,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 157,
-        "pitch": 6
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:doorHusk",
-          "within": 3.4
+          "within": 3.0
         },
         "timeout": 60
-      },
-      {
-        "verb": "spar",
-        "target": "tag:doorHusk",
-        "swings": 1,
-        "range": [
-          2.2,
-          3.0
-        ],
-        "trigger": 0,
-        "timeout": 40
-      },
-      {
-        "verb": "track",
-        "target": "tag:doorHusk",
-        "ticks": 40,
-        "lag": 2,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.enderman.teleport",
-        "timeout": 50
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "track",
+        "target": "tag:doorHusk",
+        "ticks": 8,
+        "lag": 1
+      },
+      {
+        "verb": "track",
+        "target": "tag:doorHusk",
+        "ticks": 14,
+        "lag": 1
       },
       {
         "verb": "mark",
@@ -243,17 +266,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "track",
         "target": "tag:doorHusk",
-        "ticks": 10,
+        "ticks": 8,
         "lag": 3
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
       },
       {
         "verb": "mark",
@@ -273,7 +292,7 @@
       }
     ],
     "expect": {
-      "visual": "On half a heart the actor fights a husk on the rise; the killing blow blinks them away and they fade from sight, and the husk stands looking for someone who is no longer there."
+      "visual": "On half a heart the actor fights a husk on the rise; the killing blow blinks them away and they fade from sight, leaving the husk behind without them."
     },
     "povSubject": {
       "target": "tag:doorHusk"

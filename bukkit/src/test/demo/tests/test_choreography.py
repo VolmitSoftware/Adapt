@@ -338,13 +338,13 @@ class ChoreographyTest(unittest.TestCase):
         self.assertTrue(any(beat['pitch'] < -60 for beat in turns))
         self.assertTrue(any(beat['yaw'] == 180 and beat['pitch'] == 0 for beat in turns))
         self.assertGreaterEqual(sum(beat.get('verb') == 'tap' and beat.get('key') == 'sneak' for beat in entry.beats), 4)
-        self.assertEqual(sum(beat.get('verb') == 'slot' and beat.get('index') == 2 for beat in entry.beats), 3)
+        self.assertEqual(sum(beat.get('verb') == 'slot' and beat.get('index') == 2 for beat in entry.beats), 4)
 
-    def test_harvester_demo_links_a_seed_chest_and_includes_bare_farmland(self) -> None:
+    def test_harvester_demo_binds_a_golem_to_a_seed_chest_and_includes_bare_farmland(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/harvester_core']
         self.assertTrue(any('wheat_seeds' in text and 'data merge block' in text for text in entry.pre))
-        self.assertTrue(any('fill ~-2 ~-1 ~-4 ~0 ~-1 ~-4 minecraft:farmland' in text for text in entry.pre))
-        self.assertIn('slot-8', clicked_widgets(entry))
+        self.assertTrue(any('fill ~2 ~-1 ~-5 ~2 ~-1 ~-2 minecraft:farmland' in text for text in entry.pre))
+        self.assertIn('adaptqa demo bind {actor} harvester harvester', entry.pre)
 
     def test_golemancy_clips_that_show_nodes_or_labels_arm_the_reveal_with_a_hotbar_switch(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
@@ -450,7 +450,7 @@ class ChoreographyTest(unittest.TestCase):
         self.assertTrue(records_pov(entry))
         self.assertIsNotNone(entry.expect_visual)
         self.assertEqual(entry.control, {'expect': choreography.CONTROL_EXPECT})
-        self.assertTrue(any(beat['verb'] == 'approach' and beat.get('sprint') is True for beat in entry.beats))
+        self.assertTrue(any(beat['verb'] == 'press' and {'forward', 'sprint'} <= set(beat['hold']) for beat in entry.beats))
         self.assertFalse(any(beat['verb'] == 'command' for beat in entry.beats))
         self.assertTrue(any(check.get('control') is True and check.get('path') == ['saturation'] for check in entry.assertions))
 

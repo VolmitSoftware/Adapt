@@ -45,6 +45,7 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
   private static final Id PIGLIN = Id.minecraft("piglin");
   private static final Id GOLD_INGOT = Id.minecraft("gold_ingot");
   private static final int PENDING_LIMIT = 64;
+  private static final long HANDED_TICKS = 60L;
   private static final ProjectileMemo<Boolean> SOFT = ProjectileMemo.create();
   private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
 
@@ -122,6 +123,9 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
     ItemEntityRef handed = piglin.world().dropItem(piglin.location().position(),
         AdaptApi.platform().host().items().create(GOLD_INGOT, ingots));
     handed.setThrower(player.uuid());
+    // Fetch Shot pulls every drop around the same hit, so for a moment the ingot belongs to the piglin alone.
+    handed.setOwner(piglin.uuid());
+    AdaptApi.scheduler().runEntity(handed, () -> handed.setOwner(null), HANDED_TICKS);
     if (pending.size() < PENDING_LIMIT || pending.containsKey(piglin.uuid())) {
       pending.put(piglin.uuid(), new Pending(player.uuid(), AdaptApi.clock().tick() + getConfig().barterTicks));
     }

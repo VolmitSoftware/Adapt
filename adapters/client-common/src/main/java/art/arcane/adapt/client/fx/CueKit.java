@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx;
 
 import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.ui.UiCamera;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleData;
@@ -539,13 +540,13 @@ public final class CueKit {
         return motion == null ? Vec3.ZERO : motion;
     }
 
-    /** Look of the followed entity, else vector argument {@code direction}, else south. */
+    /** Look of the followed entity, else vector argument {@code direction}, else the look of the causing player, else south. */
     public Vec3 look() {
         Vec3 look = entityId < 0 ? null : sink.look(entityId);
         if (look != null && look.lengthSquared() > EPSILON) {
             return look.normalize();
         }
-        Vec3 direction = args.vector("direction", null);
+        Vec3 direction = args.vector("direction", args.vector(FxFrame.CAUSE_LOOK, null));
         return direction != null && direction.lengthSquared() > EPSILON ? direction.normalize() : FORWARD;
     }
 
@@ -778,7 +779,7 @@ public final class CueKit {
     }
 
     /** Level unit look of the cue, from {@link #look()}; south when it looks straight up or down. */
-    private Vec3 facing() {
+    public Vec3 facing() {
         return unit(flat(look()), FORWARD);
     }
 

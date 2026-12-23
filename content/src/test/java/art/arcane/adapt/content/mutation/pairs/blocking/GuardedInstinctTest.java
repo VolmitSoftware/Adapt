@@ -51,6 +51,15 @@ class GuardedInstinctTest {
   }
 
   @Test
+  void aPlainBlockSetsOffNoFrenzyOfItsOwn() {
+    BloodFrenzy frenzy = shield.bench.upgrade("hunter", BloodFrenzy.class, 1);
+
+    shield.blocked(shield.zombie(0.5D, 2.5D), 10D);
+
+    assertThat(frenzy.lastGrant(shield.bench.player)).isNull();
+  }
+
+  @Test
   void theTopLevelCountsMoreOfTheHit() {
     shield.ability(AbilitySlot.FIRST, 1, GuardedInstinct.class);
     BloodFrenzy first = shield.bench.upgrade("hunter", BloodFrenzy.class, 1);

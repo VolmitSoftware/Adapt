@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -96,6 +97,7 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
       }
       diver.setRemainingAir(after);
       nextBreath.put(diver.uuid(), System.currentTimeMillis() + getConfig().breathCooldownMillis);
+      HudStatus.cooldown(diver, this, getConfig().breathCooldownMillis);
       cue(diver.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, diver,
           (FxEmitter emitter) -> emitter.particle(Particles.BUBBLE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D));
       return Outcome.INSTANT;

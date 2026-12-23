@@ -42,6 +42,8 @@ import java.util.List;
  */
 public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  /** How far off a struck wall the feet land: half a player's width and a little more. */
+  private static final double WALL_GAP = 0.4D;
   private static final ProjectileMemo<Carried> CARRIED = ProjectileMemo.create();
 
   public ArrowPearl(MutationSlot slot) {
@@ -113,6 +115,9 @@ public final class ArrowPearl extends PairAbility<ArrowPearl.Config> {
     Loc at = e.projectile().location();
     if (e.hitBlock() != null && e.hitFace() == BlockFace.UP) {
       return new Loc(at.world(), at.x(), e.hitBlock().y() + 1D, at.z());
+    }
+    if (e.hitBlock() != null && e.hitFace() != null && e.hitFace().isHorizontal()) {
+      at = at.add(e.hitFace().dx() * WALL_GAP, 0D, e.hitFace().dz() * WALL_GAP);
     }
     return new Loc(at.world(), at.x(), Math.floor(at.y()), at.z());
   }

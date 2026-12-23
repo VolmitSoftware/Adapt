@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -96,6 +97,28 @@ class BoneBarkTest {
   }
 
   @Test
+  void thePlateThatTakesTheBlowBreaksApartRoundTheBody() {
+    axes.bench.ability("axes", "tragoul", AbilitySlot.THIRD, 1);
+    axes.kill(zombie());
+    assertThat(shards("bone_block")).isZero();
+
+    hit(10D);
+    assertThat(shards("bone_block")).isPositive();
+    assertThat(shards("oak_wood")).isZero();
+  }
+
+  @Test
+  void spentBarkBreaksApartAsBark() {
+    axes.bench.ability("axes", "tragoul", AbilitySlot.THIRD, 1);
+    bark();
+
+    hit(10D);
+
+    assertThat(shards("oak_wood")).isPositive();
+    assertThat(shards("bone_block")).isZero();
+  }
+
+  @Test
   void twoKillsStillGiveOnlyOnePlate() {
     axes.bench.ability("axes", "tragoul", AbilitySlot.THIRD, 1);
     axes.kill(zombie());
@@ -165,6 +188,11 @@ class BoneBarkTest {
     for (int i = 0; i < 3; i++) {
       axes.chop(2, 61, 0, "oak_log");
     }
+  }
+
+  private long shards(String block) {
+    return axes.bench.world.blockDisplays().stream()
+        .filter((FakeWorld.DisplayRequest part) -> part.block().type().equals(Id.minecraft(block))).count();
   }
 
   private EntityDamageEvent hit(double damage) {

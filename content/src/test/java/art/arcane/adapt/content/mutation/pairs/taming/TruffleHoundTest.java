@@ -73,6 +73,23 @@ class TruffleHoundTest {
   }
 
   @Test
+  void aReleasedWolfThatTakesAFewTicksToRiseStillDigsAtOnce() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("excavation", Gravekeeper.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    pets.bench.world.set(new BlockPos(3, 60, 0), FakeBlockState.of("gravel"));
+    pets.bench.platform.host().animals().setSitting(wolf, true);
+
+    pets.bench.adapt.post(new PlayerInteractEntityEvent(pets.player, wolf, Hand.MAIN_HAND, null));
+    pets.bench.advance(4);
+    pets.bench.platform.host().animals().setSitting(wolf, false);
+    pets.bench.advance(2);
+
+    assertThat(wolf.pathedTo()).isEqualTo(new Loc(pets.bench.world, 3.5D, 61D, 0.5D));
+  }
+
+  @Test
   void stoneIsNotDug() {
     pets.learn(3);
     pets.upgrade("taming", OneMind.class, 1);

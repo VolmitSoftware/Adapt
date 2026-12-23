@@ -4070,6 +4070,7 @@ tag = "精工制作"
 bonus = "精工 +{bonus}"
 attribute_tag = "精工锋芒"
 lore = ["打造精工作品的概率", "额外耐久度上限", "获得相容的一级附魔的概率", "满级时有概率获得少量属性加成"]
+reserve = "储备耐久 {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "潜行并交换主副手即可随处压缩物品堆叠，无需工作台。"
@@ -4164,7 +4165,7 @@ usage = "手持指南针潜行 + 右键点击"
 name = "制图师脉冲"
 not_found = "指南针脉冲：{range} 格内未找到结构。"
 target = "指南针脉冲：{x}，{z}"
-description = "让指南针锁定附近的结构，并显示只有你能看到的发光方向线。每次脉冲消耗饥饿值。"
+description = "让指南针锁定附近的结构，并显示只有你能看到的发光方向线。使用 Adapt 客户端时，结构上方还会立起一道光柱，屏幕顶部会显示其方向和距离。每次脉冲消耗饥饿值。"
 lore1 = "结构搜索范围"
 lore2 = "脉冲冷却时间"
 lore = ["结构搜索范围", "脉冲冷却时间"]
@@ -4195,6 +4196,7 @@ description = "首次造访每种生物群系或结构类型时，获得一笔�
 lore1 = "首次到访的经验奖励"
 lore2 = "速度提升持续时间"
 lore = ["首次到访的经验奖励", "速度提升持续时间"]
+long_road_logged = "已记录{structure}。第六感现在会跳过它。"
 
 [adapt.discovery.field_notes]
 masterwork = "你对某个物种积累的加成，也会以相同幅度降低该物种对你造成的伤害。"
@@ -4203,6 +4205,7 @@ description = "首次击杀每种生物可获得大量经验，每次击杀还�
 lore1 = "每个物种的伤害加成上限"
 lore2 = "首次击杀的经验奖励"
 lore = ["每个物种的伤害加成上限", "首次击杀的经验奖励"]
+guided = "野外图鉴 {factor} 倍：{species}笔记伤害 +{bonus}，上限 {cap}"
 
 [adapt.discovery.polymath]
 name = "博学多才"
@@ -4676,6 +4679,11 @@ combat_off_lore = "这个傀儡从不战斗，会继续工作。点击让它重�
 combat_locked_lore = "守护者傀儡始终会防御，因此无法关闭其战斗"
 pack = "打包"
 pack_lore = "将这个傀儡压缩成休眠傀儡方块，放下即可唤醒它"
+
+[adapt.golemancy.rune_lattice]
+title = "符文格栅"
+slot_locked = "已锁定的符文槽"
+slot_empty = "空符文槽"
 
 [adapt.golemancy.tools]
 needs_rod = "家用箱子里需要钓鱼竿"
@@ -5540,6 +5548,7 @@ lore3 = "× 饥饿叠加"
 lore4 = "饥饿持续时间倍率"
 lore5 = "幸运持续时间倍率"
 lore = ["受击时被动获得幸运", "受击时的幸运倍率", "× 饥饿叠加", "饥饿持续时间倍率", "幸运持续时间倍率"]
+lucky_catch = "猎人之运带来了{item}。"
 
 [adapt.hunter.regen]
 masterwork = "受击时生命越低，生命恢复越强。"
@@ -7163,6 +7172,10 @@ locked = "服务器为所有人设定纸张。"
 [adapt.snippets.xp]
 inspired = "灵感迸发！新活动经验加成"
 
+[adapt.snippets.hud]
+shown = "{line}：开启。"
+hidden = "{line}：关闭。"
+
 [adapt.stealth.ghost_armor]
 masterwork = "护甲破碎时，打破它的生物会跟丢你。"
 name = "幽灵战甲"
@@ -7714,6 +7727,8 @@ lore1 = "连击层数上限"
 lore2 = "每层伤害加成"
 lore3 = "连击有效时限"
 lore = ["连击层数上限", "每层伤害加成", "连击有效时限"]
+hud = "连击 {stacks}/{max}"
+hud_lost = "连击 {stacks}/{max}，挥空"
 
 [adapt.unarmed.disarm]
 masterwork = "连续重拳层数叠满时的攻击必定缴械。"
@@ -7869,6 +7884,8 @@ config_reset_target = "技能 ID、适应能力 ID，或 all"
 debug_adaptation_permissions = "在控制台输出每项适应能力的使用权限"
 debug_skill_permissions = "在控制台输出每项技能的使用权限"
 masterwork_preview = "播放技能的精工仪式，但不实际精工"
+hud = "显示或隐藏你的技能经验获取、升级通知或资源包的 HUD 组件"
+hud_line = "xp、level 或 widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead}和{partner}现在是{mutation}。"
@@ -8926,6 +8943,9 @@ aesthetic_effects = "装饰特效"
 dark_mode = "深色模式"
 light = "浅色"
 dark = "深色"
+xp_line = "技能经验获取"
+level_line = "升级通知"
+pack_hud = "HUD 组件"
 
 [adapt.ranged.preferences]
 all = "所有允许的类型"
@@ -9528,7 +9548,6 @@ description = ["应用于 core.maxRecipeListPrecaution 分区的最大上限。"
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "动作栏经验提示"
-description = ["在动作栏上显示汇总的技能经验获取。", "效果：禁用后仅隐藏技能经验滚动提示；经验发放和成长照常进行。"]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "动作栏经验显示时长（毫秒）"
@@ -9536,7 +9555,6 @@ description = ["汇总的技能经验获取在动作栏上保持显示的毫秒�
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "动作栏等级提示"
-description = ["在动作栏上显示技能等级通知。", "效果：禁用后不再显示技能等级文本，成长和升级音效仍分别独立控制。"]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "动作栏主等级提示"
@@ -34932,12 +34950,6 @@ lore1 = "扩散半径"
 lore2 = "最多凋零目标"
 lore3 = "凋零骷髅提供的血"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "动量储备"
-description = "带入重锤对生物猛击时，超出普通疾跑的奔跑速度会被储存：彗星的冲击波随之增强，最多强 50%，落地后保持该速度。"
-lore1 = "冲击波最大加成"
-lore2 = "保留速度的持续时间"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "紫颂果园"
 lore1 = "紫颂果范围（方块）"
@@ -35526,6 +35538,16 @@ restore_nothing = "这里没有可复原的东西"
 restore_no_time = "储存的时间不足"
 restore_drops_missing = "部分掉落物已不见"
 restore_protected = "你不能在这里建造"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "延长时间炸弹"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "保留时间"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "手持紫水晶碎片潜行 + 右键点击。"
@@ -36445,11 +36467,6 @@ lore1 = "烹饪加速倍率"
 name = "潮汐加速"
 description = "时间领主的光环也作用于海洋：海带、海草和海泡菜会在你附近生长，2 级起海龟蛋孵化更快。"
 lore1 = "每次脉冲的生长几率"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "耐心的刷子"
-description = "在时间领主光环内刷完的可疑方块可能给出第二份发现物。3 级时必定如此。"
-lore1 = "第二份发现的几率"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "瓶装疗愈"
@@ -37513,12 +37530,6 @@ name = "弹跳反击"
 description = "受到近战攻击后，朝攻击者做恢复跳跃即可无盾对其准备反击。落地前你对它的第一次剑击即为反击。"
 lore1 = "反击强度"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "筝形盾"
-description = "副手持盾疾跑时，来自身后的射击会打在盾牌上而无需举盾，部分还会被反弹给射手。以此方式挡下的每次射击都会像正常格挡那样消耗盾牌耐久度。"
-lore1 = "后方范围（度）"
-lore2 = "回射几率"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "盾牌翻滚"
 description = "副手持盾翻滚后会直接进入堡垒姿态，无需站定。你会保持其击退抗性和弹射物减伤几秒。"
@@ -37614,11 +37625,6 @@ description = "你射出并插在方块上的箭会变成可悬挂的岩钉。�
 lore1 = "落地前可挂箭的次数"
 usage = "在空中的箭旁潜行以悬挂，松开以跳离"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "滑行拉弓"
-description = "滑行时拉弓会保持滑行速度，拉弓期间滑行持续得更久一些。射出箭即结束滑行。"
-lore1 = "滑行延长的距离"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "还击"
 description = "你闪避的射击会标记射手。几秒内你射向它的下一支箭会像追心箭那样追踪它，无需锁定。"
@@ -37675,11 +37681,6 @@ name = "相位冲刺"
 description = "朝薄墙发动的空中冲刺会穿墙而过，从另一侧出来，前提是那里有站立空间。每次滞空一次。"
 lore1 = "最厚墙体（方块）"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "尾流口袋"
-description = "滑行时，你滑过的掉落物会像被虚空磁引吸走那样飞进末影箱。奔跑中再也不用停下捡战利品。"
-lore1 = "拾取半径（方块）"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "飞踢"
 description = "蹬墙跳或空中冲刺后立即徒手出拳，视为疾跑时的突袭重拳，其击退随速度增强。"
@@ -37694,7 +37695,6 @@ usage = "攀附在墙上时拳击生物"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "轻型镀甲"
-description = "身上有疾行护甲的护甲层时，泰坦之拳的玻璃大炮会少算你穿戴的护甲，让你穿着护甲冲进去也能打出几乎赤身的伤害。"
 lore1 = "无视的穿着护甲"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "标记时间"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "弹起撕咬"
-description = "被你的地面震击掀飞的生物任凭处置：附近的宠物会在它们空中时跃起撕咬，撕咬附加宠物伤害强化。"
 lore1 = "宠物范围（方块）"
 lore2 = "撕咬倍率"
 
@@ -39004,12 +39003,6 @@ lore1 = "消耗的盾牌耐久度比例"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "锁链配装"
 lore1 = "每件减少的盾牌磨损"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "共享药剂"
-lore1 = "共享时长"
-lore2 = "同一玩家两次共享的间隔"
-usage = "在生命值低于 40% 的盟友附近潜行并格挡"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "共享食橱"
@@ -39932,12 +39925,6 @@ name = "植物学家图鉴"
 description = "首次进入一个生物群系时，你会获得一株当地原生植物：树苗、种子或花。明察秋毫还会勾勒出附近的稀有植物：发光浆果、可可豆、瓶子草和孢子花。"
 lore1 = "稀有植物范围（格数）"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "种子库"
-description = "刷可疑的沙子或沙砾时可能挖出古老的种子：火把花种子、瓶子草荚果，或极少见的嗅探兽蛋。"
-lore1 = "种子几率"
-lore2 = "嗅探兽蛋几率"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "原生之地"
 lore1 = "搜索范围（格数）"
@@ -40226,13 +40213,6 @@ lore3 = "锋利起始等级"
 name = "持盾蓄识"
 lore1 = "每次格挡计入的经验"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "护身魔典"
-description = "没有盾牌时，可举起附魔书抵挡一次攻击。书中存有的保护会让格挡更强。"
-lore1 = "格挡的伤害比例"
-lore2 = "每级保护的额外比例"
-usage = "副手持书且未持盾牌时潜行"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "精工选项"
 description = "为精工制作的装备附魔时，附魔台选项会获得额外的书架力量。"
@@ -40320,11 +40300,6 @@ name = "命运一瞥"
 description = "用时光之瓶中的时间重新随机附魔选项。"
 lore1 = "每次重选消耗的瓶内时间"
 usage = "副手持时光之瓶，潜行 + 右键点击附魔台"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "耗去的时辰"
-description = "你每在附魔台确认一次附魔，就会为你携带的时光之瓶注入时间。"
-lore1 = "每次附魔的时间"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "黑石书库"
@@ -41081,12 +41056,6 @@ lore1 = "每只收割者的骨粉"
 name = "自家南瓜头"
 description = "你亲手种植并收获的每个南瓜，都能让你为霜之骨架建造的一个雪傀儡初始生命值更高。"
 lore1 = "傀儡额外生命值"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "带伤挥砍"
-description = "受伤时，嗜血狂热的低生命值加成会作用于破甲顺劈的侧向攻击，生命值越低扇形越宽。"
-lore1 = "侧向攻击获得的嗜血狂热加成"
-lore2 = "生命值接近零时的弧度宽度"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "树皮疗伤"
@@ -41860,11 +41829,6 @@ usage = "不潜行，挖掘脚下的方块"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "采石震荡"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "矿脉爆发"
-description = "被动：主矿脉破坏一条矿脉时（挖掘一块矿石会破坏所有相连的方块），一阵气流从矿脉的最后一个方块爆发，把周围的敌对生物从你身边吹开，且不造成伤害。"
-lore1 = "爆发半径"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "石屑飞溅"
 description = "被动：撼地者每多钻掘一个方块（用镐挖掘岩石也会破坏周围 3x3 的一面），都可能射出一块石片，对范围内最近的敌对生物造成伤害。有风暴射击时，石片还会击中它身后的下一个敌对生物，有猎手之网时会使目标减速。"
@@ -42337,8 +42301,6 @@ lore2 = "落地前的踢蹬次数"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "奔跑放箭"
-description = "以蓄势疾跑的最高速度射出的箭矢会带上你的一部分奔跑速度，飞得更快。射击不会打断你的疾跑。"
-lore1 = "最高奔跑速度时的额外箭矢速度"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "掘土射击"
@@ -43072,7 +43034,6 @@ lore1 = "幸运翻倍的时间"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "船猫"
-description = "你钓鱼时，身边属于你的猫会不时给你带来它自己的渔获。"
 lore1 = "猫的范围（方块）"
 
 [adapt.mutated.signature.seaborne.taming.first]

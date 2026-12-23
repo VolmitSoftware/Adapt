@@ -4070,6 +4070,7 @@ tag = "Obra-Prima"
 bonus = "Obra-Prima +{bonus}"
 attribute_tag = "Toque de Obra-Prima"
 lore = ["hipótese de forjar uma obra-prima", "durabilidade extra máxima", "hipótese de encantamento compatível de nível I", "No nível máximo, hipótese de pequeno bónus de atributo"]
+reserve = "Reserva {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "Agacha-te e troca de mãos para compactar as tuas pilhas em qualquer lado, sem precisar de mesa de trabalho."
@@ -4164,7 +4165,7 @@ usage = "Agachar + clique direito com uma bússola"
 name = "Pulso do Cartógrafo"
 not_found = "Pulso da bússola: nenhuma estrutura encontrada num raio de {range} blocos."
 target = "Pulso da bússola: {x}, {z}"
-description = "Fixa uma bússola numa estrutura próxima e vê uma linha de direção brilhante só para ti. Cada pulso custa fome."
+description = "Fixa uma bússola numa estrutura próxima e vê uma linha de direção brilhante só para ti. Com o cliente Adapt, um feixe ergue-se também sobre a estrutura e o topo do ecrã mostra a direção e a distância. Cada pulso custa fome."
 lore1 = "Alcance de Pesquisa de Estruturas"
 lore2 = "Tempo de Recarga do Pulso"
 lore = ["Alcance de Pesquisa de Estruturas", "Tempo de Recarga do Pulso"]
@@ -4195,6 +4196,7 @@ description = "A tua primeira visita a cada bioma ou tipo de estrutura dá uma r
 lore1 = "Explosão de XP da Primeira Visita"
 lore2 = "Duração da Rajada de Velocidade"
 lore = ["Explosão de XP da Primeira Visita", "Duração da Rajada de Velocidade"]
+long_road_logged = "{structure}: registo feito. O Sexto Sentido passa a ignorar isto."
 
 [adapt.discovery.field_notes]
 masterwork = "O bónus acumulado contra uma espécie também reduz na mesma medida o dano que essa espécie te causa."
@@ -4203,6 +4205,7 @@ description = "A tua primeira morte de cada espécie de mob rende muito XP, e ca
 lore1 = "Bónus de Dano Máximo por Espécie"
 lore2 = "Recompensa de XP do Primeiro Abate"
 lore = ["Bónus de Dano Máximo por Espécie", "Recompensa de XP do Primeiro Abate"]
+guided = "Guia de Campo {factor}x: notas de {species} +{bonus} de dano de {cap}"
 
 [adapt.discovery.polymath]
 name = "Polímata"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Este golem nunca luta e continua a trabalhar. Clica para volt
 combat_locked_lore = "Um golem Guardião defende sempre, por isso o seu combate não pode ser desligado"
 pack = "Embalar"
 pack_lore = "Comprime este golem num bloco de Golem adormecido que podes colocar para o despertar"
+
+[adapt.golemancy.rune_lattice]
+title = "Treliça Rúnica"
+slot_locked = "Ranhura de runa bloqueada"
+slot_empty = "Ranhura de runa vazia"
 
 [adapt.golemancy.tools]
 needs_rod = "Precisa de uma cana de pesca no baú de casa"
@@ -5540,6 +5548,7 @@ lore3 = "x Fome acumulativa"
 lore4 = "x Duração da Fome"
 lore5 = "x Duração da sorte"
 lore = ["Ganha sorte passiva ao ser atingido", "x Sorte ao ser atingido", "x Fome acumulativa", "x Duração da Fome", "x Duração da sorte"]
+lucky_catch = "A Sorte do Caçador trouxe {item}."
 
 [adapt.hunter.regen]
 masterwork = "A Regeneração é mais forte quanto mais baixa estiver a tua vida quando és atingido."
@@ -7163,6 +7172,10 @@ locked = "O servidor define o papel para todos."
 [adapt.snippets.xp]
 inspired = "Inspirado! Bónus de atividade recente"
 
+[adapt.snippets.hud]
+shown = "{line}: ligado."
+hidden = "{line}: desligado."
+
 [adapt.stealth.ghost_armor]
 masterwork = "Quando a armadura parte, o mob que a partiu perde-te o rasto."
 name = "Armadura Fantasma"
@@ -7714,6 +7727,8 @@ lore1 = "Máximo de cargas de combo"
 lore2 = "Dano por carga"
 lore3 = "Janela de combo"
 lore = ["Máximo de cargas de combo", "Dano por carga", "Janela de combo"]
+hud = "Combo {stacks}/{max}"
+hud_lost = "Combo {stacks}/{max}, golpe falhado"
 
 [adapt.unarmed.disarm]
 masterwork = "Um golpe com o máximo de cargas de Cadeia de Combos desarma sempre."
@@ -7869,6 +7884,8 @@ config_reset_target = "Um ID de habilidade, um ID de adaptação, ou all"
 debug_adaptation_permissions = "Mostrar na consola a permissão de uso de cada adaptação"
 debug_skill_permissions = "Mostrar na consola a permissão de uso de cada habilidade"
 masterwork_preview = "Reproduz a cerimónia de obra-prima de uma habilidade sem a concluir"
+hud = "Mostra ou esconde os teus ganhos de XP de habilidade, os avisos de subida de nível ou os elementos do HUD do pacote"
+hud_line = "xp, level ou widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} e {partner} são agora {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Efeitos estéticos"
 dark_mode = "Modo escuro"
 light = "Claro"
 dark = "Escuro"
+xp_line = "Ganhos de XP de habilidade"
+level_line = "Avisos de subida de nível"
+pack_hud = "Elementos do HUD"
 
 [adapt.ranged.preferences]
 all = "Todos os permitidos"
@@ -9528,7 +9548,6 @@ description = ["Limite máximo aplicado à secção core.maxRecipeListPrecaution
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Notificar XP na Barra de Ação"
-description = ["Mostra os ganhos agregados de XP de habilidade na barra de ação.", "Efeito: Desativa isto para suprimir apenas o contador de XP de habilidade; as atribuições de XP e a progressão continuam normalmente."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Duração do XP na Barra de Ação (ms)"
@@ -9536,7 +9555,6 @@ description = ["Milissegundos durante os quais um ganho agregado de XP de habili
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Notificar Nível na Barra de Ação"
-description = ["Mostra as notificações de nível de habilidade na barra de ação.", "Efeito: Desativa isto para suprimir o texto de nível de habilidade, mantendo a progressão e os sons de subida de nível controlados de forma independente."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Notificar Nível Mestre na Barra de Ação"
@@ -34932,12 +34950,6 @@ lore1 = "Raio de propagação"
 lore2 = "Máximo de hostis definhados"
 lore3 = "Sangue de um esqueleto wither"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Banco de impulso"
-description = "A velocidade de corrida acima de uma corrida normal que levas para um esmagamento de maça numa criatura fica guardada: a onda de choque do Cometa cresce com ela, até 50% mais forte, e aterras mantendo essa velocidade."
-lore1 = "Bónus máximo da onda"
-lore2 = "Duração da velocidade guardada"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Pomar de Coro"
 lore1 = "Alcance da fruta de coro em blocos"
@@ -35526,6 +35538,16 @@ restore_nothing = "Nada para restaurar aqui"
 restore_no_time = "Tempo guardado insuficiente"
 restore_drops_missing = "Faltam itens que caíram"
 restore_protected = "Não podes construir aqui"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Prolongar a bomba temporal"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Guardar o tempo"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Agachar + clique direito com um fragmento de ametista."
@@ -36445,11 +36467,6 @@ lore1 = "Multiplicador de aceleração da cozedura"
 name = "Maré Acelerada"
 description = "A aura do Senhor do Tempo também funciona no mar: algas, ervas marinhas e pepinos-do-mar crescem perto de ti e, a partir do nível 2, os ovos de tartaruga eclodem mais cedo."
 lore1 = "Probabilidade de crescimento por pulso"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Pincel Paciente"
-description = "Um bloco suspeito que acabas de escovar dentro da aura do Senhor do Tempo pode dar uma segunda descoberta. No nível 3 dá sempre."
-lore1 = "Probabilidade de segundo achado"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Recuperação Engarrafada"
@@ -37513,12 +37530,6 @@ name = "Resposta em ricochete"
 description = "Depois de um golpe corpo a corpo te acertar, um salto de recuperação em direção ao atacante prepara uma riposte contra ele sem precisares de escudo. O teu primeiro golpe de espada nele antes de aterrares é a riposte."
 lore1 = "Força da Resposta"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Escudo-papagaio"
-description = "Enquanto corres com um escudo na mão secundária, os disparos vindos de trás acertam no escudo sem o levantares, e alguns são devolvidos ao atirador. Cada disparo apanhado assim gasta o escudo como um bloqueio normal."
-lore1 = "Arco Traseiro, em Graus"
-lore2 = "Probabilidade de Devolver"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Rolamento do escudo"
 description = "Um rolamento com um escudo na mão secundária termina diretamente na Postura de Bastião, sem precisares de ficar parado. Manténs a resistência ao repelão e a redução de projéteis durante alguns segundos."
@@ -37614,11 +37625,6 @@ description = "As flechas que disparaste e ficaram cravadas num bloco tornam-se 
 lore1 = "Agarrões à Flecha antes de Aterrar"
 usage = "Agacha-te junto a uma flecha no ar para te pendurares, solta para saltares"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Disparo em deslize"
-description = "Puxar um arco durante um deslize mantém a velocidade do deslize, e o deslize dura um pouco mais enquanto o arco está puxado. Soltar a flecha termina o deslize."
-lore1 = "Deslize Prolongado em"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Fogo de resposta"
 description = "Um disparo de que te desvias marca quem o disparou. A tua próxima flecha contra ele em poucos segundos persegue-o como faria o Buscador de Corações, sem precisares de fixar."
@@ -37675,11 +37681,6 @@ name = "Investida de fase"
 description = "Uma investida aérea apontada a uma parede fina atravessa-a e sai do outro lado, se houver espaço para ficares de pé. Uma vez por salto."
 lore1 = "Parede Mais Espessa, em Blocos"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Bolso da esteira"
-description = "Durante um deslize, os itens largados por onde passas voam para o teu baú do End como o Íman do Vazio os puxaria. Nunca tens de parar para apanhar saque em fuga."
-lore1 = "Raio de Recolha, em Blocos"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Pontapé voador"
 description = "Um soco de mãos nuas logo a seguir a um salto na parede ou a uma investida aérea conta como um Soco Surpresa em corrida, e o seu repelão aumenta com a tua velocidade."
@@ -37694,7 +37695,6 @@ usage = "Esmurra um mob enquanto estás agarrado a uma parede"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Placa leve"
-description = "Enquanto tens o revestimento da Armadura Crescente, o Canhão de Vidro dos Punhos de Titã conta menos a tua armadura vestida, por isso podes entrar de armadura e ainda bater quase como se estivesses sem ela."
 lore1 = "Armadura Vestida Ignorada"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Tempo da Marca"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Lançamento e mordida"
-description = "As criaturas que o teu Esmagamento do Solo projeta ficam à mercê: os animais ao alcance saltam e mordem-nas enquanto estão no ar, com o Dano de Domesticado somado à mordida."
 lore1 = "Alcance dos Animais em Blocos"
 lore2 = "Multiplicador da Mordida"
 
@@ -39004,12 +39003,6 @@ lore1 = "Da Durabilidade do Escudo Gasta"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Ajustador de Cota"
 lore1 = "Menos Desgaste do Escudo por Peça"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Poção Partilhada"
-lore1 = "Partilhado Durante"
-lore2 = "Espera por Jogador Entre Partilhas"
-usage = "Agacha-te e bloqueia perto de um aliado com menos de 40% de vida"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Despensa Partilhada"
@@ -39932,12 +39925,6 @@ name = "Atlas do Botânico"
 description = "A tua primeira visita a um bioma dá-te uma das suas plantas nativas: um rebento, sementes ou uma flor. O Olho Atento também contorna plantas raras próximas: bagas luminosas, cacau, plantas-jarro e flores de esporos."
 lore1 = "Alcance de Plantas Raras em Blocos"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Cofre de Sementes"
-description = "Escovar areia ou gravilha suspeita pode revelar uma semente antiga: sementes de flor-tocha, uma vagem de planta-jarro ou, raramente, um ovo de farejador."
-lore1 = "Probabilidade de Sementes"
-lore2 = "Probabilidade de Ovo de Sniffer"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Terreno Nativo"
 lore1 = "Alcance da Busca em Blocos"
@@ -40226,13 +40213,6 @@ lore3 = "Afiação a partir do nível"
 name = "Conhecimento Retido"
 lore1 = "Experiência Contada por Golpe Bloqueado"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Tomo de Proteção"
-description = "Levanta um livro encantado contra um golpe quando não tens escudo. A Proteção guardada no livro torna o bloqueio mais forte."
-lore1 = "Parte do Golpe Bloqueada"
-lore2 = "Parte Extra por Nível de Proteção"
-usage = "Agacha-te com o livro na mão secundária e sem escudo"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Ofertas Obra-Prima"
 description = "As ofertas da mesa de encantamentos em equipamento de Obra-Prima ganham poder de estantes extra."
@@ -40320,11 +40300,6 @@ name = "Vislumbre do Destino"
 description = "Sorteia novas ofertas de encantamento com tempo de um Tempo Numa Garrafa."
 lore1 = "Tempo Engarrafado por Sorteio"
 usage = "Agacha-te + clique direito numa mesa de encantamentos com um Tempo Numa Garrafa na mão secundária"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Horas Gastas"
-description = "Cada encantamento que fazes deita tempo no Tempo Numa Garrafa que levas."
-lore1 = "Tempo por Encantamento"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Biblioteca de Pedra Negra"
@@ -41081,12 +41056,6 @@ lore1 = "Farinha de ossos por Ceifeiro"
 name = "Cabeças caseiras"
 description = "Cada abóbora que cultivaste e colheste tu faz com que um golem de neve que constróis para a Estrutura de Geada comece com mais vida."
 lore1 = "Vida extra do golem"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Golpe ferido"
-description = "Enquanto estás ferido, o bónus de pouca vida do Frenesim Sangrento chega aos golpes laterais do Talho Destruidor, e o seu cone alarga à medida que a tua vida desce."
-lore1 = "Bónus do Frenesim Sangrento nos golpes laterais"
-lore2 = "Largura do arco perto de zero de vida"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Casca curativa"
@@ -41860,11 +41829,6 @@ usage = "Minera o bloco debaixo dos teus pés sem te agachares"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Tremor da Pedreira"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Explosão do Veio"
-description = "Passiva: quando o Filão-Mãe parte um veio (minerar um minério parte todos os blocos ligados dele), uma rajada rebenta do último bloco do veio e atira para longe de ti os mobs hostis à volta, sem lhes causar dano."
-lore1 = "Raio da explosão"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Estilhaços de Pedra"
 description = "Passiva: cada bloco extra que o Abala-Terra perfura (minerar rocha com uma picareta também parte a face de 3 por 3 à volta) pode disparar um estilhaço de pedra que fere o mob hostil mais próximo ao alcance. Com o Tiro de Tempestade um estilhaço também acerta no mob hostil seguinte atrás dele, e com a Teia do Caçador abranda o seu alvo."
@@ -42337,8 +42301,6 @@ lore2 = "Pontapés antes de aterrares"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Largada em Corrida"
-description = "Uma flecha solta à velocidade máxima da Aceleração leva parte da tua velocidade de corrida e voa mais depressa. Disparar não interrompe a corrida."
-lore1 = "Velocidade extra da flecha à velocidade máxima de corrida"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Disparo Escavador"
@@ -43072,7 +43034,6 @@ lore1 = "Sorte duplicada durante"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Gato do Navio"
-description = "Um gato teu perto de ti enquanto pescas traz-te de vez em quando uma captura sua."
 lore1 = "Alcance do gato (blocos)"
 
 [adapt.mutated.signature.seaborne.taming.first]

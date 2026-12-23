@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -30,6 +31,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
@@ -45,6 +47,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
 
   private static final Set<Id> NETHER_FIRE = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
       Id.minecraft("wither_skull"));
+  private static final double DRIFT = 0.05D;
   private static final double FALLBACK_SPEED = 1D;
 
   private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
@@ -73,6 +76,19 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     field.onEnd(held::throwBack);
   }
 
+  @Override
+  public void unregister() {
+    for (Catch held : catches.values()) {
+      // Disable cancels scheduled work, so held shots are thrown here and now where this thread may.
+      if (AdaptApi.scheduler().owns(held.field.center())) {
+        held.throwBack();
+      } else {
+        AdaptApi.scheduler().runAt(held.field.center(), held::throwBack);
+      }
+    }
+    super.unregister();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     fields.endAll(e.player().uuid());
@@ -91,10 +107,13 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
     ProjectileRef fireball = crossing.projectile();
     Vec3 velocity = fireball.velocity();
     crossing.pullInside();
-    boolean real = ChronosFidelity.hang(fireball, Math.max(1, held.field.ticks()));
-    held.shots.put(fireball.uuid(), new Shot(fireball, crossing.holdAt(),
-        velocity.length() > 0.05D ? velocity.length() : FALLBACK_SPEED, fireball.shooter(), real));
-    if (real) {
+    // The base field stops shots under a lease of its own and gives back a zero velocity unless this one leaves another.
+    TemporalFreezeRegistry.Lease lease = ChronosFidelity.hang(fireball, Math.max(1, held.field.ticks())) ? null
+        : TemporalFreezeRegistry.acquire(fireball);
+    double speed = Math.max(velocity.length(), lease == null ? 0D : lease.snapshot().velocity().length());
+    held.shots.put(fireball.uuid(), new Shot(fireball, crossing.holdAt(), speed > 0.05D ? speed : FALLBACK_SPEED,
+        fireball.shooter(), lease));
+    if (lease == null) {
       EntityRef shooter = fireball.shooter();
       if (shooter != null && shooter.location().sameWorld(fireball.location())) {
         ChronosFidelity.line(use.player(), "held-fireball-" + fireball.uuid(), fireball.location(),
@@ -135,13 +154,17 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
         ProjectileRef fireball = shot.fireball();
         if (!fireball.isValid() || fireball.isDead()) {
           shots.remove(fireball.uuid());
+          TemporalFreezeRegistry.forget(fireball.uuid());
           continue;
         }
-        if (shot.real()) {
+        if (shot.lease() == null) {
           continue;
         }
-        fireball.teleport(shot.at(), TeleportCause.PLUGIN);
-        fireball.setVelocity(Vec3.ZERO);
+        // A teleport clears the speed again as it completes, so one every tick would swallow the throw.
+        if (fireball.location().distance(shot.at()) > DRIFT) {
+          fireball.teleport(shot.at(), TeleportCause.PLUGIN);
+        }
+        TemporalFreezeRegistry.hold(fireball);
       }
       int remaining = Math.min(StasisKit.MAX_PINNED, byLevel(getConfig().maxReturnedByLevel, level) - shots.size());
       for (StasisKit.Crossing crossing : sweep.sample(field, remaining, (ProjectileRef projectile) -> netherFire(projectile)
@@ -161,16 +184,22 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
       double share = byLevel(getConfig().speedByLevel, level);
       for (Shot shot : shots.values()) {
         ProjectileRef fireball = shot.fireball();
-        if (fireball.isValid() && !fireball.isDead()) {
-          if (shot.real()) {
-            ChronosTime.release(fireball);
-            ChronosFidelity.line(owner, "held-fireball-" + fireball.uuid(), fireball.location(),
-                fireball.location().add(heading(shot).multiply(3D)), ChronosFidelity.CHRONO, 6);
-          }
-          fireball.setVelocity(heading(shot).multiply(shot.speed() * share));
-          if (owner.isOnline()) {
-            fireball.setShooter(owner);
-          }
+        if (!fireball.isValid() || fireball.isDead()) {
+          TemporalFreezeRegistry.forget(fireball.uuid());
+          continue;
+        }
+        Vec3 heading = heading(shot);
+        Vec3 thrown = heading.multiply(shot.speed() * share);
+        if (shot.lease() == null) {
+          ChronosTime.release(fireball);
+          ChronosFidelity.line(owner, "held-fireball-" + fireball.uuid(), fireball.location(),
+              fireball.location().add(heading.multiply(3D)), ChronosFidelity.CHRONO, 6);
+          fireball.setVelocity(thrown);
+        } else {
+          TemporalFreezeRegistry.release(fireball, shot.lease(), thrown);
+        }
+        if (owner.isOnline()) {
+          fireball.setShooter(owner);
         }
       }
       shots.clear();
@@ -194,7 +223,9 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
   private record Sighting(Catch held, StasisKit.Crossing crossing) {
   }
 
-  private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter, boolean real) {
+  /** {@code lease} is null for a shot held by the platform's own stopped entity ticks. */
+  private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter,
+                      @Nullable TemporalFreezeRegistry.Lease lease) {
   }
 
   @ConfigDescription("Your stasis field holds nether fireballs and wither skulls, then throws them back at the shooter.")

@@ -10,6 +10,7 @@ import art.arcane.adapt.api.viewer.MenuPort;
 import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedDisarm;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillCrafting;
@@ -22,6 +23,7 @@ import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
@@ -39,6 +41,7 @@ import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -703,6 +706,19 @@ class CraftingBackpacksRuntimeTest {
 
   private static int shownRows(MenuSkin skin) {
     return SkinPlan.Window.chest(6).shown(skin).rows();
+  }
+
+  @Test
+  void aClientWithTheModSeesTheStrapOfAFinishedBackpackPullTight() {
+    CueClients clients = CueClients.install(adapt, player);
+
+    adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1,
+        FakeItem.of("bundle"), FakeItem.empty(), Id.adapt(CraftingBackpacks.CRAFT_RECIPE_KEY), CraftItemEvent.RecipeKind.SHAPED,
+        List.of()));
+    adapt.core().getFxDirector().onTick();
+
+    assertThat(clients.cues(player)).containsOnlyOnce(TradeLooks.FRAME);
+    assertThat(clients.shown(player)).isEmpty();
   }
 
   private void clickView(int slot) {

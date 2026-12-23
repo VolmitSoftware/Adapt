@@ -53,6 +53,16 @@ class CoiledGutTest {
   }
 
   @Test
+  void theWaistCoilIsNotKeptToItsOwner() {
+    pair.learn(AbilitySlot.THIRD, 1, CoiledGut.class);
+    try (HerbalismCueSpy cues = new HerbalismCueSpy()) {
+      take(6D);
+
+      assertThat(cues.named(CoiledGut.STORE_CUE)).hasSize(1).noneMatch(HerbalismCueSpy.Sent::ownOnly);
+    }
+  }
+
+  @Test
   void theStoreIsSpentByOneHit() {
     pair.learn(AbilitySlot.THIRD, 1, CoiledGut.class);
     take(6D);

@@ -24,6 +24,7 @@ import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.TestPlatform;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,6 +45,12 @@ final class ShieldBench {
 
   ShieldBench(Path data, String partner, Class<? extends SimpleSkill<?>> partnerSkill, Class<? extends SimpleSkill<?>> extraSkill) {
     bench = new SignatureBench(data, List.of(SkillBlocking.class, partnerSkill, extraSkill));
+    this.partner = partner;
+  }
+
+  /** A bench on {@code platform}, for tests that need to see what viewers are sent. */
+  ShieldBench(TestPlatform platform, String partner, Class<? extends SimpleSkill<?>> partnerSkill) {
+    bench = new SignatureBench(platform, List.of(SkillBlocking.class, partnerSkill));
     this.partner = partner;
   }
 

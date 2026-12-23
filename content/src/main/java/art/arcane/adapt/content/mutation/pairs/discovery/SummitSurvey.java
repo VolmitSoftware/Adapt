@@ -40,7 +40,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
   public SummitSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("compass"));
     requires(KineticsMoonJump.ID);
-    setInterval(100);
+    setInterval(50);
   }
 
   @Override
@@ -106,7 +106,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int level = use.level();
-    sweep.begin(player, getConfig().baseRange * (1D + rangeBonus(level)), DiscoveryStructures.SENSED);
+    sweep.keep(player, getConfig().baseRange * (1D + rangeBonus(level)), DiscoveryStructures.SENSED);
     int shows = Math.max(1, (int) (getConfig().listTicks / 20));
     for (int show = 1; show <= shows; show++) {
       AdaptApi.scheduler().runEntity(player, () -> list(player, listed(level)), show * 20L);

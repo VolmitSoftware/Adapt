@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
@@ -53,6 +54,14 @@ public final class Looks {
   }
 
   /**
+   * Whether a look of {@code kind} is drawn as itself; false while the server's effects mode replaces it with a small
+   * stand-in. A look played beside a cue checks it, since the cue has drawn that stand-in already.
+   */
+  public static boolean drawn(FxKind kind) {
+    return Engine.bridge().fx().displaysAllowed(kind);
+  }
+
+  /**
    * A band of light running along the ground from {@code fromRadius} to {@code toRadius} round {@code center} over
    * {@code ticks}, fading as it goes; a smaller {@code toRadius} draws it in. Null {@code color} takes the skill's.
    */
@@ -71,12 +80,35 @@ public final class Looks {
         pick(color, fx), kind, cause));
   }
 
+  /**
+   * {@link #gather} for a look that no cue round it draws. On a mod server, and while the server's effects mode leaves
+   * displays out, it is {@link #gatherRig} alone.
+   */
+  public static void gatherUncued(ContentComponent owner, Loc base, double radius, double height, int ticks, Rgb color,
+                                  FxKind kind, @Nullable PlayerRef cause) {
+    if (uncued(kind)) {
+      gather(owner, base, radius, height, ticks, color, kind, cause);
+    } else {
+      gatherRig(owner, base, radius, height, ticks, color, kind, cause);
+    }
+  }
+
   /** A glassy skin of {@code radius} round {@code center} for {@code ticks}; with {@code dome} the upper half only. */
   public static void shell(ContentComponent owner, Loc center, double radius, boolean dome, int ticks,
                            @Nullable Rgb color, FxKind kind, @Nullable PlayerRef cause) {
     FxArgs args = args(ticks, color).number("radius", radius).flag("dome", dome).build();
     play(owner, center, SHELL, args, kind, cause, (FxEmitter fx) -> shellRig(owner, center, radius, dome, ticks,
         pick(color, fx), kind, cause));
+  }
+
+  /** {@link #shell} as {@link #gatherUncued} plays {@link #gather}. */
+  public static void shellUncued(ContentComponent owner, Loc center, double radius, boolean dome, int ticks, Rgb color,
+                                 FxKind kind, @Nullable PlayerRef cause) {
+    if (uncued(kind)) {
+      shell(owner, center, radius, dome, ticks, color, kind, cause);
+    } else {
+      shellRig(owner, center, radius, dome, ticks, color, kind, cause);
+    }
   }
 
   /** A cord of light from {@code from} to {@code to} held for {@code ticks}. */
@@ -236,6 +268,11 @@ public final class Looks {
       }
     }
     return Id.minecraft(DYES[best] + "_stained_glass");
+  }
+
+  /** Whether a look without a cue round it sends its own; its display form alone does elsewhere. */
+  static boolean uncued(FxKind kind) {
+    return !Declarations.registered() && drawn(kind);
   }
 
   private static void play(ContentComponent owner, Loc at, Id cue, FxArgs args, FxKind kind, @Nullable PlayerRef cause,

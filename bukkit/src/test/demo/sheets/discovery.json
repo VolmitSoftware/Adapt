@@ -45,96 +45,53 @@
         "style": "instant"
       },
       {
-        "verb": "press",
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "keys",
         "hold": [
           "use"
         ],
-        "ticks": 190
-      },
-      {
-        "verb": "wait",
-        "ticks": 30
+        "ticks": 60
       }
     ],
     "beats": [
       {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 120
+      },
+      {
         "verb": "lookAt",
         "offset": [
-          0.4,
+          0.35,
           0.0,
-          -1.4
+          -1.35
         ],
+        "ticks": 4,
         "aimError": 1
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 2
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.6,
+          0.65,
           0.0,
           -1.6
         ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.45,
-          0.0,
-          -1.55
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.6,
-          0.0,
-          -1.4
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.4,
-          0.0,
-          -1.6
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -1.45
-        ],
+        "ticks": 4,
         "aimError": 1
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:item.brush.brushing.sand.complete",
-        "timeout": 60
+        "timeout": 100
       },
       {
         "verb": "mark",
@@ -142,7 +99,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 5
       },
       {
         "verb": "slot",
@@ -150,7 +107,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -158,16 +115,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 24
       },
       {
         "verb": "look",
         "yaw": 178,
-        "pitch": 30
+        "pitch": 38
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 24
       },
       {
         "verb": "mark",
@@ -188,7 +145,7 @@
       }
     ],
     "expect": {
-      "visual": "On the far bank of the river the actor is brushing a patch of suspicious sand; the sherd comes free, a second rarer find flies into the inventory with a glint and the actor switches to it, holding up the gem."
+      "visual": "On the far bank of the river the actor is brushing a patch of suspicious sand; the block gives way to plain sand and the sherd comes free, a second, rarer find (a diamond, emerald, gold ingot or amethyst) appears in the hotbar, and the actor switches to it and holds it up."
     }
   },
   "adapt:discovery/better_mending": {
@@ -348,9 +305,9 @@
     ],
     "subject": {
       "point": [
-        -29.0,
-        8.0,
-        -124.0
+        -0.65,
+        0.9,
+        -4.07
       ]
     },
     "interest": [
@@ -370,13 +327,13 @@
     ],
     "beats": [
       {
-        "verb": "idle",
-        "ticks": 5,
-        "drift": 1
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 4
       },
       {
         "verb": "look",
-        "yaw": 190,
+        "yaw": 184,
         "pitch": 14
       },
       {
@@ -388,7 +345,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 7
       },
       {
         "verb": "click",
@@ -400,12 +357,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 5
       },
       {
         "verb": "look",
         "yaw": 167,
-        "pitch": 0
+        "pitch": -3
       },
       {
         "verb": "mark",
@@ -413,23 +370,23 @@
       },
       {
         "verb": "idle",
-        "ticks": 12
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 170,
-        "pitch": 3
+        "yaw": 171,
+        "pitch": 6
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 120,
+    "maxTicks": 160,
     "shot": "pov",
     "assert": [
       {
@@ -477,14 +434,15 @@
       170,
       8
     ],
-    "rig": "the zombie villager walks in at 4 health so one sword cut finishes it at reach; the stats are cleared so the species is new to the notebook in every take",
+    "rig": "the zombie villager walks in at 10 health so the first sword cut only wounds it and the second finishes it, which keeps the first hit on the new species apart from the kill; the stats are cleared so the species is new to the notebook in every take",
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 8",
       "item replace entity {actor} hotbar.2 with minecraft:torch 12",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 6",
-      "adaptqa demo walkin notesFoe -0.5 0 -2.6 minecraft:zombie_villager {Health:4.0f}",
-      "attribute @e[tag=notesFoe,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin notesFoe -0.5 0 -2.6 minecraft:zombie_villager {Health:10.0f}",
+      "attribute @e[tag=notesFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=notesFoe,limit=1] minecraft:knockback_resistance base set 0.3"
     ],
     "subject": {
       "target": "tag:notesFoe"
@@ -499,7 +457,7 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 170,
+        "yaw": 176,
         "pitch": 8,
         "style": "instant"
       }
@@ -507,8 +465,9 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 9
+        "yaw": 167,
+        "pitch": 9,
+        "ticks": 6
       },
       {
         "verb": "waitFor",
@@ -521,17 +480,21 @@
       {
         "verb": "spar",
         "target": "tag:notesFoe",
-        "swings": 1,
+        "swings": 2,
         "range": [
           1.6,
           3.2
         ],
+        "gap": [
+          13,
+          16
+        ],
         "trigger": 1,
-        "timeout": 40
+        "timeout": 70
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -539,42 +502,40 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "lookAt",
         "offset": [
-          -0.2,
-          0.2,
-          -2.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+          -0.4,
+          0.4,
+          -3.4
+        ],
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 160,
+    "maxTicks": 180,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "xp",
-          "discovery"
-        ],
-        "op": "delta>=",
-        "value": 100,
         "at": "settled",
         "control": true,
-        "text": "the first zombie villager kill pays the Field Notes bounty on top of the plain discovery of a new mob"
+        "probe": "client",
+        "path": [
+          "seen",
+          "sound",
+          "minecraft:item.book.page_turn"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the first kill of the species opens its note card with a page turn, where a plain discovery shows none"
       }
     ],
     "expect": {
-      "visual": "A zombie villager shambles out of the old village toward the actor at the ruins; one sword cut drops it and a journal page sketches the new species at the side of the screen."
+      "visual": "A zombie villager shambles out of the old village toward the actor at the ruins; a first sword cut wounds it, a second drops it, and a journal page sketches the new species at the side of the screen."
     },
     "adaptHud": true,
     "grants": [
@@ -590,8 +551,8 @@
       0.5,
       0,
       1.5,
-      180,
-      8
+      182,
+      26
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:lead 2",
@@ -612,30 +573,31 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 182,
+        "pitch": 26,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "yaw": 188,
+        "pitch": 29,
+        "ticks": 8
       },
       {
-        "verb": "glance",
-        "yaw": 214,
-        "pitch": 7,
-        "hold": 10
+        "verb": "idle",
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:insightHorse",
-          "within": 5
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 28,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -644,23 +606,35 @@
       {
         "verb": "track",
         "target": "tag:insightHorse",
-        "ticks": 16,
-        "lag": 3
+        "ticks": 20,
+        "lag": 3,
+        "offset": [
+          0,
+          -0.4,
+          0
+        ]
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
         "target": "tag:insightHorse",
-        "ticks": 22,
-        "lag": 4,
         "offset": [
           0,
-          0.4,
+          0.5,
           0
-        ]
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1090,94 +1064,11 @@
     "adaptHud": true
   },
   "adapt:discovery/sixth_sense": {
-    "site": "ruins",
-    "view": "home",
-    "set": "discovery-structure-approach",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      -90,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
-    ],
-    "subject": {
-      "point": [
-        14.5,
-        1.6,
-        1.5
-      ]
-    },
-    "interest": [
-      "hud",
-      "subject"
-    ],
-    "control": {
-      "skip": "Sixth Sense draws only a HUD line and the experience bar; the only reading of it is a ui widget, which cannot serve as a control value"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": -90,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "idle",
-        "ticks": 4,
-        "drift": 1
-      },
-      {
-        "verb": "approach",
-        "to": [
-          5.0,
-          0,
-          1.5
-        ],
-        "stop": 0.3
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "look",
-        "yaw": -84,
-        "pitch": 6
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 120,
+    "adaptHud": true,
     "assert": [
       {
-        "probe": "ui",
+        "at": "result",
+        "op": "changed",
         "path": [
           "hud",
           "model",
@@ -1185,29 +1076,122 @@
           0,
           "text"
         ],
-        "op": "changed",
-        "at": "result",
+        "probe": "ui",
         "text": "the structure line counts the metres to the ruined portal down as the actor walks toward it"
       }
     ],
+    "beats": [
+      {
+        "drift": 1,
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "carry": true,
+        "stop": 0.3,
+        "to": [
+          5.45,
+          0,
+          1.5
+        ],
+        "verb": "approach"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "face": false,
+        "sprint": true,
+        "stop": 0.35,
+        "to": [
+          10.35,
+          0,
+          1.5
+        ],
+        "verb": "approach"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 10,
+        "verb": "idle"
+      },
+      {
+        "pitch": 2,
+        "style": "pursuit",
+        "ticks": 8,
+        "verb": "look",
+        "yaw": -82
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "skip": "Sixth Sense draws only a HUD line and the experience bar; the only reading of it is a ui widget, which cannot serve as a control value"
+    },
     "expect": {
       "visual": "At the ruins the HUD names a ruined portal to the east with its distance, and the number drops as the actor walks toward it."
     },
-    "adaptHud": true
+    "interest": [
+      "hud",
+      "subject"
+    ],
+    "level": 5,
+    "maxTicks": 120,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": -90
+      }
+    ],
+    "set": "discovery-structure-approach",
+    "site": "ruins",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      -90,
+      8
+    ],
+    "subject": {
+      "point": [
+        15.2,
+        -2.8,
+        2.0
+      ]
+    },
+    "view": "home"
   },
   "adapt:discovery/trailblazer": {
     "site": "ruins",
-    "view": "lakeside",
     "set": "discovery-frontier",
     "level": 3,
     "start": [
       0.5,
       0,
-      -6.5,
+      -10,
       180,
       9
     ],
     "pre": [
+      "execute at {actor} run fillbiome ~-15 ~-4 ~-40 ~15 ~8 ~-4 minecraft:badlands",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:compass",
@@ -1217,7 +1201,7 @@
       "point": [
         0.5,
         0.08,
-        -18.5
+        -21
       ]
     },
     "interest": [
@@ -1243,13 +1227,27 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -13.5
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.4
+        "ticks": 26
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9,
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 11,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -1257,7 +1255,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 18,
+        "ticks": 24,
         "drift": 1
       },
       {
@@ -1266,16 +1264,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 8
+        "yaw": 182,
+        "pitch": 12,
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1295,7 +1294,7 @@
       }
     ],
     "expect": {
-      "visual": "By the lake the actor walks north across the line where green grass turns to badlands brown; a banner names Badlands as a first visit and the view widens with a burst of speed."
+      "visual": "The actor walks north across the line where green grass turns to badlands brown; a banner names Badlands as a first visit and the view widens with a burst of speed."
     },
     "grants": [
       "adapt clear stats player={actor}"
@@ -1428,17 +1427,110 @@
     "adaptHud": true
   },
   "adapt:discovery/villager_att": {
-    "site": "ruins",
-    "view": "home",
-    "set": "arena",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A cartographer from the nearby village comes over to the actor at the ruins and they trade across a low fence; opening its trades shows the spyglass price struck through from 20 emeralds down to 8, and the actor's experience level drops from 6 to 5."
+    },
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      1.0,
-      172,
-      8
+    "assert": [
+      {
+        "at": "result",
+        "control": true,
+        "op": "delta<",
+        "path": [
+          "knowledge",
+          "level"
+        ],
+        "probe": "snapshot",
+        "text": "opening the trades at the better price costs an experience level, which a plain trade never does",
+        "value": 0
+      }
     ],
+    "beats": [
+      {
+        "pitch": 2,
+        "ticks": 6,
+        "verb": "look",
+        "yaw": 172
+      },
+      {
+        "face": false,
+        "stop": 0.35,
+        "to": [
+          0.5,
+          0,
+          0.4
+        ],
+        "verb": "approach"
+      },
+      {
+        "pitch": 8,
+        "ticks": 4,
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "lag": 1,
+        "offset": [
+          0,
+          0.25,
+          0
+        ],
+        "target": "tag:traderCart",
+        "ticks": 16,
+        "verb": "track",
+        "wait": false
+      },
+      {
+        "crosshair": "entity",
+        "timeout": 24,
+        "verb": "waitFor"
+      },
+      {
+        "key": "use",
+        "verb": "click"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 20,
+        "verb": "wait"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 10,
+        "verb": "point",
+        "x": 140,
+        "y": 60
+      },
+      {
+        "ticks": 7,
+        "verb": "wait"
+      },
+      {
+        "key": "escape",
+        "verb": "screenKey"
+      },
+      {
+        "ticks": 2,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "interest": [
+      "subject"
+    ],
+    "maxTicks": 190,
     "pre": [
       "xp set {actor} 6 levels",
       "adaptqa demo config {actor} adapt:discovery/villager_att maxEffectiveness 1",
@@ -1447,229 +1539,186 @@
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:compass",
-      "adaptqa demo walkin traderCart 0.5 0 -1.6 minecraft:villager {VillagerData:{profession:\"minecraft:cartographer\",level:3,type:\"minecraft:plains\"},Offers:{Recipes:[{buy:{id:\"minecraft:emerald\",count:20},sell:{id:\"minecraft:spyglass\",count:1},maxUses:12,xp:0,rewardExp:0b,priceMultiplier:0.05f,demand:0}]}}"
+      "execute at {actor} run fill ~-1 ~ ~-7 ~1 ~ ~-3 minecraft:oak_fence",
+      "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~ ~-3 minecraft:oak_fence",
+      "execute at {actor} run fill ~ ~ ~-6 ~ ~ ~-4 minecraft:air",
+      "adaptqa demo walkin traderCart 0.5 0 -2.0 minecraft:villager {VillagerData:{profession:\"minecraft:cartographer\",level:3,type:\"minecraft:plains\"},Offers:{Recipes:[{buy:{id:\"minecraft:emerald\",count:20},sell:{id:\"minecraft:spyglass\",count:1},maxUses:12,xp:0,rewardExp:0b,priceMultiplier:0.05f,demand:0}]}}"
+    ],
+    "prelude": [
+      {
+        "index": 0,
+        "verb": "slot"
+      },
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 168
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=traderCart,limit=1] ~ ~ ~-6 0 0"
+      }
+    ],
+    "rig": "Villager Attraction rolls its chance per click; effectiveness is set to certain so the one click in the take shows the deal",
+    "set": "arena",
+    "site": "ruins",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      172,
+      8
     ],
     "subject": {
       "target": "tag:traderCart"
     },
-    "interest": [
-      "subject"
-    ],
+    "view": "home"
+  },
+  "adapt:discovery/world_armor": {
+    "level": 3,
     "control": {
       "expect": "absent"
     },
+    "longWait": "World Armor re-reads the blocks around the player every 3 seconds and moves 30 percent of the way each time, so the armor bar needs two updates to climb",
+    "shot": "both",
+    "expect": {
+      "visual": "The actor runs across the meadow up to a ruined obsidian wall and stops in front of it; chips of the nearest wall or floor block break off and fly to his shins and shoulders, where they settle for a moment as thin curved plates of that block, close against his legs and chest and largely covered by his body, and in his own view the armor bar on the HUD climbs."
+    },
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 15",
+      "item replace entity {actor} hotbar.3 with minecraft:compass",
+      "execute at {actor} run fill ~-5 ~ ~-15 ~5 ~1 ~5 minecraft:air replace #minecraft:replaceable",
+      "execute at {actor} run fill ~-5 ~-4 ~-5 ~5 ~-1 ~5 minecraft:moss_block",
+      "execute at {actor} run fill ~-5 ~-4 ~-15 ~5 ~-2 ~-6 minecraft:end_stone",
+      "execute at {actor} run fill ~-5 ~-1 ~-15 ~5 ~-1 ~-6 minecraft:obsidian",
+      "execute at {actor} run fill ~-4 ~ ~-15 ~4 ~4 ~-12 minecraft:obsidian",
+      "execute at {actor} run fill ~-4 ~ ~-12 ~4 ~ ~-12 minecraft:end_stone"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      {
+        "point": [
+          0.5,
+          0.4,
+          -8.0
+        ]
+      }
+    ],
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "command",
+        "text": "adaptqa demo cooldown-reset {actor}"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 168,
+        "yaw": 180,
         "pitch": 8,
         "style": "instant"
       }
     ],
     "beats": [
       {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 33
+      },
+      {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 9
+        "yaw": 180,
+        "pitch": 17,
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 28,
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:traderCart",
-          "within": 4.5
+          "point": [
+            0.5,
+            0,
+            -6.5
+          ],
+          "within": 0.6
         },
-        "timeout": 80
+        "timeout": 30
       },
       {
-        "verb": "approach",
-        "target": "tag:traderCart",
-        "stop": 2.2
-      },
-      {
-        "verb": "track",
-        "target": "tag:traderCart",
-        "ticks": 8,
-        "lag": 2,
-        "offset": [
-          0,
-          0.4,
-          0
-        ]
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 16
-      },
-      {
-        "verb": "click",
-        "key": "use"
+        "verb": "tap",
+        "key": "forward",
+        "ticks": 1
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.place",
+        "timeout": 45
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "point",
-        "x": 140,
-        "y": 60,
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "screenKey",
-        "key": "escape"
-      },
-      {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 16,
+        "ticks": 16
       },
       {
         "verb": "mark",
         "name": "settled"
-      }
-    ],
-    "maxTicks": 190,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "knowledge",
-          "level"
-        ],
-        "op": "delta<",
-        "value": 0,
-        "at": "result",
-        "control": true,
-        "text": "opening the trades at the better price costs an experience level, which a plain trade never does"
-      }
-    ],
-    "expect": {
-      "visual": "A cartographer from the nearby village comes over to the actor at the ruins; opening its trades shows the spyglass price struck through from 20 emeralds down to 8 while a green ring gathers on the villager."
-    },
-    "rig": "Villager Attraction rolls its chance per click; effectiveness is set to certain so the one click in the take shows the deal"
-  },
-  "adapt:discovery/world_armor": {
-    "site": "ruins",
-    "view": "lakeside",
-    "set": "discovery-vault",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      -3.5,
-      180,
-      9
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 15",
-      "item replace entity {actor} hotbar.3 with minecraft:compass"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "hud",
-      {
-        "point": [
-          0.5,
-          1.0,
-          -10.5
-        ]
-      }
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 9,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -10.0
-        ],
-        "stop": 0.4
-      },
-      {
-        "verb": "look",
-        "yaw": 0,
-        "pitch": 12
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 24,
-        "drift": 1
-      },
-      {
-        "verb": "look",
-        "yaw": 14,
-        "pitch": 18
-      },
-      {
-        "verb": "idle",
-        "ticks": 22,
-        "drift": 1
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "look",
-        "yaw": -6,
-        "pitch": 12
       },
       {
         "verb": "idle",
         "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
       }
     ],
     "maxTicks": 200,
-    "longWait": "World Armor re-reads the blocks around the player every 3 seconds and moves 30 percent of the way each time, so the armor bar needs two updates to climb",
     "camera": {
-      "mode": "pan",
-      "fit": 2,
-      "angle": 25
+      "mode": "tripod",
+      "x": 3.0,
+      "y": 2.5,
+      "z": -7.8,
+      "yaw": 80,
+      "pitch": 29,
+      "fit": 1.8
     },
-    "shot": "both",
     "assert": [
       {
         "probe": "command",
@@ -1681,39 +1730,49 @@
         "text": "standing inside the obsidian walls gives at least two armor with no armor worn"
       }
     ],
-    "expect": {
-      "visual": "The actor walks into the half buried ruined portal by the lake and turns round inside it; chips of obsidian fly in off the walls and the armor bar fills on the HUD."
-    },
     "povSubject": {
       "point": [
-        -0.5,
-        0.08,
-        -5.5
+        0.5,
+        0.4,
+        -8.0
       ]
-    }
+    },
+    "rig": "The ruin stands on three layers of end stone, and its floor and wall are obsidian, so that end stone is the most common block around him and one reading already gives two armor points; the ground under the start is moss, which gives none."
   },
   "adapt:discovery/xp_resist": {
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "shot": "both",
+    "expect": {
+      "visual": "Wounded at the ruins, the actor watches a zombie close in, steps up to it and takes its swing; two raised green edges catch the hit in front of the actor and split apart, the hearts barely move and the experience level drops by two, from 12 to 10."
+    },
     "site": "ruins",
     "view": "home",
     "set": "arena",
-    "level": 5,
     "start": [
       0.5,
       0,
-      0.5,
-      172,
-      8
+      -3.6,
+      12,
+      10
     ],
     "hurt": "the clip is about the zombie hit that the experience bar absorbs",
     "pre": [
+      "execute at {actor} run fill ~-2 ~ ~-2 ~5 ~3 ~8 minecraft:air",
+      "execute at {actor} run fill ~-3 ~ ~-2 ~-3 ~3 ~9 minecraft:deepslate_bricks",
+      "execute at {actor} run fill ~-2 ~ ~9 ~4 ~3 ~9 minecraft:deepslate_bricks",
       "xp set {actor} 12 levels",
       "damage {actor} 9 minecraft:generic",
       "item replace entity {actor} weapon.mainhand with minecraft:stone_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 3",
       "item replace entity {actor} hotbar.2 with minecraft:torch 9",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 14",
-      "adaptqa demo walkin resistFoe 0.6 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=resistFoe,limit=1] minecraft:attack_damage base set 2.5"
+      "adaptqa demo walkin resistFoe 0.6 0 -2.8 minecraft:zombie",
+      "attribute @e[tag=resistFoe,limit=1] minecraft:attack_damage base set 5",
+      "attribute @e[tag=resistFoe,limit=1] minecraft:attack_knockback base set 1.0",
+      "attribute @e[tag=resistFoe,limit=1] minecraft:movement_speed base set 0.12"
     ],
     "subject": {
       "target": "tag:resistFoe"
@@ -1722,55 +1781,54 @@
       "hud",
       "subject"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 8,
+        "yaw": 12,
+        "pitch": 10,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 9
+        "yaw": 0,
+        "pitch": 10,
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:resistFoe",
-          "within": 7
-        },
-        "timeout": 80
+        "verb": "idle",
+        "ticks": 8
       },
       {
-        "verb": "approach",
-        "target": "tag:resistFoe",
-        "stop": 1.8
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 18,
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:resistFoe",
-        "ticks": 20,
-        "lag": 3,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.player.hurt",
-        "timeout": 50
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 11
+      },
+      {
+        "verb": "waitFor",
+        "sound": "entity.player.hurt",
+        "timeout": 40
+      },
+      {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1778,17 +1836,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 7
       },
       {
-        "verb": "track",
-        "target": "tag:resistFoe",
-        "ticks": 12,
-        "lag": 3
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 8,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1798,10 +1856,13 @@
     "maxTicks": 150,
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": 40
+      "panFrom": [
+        5.5,
+        1.5,
+        2.4
+      ],
+      "fit": 2.5
     },
-    "shot": "both",
     "assert": [
       {
         "probe": "snapshot",
@@ -1826,9 +1887,6 @@
         "control": true,
         "text": "the zombie hit that lands at low health is taken by the experience bar instead of the hearts"
       }
-    ],
-    "expect": {
-      "visual": "Wounded at the ruins, the actor watches a zombie close in and take a swing; the hearts barely move, the experience level drops by two and a burst of totem sparks rises around the actor."
-    }
+    ]
   }
 }

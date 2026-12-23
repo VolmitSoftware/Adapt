@@ -43,7 +43,7 @@ public final class CutpurseHound extends PairAbility<CutpurseHound.Config> {
   private static final Set<Id> MARKS = Set.of(Id.minecraft("pillager"), Id.minecraft("vindicator"), Id.minecraft("piglin"),
       Id.minecraft("piglin_brute"), Id.minecraft("evoker"));
   private static final DataKey<Byte> BITTEN = DataKey.adapt("taming_cutpurse_bitten", DataCodecs.BYTE);
-  private final WolfErrands errands = new WolfErrands();
+  private final WolfErrands errands = new WolfErrands(this);
 
   public CutpurseHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gold_nugget"));

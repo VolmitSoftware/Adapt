@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -58,13 +59,23 @@ class LlamaArtilleryTest {
     pets.upgrade("ranged", HuntersWeb.class, 1);
     PetMob llama = pets.pet("llama", 2.5D, 0.5D);
     PetMob zombie = pets.enemy("zombie", 8.5D, 0.5D);
-    FakeProjectile spit = pets.bench.world.add(new FakeProjectile(Id.minecraft("llama_spit"), new Loc(pets.bench.world, 8D, 62D, 0.5D)));
-    spit.setShooter(llama);
 
-    pets.bench.adapt.post(new EntityDamageByEntityEvent(zombie, spit, llama, DamageCause.PROJECTILE,
-        Id.minecraft("spit"), 1D, false, FinalDamage.IDENTITY));
+    spitOn(llama, zombie);
 
     assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isTrue();
+  }
+
+  @Test
+  void aSpitThatAnotherPluginStoppedDoesNothing() {
+    pets.learn(1);
+    PetMob llama = pets.pet("llama", 2.5D, 0.5D);
+    PetMob zombie = pets.enemy("zombie", 8.5D, 0.5D);
+    ProjectileHitEvent hit = new ProjectileHitEvent(spit(llama), zombie, null, null);
+    hit.setCancelled(true);
+
+    pets.bench.adapt.post(hit);
+
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isFalse();
   }
 
   @Test
@@ -160,10 +171,7 @@ class LlamaArtilleryTest {
     Protector noPvp = new NoPvp();
     AdaptApi.protection().register(noPvp);
     try {
-      FakeProjectile spit = pets.bench.world.add(new FakeProjectile(Id.minecraft("llama_spit"), new Loc(pets.bench.world, 5D, 62D, 0.5D)));
-      spit.setShooter(llama);
-      pets.bench.adapt.post(new EntityDamageByEntityEvent(friend, spit, llama, DamageCause.PROJECTILE,
-          Id.minecraft("spit"), 1D, false, FinalDamage.IDENTITY));
+      spitOn(llama, friend);
     } finally {
       AdaptApi.protection().unregister(noPvp);
     }
@@ -171,11 +179,15 @@ class LlamaArtilleryTest {
     assertThat(friend.hasEffect(Id.minecraft("slowness"))).isFalse();
   }
 
-  private void spitOn(PetMob llama, PetMob target) {
+  /** The spit reaches {@code target}. No damage event: the arrow that drew it left the target immune to more hurt. */
+  private void spitOn(PetMob llama, EntityRef target) {
+    pets.bench.adapt.post(new ProjectileHitEvent(spit(llama), target, null, null));
+  }
+
+  private FakeProjectile spit(PetMob llama) {
     FakeProjectile spit = pets.bench.world.add(new FakeProjectile(Id.minecraft("llama_spit"), new Loc(pets.bench.world, 8D, 62D, 0.5D)));
     spit.setShooter(llama);
-    pets.bench.adapt.post(new EntityDamageByEntityEvent(target, spit, llama, DamageCause.PROJECTILE,
-        Id.minecraft("spit"), 1D, false, FinalDamage.IDENTITY));
+    return spit;
   }
 
   private void shoot(PetMob target) {

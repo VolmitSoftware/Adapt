@@ -16,6 +16,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -41,6 +42,8 @@ import java.util.UUID;
 public final class BoneHounds extends PairAbility<BoneHounds.Config> {
   private static final MarkStyle TRACE = new MarkStyle(new Rgb(150, 24, 24), 0.8F, 1.5F, false, true);
   private static final int TRACE_TICKS = 25;
+  /** How long a servant holds to the trailed mob after one scan; the scan runs once a second. */
+  private static final long HUNT_MILLIS = 2_000L;
 
   private final ServantWindows windows = new ServantWindows();
 
@@ -94,11 +97,12 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
       }
     }
     trace(player, chasers, quarry);
+    keepHunting(pack, chasers, quarry);
     if (hounds.isEmpty()) {
       return;
     }
     if (windows.isOpen(player)) {
-      loose(hounds, quarry);
+      loose(pack, hounds, quarry);
     } else {
       fire(player, null, quarry.location(), false, new Pack(hounds, quarry));
     }
@@ -107,10 +111,11 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
   @Override
   public Outcome run(BlockUse use) {
     Pack pack = context(Pack.class);
-    if (pack == null) {
+    TragoulSkeletalServant servants = ServantRaises.pack();
+    if (pack == null || servants == null) {
       return Outcome.MISSED;
     }
-    loose(pack.hounds(), pack.quarry());
+    loose(servants, pack.hounds(), pack.quarry());
     windows.open(use.player(), getConfig().windowTicks);
     return Outcome.lasting(use.player(), getConfig().windowTicks);
   }
@@ -140,13 +145,33 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
     }
   }
 
-  private static void loose(List<MobRef> hounds, LivingRef quarry) {
+  /**
+   * Sends the servants after the trailed mob as an order, since a free servant drops every target that is no monster on
+   * its own next pulse. A servant told to hold its place or sent after another mob is left to that.
+   */
+  private static void loose(TragoulSkeletalServant pack, List<MobRef> hounds, LivingRef quarry) {
     for (MobRef hound : hounds) {
+      ServantOrder order = pack.order(hound);
+      if (order.mode() == ServantOrder.Mode.HOLD || (order.commanded() && !quarry.equals(order.target()))) {
+        continue;
+      }
+      pack.order(hound, order.command(quarry, System.currentTimeMillis() + HUNT_MILLIS));
       AdaptApi.scheduler().runEntity(hound, () -> {
         if (hound.isValid() && quarry.isValid() && !quarry.isDead()) {
           hound.setTarget(quarry);
         }
       });
+    }
+  }
+
+  /** Renews the order of every servant already on the trail, so it lasts as long as the trail does. */
+  private static void keepHunting(TragoulSkeletalServant pack, List<MobRef> chasers, LivingRef quarry) {
+    long until = System.currentTimeMillis() + HUNT_MILLIS;
+    for (MobRef hound : chasers) {
+      ServantOrder order = pack.order(hound);
+      if (quarry.equals(order.target())) {
+        pack.order(hound, order.command(quarry, until));
+      }
     }
   }
 

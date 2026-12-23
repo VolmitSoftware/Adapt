@@ -13,9 +13,11 @@ final class AgilityMoveCues {
     private static final double[] STRAP_HEIGHTS = {1.05D, 1.3D, 0.85D, 1.05D};
     static final double STRAP_RADIUS = 0.3D;
     private static final double STRAP_LOOSE = 0.36D;
-    private static final double STRAP_WIDTH = 0.05D;
-    private static final double STRAP_EDGE = 0.015D;
-    private static final double STRAP_ALPHA = 0.6D;
+    private static final double STRAP_WIDTH = 0.1D;
+    private static final double STRAP_EDGE = 0.025D;
+    private static final double STRAP_ALPHA = 0.95D;
+    /** The part of the band's texture that is solid; below it the texture thins out to nothing. */
+    private static final double STRAP_SOLID_ROWS = 0.45D;
     private static final double SHOULDER_OPEN = Math.toRadians(110.0D);
     private static final double DIAGONAL = Math.toRadians(35.0D);
 
@@ -285,7 +287,7 @@ final class AgilityMoveCues {
     }
 
     /**
-     * Armor-Up's plating: one thin leather strap with a pale air edge per bracket, wrapped on the torso. The newest
+     * Armor-Up's plating: one leather strap with a pale air edge per bracket, wrapped on the torso. The newest
      * strap draws tight as it arrives. Nothing in first person; the armour bar is that read.
      */
     static void windStraps(CueKit k) {
@@ -335,7 +337,7 @@ final class AgilityMoveCues {
         double to = index == 1 ? back + SHOULDER_OPEN : Math.PI * 2.0D;
         Vec3 centre = k.at(0.0D, STRAP_HEIGHTS[index] - drop, 0.0D);
         k.mesh(index * 2, WorldMeshes.arcBand(AgilityArt.SOLID, centre, radius, -STRAP_WIDTH * 0.5D, STRAP_WIDTH * 0.5D, from, to)
-                .axis(axis).tint(AgilityArt.LEATHER).alpha(alpha));
+                .axis(axis).rows(0.0D, STRAP_SOLID_ROWS).tint(AgilityArt.LEATHER).alpha(alpha));
         k.mesh(index * 2 + 1, WorldMeshes.arcBand(AgilityArt.STREAK, centre, radius + 0.004D, STRAP_WIDTH * 0.5D - STRAP_EDGE,
                 STRAP_WIDTH * 0.5D, from, to).axis(axis).scroll(drift, 0.0D).tint(AgilityArt.AIR).alpha(alpha));
     }

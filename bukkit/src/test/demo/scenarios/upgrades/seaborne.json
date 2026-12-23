@@ -19,26 +19,70 @@
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
       "item replace entity {actor} hotbar.3 with minecraft:fishing_rod",
       "item replace entity {actor} inventory.0 with minecraft:nautilus_shell 2",
-      "execute as {actor} at @s run summon minecraft:marker ~ ~ ~-2 {Tags:[\"shrineMark\"]}"
+      "execute as {actor} at @s run summon minecraft:marker ~ ~-0.5 ~-3 {Tags:[\"shrineMark\"]}"
     ],
-    "subject": {"point": [0.5, 0.5, -3.5]},
+    "subject": {"point": [0.5, -0.5, -4.5]},
     "interest": ["subject", "hand"],
-    "camera": {"mode": "pan", "fit": 3, "angle": -60},
+    "camera": {"mode": "pan", "panFrom": [4.2, 3.0, -1.2], "fit": 3},
     "control": {"expect": "absent"},
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 16, "style": "instant"}],
     "beats": [
-      {"verb": "look", "yaw": 176, "pitch": 20},
-      {"verb": "look", "yaw": 190, "pitch": 12},
-      {"verb": "look", "yaw": 184, "pitch": 24},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -3.4], "aimError": 1},
-      {"verb": "click", "key": "use"},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "look", "yaw": 186, "pitch": 2},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 20
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -1.0,
+          -4.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
@@ -53,7 +97,7 @@
       }
     ],
     "expect": {
-      "visual": "Standing on the lake bed, the actor sets the Tide Shrine on the sand in front of them; a sea lantern lights up, a ring of glow marks the shrine bounds and a pale tide dome rises round them, the water clearing."
+      "visual": "Standing on the lake bed, the actor sets the Tide Shrine on the bed in front of them: a sea lantern appears there, and a striped blue wave sweeps outward from it over the lake bed towards the shrine's bounds and fades, while the lantern stays."
     }
   },
   "adapt:seaborne/upgrade/maelstrom": {
@@ -77,24 +121,83 @@
       "item replace entity {actor} hotbar.3 with minecraft:oak_boat"
     ],
     "subject": {"target": "actor"},
-    "interest": ["subject", "hand", {"point": [0.5, 0.8, -12.5]}],
-    "camera": {"mode": "pan", "fit": 3, "angle": -60},
+    "interest": ["subject", "hand", {"point": [0.2, 0.4, -14.2]}],
+    "camera": {"fit": 3, "mode": "tripod", "pitch": 29.09, "x": 7.3, "y": 4.1, "yaw": 89.14, "z": -6.6},
     "control": {"expect": "absent"},
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 6, "style": "instant"}],
     "beats": [
-      {"verb": "look", "yaw": 176, "pitch": 6},
-      {"verb": "press", "hold": ["forward"], "ticks": 8},
-      {"verb": "look", "yaw": 188, "pitch": 8},
-      {"verb": "press", "hold": ["forward"], "ticks": 8},
-      {"verb": "look", "yaw": 181, "pitch": 3},
-      {"verb": "click", "key": "attack"},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "look", "yaw": 172, "pitch": 8},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 172.38,
+        "pitch": 0.05,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
@@ -109,13 +212,13 @@
       }
     ],
     "expect": {
-      "visual": "Under water by the jetty the actor swings the trident at open water and is hauled forward along it in a churn of splash, several blocks up the channel."
+      "visual": "Under water by the jetty the actor swings the trident at open water and is hauled forward along it through a brief pale whirl of water, several blocks up the channel."
     },
     "povSubject": {
       "point": [
-        0.5,
-        0.88,
-        -9.5
+        0.2,
+        0.4,
+        -14.2
       ]
     }
   },

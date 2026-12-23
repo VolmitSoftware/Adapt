@@ -1,8 +1,25 @@
 {
   "cornered": {
+    "shot": "both",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Badly hurt, the actor swings an iron sword at a creeper; their own hit makes three small, thin dark red drops of blood lift off the pale ground around their feet and draw up into their chest, gone within half a second, and the next swing kills the creeper, which topples over and vanishes in smoke."
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:hunter/adrenaline 5",
+      "adaptqa demo learn {actor} adapt:hunter/strength 5",
+      "adaptqa demo learn {actor} adapt:hunter/resistance 5",
+      "adaptqa demo learn {actor} adapt:hunter/regen 5",
+      "adaptqa proof mastery {actor} hunter/cornered reset rs",
+      "adaptqa proof masterwork {actor} hunter on mw",
+      "adaptqa proof mastery {actor} hunter/cornered grant ms"
+    ],
     "site": "meadow-plains",
     "view": "home",
-    "shot": "both",
     "set": "arena",
     "start": [
       0.5,
@@ -12,13 +29,16 @@
       8
     ],
     "pre": [
+      "execute at {actor} run fill ~-5 ~ ~-13 ~5 ~2 ~4 minecraft:air",
+      "execute at {actor} run fill ~-5 ~-1 ~-13 ~5 ~-1 ~4 minecraft:snow_block",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bow",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "damage {actor} 14 minecraft:fall",
-      "adaptqa demo walkin cnZ 0.5 0 -7.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+      "item replace entity {actor} armor.legs with minecraft:iron_leggings",
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "adaptqa demo walkin cnZ 0.5 0 -5.0 minecraft:creeper {Fuse:6000s,ExplosionRadius:0b,Health:16f,attributes:[{id:\\\"minecraft:knockback_resistance\\\",base:0.4d}]}"
     ],
     "subject": {
       "target": "actor"
@@ -30,15 +50,20 @@
         "target": "tag:cnZ"
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:attribute_modifiers=[{type:\"minecraft:max_health\",id:\"adaptqa:cornered_health\",amount:40.0d,operation:\"add_value\",slot:\"feet\"}]]"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
       }
     ],
     "beats": [
@@ -48,43 +73,23 @@
         "pitch": 9
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:cnZ",
-          "within": 7
-        },
-        "timeout": 50
-      },
-      {
-        "verb": "approach",
-        "target": "tag:cnZ",
-        "stop": 3.0
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "spar",
         "target": "tag:cnZ",
-        "swings": 1,
+        "swings": 2,
         "range": [
           2.2,
           3.0
         ],
         "gap": [
           13,
-          16
+          14
         ],
         "trigger": 1,
         "timeout": 80
-      },
-      {
-        "verb": "spar",
-        "target": "tag:cnZ",
-        "swings": 1,
-        "range": [
-          2.0,
-          3.0
-        ],
-        "trigger": 0,
-        "timeout": 40
       },
       {
         "verb": "idle",
@@ -96,7 +101,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 11
       },
       {
         "verb": "lookAt",
@@ -135,47 +140,55 @@
         "text": "the strength from that hit kills the zombie with the next swing"
       }
     ],
-    "expect": {
-      "visual": "Hurt and on six hearts, the actor swings at a zombie; their own hit wraps them in an ember glow, a steel shell and rising blood drops, and the next swing kills it."
-    },
     "camera": {
-      "mode": "pan",
-      "fit": 2,
-      "angle": -70
+      "mode": "tripod",
+      "x": -2.7,
+      "y": 1.7,
+      "z": 0.3,
+      "yaw": -90,
+      "pitch": 12,
+      "fit": 1.8
     },
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill hunter 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:hunter/adrenaline 5",
-      "adaptqa demo learn {actor} adapt:hunter/strength 5",
-      "adaptqa demo learn {actor} adapt:hunter/resistance 5",
-      "adaptqa demo learn {actor} adapt:hunter/regen 5",
-      "adaptqa proof mastery {actor} hunter/cornered reset rs",
-      "adaptqa proof masterwork {actor} hunter on mw",
-      "adaptqa proof mastery {actor} hunter/cornered grant ms"
-    ],
     "povSubject": {
       "target": "tag:cnZ"
     }
   },
   "stalker": {
+    "control": {
+      "skip": "with the Masterwork every Mastery needs, Predator Focus already restores a mob stacks for 20 s and Snare Line already bleeds a snared mob, so a take without Stalker looks and reads the same"
+    },
+    "expect": {
+      "visual": "The actor sets a snare on the sand, it snares a zombie, and the actor hits the zombie four times with a sword while it is held, each hit knocking it back a little. The first hit tears three claw rakes across its body, the red reticle marks it at full strength from that hit on, and a blood trail of small dark red drops runs from the snare."
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:hunter/blood_trail 5",
+      "adaptqa demo learn {actor} adapt:hunter/snare_line 5",
+      "adaptqa demo learn {actor} adapt:hunter/predator_focus 5",
+      "adaptqa proof mastery {actor} hunter/stalker reset rs",
+      "adaptqa proof masterwork {actor} hunter on mw",
+      "adaptqa proof mastery {actor} hunter/stalker grant ms"
+    ],
     "site": "meadow-plains",
     "view": "home",
     "set": "arena",
     "start": [
       0.5,
       0,
-      2.5,
+      0.4,
       180,
       8
     ],
     "pre": [
+      "execute at {actor} run fill ~-5 ~ ~-11 ~5 ~2 ~3 minecraft:air",
+      "execute at {actor} run fill ~-5 ~-1 ~-11 ~5 ~-1 ~3 minecraft:sand",
       "item replace entity {actor} weapon.mainhand with minecraft:tripwire_hook[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter-snare-item\":1b}},minecraft:custom_name={text:\"Hunter's Snare\",color:\"green\",italic:false}] 2",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bow",
       "item replace entity {actor} hotbar.3 with minecraft:bread 9",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin skZ 0.5 0 -8.0 minecraft:zombie {Health:60f,attributes:[{id:\\\"minecraft:max_health\\\",base:60d},{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+      "adaptqa demo walkin skZ 0.5 0 -1.1 minecraft:zombie {Health:60f,attributes:[{id:\\\"minecraft:max_health\\\",base:60d},{id:\\\"minecraft:attack_damage\\\",base:0d},{id:\\\"minecraft:knockback_resistance\\\",base:0.7d}]}"
     ],
     "subject": {
       "target": "tag:skZ"
@@ -184,9 +197,6 @@
       "subject",
       "hud"
     ],
-    "control": {
-      "skip": "with the Masterwork every Mastery needs, Predator Focus already restores a mob stacks for 20 s and Snare Line already bleeds a snared mob, so a take without Stalker looks and reads the same"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -197,28 +207,11 @@
       {
         "verb": "lookAt",
         "offset": [
-          -0.7,
+          0.5,
           0.0,
-          0.0
+          -2.0
         ],
-        "aimError": 2
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.7,
-          0.0,
-          0.0
-        ],
-        "aimError": 2
-      },
-      {
-        "verb": "click",
-        "key": "use"
+        "aimError": 1
       },
       {
         "verb": "idle",
@@ -227,35 +220,59 @@
     ],
     "beats": [
       {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:skZ",
-          "within": 3.2
-        },
-        "timeout": 70
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "spar",
         "target": "tag:skZ",
-        "swings": 4,
+        "swings": 3,
         "range": [
-          2.4,
-          3.4
+          2.3,
+          3.1
         ],
         "gap": [
-          13,
-          16
+          12,
+          12
         ],
-        "trigger": 4,
-        "timeout": 90
+        "trigger": 1,
+        "timeout": 80
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -263,16 +280,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "watch",
-        "target": "tag:skZ",
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
         "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 20,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -285,23 +299,10 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=skZ,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|[1-3][0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|[1-3][0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "text": "four ramped hits on the snared zombie leave it under 40 health"
       }
-    ],
-    "expect": {
-      "visual": "The actor snares a big zombie leader and hits it four times while it is held; the red reticle tightens with every hit and a blood trail runs from the snare."
-    },
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill hunter 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:hunter/blood_trail 5",
-      "adaptqa demo learn {actor} adapt:hunter/snare_line 5",
-      "adaptqa demo learn {actor} adapt:hunter/predator_focus 5",
-      "adaptqa proof mastery {actor} hunter/stalker reset rs",
-      "adaptqa proof masterwork {actor} hunter on mw",
-      "adaptqa proof mastery {actor} hunter/stalker grant ms"
     ]
   },
   "trophy_hunter": {

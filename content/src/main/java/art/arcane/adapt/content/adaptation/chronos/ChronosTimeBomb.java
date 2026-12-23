@@ -516,7 +516,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
     long now = System.currentTimeMillis();
     PlayerRef owner = host().player(ownerId);
-    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, owner, ChronosBottle.CostKind.BOMB);
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(owner, ChronosBottle.CostKind.BOMB);
     if (!ChronosBottle.payExtension(owner, ChronosBottle.CostKind.BOMB, extension)) {
       return;
     }
@@ -589,7 +589,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private void deployRealField(UUID ownerId, int level, Loc center) {
     PlayerRef owner = host().player(ownerId);
     double radius = getRadius(level);
-    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, owner, ChronosBottle.CostKind.BOMB);
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(owner, ChronosBottle.CostKind.BOMB);
     int ticks = getDurationTicks(level) + extension.seconds * 20;
     long now = System.currentTimeMillis();
     long endsAt = now + ticks * 50L;

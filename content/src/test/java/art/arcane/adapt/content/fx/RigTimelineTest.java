@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
@@ -46,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -350,6 +352,27 @@ class RigTimelineTest {
 
     verify(displays.get(0)).remove();
     verify(displays.get(0), never()).setInterpolationDuration(5);
+  }
+
+  @Test
+  void pawPrintsReachClientsWithTheirOwnEffectsOnlyWhenEveryViewerIsAsked() throws Exception {
+    Loc at = new Loc(world, 0D, 64D, 0D, 0F, 0F);
+    run(() -> {
+      try (MockedStatic<DisplayRig> rigs = mockStatic(DisplayRig.class, CALLS_REAL_METHODS)) {
+        rigs.when(() -> DisplayRig.drawsCues(any(PlayerRef.class))).thenReturn(true);
+        ViewerHost viewers = AdaptCore.get().getPlatform().viewers();
+        NatureLooks.pawsRig(owner, at, 0.5D, 1D, 16, FxKind.FUNCTIONAL, player);
+        assertThat(displays).isNotEmpty();
+        verify(viewers, never()).showEntity(any(PlayerRef.class), any(DisplayRef.class));
+
+        displays.clear();
+        NatureLooks.pawsRig(owner, at, 0.5D, 1D, 16, FxKind.FUNCTIONAL, player, (PlayerRef viewer) -> true);
+        assertThat(displays).isNotEmpty();
+        for (DisplayRef part : displays) {
+          verify(viewers).showEntity(player, part);
+        }
+      }
+    });
   }
 
   private DisplayRig open(int lifetime) {

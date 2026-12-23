@@ -41,6 +41,7 @@ class HerbalismCuesTest {
     private static final class Recorder implements CueKit.Sink {
         final List<Id> sounds = new ArrayList<>();
         final List<Id> particles = new ArrayList<>();
+        final List<Vec3> particlePoints = new ArrayList<>();
         boolean firstPerson;
         CueKit.Camera camera;
 
@@ -52,6 +53,7 @@ class HerbalismCuesTest {
         @Override
         public void particle(ParticleSpec spec, boolean forced, double x, double y, double z, double vx, double vy, double vz) {
             particles.add(spec.type());
+            particlePoints.add(new Vec3(x, y, z));
         }
 
         @Override
@@ -741,6 +743,46 @@ class HerbalismCuesTest {
         Recorder settle = new Recorder();
         drawAll(settle, "bees_settle", FEET, FxArgs.EMPTY);
         assertEquals(3, settle.particles.size());
+    }
+
+    @Test
+    void thistledownKeepsTheActorsOwnTrailOutOfTheirEye() {
+        Vec3 eye = FEET.add(0.0D, 1.62D, 0.0D);
+        FxArgs args = FxArgs.builder().integer("ticks", 60).build();
+        Recorder own = new Recorder();
+        own.firstPerson = true;
+        List<Vertex> trail = at(own, "thistledown", FEET, args, 6);
+        assertFalse(trail.isEmpty());
+        assertTrue(trail.stream().allMatch((Vertex vertex) -> vertex.texture().equals(MeshArt.BAND)));
+        assertTrue(trail.stream().allMatch((Vertex vertex) -> vertex.at().distance(eye) > CueKit.NEAR_CAMERA));
+        assertEquals(1, own.particlePoints.size());
+        assertTrue(own.particlePoints.getFirst().distance(eye) > CueKit.NEAR_CAMERA);
+    }
+
+    @Test
+    void thistledownTrailsCloseBehindTheBodyWithSeedsForOthers() {
+        Vec3 body = FEET.add(0.0D, 1.0D, 0.0D);
+        FxArgs args = FxArgs.builder().integer("ticks", 60).build();
+        List<Vertex> drift = at(new Recorder(), "thistledown", FEET, args, 6);
+        double nearest = drift.stream().filter((Vertex vertex) -> vertex.texture().equals(MeshArt.BAND))
+                .mapToDouble((Vertex vertex) -> vertex.at().distance(body)).min().orElseThrow();
+        assertEquals(0.35D, nearest, 0.02D);
+        assertTrue(drift.stream().anyMatch((Vertex vertex) -> vertex.at().y() > FEET.y() + 1.9D));
+    }
+
+    @Test
+    void theStoredForceCoilStandsOutForOnlookersAndStaysFaintInFirstPerson() {
+        FxArgs args = FxArgs.builder().number("fill", 1.0D).build();
+        List<Vertex> coil = at(new Recorder(), "coiled_gut_store", FEET, args, 10);
+        double widest = 0.0D;
+        for (int quad = 0; quad < coil.size(); quad += 4) {
+            widest = Math.max(widest, coil.get(quad + 1).at().distance(coil.get(quad + 2).at()));
+        }
+        assertEquals(0.075D, widest, 1.0E-3D);
+        assertEquals(0.85D * 255.0D, coil.getFirst().alpha(), 1.0D);
+        Recorder own = new Recorder();
+        own.firstPerson = true;
+        assertEquals(0.5D * 255.0D, at(own, "coiled_gut_store", FEET, args, 10).getFirst().alpha(), 1.0D);
     }
 
     @Test

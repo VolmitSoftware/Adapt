@@ -143,7 +143,7 @@ public final class GolemancyDeclarations {
       CUE_COPPER_OVERDRIVE, CUE_COPPER_ARC, CUE_LAST_STAND, CUE_LAST_STAND_HOLD, CUE_BASTION_BRACE, CUE_BASTION_PLANT,
       CUE_BASTION_BASH,
       CUE_MAGNET_PULL, CUE_WADE_PULL, CUE_FRAME_VENT, CUE_TICK_KEEPER, CUE_STILL_SENTRY, CUE_IRON_DEBT,
-      CUE_PATHFINDER, CUE_HOARDED_GRIT, CUE_WATCHFUL_FRAMES);
+      CUE_PATHFINDER, CUE_HOARDED_GRIT, CUE_WATCHFUL_FRAMES, CUE_LARDER_LINK, CUE_REAPING_FRAMES);
 
   public static final Id LAYER_PACK = LayerLook.declare(layer("pack"), LayerLook.item(LayerLook.Anchor.BACK));
   public static final Id LAYER_CARRIED = LayerLook.declare(layer("carried"), LayerLook.item(LayerLook.Anchor.CHEST));

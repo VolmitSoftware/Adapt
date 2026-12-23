@@ -119,7 +119,9 @@ public final class ArchitectReach {
     if (hit == null) {
       return null;
     }
-    BlockRef spot = player.world().blockAt(hit.position().subtract(look.multiply(STEP_BACK)).toBlockPos());
+    // The top of a slab, path or farmland lies inside its own block, so stepping back from it finds that block again.
+    BlockRef spot = hit.face() == null ? player.world().blockAt(hit.position().subtract(look.multiply(STEP_BACK)).toBlockPos())
+        : hit.block().relative(hit.face());
     return open(spot) ? new BlockHit(hit.position(), spot, hit.face()) : null;
   }
 

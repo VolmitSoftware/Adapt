@@ -41,10 +41,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.TreeType;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Sapling;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -57,6 +60,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.StructureSearchResult;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -584,17 +588,47 @@ public final class BukkitWorldRef implements WorldRef {
       return List.of();
     }
     List<BlockChange> planned = new ArrayList<>();
-    world.generateTree(new Location(world, origin.x(), origin.y(), origin.z()), new Random(seed), type, (BlockState state) -> {
-      planned.add(new BlockChange(BukkitRefs.block(state.getBlock()), BukkitRefs.blockState(state.getBlockData())));
-      return false;
-    });
+    Block spot = world.getBlockAt(origin.x(), origin.y(), origin.z());
+    BlockData sapling = clearSapling(spot);
+    try {
+      world.generateTree(new Location(world, origin.x(), origin.y(), origin.z()), new Random(seed), type, (BlockState state) -> {
+        planned.add(new BlockChange(BukkitRefs.block(state.getBlock()), BukkitRefs.blockState(state.getBlockData())));
+        return false;
+      });
+    } finally {
+      if (sapling != null) {
+        spot.setBlockData(sapling, false);
+      }
+    }
     return planned;
   }
 
   @Override
   public boolean growTree(Id feature, BlockPos origin, long seed) {
     TreeType type = BukkitTrees.treeType(feature);
-    return type != null && world.generateTree(new Location(world, origin.x(), origin.y(), origin.z()), new Random(seed), type);
+    if (type == null) {
+      return false;
+    }
+    Block spot = world.getBlockAt(origin.x(), origin.y(), origin.z());
+    BlockData sapling = clearSapling(spot);
+    boolean grew = world.generateTree(new Location(world, origin.x(), origin.y(), origin.z()), new Random(seed), type);
+    if (!grew && sapling != null) {
+      spot.setBlockData(sapling, false);
+    }
+    return grew;
+  }
+
+  /**
+   * Takes a sapling out of the trunk's cell without block updates, as vanilla does when it grows, since a tree feature
+   * finds no room where one stands. Returns what stood there, or null when it was no sapling.
+   */
+  private static @Nullable BlockData clearSapling(Block spot) {
+    BlockData sapling = spot.getBlockData();
+    if (!(sapling instanceof Sapling) && spot.getType() != Material.AZALEA && spot.getType() != Material.FLOWERING_AZALEA) {
+      return null;
+    }
+    spot.setType(Material.AIR, false);
+    return sapling;
   }
 
   @Override

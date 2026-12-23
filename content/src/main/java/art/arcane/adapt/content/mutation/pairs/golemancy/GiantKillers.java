@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -56,8 +57,8 @@ public final class GiantKillers extends PairAbility<GiantKillers.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D + bonus));
-    cue(target.location().add(0, target.height() * 0.5D, 0), FxCue.of(GolemancyDeclarations.CUE_HEAVY_CRIT), FxPriority.COMBAT,
-        FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4, 0.25D));
+    cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(GolemancyDeclarations.CUE_HEAVY_CRIT,
+            FxArgs.builder().number("width", target.width()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4, 0.25D));
     return Outcome.INSTANT;
   }
 

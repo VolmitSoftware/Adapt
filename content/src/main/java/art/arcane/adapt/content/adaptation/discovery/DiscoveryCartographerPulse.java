@@ -188,12 +188,11 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     Loc eye = p.eyeLocation();
     Vec3 direction = target.position().subtract(eye.position()).normalize();
     FxArgs ribbon = FxArgs.builder().vector("toward", direction).number("distance", Math.sqrt(target.distanceSquared(eye))).build();
-    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_WAYPOINT, ribbon, FxKind.AESTHETIC, p, 20, () -> {
-      TradeLooks.roseRig(this, p.location(), 1.3D, Math.atan2(-direction.x(), direction.z()), 30, new Rgb(170, 240, 245),
-          FxKind.AESTHETIC, p);
-      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-          .chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
-    });
+    CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_WAYPOINT, ribbon, FxKind.AESTHETIC, p, 20,
+        () -> fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+            .chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F));
+    TradeLooks.roseUncued(this, p.location(), 1.3D, Math.atan2(-direction.x(), direction.z()), 30, new Rgb(170, 240, 245),
+        FxKind.AESTHETIC, p);
     Rgb color = preference(p, COLOR).color(new Rgb(45, 220, 235));
     boolean beamed = MarkViews.beam(getId().toString(), "waypoint", p, target, color, 1200);
 

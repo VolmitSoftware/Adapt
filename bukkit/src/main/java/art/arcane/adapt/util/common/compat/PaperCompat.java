@@ -21,6 +21,7 @@ package art.arcane.adapt.util.common.compat;
 import art.arcane.adapt.util.common.scheduling.J;
 import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.entity.RangedEntity;
+import com.destroystokyo.paper.entity.villager.Reputation;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.util.TriState;
@@ -51,7 +52,10 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Trident;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -61,6 +65,7 @@ import org.bukkit.util.Vector;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 import org.bukkit.projectiles.ProjectileSource;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -70,6 +75,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -101,6 +107,7 @@ public final class PaperCompat {
   private static volatile boolean collisionQuerySupported = true;
   private static volatile boolean liveStateSupported = true;
   private static volatile boolean trackedPlayersSupported = true;
+  private static final Optional<Method> POTION_EFFECT_SOURCE = potionEffectSourceGetter();
 
   private PaperCompat() {
   }
@@ -338,6 +345,26 @@ public final class PaperCompat {
     return PaperCompatVersion.replaceableFallback(block.getType());
   }
 
+  /** The entity that gave the effect. Paper names it from 26.2 on; other servers always answer null. */
+  public static @Nullable Entity potionEffectSource(EntityPotionEffectEvent event) {
+    if (POTION_EFFECT_SOURCE.isEmpty()) {
+      return null;
+    }
+    try {
+      return (Entity) POTION_EFFECT_SOURCE.get().invoke(event);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("EntityPotionEffectEvent.getSource failed", error);
+    }
+  }
+
+  private static Optional<Method> potionEffectSourceGetter() {
+    try {
+      return Optional.of(EntityPotionEffectEvent.class.getMethod("getSource"));
+    } catch (NoSuchMethodException absent) {
+      return Optional.empty();
+    }
+  }
+
   public static boolean isCritical(EntityDamageByEntityEvent event) {
     if (damageCriticalSupported) {
       try {
@@ -413,6 +440,43 @@ public final class PaperCompat {
     } catch (NoSuchMethodError absent) {
       // Spigot cannot interrupt an item in use; the caller's cooldown is all it gets there.
     }
+  }
+
+  /** Sets the ticks left on the item in use; false when none is, or the server cannot change them. */
+  public static boolean setActiveItemRemaining(Player player, int ticks) {
+    try {
+      if (!player.hasActiveItem()) {
+        return false;
+      }
+      player.setActiveItemRemainingTime(ticks);
+      return true;
+    } catch (NoSuchMethodError absent) {
+      return false;
+    }
+  }
+
+  /** Restocks as at a job site; false when the server has no call for it. */
+  public static boolean restock(Villager villager) {
+    try {
+      villager.restock();
+      return true;
+    } catch (NoSuchMethodError absent) {
+      return false;
+    }
+  }
+
+  public static boolean clearReputation(Villager villager, UUID player) {
+    try {
+      villager.setReputation(player, new Reputation());
+      return true;
+    } catch (NoSuchMethodError | NoClassDefFoundError absent) {
+      return false;
+    }
+  }
+
+  /** Puts an entity built unspawned into the world; throws {@link NoSuchMethodError} where the server cannot. */
+  public static boolean spawnAt(Entity built, Location location) {
+    return built.spawnAt(location, CreatureSpawnEvent.SpawnReason.CUSTOM);
   }
 
   public static boolean isHandRaised(LivingEntity entity) {

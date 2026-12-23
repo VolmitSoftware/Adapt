@@ -85,6 +85,12 @@ public final class FalseDoor extends PairAbility<FalseDoor.Config> {
     double along(Vec3 at) {
       return at.subtract(start).dot(heading);
     }
+
+    /** The middle of the opening's near edge, on its floor: the cue draws the opening around it. */
+    Vec3 threshold() {
+      Vec3 middle = volume.center();
+      return new Vec3(heading.x() == 0D ? middle.x() : start.x(), volume.minY(), heading.z() == 0D ? middle.z() : start.z());
+    }
   }
 
   public FalseDoor(MutationSlot slot) {
@@ -316,7 +322,7 @@ public final class FalseDoor extends PairAbility<FalseDoor.Config> {
   }
 
   private void doorCue(PlayerRef player, Door door, BlockRef face, boolean closing) {
-    Loc at = Loc.of(face.world(), door.start);
+    Loc at = Loc.of(face.world(), door.threshold());
     int width = (int) Math.round(Math.abs(door.heading.x()) > 0D ? door.volume.widthZ() : door.volume.widthX());
     FxArgs args = FxArgs.builder().vector("direction", door.heading).integer("width", width)
         .integer("height", (int) Math.round(door.volume.height())).integer("depth", door.length).id("block", door.block)

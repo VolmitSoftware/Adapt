@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -17,17 +18,23 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeDisplay;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 /** Kinetics leading Crafting, second ability: Anvil Drop. */
 class AnvilDropTest {
@@ -64,6 +71,27 @@ class AnvilDropTest {
 
     assertThat(witch.damageTaken()).isEqualTo(16D);
     assertThat(witch.lastDamageSource().uuid()).isEqualTo(k.bench.player.uuid());
+  }
+
+  @Test
+  void theFallingAnvilShowsToClientsWithTheirOwnEffects() {
+    k.learn(AbilitySlot.SECOND, 1, AnvilDrop.class);
+    carry(ANVIL);
+    target(20.5D);
+
+    k.bench.world.spawnDisplays();
+
+    try (MockedStatic<DisplayRig> rigs = mockStatic(DisplayRig.class, CALLS_REAL_METHODS)) {
+      rigs.when(() -> DisplayRig.drawsCues(any(PlayerRef.class))).thenReturn(true);
+      use();
+      FakeDisplay anvil = k.bench.world.displays().getFirst();
+      assertThat(anvil.transform().translation().y()).isEqualTo(8D);
+      k.bench.advance(1);
+      assertThat(anvil.transform().translation().y()).isZero();
+    }
+
+    assertThat(k.bench.world.blockDisplays())
+        .anyMatch((FakeWorld.DisplayRequest request) -> request.block().type().equals(ANVIL));
   }
 
   @Test

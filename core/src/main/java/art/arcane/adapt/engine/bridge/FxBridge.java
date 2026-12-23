@@ -103,7 +103,7 @@ public final class FxBridge implements FxRuntime {
       return;
     }
     FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
-        FxFrame.NO_ENTITY, args);
+        FxFrame.NO_ENTITY, aimed(args, cause));
     play(emitter, frame, priority, fallback, (PlayerRef viewer) -> false);
   }
 
@@ -132,6 +132,15 @@ public final class FxBridge implements FxRuntime {
     play(emitter, frame, priority, fallback, hidden(entity));
   }
 
+  /** A position has no look of its own, so the cue carries the look of {@code cause} for a client that needs one. */
+  private static FxArgs aimed(FxArgs args, PlayerRef cause) {
+    Loc from = cause == null ? null : cause.location();
+    if (from == null || args.names().size() >= FxArgs.MAX_ENTRIES) {
+      return args;
+    }
+    return FxArgs.builder(args).vector(FxFrame.CAUSE_LOOK, from.direction()).build();
+  }
+
   /** The viewers a cue on {@code entity} must not reach: everyone but the entity while it is concealed. */
   private static Predicate<PlayerRef> hidden(EntityRef entity) {
     if (!Concealment.concealed(entity)) {
@@ -142,8 +151,9 @@ public final class FxBridge implements FxRuntime {
   }
 
   /**
-   * Live on a modded server only, where every client plays cues; elsewhere some viewer could not, so the caller keeps
-   * its own timeline. Posted on every server, so a cancelled attachment stops that timeline too.
+   * Live on a modded server, and on a plugin server while every client that would see it plays cues; elsewhere some
+   * viewer could not, so the caller keeps its own timeline. Posted on every server, so a cancelled attachment stops that
+   * timeline too.
    */
   @Override
   public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
@@ -175,7 +185,7 @@ public final class FxBridge implements FxRuntime {
       }
       args = event.args();
     }
-    if (FxModes.degraded(kind) || (audience == Audience.COMPATIBLE ? !sendable(cue.id()) : ClientUiService.tier() != ServerTier.MODDED)
+    if (FxModes.degraded(kind) || !sendable(cue.id())
         || !(particlesAllowed(owner, kind, cause) || soundsAllowed(owner, kind, cause))) {
       return FxAttach.NONE;
     }
@@ -183,19 +193,28 @@ public final class FxBridge implements FxRuntime {
     if (world == null) {
       return FxAttach.NONE;
     }
-    int handle = HANDLES.incrementAndGet();
-    FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
+    boolean modded = ClientUiService.tier() == ServerTier.MODDED;
     List<UUID> viewers = new ArrayList<>();
     Predicate<PlayerRef> hidden = hidden(entity);
     for (PlayerRef player : audience == Audience.SELF ? List.of(cause) : world.players()) {
-      UUID viewer = player.uuid();
-      if (!hidden.test(player) && FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
-        FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
-        viewers.add(viewer);
+      if (hidden.test(player)) {
+        continue;
+      }
+      if (FidelityChannels.has(player.uuid(), FidelityProtocol.FX_CUES)) {
+        viewers.add(player.uuid());
+      } else if (!modded && audience != Audience.COMPATIBLE) {
+        return FxAttach.NONE;
       }
     }
-    return viewers.isEmpty() && audience == Audience.COMPATIBLE ? FxAttach.NONE
-        : new Attached(handle, cue.id(), entity, List.copyOf(viewers));
+    if (viewers.isEmpty() && (!modded || audience == Audience.COMPATIBLE)) {
+      return FxAttach.NONE;
+    }
+    int handle = HANDLES.incrementAndGet();
+    FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
+    for (UUID viewer : viewers) {
+      FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
+    }
+    return new Attached(handle, cue.id(), entity, List.copyOf(viewers));
   }
 
   /** False outside FULL for aesthetic effects too: particles sent straight to the platform cannot follow the mode. */

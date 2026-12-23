@@ -225,13 +225,18 @@ public final class Hellroad extends PairAbility<Hellroad.Config> {
     }
 
     private void tick() {
-      if (tool.damage() != written) {
+      int worn = tool.damage();
+      if (worn != written) {
         ItemRef off = player.inventory().offHand();
-        if (off != tool && (!off.type().equals(tool.type()) || off.damage() != written)) {
+        int held = off.damage();
+        // Bukkit hands out a new reference to the same stack on every read, so its wear tells whether it is this pickaxe.
+        if (!off.type().equals(tool.type()) || (held != worn && held != written)) {
           job.cancel();
         } else {
-          player.inventory().setOffHand(tool);
-          written = tool.damage();
+          if (held != worn) {
+            player.inventory().setOffHand(tool);
+          }
+          written = worn;
         }
       }
       List<BlockRef> cleared = job.cleared();

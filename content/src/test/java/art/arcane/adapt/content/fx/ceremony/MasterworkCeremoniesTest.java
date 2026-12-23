@@ -78,6 +78,7 @@ class MasterworkCeremoniesTest {
     });
     when(ops.blockState(any(Id.class))).thenReturn(mock(BlockStateRef.class));
     when(core.getPlatform().host().items()).thenReturn(ops);
+    when(core.getPlatform().host().currentTick()).thenAnswer(call -> (long) now);
     world = mock(WorldRef.class);
     when(world.uid()).thenReturn(UUID.randomUUID());
     when(world.isLoaded()).thenReturn(true);

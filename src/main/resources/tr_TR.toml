@@ -4070,6 +4070,7 @@ bonus = "Başyapıt +{bonus}"
 attribute_tag = "Başyapıt Keskinliği"
 lore = ["Başyapıt bir parça dövme şansı", "maksimum bonus dayanıklılık", "uyumlu bir I. seviye efsun şansı", "Tam seviyede küçük bir nitelik bonusu şansı"]
 masterwork = "Art arda şansı tutmayan her beşinci alet ya da zırh üretimi Başyapıt olarak dövülür."
+reserve = "Yedek {amount}"
 
 [adapt.crafting.compactor]
 usage = "Üretim Masasına nişan alırken eğil + el değiştir"
@@ -4163,7 +4164,7 @@ usage = "Pusulayla eğil + sağ tıkla"
 name = "Haritacı Sinyali"
 not_found = "Pusula sinyali: {range} blok içinde yapı bulunamadı."
 target = "Pusula sinyali: {x}, {z}"
-description = "Bir pusulayı yakındaki bir yapıya kilitle ve yalnızca senin gördüğün parlayan bir yön çizgisi gör. Her sinyal açlığa mal olur."
+description = "Bir pusulayı yakındaki bir yapıya kilitle ve yalnızca senin gördüğün parlayan bir yön çizgisi gör. Adapt istemcisiyle yapının üzerinde bir ışık huzmesi de durur ve ekranın üstü yönünü ve uzaklığını gösterir. Her sinyal açlığa mal olur."
 lore1 = "Yapı Arama Menzili"
 lore2 = "Sinyal Bekleme Süresi"
 lore = ["Yapı Arama Menzili", "Sinyal Bekleme Süresi"]
@@ -4195,6 +4196,7 @@ lore1 = "İlk Ziyaret XP Patlaması"
 lore2 = "Hız patlaması süresi"
 lore = ["İlk Ziyaret XP Patlaması", "Hız patlaması süresi"]
 masterwork = "Bir biyoma ya da yapıya ilk ziyaret Haritacı Sinyali'nin bekleme süresini sıfırlar."
+long_road_logged = "{structure} kaydedildi. Altıncı His artık bunu atlar."
 
 [adapt.discovery.field_notes]
 name = "Saha Notları"
@@ -4203,6 +4205,7 @@ lore1 = "Tür Başına Maksimum Hasar Bonusu"
 lore2 = "İlk Öldürme XP Ödülü"
 lore = ["Tür Başına Maksimum Hasar Bonusu", "İlk Öldürme XP Ödülü"]
 masterwork = "Bir türe karşı biriktirdiğin bonus, o türün sana verdiği hasarı da aynı miktarda azaltır."
+guided = "Saha Rehberi {factor}x: {species} notları +{bonus} hasar, en fazla {cap}"
 
 [adapt.discovery.polymath]
 name = "Çok Yönlü Bilgin"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Bu golem asla savaşmaz ve çalışmaya devam eder. Tekrar sa
 combat_locked_lore = "Muhafız golemi her zaman savunur, bu yüzden savaşı kapatılamaz"
 pack = "Paketle"
 pack_lore = "Bu golemi, yerleştirerek uyandırabileceğin bir Uykudaki Golem bloğuna sıkıştırır"
+
+[adapt.golemancy.rune_lattice]
+title = "Rün Kafesi"
+slot_locked = "Kilitli rün yuvası"
+slot_empty = "Boş rün yuvası"
 
 [adapt.golemancy.tools]
 needs_rod = "Ev sandığında bir olta gerekli"
@@ -5540,6 +5548,7 @@ lore4 = "x Açlık süresi"
 lore5 = "x Şans süresi"
 lore = ["Vurulduğunda pasif şans kazan", "x Vurulunca Şans", "x Biriken açlık", "x Açlık süresi", "x Şans süresi"]
 masterwork = "Her yeni vuruş şansın tam süresini yeniler."
+lucky_catch = "Avcının Şansı {item} getirdi."
 
 [adapt.hunter.regen]
 name = "Avcının Yenilenmesi"
@@ -7163,6 +7172,10 @@ locked = "Kağıdı herkes için sunucu belirler."
 [adapt.snippets.xp]
 inspired = "İlham aldın! Yeni etkinlik bonusu"
 
+[adapt.snippets.hud]
+shown = "{line}: açık."
+hidden = "{line}: kapalı."
+
 [adapt.stealth.ghost_armor]
 name = "Hayaletin Zırhı"
 description = "Hasardan kaçındıkça yavaşça ek bir zırh katmanı biriktirir. Giyilen zırhın üstüne eklenir ve zırhı dikkate alan bir sonraki vuruşta harcanır."
@@ -7714,6 +7727,8 @@ lore2 = "Yığın Başına Hasar"
 lore3 = "Kombo Süresi"
 lore = ["Maksimum Kombo Yığını", "Yığın Başına Hasar", "Kombo Süresi"]
 masterwork = "Darbe almak kombo süreni tazeler."
+hud = "Kombo {stacks}/{max}"
+hud_lost = "Kombo {stacks}/{max}, vuruş boşa gitti"
 
 [adapt.unarmed.disarm]
 name = "Silahsızlandırma"
@@ -7869,6 +7884,8 @@ config_reset_target = "Bir beceri kimliği, bir adaptasyon kimliği veya all"
 debug_adaptation_permissions = "Her adaptasyonun kullanım iznini konsola yazdır"
 debug_skill_permissions = "Her becerinin kullanım iznini konsola yazdır"
 masterwork_preview = "Bir yeteneğin başyapıt törenini başyapıt yapmadan oynat"
+hud = "Yetenek XP kazanımlarını, seviye atlama bildirimlerini veya paketin HUD ögelerini göster ya da gizle"
+hud_line = "xp, level veya widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} ve {partner} artık {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Estetik etkiler"
 dark_mode = "Karanlık mod"
 light = "Açık"
 dark = "Koyu"
+xp_line = "Yetenek XP kazanımları"
+level_line = "Seviye atlama bildirimleri"
+pack_hud = "HUD ögeleri"
 
 [adapt.ranged.preferences]
 all = "İzin verilen tümü"
@@ -9528,7 +9548,6 @@ description = ["core.maxRecipeListPrecaution bölümüne uygulanan azami üst s�
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Eylem Çubuğunda XP Bildirimi"
-description = ["Toplanmış yetenek XP'si kazanımlarını eylem çubuğunda gösterir.", "Etki: Yalnızca yetenek XP'si göstergesini bastırmak için devre dışı bırakın; XP ödülleri ve ilerleme normal şekilde devam eder."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Eylem Çubuğu XP Süresi Milisaniye"
@@ -9536,7 +9555,6 @@ description = ["Toplanmış bir yetenek XP'si kazanımının eylem çubuğunda g
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Eylem Çubuğunda Seviye Bildirimi"
-description = ["Yetenek seviyesi bildirimlerini eylem çubuğunda gösterir.", "Etki: İlerleme ve seviye atlama sesleri bağımsız olarak denetlenirken yetenek seviyesi metnini bastırmak için devre dışı bırakın."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Eylem Çubuğunda Usta Seviyesi Bildirimi"
@@ -34932,12 +34950,6 @@ lore1 = "Yayılma yarıçapı"
 lore2 = "En fazla solan düşman"
 lore3 = "Wither iskeletinden kan"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Momentum Bankası"
-description = "Bir yaratığa topuz dalışına taşıdığın, normal koşunun üstündeki hız biriktirilir: Kuyruklu Yıldız'ın şok dalgası onunla birlikte %50'ye kadar güçlenir ve o hızı koruyarak inersin."
-lore1 = "En yüksek şok dalgası bonusu"
-lore2 = "Korunan hız süresi"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Koro Bahçesi"
 lore1 = "Blok olarak koro meyvesi menzili"
@@ -35526,6 +35538,16 @@ restore_nothing = "Burada onarılacak bir şey yok"
 restore_no_time = "Yeterli saklı zaman yok"
 restore_drops_missing = "Düşen eşyaların bir kısmı yok"
 restore_protected = "Burada inşa edemezsin"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Zaman bombasını uzat"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Zamanı sakla"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Ametist parçasıyla eğil + sağ tıkla."
@@ -36445,11 +36467,6 @@ lore1 = "Pişirme hızlanma çarpanı"
 name = "Hızlanan Gelgit"
 description = "Zaman Lordu'nun aurası denizde de çalışır: yakınında yosun, deniz çayırı ve deniz turşuları büyür, 2. seviyeden itibaren kaplumbağa yumurtaları daha erken çatlar."
 lore1 = "Darbe başına büyüme şansı"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Sabırlı Fırça"
-description = "Zaman Lordu'nun aurası içinde fırçalamayı bitirdiğin şüpheli bir blok ikinci bir buluntu verebilir. 3. seviyede her zaman verir."
-lore1 = "İkinci buluş şansı"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Şişedeki Şifa"
@@ -37513,12 +37530,6 @@ name = "Geri Sekme Karşılığı"
 description = "Bir yakın dövüş vuruşu sana isabet ettikten sonra saldırgana doğru toparlanma zıplaması kalkan gerekmeden ona bir karşı saldırı hazırlar. İnmeden önce ona ilk kılıç vuruşun karşı saldırıdır."
 lore1 = "Karşılık gücü"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Uçurtma Kalkanı"
-description = "Yan elinde kalkanla koşarken arkadan gelen atışlar sen kaldırmadan kalkana çarpar ve bazıları atıcıya geri gönderilir. Bu şekilde yakalanan her atış kalkanı normal bir engelleme gibi yıpratır."
-lore1 = "Arka yay, derece"
-lore2 = "Geri gönderme şansı"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Kalkan Yuvarlanması"
 description = "Yan elinde kalkanla yuvarlanma doğrudan Kale Duruşu ile kalkar, hareketsiz durmana gerek yok. Geri savrulma direncini ve mermi azaltmasını birkaç saniye korursun."
@@ -37614,11 +37625,6 @@ description = "Attığın ve bir bloğa saplanan oklar asılabileceğin tırmanm
 lore1 = "İnmeden önce ok tutunuşu"
 usage = "Asılmak için havadaki bir okun yanında eğil, atlamak için bırak"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Kayarak Çekiş"
-description = "Kayma sırasında yay germek kaymanın hızını korur ve yay gerili kaldıkça kayma biraz daha uzun sürer. Oku bırakmak kaymayı bitirir."
-lore1 = "Kaymanın uzaması"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Karşı Ateş"
 description = "Yana kaçtığın bir atış onu ateşleyeni işaretler. Birkaç saniye içinde ona attığın bir sonraki ok, kilit gerekmeden Kalp Avcısı'ndaki gibi onu arar."
@@ -37675,11 +37681,6 @@ name = "Faz Atılışı"
 description = "İnce bir duvara yöneltilen hava atılışı içinden geçip öbür taraftan çıkar, orada duracak yer varsa. Her havada kalışta bir kez."
 lore1 = "En kalın duvar, blok"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Hava Akımı Cebi"
-description = "Kayma sırasında yanından geçtiğin düşen eşyalar Boşluk Mıknatısı'nın çektiği gibi ender sandığına uçar. Koşarken ganimet almak için asla durman gerekmez."
-lore1 = "Toplama yarıçapı, blok"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Uçan Tekme"
 description = "Duvar zıplamasının ya da hava atılışının hemen ardından çıplak el yumruğu koşarak Sinsi Yumruk sayılır ve geri savurması hızınla büyür."
@@ -37694,7 +37695,6 @@ usage = "Duvara tutunmuşken bir yaratığa yumruk at"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Hafif Zırh"
-description = "Zırhlanma kaplaması üzerindeyken Titan Yumrukları'nın Cam Top'u giydiğin zırhı daha az sayar, zırhlı dalıp neredeyse çıplakmış gibi vurabilirsin."
 lore1 = "Yok sayılan giyili zırh"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "İşaret süresi"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Fırlat ve Isır"
-description = "Yer Ezmen'in fırlattığı yaratıklar serbest av olur: erişimdeki evcil hayvanlar havadayken üstlerine atlayıp ısırır, ısırığa Evcil Hasar eklenir."
 lore1 = "Evcil hayvan menzili, blok"
 lore2 = "Isırık çarpanı"
 
@@ -39004,12 +39003,6 @@ lore1 = "Harcanan kalkan dayanıklılığı"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Zincir Ustası"
 lore1 = "Parça başına daha az kalkan aşınması"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Ortak İçki"
-lore1 = "Paylaşım süresi"
-lore2 = "Oyuncu başına paylaşımlar arası bekleme"
-usage = "Canı %40'ın altındaki bir müttefikin yakınında eğil ve engelle"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Ortak Kiler"
@@ -39932,12 +39925,6 @@ name = "Botanikçinin Atlası"
 description = "Bir biyoma ilk ziyaretin sana oranın yerli bitkilerinden birini verir: fidan, tohum ya da çiçek. Keskin Göz yakındaki nadir bitkilerin de dış çizgisini çizer: parıltılı meyveler, kakao, testi bitkileri ve spor çiçekleri."
 lore1 = "Nadir bitki erişimi, blok olarak"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Tohum Kasası"
-description = "Şüpheli kum ya da çakılı fırçalamak eski bir tohum çıkarabilir: meşale çiçeği tohumu, testi bitkisi kapsülü ya da nadiren bir koklayıcı yumurtası."
-lore1 = "Tohum şansı"
-lore2 = "Koklayıcı yumurtası şansı"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Yerli Toprak"
 lore1 = "Arama erişimi, blok olarak"
@@ -40226,13 +40213,6 @@ lore3 = "Keskinlik başlangıç seviyesi"
 name = "Tutulan Bilgi"
 lore1 = "Engellenen vuruş başına sayılan deneyim"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Koruyucu Cilt"
-description = "Kalkanın yokken büyülü bir kitabı bir vuruşa karşı kaldır. Kitapta saklı Koruma engellemeyi güçlendirir."
-lore1 = "Engellenen vuruşun payı"
-lore2 = "Koruma seviyesi başına ek pay"
-usage = "Kitap yedek elindeyken ve kalkan yokken eğil"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Başyapıt Teklifleri"
 description = "Başyapıt teçhizattaki büyü masası teklifleri ek kitaplık gücü kazanır."
@@ -40320,11 +40300,6 @@ name = "Kader Işığı"
 description = "Şişedeki Zaman'dan zaman karşılığında yeni büyü teklifleri çek."
 lore1 = "Yenileme başına şişelenen zaman"
 usage = "Yedek elinde Şişedeki Zaman varken bir büyü masasına eğil + sağ tıkla"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Harcanan Anlar"
-description = "Yaptığın her büyü taşıdığın Şişedeki Zaman'a zaman döker."
-lore1 = "Büyü başına zaman"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Karataş Kütüphanesi"
@@ -41081,12 +41056,6 @@ lore1 = "Hasatçı başına kemik tozu"
 name = "Yerli Kafalar"
 description = "Kendi yetiştirip hasat ettiğin her balkabağı, Ayaz Çatısı için kurduğun bir kar goleminin daha çok canla başlamasını sağlar."
 lore1 = "Ekstra golem canı"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Yaralı Savuruş"
-description = "Yaralıyken Kan Çılgınlığı'nın düşük can güçlendirmesi Parçalayıcı Yarma'nın yan vuruşlarına ulaşır ve canın azaldıkça konisi genişler."
-lore1 = "Yan vuruşlarda Kan Çılgınlığı bonusu"
-lore2 = "Sıfıra yakın canda yay genişliği"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Kabuk Onarımı"
@@ -41860,11 +41829,6 @@ usage = "Eğilmeden ayağının altındaki bloğu kaz"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Ocak Depremi"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Damar Patlaması"
-description = "Pasif: Ana Damar bir damarı kırdığında (bir cevheri kazmak bağlı tüm blokları kırar) damarın son bloğundan bir esinti çıkar ve etrafındaki düşman yaratıkları sana zarar vermeden senden uzağa fırlatır."
-lore1 = "Patlama yarıçapı"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Taş Kıymıkları"
 description = "Pasif: Yer Sarsan'ın deldiği her ek blok (kazmayla kaya kazmak çevresindeki 3'e 3 yüzü de kırar) menzildeki en yakın düşman yaratığa zarar veren bir taş parçası atabilir. Fırtına Atışı ile parça arkasındaki bir sonraki düşman yaratığa da isabet eder, Avcının Ağı ile hedefini yavaşlatır."
@@ -42337,8 +42301,6 @@ lore2 = "İnmeden önce tekmeler"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Koşarken Bırakış"
-description = "Hızlanma'nın en yüksek hızında bırakılan ok koşu hızının bir kısmını alır ve daha hızlı uçar. Ateş etmek koşunu bozmaz."
-lore1 = "En yüksek koşma hızında ek ok hızı"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Kazıcı Atış"
@@ -43072,7 +43034,6 @@ lore1 = "Şans ikiye katlanır"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Geminin Kedisi"
-description = "Sen balık tutarken yakınındaki sahip olduğun bir kedi ara sıra sana kendi avını getirir."
 lore1 = "Kedi menzili (blok)"
 
 [adapt.mutated.signature.seaborne.taming.first]

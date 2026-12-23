@@ -14,7 +14,7 @@ final class HunterPairCuesA {
     static final int DIVE_TICKS = 10;
     static final int STRIKE_TICKS = 8;
     static final int RUN_TICKS = 6;
-    static final int CARRY_TICKS = 12;
+    static final int CARRY_TICKS = 20;
     static final int MISS_TICKS = 10;
     /** Longest blood streak a near miss draws toward its shooter, in blocks. */
     private static final double MISS_REACH = 16.0D;
@@ -107,10 +107,10 @@ final class HunterPairCuesA {
         Vec3 from = k.anchor();
         Vec3 to = k.vector("to", from.add(k.heading().multiply(2.0D)));
         Vec3 span = to.subtract(from);
-        double alpha = 0.75D * AgilityArt.fade(k.age(), 6, CARRY_TICKS);
+        double alpha = 0.9D * AgilityArt.fade(k.age(), 12, CARRY_TICKS);
         if (span.lengthSquared() > 1.0E-4D && alpha > 0.0D) {
             Vec3[] path = {Vec3.ZERO, span.multiply(0.5D).add(0.0D, -0.15D, 0.0D), span};
-            k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, from, path, new double[]{0.015D, 0.02D, 0.015D})
+            k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, from, path, new double[]{0.05D, 0.07D, 0.05D})
                     .tint(BLOOD).alpha(alpha * k.firstPersonFade(to)));
         }
         if (k.at(0)) {
@@ -120,7 +120,7 @@ final class HunterPairCuesA {
         }
     }
 
-    /** A thin dark-red streak along the dodged shot's line toward the shooter, and a muffled arrow hit. */
+    /** A dark-red streak along the dodged shot's line toward the shooter, and a muffled arrow hit. */
     static void nearMiss(CueKit k) {
         Vec3 from = k.anchor();
         Vec3 to = k.vector("to", from.add(k.heading().multiply(4.0D)));
@@ -129,12 +129,12 @@ final class HunterPairCuesA {
         if (length > MISS_REACH) {
             span = span.multiply(MISS_REACH / length);
         }
-        double alpha = 0.7D * AgilityArt.fade(k.age(), 3, MISS_TICKS);
+        double alpha = 0.9D * AgilityArt.fade(k.age(), 5, MISS_TICKS);
         if (span.lengthSquared() > 1.0E-4D && alpha > 0.0D) {
             double grown = Math.min(1.0D, (k.age() + 1) / 3.0D);
             Vec3 start = from.add(span.normalize().multiply(0.4D));
             Vec3[] path = {Vec3.ZERO, span.multiply(0.5D * grown), span.multiply(grown)};
-            k.mesh(0, WorldMeshes.ribbon(AgilityArt.STREAK, start, path, new double[]{0.001D, 0.03D, 0.001D})
+            k.mesh(0, WorldMeshes.ribbon(AgilityArt.STREAK, start, path, new double[]{0.02D, 0.09D, 0.04D})
                     .tint(BLOOD).alpha(alpha * k.firstPersonFade(start)));
         }
         if (k.at(0)) {

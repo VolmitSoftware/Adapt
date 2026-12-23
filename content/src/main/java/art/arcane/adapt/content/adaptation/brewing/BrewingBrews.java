@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.brewing;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentCatalog;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
@@ -157,13 +158,14 @@ public final class BrewingBrews {
 
   /**
    * The highest amplifier any brew makes for {@code effect}: the vanilla potions and every registered adaptation's
-   * brewing recipes, read once per content revision; -1 when nothing brews it.
+   * brewing recipes, read once per content catalog and revision; -1 when nothing brews it.
    */
   public static int maxBrewedLevel(Id effect) {
-    long revision = AdaptApi.isRunning() ? AdaptApi.content().revision() : -1L;
+    ContentCatalog catalog = AdaptApi.isRunning() ? AdaptApi.content() : null;
+    long revision = catalog == null ? -1L : catalog.revision();
     MaxLevels levels = maxLevels;
-    if (levels == null || levels.revision() != revision) {
-      levels = new MaxLevels(revision, collectMaxLevels(revision >= 0L));
+    if (levels == null || levels.catalog() != catalog || levels.revision() != revision) {
+      levels = new MaxLevels(catalog, revision, collectMaxLevels(catalog != null));
       maxLevels = levels;
     }
     return levels.levels().getOrDefault(effect, -1);
@@ -186,7 +188,7 @@ public final class BrewingBrews {
     return Map.copyOf(levels);
   }
 
-  private record MaxLevels(long revision, Map<Id, Integer> levels) {
+  private record MaxLevels(@Nullable ContentCatalog catalog, long revision, Map<Id, Integer> levels) {
   }
 
   private static Optional<Adaptation<?>> original(Skill<?> skill, String name) {

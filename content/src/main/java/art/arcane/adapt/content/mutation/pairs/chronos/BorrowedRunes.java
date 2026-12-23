@@ -71,7 +71,7 @@ public final class BorrowedRunes extends PairAbility<BorrowedRunes.Config> {
   private final Map<UUID, Long> pulsed = new ConcurrentHashMap<>();
 
   public BorrowedRunes(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("enchanted_book"));
+    super(slot, Config.class, Id.minecraft("lapis_lazuli"));
   }
 
   /** Use of one item since it was last charged for. */
@@ -163,13 +163,13 @@ public final class BorrowedRunes extends PairAbility<BorrowedRunes.Config> {
       }
     }
     if (powered.add(player.uuid())) {
-      cue(player.location(), new FxCue(CUE, FxArgs.builder().flag("first", true).build()), FxPriority.AMBIENT,
+      cue(player, new FxCue(CUE, FxArgs.builder().flag("first", true).build()), FxPriority.AMBIENT,
           FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx.particle(Particles.ENCHANT, 12, 0, 0.5D, 0, 0.4D, 0.3D)
               .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, 1.2F));
       pulsed.put(player.uuid(), now);
     } else if (now - pulsed.getOrDefault(player.uuid(), 0L) >= getConfig().pulseMillis) {
       pulsed.put(player.uuid(), now);
-      cue(player.location(), FxCue.of(CUE), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+      cue(player, FxCue.of(CUE), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
           (FxEmitter cueFx) -> cueFx.particle(Particles.ENCHANT, 4, 0, 0.5D, 0, 0.3D, 0.2D));
     }
     return true;

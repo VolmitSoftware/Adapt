@@ -6,7 +6,7 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** A local frame on the swimmer, catch or hull. Positive z follows the supplied current. */
 enum SeaFoam {
-    FLUKE(.078), DASH(.064), JET(.045), WIND(.053), PEARL(.083), HOOK(.041),
+    FLUKE(.078), DASH(.18), JET(.045), WIND(.053), PEARL(.083), HOOK(.041),
     PROW(.089), FIST(.036), MEND(.048), CATCH(.052), RIPPLE(.030),
     POD(.043), BARB(.035), PUNCH(.061), EXIT(.062);
 

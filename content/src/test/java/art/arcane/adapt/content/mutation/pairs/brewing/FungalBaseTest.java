@@ -9,7 +9,12 @@ import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -96,6 +101,56 @@ class FungalBaseTest {
     ItemRef base = finish(recipe(ability, "crimson_fungus"));
 
     assertThat(base.data().has(FungalBase.EXTRA)).isFalse();
+  }
+
+  @Test
+  void aChangedBrewingTimeAppliesToTheNextBrew() {
+    bench.ability("brewing", "nether", AbilitySlot.SECOND, 1);
+    FungalBase ability = bench.handler("brewing", "nether", AbilitySlot.SECOND, FungalBase.class);
+    ability.getConfig().brewingTicks = 7;
+
+    assertThat(ability.getBrewingRecipes()).extracting(BrewingRecipe::brewingTicks).containsExactly(7, 7);
+    startBrew(recipe(ability, "crimson_fungus"));
+    bench.advance(12);
+
+    ItemRef base = stand.bottle(0);
+    assertThat(base.data().has(FungalBase.EXTRA)).isTrue();
+    assertThat(base.potionContents().orElseThrow().customEffects())
+        .containsExactly(EffectInstance.of(BrewTestKit.FIRE_RESISTANCE, 600, 0).withParticles(true));
+  }
+
+  @Test
+  void aBrewingTimeChangedMidBrewLeavesTheRunningBrewAlone() {
+    bench.ability("brewing", "nether", AbilitySlot.SECOND, 1);
+    FungalBase ability = bench.handler("brewing", "nether", AbilitySlot.SECOND, FungalBase.class);
+    ability.getConfig().brewingTicks = 20;
+    startBrew(recipe(ability, "crimson_fungus"));
+    bench.advance(10);
+    int fuel = stand.fuelLevel();
+
+    ability.getConfig().brewingTicks = 400;
+    click();
+    bench.advance(15);
+
+    assertThat(stand.bottle(0).data().has(FungalBase.EXTRA)).isTrue();
+    assertThat(stand.fuelLevel()).isEqualTo(fuel);
+  }
+
+  /** Loads the stand for {@code recipe} and clicks it, as a player who filled it by hand. */
+  private void startBrew(BrewingRecipe recipe) {
+    stand.setBottle(0, recipe.basePotion().copy());
+    stand.setIngredient(FakeItem.of(recipe.ingredient().path()));
+    FakeItem powder = FakeItem.of("blaze_powder");
+    powder.setAmount(4);
+    stand.setFuel(powder);
+    stand.view(bench.player);
+    bench.player.openContainer(block);
+    click();
+  }
+
+  private void click() {
+    bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING, InventoryKind.BREWING, 0, 0,
+        SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PLACE_ALL, -1, FakeItem.empty(), FakeItem.empty()));
   }
 
   private ItemRef finish(BrewingRecipe recipe) {

@@ -8,6 +8,7 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -24,6 +25,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeFields;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,19 @@ class InkKickTest {
     assertThat(chaser.target()).isNull();
     assertThat(bench.ready(kick)).isFalse();
     assertThat(retarget()).isTrue();
+  }
+
+  @Test
+  void withoutFieldsTheDarkCloudStandsForAsLongAsItBlinds() {
+    AgilityEffects effects = AgilityEffects.watch(bench);
+    wetSlide();
+    assertThat(effects.looks(Looks.SHELL)).singleElement().satisfies((AdaptEffectEvent shell) -> {
+      assertThat(shell.location().distance(bench.player.location())).isLessThan(1.5D);
+      assertThat(shell.args().number("radius", 0D)).isEqualTo(3D);
+      assertThat(shell.args().integer("ticks", 0)).isEqualTo(60);
+    });
+    assertThat(bench.world.blockDisplays())
+        .anyMatch((FakeWorld.DisplayRequest panel) -> panel.block().type().equals(Id.minecraft("black_stained_glass")));
   }
 
   @Test
@@ -233,11 +248,13 @@ class InkKickTest {
 
   @Test
   void theModdedFieldUsesTheSameRulesAndCannotBlockPassingArrows() {
+    AgilityEffects effects = AgilityEffects.watch(bench);
     try (FakeFields fields = FakeFields.install()) {
       FakePlayer friend = bench.platform.player("Friend", 0.5D, Y, 1D);
       bench.player.addTeammate(friend);
       wetSlide();
       assertThat(fields.active()).hasSize(1);
+      assertThat(effects.looks(Looks.SHELL)).isEmpty();
       FakeFields.Opened field = fields.active().getFirst();
       assertThat(field.spec().stopsProjectiles()).isFalse();
       assertThat(field.spec().lifetimeTicks()).isEqualTo(60);

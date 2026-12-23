@@ -88,8 +88,23 @@ class RibbonCuesTest {
             KineticsPairCuesA.boneBlast(kit);
             var blast = WorldMeshes.frame(502, -36.38, 504, .5F);
             assertEquals(tick < 7 ? 1 : 0, blast.size());
-            if (tick == 5) assertTip(blast.getFirst().vertices(), 7);
+            if (tick == 5) {
+                assertTip(blast.getFirst().vertices(), 7);
+                assertEquals(.119, widest(blast.getFirst().vertices()), .002);
+            }
         }
+    }
+
+    /** The thickest cross-section of a ribbon; each quad's second and third corners lie across from each other. */
+    private static double widest(float[] vertices) {
+        double widest = 0;
+        for (int quad = 0; quad < vertices.length; quad += 4 * WorldMeshes.STRIDE) {
+            int a = quad + WorldMeshes.STRIDE;
+            int b = a + WorldMeshes.STRIDE;
+            widest = Math.max(widest, new Vec3(vertices[a] - vertices[b], vertices[a + 1] - vertices[b + 1],
+                    vertices[a + 2] - vertices[b + 2]).length());
+        }
+        return widest;
     }
 
     private static void assertTip(float[] vertices, double expected) {
@@ -109,7 +124,7 @@ class RibbonCuesTest {
         for (var gesture : List.of(new Gesture(14, KineticsMoveCues::brace), new Gesture(7, KineticsMoveCues::charge),
                 new Gesture(11, DiscoveryTravel::footfall),
                 new Gesture(11, KineticsMoveCues::comet),
-                new Gesture(12, BlockingHitCues::snare),
+                new Gesture(16, BlockingHitCues::snare),
                 new Gesture(10, BlockingHitCues::wallSlam))) {
             var path = new ArrayList<Vec3>();
             for (int tick = 0; tick < gesture.life; tick++) {

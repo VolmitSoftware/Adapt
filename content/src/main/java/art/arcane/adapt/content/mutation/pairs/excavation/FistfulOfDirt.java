@@ -83,7 +83,8 @@ public final class FistfulOfDirt extends PairAbility<FistfulOfDirt.Config> {
     if (!(use.target() instanceof LivingRef target)) {
       return Outcome.MISSED;
     }
-    target.addEffect(EffectInstance.of(BLINDNESS, byLevel(getConfig().blindTicksByLevel, use.level()), 0));
+    target.addEffect(EffectInstance.of(BLINDNESS, byLevel(getConfig().blindTicksByLevel, use.level()), 0)
+        .withParticles(true));
     ExcavationFidelity.layer(target, "dirt_face", 0, null, byLevel(getConfig().blindTicksByLevel, use.level()));
     ExcavationFidelity.cue(this, target.location(), "dirt_smear", FxArgs.builder()
             .vector("direction", use.player().location().direction()).number("eye", target.height() * 0.85D).build(),

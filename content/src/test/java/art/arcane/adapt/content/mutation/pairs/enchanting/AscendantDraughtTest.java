@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingScripts;
@@ -101,6 +102,19 @@ class AscendantDraughtTest {
 
   private int held() {
     return bench.player.inventory().mainHand().enchantmentLevel(SHARPNESS);
+  }
+
+  @Test
+  void aChangedBrewingTimeAndFuelCostApplyToTheNextBrew() {
+    AscendantDraught ability = learn(1);
+    ability.getConfig().brewingTicks = 60;
+    ability.getConfig().fuelCost = 3;
+
+    assertThat(ability.getBrewingRecipes()).singleElement().satisfies((BrewingRecipe recipe) -> {
+      assertThat(recipe.brewingTicks()).isEqualTo(60);
+      assertThat(recipe.fuelCost()).isEqualTo(3);
+    });
+    assertThat(brew(Moves.book("sharpness", 3)).bottle(0).hasGlint()).isTrue();
   }
 
   @Test

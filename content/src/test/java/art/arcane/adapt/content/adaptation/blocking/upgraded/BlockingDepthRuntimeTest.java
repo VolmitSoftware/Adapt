@@ -510,6 +510,7 @@ class BlockingDepthRuntimeTest {
   }
 
   private void rightClick(BlockRef block) {
+    platform.scheduler().advance(11);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
         player.inventory().mainHand(), block, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }

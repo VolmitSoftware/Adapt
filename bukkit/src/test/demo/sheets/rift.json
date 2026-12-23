@@ -22,9 +22,9 @@
     ],
     "subject": {
       "point": [
-        -1.5,
-        0.5,
-        6.5
+        -0.3,
+        1.2,
+        -1.2
       ]
     },
     "interest": [
@@ -70,7 +70,7 @@
       },
       {
         "verb": "command",
-        "text": "execute as {actor} at @s run tp @s ~2 ~ ~-6 180 8"
+        "text": "execute as {actor} at @s run tp @s ~2 ~ ~-9 180 8"
       },
       {
         "verb": "wait",
@@ -79,18 +79,21 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -6.5
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.5
+        "ticks": 9
       },
       {
-        "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "verb": "look",
+        "yaw": 18,
+        "pitch": 8,
+        "ticks": 14
+      },
+      {
+        "verb": "slot",
+        "index": 1
       },
       {
         "verb": "lookAt",
@@ -99,15 +102,8 @@
           0.6,
           6.5
         ],
+        "ticks": 6,
         "aimError": 1
-      },
-      {
-        "verb": "slot",
-        "index": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
       },
       {
         "verb": "click",
@@ -119,7 +115,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 14
       },
       {
         "verb": "mark",
@@ -152,7 +148,7 @@
           "screen"
         ],
         "op": "became",
-        "pattern": "Chest",
+        "pattern": "Rift Access",
         "at": "settled",
         "control": true,
         "text": "the bound Reliquary Portkey opens the chest thirteen blocks behind, far out of reach"
@@ -169,11 +165,11 @@
     "set": "arena",
     "level": 3,
     "start": [
-      0.5,
+      2.5,
       0,
-      6.5,
-      180,
-      6
+      5.5,
+      172,
+      0
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
@@ -182,19 +178,23 @@
       "item replace entity {actor} hotbar.3 with minecraft:torch 14"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        2.7,
+        1.2,
+        -8.2
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 8,
       "panFrom": [
-        5.5,
-        1.8,
-        -28.4
-      ]
+        -1.7,
+        2.4,
+        -20.7
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -203,34 +203,51 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
+        "yaw": 172,
+        "pitch": 0,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          3.5
+        "verb": "keys",
+        "hold": [
+          "back"
         ],
-        "stop": 0.5
+        "ticks": 8
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0,
-          -9.5
-        ],
-        "aimError": 1
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 4,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "track",
+        "point": [
+          2.4,
+          0,
+          -14
+        ],
+        "ticks": 24,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
       },
       {
         "verb": "tap",
@@ -238,13 +255,8 @@
         "ticks": 2
       },
       {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 2
       },
       {
         "verb": "tap",
@@ -258,7 +270,11 @@
       {
         "verb": "waitFor",
         "state": "onGround",
-        "timeout": 20
+        "timeout": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -271,12 +287,12 @@
       },
       {
         "verb": "look",
-        "yaw": 194,
-        "pitch": 9
+        "yaw": 168,
+        "pitch": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -299,66 +315,63 @@
       }
     ],
     "expect": {
-      "visual": "Walking up the meadow, the actor double-jumps and is instantly thirteen blocks further along, landing where they were looking."
+      "visual": "Running up the meadow, the actor double-jumps and is instantly about thirteen blocks further along, landing where they were looking."
     },
     "povSubject": {
       "point": [
-        0.5,
-        0.08,
-        -1.5
+        3.8,
+        1.8,
+        -14.3
       ]
     }
   },
   "adapt:rift/conduit": {
+    "shot": "pov",
+    "level": 2,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At the fishing camp the actor drops the catch into a chest and closes it, turns to the barrel beside the camp and opens it: the cod and salmon are already inside."
+    },
     "site": "meadow-flower",
     "view": "lakeside",
-    "shot": "pov",
     "set": "arena",
-    "level": 2,
     "start": [
-      0.5,
       0,
-      1.5,
-      180,
-      10
+      0,
+      1.3,
+      192,
+      12
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
-      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4",
-      "item replace entity {actor} hotbar.2 with minecraft:cod 14",
-      "item replace entity {actor} hotbar.3 with minecraft:salmon 6",
+      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 1",
+      "item replace entity {actor} hotbar.2 with minecraft:cod 9",
       "item replace entity {actor} hotbar.4 with minecraft:bread 5",
-      "execute at {actor} run setblock ~1.5 ~ ~-2.5 minecraft:chest[facing=west]",
-      "execute at {actor} run setblock ~-2.5 ~ ~-2.5 minecraft:barrel[facing=up]",
-      "execute at {actor} run summon minecraft:marker ~-2.5 ~ ~-2.5 {Tags:[\"conduitB\"]}"
+      "execute at {actor} run setblock ~1.5 ~ ~-1.8 minecraft:chest[facing=south]",
+      "execute at {actor} run item replace block ~1.5 ~ ~-1.8 container.1 with minecraft:salmon 5",
+      "execute at {actor} run setblock ~1.5 ~ ~-5.8 minecraft:barrel[facing=up]",
+      "execute at {actor} run summon minecraft:marker ~1.5 ~ ~-5.8 {Tags:[\"conduitB\"]}"
     ],
     "subject": {
       "point": [
-        -1.5,
+        1.5,
         0.5,
-        -0.5
+        -4.5
       ]
     },
     "interest": [
       "subject",
       {
         "point": [
-          2.5,
+          1.5,
           0.5,
           -0.5
         ]
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
-      {
-        "verb": "look",
-        "yaw": 225,
-        "pitch": 22,
-        "style": "instant"
-      },
       {
         "verb": "chatVisibility",
         "value": "hidden"
@@ -366,6 +379,19 @@
       {
         "verb": "slot",
         "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          0.7,
+          -0.5
+        ],
+        "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "press",
@@ -388,8 +414,28 @@
       },
       {
         "verb": "look",
-        "yaw": 135,
-        "pitch": 22,
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          0.6,
+          -4.5
+        ],
         "style": "instant"
       },
       {
@@ -402,7 +448,24 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
       },
       {
         "verb": "slot",
@@ -410,20 +473,25 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 10,
+        "yaw": 192,
+        "pitch": 12,
         "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       }
     ],
     "beats": [
       {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          0.6,
+          1.25,
+          0.7,
           -0.5
         ],
-        "aimError": 1
+        "aimError": 1,
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -447,13 +515,21 @@
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 13
+      },
+      {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          0.6,
-          -0.5
+          1.5,
+          0.3,
+          -4.5
         ],
-        "aimError": 1
+        "aimError": 1,
+        "ticks": 6
       },
       {
         "verb": "click",
@@ -461,7 +537,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -469,17 +545,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "point",
-        "x": 249,
-        "y": 123,
-        "ticks": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "ticks": 21
       },
       {
         "verb": "mark",
@@ -497,49 +563,57 @@
         "control": true,
         "text": "the cod left in the camp chest turns up in the barrel four blocks away the moment the chest closes"
       }
-    ],
-    "expect": {
-      "visual": "At the fishing camp the actor drops the catch into a chest and closes it, turns to the barrel beside the camp and opens it: the cod and salmon are already inside."
-    }
+    ]
   },
   "adapt:rift/descent": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At the foot of the hill the actor, holding a levitation potion that leaves an empty bottle in the hand once drunk (the game draws no raised arm for drinking from outside), floats up amid potion swirls and looks down at the grass. The actor then sneaks in mid-air and drops straight back to the ground, landing upright with no red hurt flash."
+    },
+    "level": 1,
+    "shot": "both",
     "site": "meadow-flower",
     "view": "hill-foot",
-    "shot": "both",
     "set": "arena",
-    "level": 1,
     "start": [
       0.5,
       0,
       0.5,
-      180,
-      12
+      170,
+      10
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={custom_color:13565951,custom_effects:[{id:\"minecraft:levitation\",amplifier:3b,duration:200}]}]",
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={custom_color:13565951,custom_effects:[{id:\"minecraft:levitation\",amplifier:5b,duration:200}]},minecraft:consumable={consume_seconds:0.6f,animation:\"drink\",sound:\"minecraft:entity.generic.drink\",has_consume_particles:false}]",
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 20"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        2.0,
+        0.5
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        4.9,
+        2.1,
+        -1.6
+      ],
+      "fit": 2.5
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 12,
+        "yaw": 170,
+        "pitch": 10,
         "style": "instant"
       }
     ],
@@ -549,39 +623,33 @@
         "hold": [
           "use"
         ],
-        "ticks": 34
-      },
-      {
-        "verb": "look",
-        "yaw": 176,
-        "pitch": 14,
-        "style": "pursuit",
-        "ticks": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 16
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 20
+        "ticks": 18
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 30,
+        "pitch": 10,
         "style": "pursuit",
+        "ticks": 6
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 40
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 24,
+        "style": "pursuit",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
         "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 3
       },
       {
         "verb": "mark",
@@ -598,12 +666,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 5
       },
       {
         "verb": "look",
-        "yaw": 177,
-        "pitch": 19,
+        "yaw": 176,
+        "pitch": 14,
         "ticks": 8,
         "style": "pursuit"
       },
@@ -641,71 +709,38 @@
         "text": "the drop from four blocks up costs no health"
       }
     ],
-    "expect": {
-      "visual": "At the foot of the hill the actor drinks a levitation potion and floats up, looks down at the grass, taps sneak and drops straight back to the ground unhurt."
-    },
     "povSubject": {
       "point": [
         0.5,
         0.08,
-        -2.5
+        -3.9
       ]
     }
   },
   "adapt:rift/ender_taglock": {
-    "site": "meadow-flower",
-    "view": "south-rise",
-    "shot": "both",
-    "set": "arena",
-    "level": 1,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-      "adaptqa demo walkin tagHusk -3.5 0 -6.0 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
-    ],
-    "subject": {
-      "target": "tag:tagHusk"
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 7,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "execute at {actor} positioned ~-4 ~-2 ~-16 if entity @e[tag=tagHusk,dx=8,dy=5,dz=8]",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the tagged husk lands where the pearl came down, ten blocks off, and the actor stays put"
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
       },
       {
         "verb": "track",
         "target": "tag:tagHusk",
-        "ticks": 40,
-        "lag": 3,
+        "ticks": 24,
         "wait": false
       },
       {
@@ -714,34 +749,40 @@
           "target": "tag:tagHusk",
           "within": 3.4
         },
-        "timeout": 60
+        "timeout": 30
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 16
+        "ticks": 12
       },
       {
-        "verb": "spar",
-        "target": "tag:tagHusk",
-        "swings": 1,
-        "range": [
-          2.2,
-          3.0
-        ],
-        "trigger": 0,
-        "timeout": 40
+        "verb": "idle",
+        "ticks": 3
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          8.5,
-          0.4,
-          -5.5
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back",
+          "left"
         ],
-        "aimError": 1
+        "ticks": 18
+      },
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 4,
+        "ticks": 7
+      },
+      {
+        "verb": "slot",
+        "index": 4
       },
       {
         "verb": "click",
@@ -752,13 +793,15 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "projectile",
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
         "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -766,38 +809,78 @@
       },
       {
         "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 11,
         "ticks": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:tagHusk",
-        "ticks": 8,
-        "lag": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at {actor} positioned ~4 ~-2 ~-10 if entity @e[tag=tagHusk,dx=8,dy=5,dz=8]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the tagged husk lands where the pearl came down, ten blocks off, and the actor stays put"
-      }
-    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        7.2,
+        3.2,
+        -3.0
+      ],
+      "fit": 4.5
+    },
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "A husk walks up the rise; the actor crouches and taps it with a pearl, a ring closes on it, then throws the pearl out across the meadow and the husk vanishes from arm length and reappears where the pearl lands."
-    }
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 1,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:blocks_attacks={block_delay_seconds:0.0f,damage_reductions:[{base:0.0f,factor:1.0f,horizontal_blocking_angle:360.0f}]}]",
+      "adaptqa demo walkin tagHusk 2.5 0 -4.5 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.19d}]}"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 188
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      188,
+      8
+    ],
+    "subject": {
+      "point": [
+        0.2,
+        1.0,
+        -4.0
+      ]
+    },
+    "view": "south-rise",
+    "povSubject": {
+      "target": "tag:tagHusk"
+    },
+    "rig": "The husk has 0 attack damage and walks slower than normal. The off-hand shield is altered to block all damage types from every side without delay, so the 5 damage the thrower normally takes when the taglocked pearl lands is not shown."
   },
   "adapt:rift/enderchest": {
     "set": "arena",
@@ -957,7 +1040,11 @@
       "item replace entity {actor} hotbar.4 with minecraft:cobblestone 30"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        -0.2,
+        1.5,
+        -18.4
+      ]
     },
     "interest": [
       "subject",
@@ -965,8 +1052,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": 0
+      "panFrom": [
+        5.6,
+        3.0,
+        -0.6
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -974,9 +1065,17 @@
     "longWait": "the gate channel is a fixed 85 ticks before the jump home, as the tooltip states",
     "prelude": [
       {
+        "verb": "command",
+        "text": "execute as {actor} at @s run tp @s ~-1 ~ ~-6.2 -10 5"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
         "verb": "look",
-        "yaw": 0,
-        "pitch": 10,
+        "yaw": -10,
+        "pitch": 5,
         "style": "instant"
       },
       {
@@ -1000,7 +1099,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 8
       },
       {
         "verb": "slot",
@@ -1008,22 +1107,18 @@
       },
       {
         "verb": "command",
-        "text": "execute as {actor} at @s run tp @s ~3 ~ ~-23 0 8"
+        "text": "execute as {actor} at @s run tp @s ~4 ~ ~-15.6 0 8"
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 6
       }
     ],
     "beats": [
       {
-        "verb": "lookAt",
-        "offset": [
-          -3.5,
-          1.0,
-          -0.5
-        ],
-        "aimError": 1
+        "verb": "look",
+        "yaw": 25,
+        "pitch": 10
       },
       {
         "verb": "slot",
@@ -1031,7 +1126,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 11,
+        "pitch": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
       },
       {
         "verb": "click",
@@ -1042,30 +1146,23 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 12
+        "verb": "look",
+        "yaw": 11,
+        "pitch": 78,
+        "style": "saccade"
       },
       {
         "verb": "look",
-        "yaw": 4,
-        "pitch": 55
-      },
-      {
-        "verb": "idle",
-        "ticks": 22
-      },
-      {
-        "verb": "look",
-        "yaw": 10,
-        "pitch": 6
+        "yaw": 3,
+        "pitch": 18
       },
       {
         "verb": "waitFor",
         "near": {
           "point": [
-            -2.5,
+            -3.5,
             0,
-            0.5
+            -5.7
           ],
           "within": 2.5
         },
@@ -1077,20 +1174,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 4,
+        "ticks": 9,
         "drift": 1
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          -4.5,
-          1.2,
-          -0.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
+        "verb": "look",
+        "yaw": 1,
+        "pitch": 8,
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -1113,7 +1204,7 @@
       }
     ],
     "expect": {
-      "visual": "Out at the far end of the meadow the actor raises the bound eye; a tear widens in the grass under them as they float for four seconds, then they stand beside the lantern-topped hay heap they left."
+      "visual": "Out at the far end of the meadow the actor raises the bound eye; a tear widens in the grass under them as they float for four seconds, then they stand a few steps in front of the lantern-topped hay heap they left."
     },
     "povSubject": {
       "point": [
@@ -1290,35 +1381,43 @@
     "set": "rift-rebound",
     "level": 4,
     "start": [
-      0.5,
+      2.5,
       0,
-      1.5,
-      180,
-      6
+      -2.5,
+      238,
+      4
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4",
+      "item replace entity {actor} weapon.mainhand with minecraft:air",
+      "item replace entity {actor} weapon.offhand with minecraft:ender_pearl 4",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14"
     ],
     "subject": {
       "point": [
-        4.0,
-        2.0,
+        2.5,
+        1.0,
         -6.5
       ]
     },
     "interest": [
-      "subject",
       {
-        "target": "actor"
+        "point": [
+          3.9,
+          1.5,
+          -3.3
+        ]
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 6,
-      "angle": 180
+      "panFrom": [
+        -6.3,
+        2.3,
+        -4.7
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -1327,25 +1426,31 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 6,
+        "yaw": 238,
+        "pitch": 4,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "lookAt",
-        "offset": [
-          4.0,
-          2.0,
-          -6.5
-        ],
-        "aimError": 1
+        "verb": "look",
+        "yaw": 233,
+        "pitch": 4,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 10,
-        "drift": 1
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 246,
+        "pitch": 2.5,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -1357,13 +1462,13 @@
       },
       {
         "verb": "look",
-        "yaw": 150,
-        "pitch": 12,
-        "calm": false
+        "yaw": 232,
+        "pitch": 4,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -1371,17 +1476,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
-        "drift": 1
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 140,
-        "pitch": 9
+        "yaw": 243,
+        "pitch": 5,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1405,14 +1511,149 @@
     ],
     "expect": {
       "visual": "The actor throws a pearl at a field-stone wall, flicks the view left, and the pearl banks off the stones and carries the actor away from the wall instead of onto it."
+    },
+    "povSubject": {
+      "point": [
+        3.0,
+        1.2,
+        -18.5
+      ]
     }
   },
   "adapt:rift/resist": {
-    "site": "meadow-flower",
-    "view": "hill-foot",
-    "shot": "both",
-    "set": "arena",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the flat meadow at the foot of the hill the actor throws an ender pearl across the clearing and is teleported to where it lands, about nine blocks ahead. In the first person view the hearts show only a heart and a half gone after the landing."
+    },
     "level": 1,
+    "shot": "both",
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity {actor} effects",
+        "control": true,
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "probe": "command",
+        "text": "throwing the pearl wraps the actor in Resistance"
+      },
+      {
+        "at": "settled",
+        "op": "after>=",
+        "path": [
+          "health"
+        ],
+        "probe": "snapshot",
+        "text": "the landing takes three health instead of five",
+        "value": 16.5
+      }
+    ],
+    "beats": [
+      {
+        "stop": 0.4,
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "verb": "approach"
+      },
+      {
+        "aimError": 1,
+        "offset": [
+          0.5,
+          0.74,
+          -10.5
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "ticks": 10,
+        "verb": "idle"
+      },
+      {
+        "key": "use",
+        "verb": "click"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "pitch": 19,
+        "style": "pursuit",
+        "ticks": 11,
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 6,
+        "verb": "idle"
+      },
+      {
+        "pitch": 15,
+        "style": "pursuit",
+        "ticks": 8,
+        "verb": "look",
+        "yaw": 185
+      },
+      {
+        "ticks": 7,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        -6.2,
+        2.3,
+        -4.9
+      ],
+      "fit": 3
+    },
+    "hurt": "the pearl landing hurts; Resistance is what makes the loss smaller",
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "maxTicks": 200,
+    "povSubject": {
+      "point": [
+        0.5,
+        1.0,
+        -10.5
+      ]
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 6",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "prelude": [
+      {
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
     "start": [
       0.5,
       0,
@@ -1420,131 +1661,14 @@
       180,
       6
     ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 6",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
-    ],
     "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 6,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "hurt": "the pearl landing hurts; Resistance is what makes the loss smaller",
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -0.5
-        ],
-        "stop": 0.4
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.0,
-          -10.5
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "track",
-        "target": "projectile",
-        "ticks": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 6,
-        "drift": 1
-      },
-      {
-        "verb": "look",
-        "yaw": 172,
-        "pitch": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity {actor} effects",
-        "op": "became",
-        "pattern": "minecraft:resistance",
-        "at": "result",
-        "control": true,
-        "text": "throwing the pearl wraps the actor in Resistance"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "after>=",
-        "value": 16.5,
-        "at": "settled",
-        "text": "the landing takes three health instead of five"
-      }
-    ],
-    "expect": {
-      "visual": "At the foot of the hill the actor throws a pearl up the slope; a violet shell closes round them as it leaves the hand, and they land with only a heart and a half gone."
-    },
-    "povSubject": {
       "point": [
-        0.5,
+        0.3,
         1.0,
-        -10.5
+        -4.75
       ]
-    }
+    },
+    "view": "hill-foot"
   },
   "adapt:rift/visage": {
     "site": "meadow-flower",
@@ -1565,7 +1689,12 @@
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 8",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-      "execute at {actor} run summon minecraft:enderman ~-2 ~ ~-6 {Tags:[\"visEnder\"],PersistenceRequired:1b,carriedBlockState:{Name:\"minecraft:poppy\"}}"
+      "execute at {actor} run setblock ~-3 ~ ~-8 minecraft:lantern",
+      "execute at {actor} run fill ~-2 ~ ~-8 ~ ~ ~-8 minecraft:oak_fence",
+      "execute at {actor} run fill ~-2 ~ ~-7 ~-2 ~ ~-6 minecraft:oak_fence",
+      "execute at {actor} run fill ~ ~ ~-7 ~ ~ ~-6 minecraft:oak_fence",
+      "execute at {actor} run summon minecraft:enderman ~-1 ~ ~-7 {Tags:[\"visEnder\"],PersistenceRequired:1b}",
+      "attribute @e[tag=visEnder,limit=1] minecraft:movement_speed base set 0.2"
     ],
     "subject": {
       "target": "tag:visEnder"
@@ -1575,8 +1704,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": 0
+      "panFrom": [
+        4.0,
+        2.3,
+        -2.9
+      ],
+      "fit": 2.8
     },
     "control": {
       "expect": "absent"
@@ -1587,13 +1720,19 @@
         "yaw": 180,
         "pitch": 4,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=visEnder,limit=1] ~-1 ~ ~-7 0 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 2
+        "yaw": 172,
+        "pitch": 2,
+        "ticks": 9,
+        "style": "pursuit"
       },
       {
         "verb": "approach",
@@ -1602,13 +1741,18 @@
           0,
           1.5
         ],
-        "stop": 0.4
+        "stop": 0.4,
+        "face": [
+          -0.5,
+          1.2,
+          -3.5
+        ]
       },
       {
         "verb": "track",
         "target": "tag:visEnder",
-        "ticks": 60,
-        "lag": 2,
+        "ticks": 20,
+        "lag": 1,
         "offset": [
           0,
           1.1,
@@ -1618,7 +1762,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 14
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1626,24 +1770,33 @@
       },
       {
         "verb": "idle",
-        "ticks": 18
+        "ticks": 4
+      },
+      {
+        "verb": "track",
+        "target": "tag:visEnder",
+        "ticks": 16,
+        "lag": 1,
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
         "verb": "look",
-        "yaw": 200,
-        "pitch": 6
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 172,
+        "pitch": 11,
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -1675,8 +1828,9 @@
       }
     ],
     "expect": {
-      "visual": "At night by the lantern on the hay heap an enderman carrying a poppy wanders past; the actor walks up and stares into its face, a puff of smoke leaves its eyes and it turns back to its wandering."
-    }
+      "visual": "At night near a lantern an enderman stands in a small fence nook in the meadow; the actor walks up and stares into its face, a small dark slit of void opens in front of the enderman's upper body and pinches shut, and it stays calm instead of attacking, even when the actor lowers his gaze."
+    },
+    "rig": "The enderman has its normal AI in the takes with and without the ability alike. It stands in a fence nook that is open only towards the actor, and its base movement speed is 0.2."
   },
   "adapt:rift/void_magnet": {
     "site": "meadow-flower",
@@ -1696,17 +1850,18 @@
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} enderchest.0 with minecraft:bone 1",
       "execute at {actor} run summon minecraft:item ~-1.5 ~0.2 ~-4 {Item:{id:\"minecraft:bone\",count:2}}",
-      "execute at {actor} run summon minecraft:item ~1.2 ~0.2 ~-5.5 {Item:{id:\"minecraft:arrow\",count:3}}",
-      "execute at {actor} run summon minecraft:item ~-2.8 ~0.2 ~-6.8 {Item:{id:\"minecraft:rotten_flesh\",count:2}}",
-      "execute at {actor} run summon minecraft:item ~2.4 ~0.2 ~-3.2 {Item:{id:\"minecraft:string\",count:1}}",
-      "execute at {actor} run summon minecraft:item ~0.3 ~0.2 ~-8 {Item:{id:\"minecraft:gunpowder\",count:2}}"
+      "execute at {actor} run summon minecraft:item ~1.2 ~0.2 ~-4.5 {Item:{id:\"minecraft:arrow\",count:3}}",
+      "execute at {actor} run summon minecraft:item ~-0.8 ~0.2 ~-5.7 {Item:{id:\"minecraft:rotten_flesh\",count:2}}",
+      "execute at {actor} run summon minecraft:item ~1.9 ~0.2 ~-3.2 {Item:{id:\"minecraft:string\",count:1}}",
+      "execute at {actor} run summon minecraft:item ~0.9 ~0.2 ~-5.8 {Item:{id:\"minecraft:gunpowder\",count:2}}"
     ],
     "subject": {
       "point": [
         0.5,
-        0.2,
-        -4.5
+        0.6,
+        -1.3
       ]
     },
     "interest": [
@@ -1714,8 +1869,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": 0
+      "panFrom": [
+        6.2,
+        2.6,
+        -2.0
+      ],
+      "fit": 3.2
     },
     "control": {
       "expect": "absent"
@@ -1731,21 +1890,21 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
+        "yaw": 168,
         "pitch": 18
       },
       {
-        "verb": "glance",
-        "at": [
-          2.4,
-          0.2,
-          -1.7
-        ],
-        "hold": 8
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 6
       },
       {
         "verb": "press",
@@ -1760,7 +1919,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 16
+        "ticks": 24
       },
       {
         "verb": "mark",
@@ -1774,11 +1933,7 @@
       {
         "verb": "look",
         "yaw": 170,
-        "pitch": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
+        "pitch": 16
       },
       {
         "verb": "mark",
@@ -1802,55 +1957,42 @@
       }
     ],
     "expect": {
-      "visual": "At the fishing camp after a night's fighting, bones, arrows and string lie scattered in the grass; the actor crouches and every drop within ten blocks is pulled away into the ender chest."
+      "visual": "At the camp after a night's fighting, bones, arrows, string, rotten flesh and gunpowder lie scattered in the grass; the actor crouches, and moments later every one of those drops is pulled away at once, leaving none on the grass."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.2,
+        -3.3
+      ]
     }
   },
   "adapt:rift/void_skin": {
-    "site": "meadow-flower",
-    "view": "south-rise",
-    "shot": "both",
-    "set": "arena",
-    "level": 4,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-      "damage {actor} 19 minecraft:generic",
-      "adaptqa demo walkin skinHusk 0.5 0 -4.8 minecraft:husk"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject",
-      {
-        "target": "tag:skinHusk"
-      },
-      "hud"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 7,
-      "angle": -60
-    },
     "control": {
       "expect": "absent"
     },
-    "hurt": "the husk hit at half a heart is the lethal damage Void Skin answers",
-    "prelude": [
+    "expect": {
+      "visual": "On half a heart the actor trades blows with a husk on the rise; its hit should kill, instead the actor blinks several blocks away in a violet flash and turns to find the husk."
+    },
+    "level": 4,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity {actor} effects",
+        "control": true,
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "probe": "command",
+        "text": "the killing blow is turned into a blink to safety with Resistance"
+      },
+      {
+        "at": "settled",
+        "command": "clear {actor} minecraft:ender_pearl 0",
+        "op": "became",
+        "pattern": "Found 5 matching",
+        "probe": "command",
+        "text": "the escape spends one ender pearl"
       }
     ],
     "beats": [
@@ -1859,33 +2001,52 @@
         "hold": [
           "forward"
         ],
-        "ticks": 8
+        "ticks": 3
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} skinHusk actor"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 13,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:skinHusk",
+        "ticks": 22,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:skinHusk",
-          "within": 4.6
+          "within": 2.6
         },
-        "timeout": 60
+        "timeout": 70
       },
       {
-        "verb": "spar",
-        "target": "tag:skinHusk",
-        "swings": 1,
-        "range": [
-          2.2,
-          3.0
-        ],
-        "trigger": 0,
-        "timeout": 40
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:skinHusk",
-        "ticks": 40,
-        "lag": 2,
-        "wait": false
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "waitFor",
@@ -1893,12 +2054,8 @@
         "timeout": 50
       },
       {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -1906,48 +2063,89 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:skinHusk",
-        "ticks": 14,
-        "lag": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -4.5
+        ],
+        "style": "pursuit",
+        "ticks": 12
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 220,
-    "assert": [
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        7.5,
+        3.0,
+        -1.0
+      ],
+      "fit": 3.5
+    },
+    "hurt": "the husk hit at half a heart is the lethal damage Void Skin answers",
+    "interest": [
       {
-        "probe": "command",
-        "command": "adaptqa demo entity {actor} effects",
-        "op": "became",
-        "pattern": "minecraft:resistance",
-        "at": "result",
-        "control": true,
-        "text": "the killing blow is turned into a blink to safety with Resistance"
+        "target": "actor"
       },
       {
-        "probe": "command",
-        "command": "clear {actor} minecraft:ender_pearl 0",
-        "op": "became",
-        "pattern": "Found 5 matching",
-        "at": "settled",
-        "text": "the escape spends one ender pearl"
-      }
+        "target": "tag:skinHusk"
+      },
+      "hud"
     ],
-    "expect": {
-      "visual": "On half a heart the actor trades blows with a husk on the rise; its hit should kill, instead the actor blinks several blocks away in a violet flash and turns to find the husk."
-    },
+    "maxTicks": 220,
     "povSubject": {
       "target": "tag:skinHusk"
-    }
+    },
+    "pre": [
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:air replace #minecraft:replaceable",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:air replace #minecraft:small_flowers",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:air replace #minecraft:leaves",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:air replace #minecraft:slabs",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:air replace #minecraft:stairs",
+      "execute at {actor} run fill ~5 ~2 ~-5 ~9 ~6 ~3 minecraft:air",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:powder_snow replace minecraft:grass_block",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~6 ~9 minecraft:powder_snow replace minecraft:dirt",
+      "execute at {actor} run fill ~-10 ~ ~-11 ~10 ~ ~9 minecraft:sweet_berry_bush[age=0] replace minecraft:air",
+      "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~ ~6 minecraft:air replace minecraft:sweet_berry_bush",
+      "execute at {actor} run fill ~ ~ ~-7 ~ ~ ~-4 minecraft:air replace minecraft:sweet_berry_bush",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "damage {actor} 19 minecraft:generic",
+      "adaptqa demo walkin skinHusk 0.5 0 -9.2 minecraft:husk {IsBaby:0b,attributes:[{id:'minecraft:movement_speed',base:0.16d},{id:'minecraft:knockback_resistance',base:1.0d}]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      -2.5,
+      180,
+      5
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -2.0
+      ]
+    },
+    "view": "south-rise"
   }
 }

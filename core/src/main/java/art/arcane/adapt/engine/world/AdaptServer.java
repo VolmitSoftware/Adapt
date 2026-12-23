@@ -70,6 +70,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerPreLoginEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -986,6 +987,14 @@ public class AdaptServer extends TickedObject {
     AdaptHud.clear(p);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerTeleportEvent e) {
+    AdaptPlayer player = getOnlineAdaptPlayer(e.player().uuid());
+    if (player != null) {
+      player.movedTo(e.to());
+    }
+  }
+
   @Handle(ignoreCancelled = false)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
@@ -995,7 +1004,7 @@ public class AdaptServer extends TickedObject {
       if (required == null || unlocked(p, recipe)) {
         return;
       }
-      ItemRef twin = unlockedTwinResult(p, recipe);
+      ItemRef twin = unlockedTwinResult(p, recipe, e.matrix());
       if (twin != null) {
         e.setCurrentItem(twin);
         return;
@@ -1028,7 +1037,7 @@ public class AdaptServer extends TickedObject {
     if (p == null || recipe == null || getSkillRegistry().getRequiredAdaptation(recipe) == null || unlocked(p, recipe)) {
       return;
     }
-    ItemRef twin = unlockedTwinResult(p, recipe);
+    ItemRef twin = unlockedTwinResult(p, recipe, e.matrix());
     if (twin != null) {
       e.setResult(twin);
     }
@@ -1054,9 +1063,9 @@ public class AdaptServer extends TickedObject {
         >= getSkillRegistry().getRequiredRecipeLevel(recipe);
   }
 
-  /** A copy of the result of a recipe with the same grid as {@code recipe} that the player unlocked, or null. */
-  private @Nullable ItemRef unlockedTwinResult(PlayerRef p, Id recipe) {
-    for (RecipeSpec twin : getSkillRegistry().getRecipeTwins(recipe)) {
+  /** A copy of the result of another recipe that fits the grid and that the player unlocked, or null. */
+  private @Nullable ItemRef unlockedTwinResult(PlayerRef p, Id recipe, List<ItemRef> matrix) {
+    for (RecipeSpec twin : getSkillRegistry().getRecipeTwins(recipe, matrix)) {
       if (unlocked(p, twin.key())) {
         return twin.result().copy();
       }

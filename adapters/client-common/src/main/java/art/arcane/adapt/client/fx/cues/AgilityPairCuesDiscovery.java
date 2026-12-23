@@ -68,8 +68,8 @@ final class AgilityPairCuesDiscovery {
         Vec3 flight = AgilityArt.flatUnit(k.vector("from", k.heading().multiply(-1.0D)), k.heading().multiply(-1.0D));
         Vec3 chest = k.at(0.0D, 1.1D, 0.0D);
         Vec3 side = CueKit.side(flight);
-        Vec3[] bend = {flight.multiply(-1.2D), side.multiply(0.35D), flight.multiply(0.9D).add(side.multiply(0.9D))};
-        k.mesh(0, WorldMeshes.ribbon(AgilityArt.STREAK, chest, bend, new double[]{0.001D, 0.04D, 0.001D})
+        Vec3[] bend = {flight.multiply(-1.8D), side.multiply(0.35D), flight.multiply(0.9D).add(side.multiply(0.9D))};
+        k.mesh(0, WorldMeshes.ribbon(AgilityArt.STREAK, chest, bend, new double[]{0.03D, 0.1D, 0.03D})
                 .tint(tint.packed()).alpha(0.85D * k.envelope(1, 6)));
         if (k.at(0)) {
             k.scatter(k.dust(tint, 0.8F), chest.add(side.multiply(0.4D)), k.count(5), 0.25D, 0.02D);

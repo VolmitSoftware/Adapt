@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillDiscovery;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.GeneratedStructure;
 import art.arcane.adapt.testkit.FakeItem;
@@ -29,6 +31,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -50,8 +54,12 @@ class FalseDoorTest {
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillDiscovery.class, SkillArchitect.class));
-    bench.world.structuresAt(new ChunkPos(0, 0), List.of(new GeneratedStructure(STRONGHOLD, STRONGHOLD,
-        new Box(-16D, Y - 10D, -16D, 16D, Y + 10D, 16D))));
+    for (int chunkX = -1; chunkX <= 0; chunkX++) {
+      for (int chunkZ = -1; chunkZ <= 0; chunkZ++) {
+        bench.world.structuresAt(new ChunkPos(chunkX, chunkZ), List.of(new GeneratedStructure(STRONGHOLD, STRONGHOLD,
+            new Box(-16D, Y - 10D, -16D, 16D, Y + 10D, 16D))));
+      }
+    }
     PlayerApi.profile(bench.profile).addStat("discovery.trailblazer.structure." + STRONGHOLD, 1);
     bench.player.teleport(new Loc(bench.world, 1.5D, Y, 0.5D, -90F, 0F), TeleportCause.PLUGIN);
     bench.player.setSneaking(true);
@@ -216,6 +224,60 @@ class FalseDoorTest {
     erase();
 
     assertThat(at(2, Y, 0).type()).isEqualTo(BRICKS);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"-90, 1", "-90, 3", "0, 1", "0, 3", "90, 1", "90, 3", "180, 1", "180, 3"})
+  void theCueStandsAroundTheBlocksThatOpenWhateverRowIsStruck(float yaw, int level) {
+    FalseDoor door = learn(level);
+    PairCooldowns.set(door, 0L);
+    for (int x = -4; x <= 4; x++) {
+      for (int z = -4; z <= 4; z++) {
+        for (int y = Y; y <= Y + 3; y++) {
+          bench.world.set(x, y, z, Math.max(Math.abs(x), Math.abs(z)) >= 2 ? "stone_bricks" : "air");
+        }
+      }
+    }
+    bench.player.teleport(new Loc(bench.world, 0.5D, Y, 0.5D, yaw, 0F), TeleportCause.PLUGIN);
+    Vec3 heading = FalseDoor.heading(bench.player.location().direction());
+    int height = door.getConfig().heightByLevel[level - 1];
+    for (int row = 0; row < height; row++) {
+      List<AdaptEffectEvent> cues = DiscoveryBench.cues(bench, "false_door");
+      BlockRef struck = at((int) heading.x() * 2, Y + row, (int) heading.z() * 2);
+
+      bench.adapt.post(new BlockDamageEvent(bench.player, struck, new FakeItem(Id.minecraft("stone_pickaxe"), 1), false));
+      bench.advance(1);
+
+      AdaptEffectEvent cue = cues.getFirst();
+      Vec3 half = new Vec3(-heading.z(), 0D, heading.x()).multiply(cue.args().integer("width", 0) / 2D);
+      Vec3 middle = cue.location().position().add(heading.multiply(0.5D));
+      Vec3 one = middle.subtract(half);
+      Vec3 other = middle.add(half);
+      assertThat(open(heading)).as("struck row " + row).containsExactly(Math.min(one.x(), other.x()) - Math.abs(heading.x()) / 2D,
+          middle.y(), Math.min(one.z(), other.z()) - Math.abs(heading.z()) / 2D,
+          Math.max(one.x(), other.x()) + Math.abs(heading.x()) / 2D, middle.y() + cue.args().integer("height", 0),
+          Math.max(one.z(), other.z()) + Math.abs(heading.z()) / 2D);
+      bench.advance((int) (door.getConfig().openMillisByLevel[level - 1] / 50L) + 10);
+    }
+  }
+
+  /** Least x, y and z, then most x, y and z, of the opened blocks in the wall's first layer. */
+  private double[] open(Vec3 heading) {
+    double[] bounds = {99D, 999D, 99D, -99D, -999D, -99D};
+    for (int side = -2; side <= 2; side++) {
+      for (int y = Y; y <= Y + 3; y++) {
+        int x = (int) (heading.x() * 2 - heading.z() * side);
+        int z = (int) (heading.z() * 2 + heading.x() * side);
+        if (at(x, y, z).isAir()) {
+          double[] cell = {x, y, z};
+          for (int axis = 0; axis < 3; axis++) {
+            bounds[axis] = Math.min(bounds[axis], cell[axis]);
+            bounds[axis + 3] = Math.max(bounds[axis + 3], cell[axis] + 1D);
+          }
+        }
+      }
+    }
+    return bounds;
   }
 
   private FalseDoor learn(int level) {

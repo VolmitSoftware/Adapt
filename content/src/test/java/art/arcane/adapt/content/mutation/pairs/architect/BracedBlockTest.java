@@ -129,6 +129,20 @@ class BracedBlockTest {
   }
 
   @Test
+  void aBlockPlacedWhereABracedOneStoodIsNotBraced() {
+    rig.learn(AbilitySlot.THIRD, 1, BracedBlock.class);
+    BlockRef own = rig.place(2, Y, 0, "oak_planks");
+    XpProvenance.recordPlacement(own, null);
+    smash(true);
+    assertThat(pushed(own)).isFalse();
+
+    BlockRef fresh = rig.place(2, Y, 0, "oak_planks");
+
+    assertThat(pushed(fresh)).isTrue();
+    assertThat(blast(fresh)).containsExactly(fresh);
+  }
+
+  @Test
   void onlyABlockTheSmasherPlacedThisSessionStopsAPiston() {
     rig.learn(AbilitySlot.THIRD, 1, BracedBlock.class);
     BlockRef own = rig.place(2, Y, 0, "oak_planks");

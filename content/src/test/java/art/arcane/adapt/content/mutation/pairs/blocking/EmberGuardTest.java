@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -56,8 +57,10 @@ class EmberGuardTest {
       shield.bench.advance(2);
 
       assertThat(hit.isCancelled()).isTrue();
-      assertThat(shot.shooter()).isSameAs(shield.bench.player);
-      assertThat(BlockingMirror.reflected(shot)).isTrue();
+      FakeProjectile back = AfterHit.only(shield.bench, "small_fireball");
+      assertThat(back.shooter()).isSameAs(shield.bench.player);
+      assertThat(BlockingMirror.reflected(back)).isTrue();
+      back.remove();
     }
   }
 
@@ -68,12 +71,15 @@ class EmberGuardTest {
 
     FakeProjectile fireball = shot("fireball", ghast);
     assertThat(shotAt(fireball, ghast).isCancelled()).isTrue();
+    assertThat(AfterHit.burst(shield.bench, fireball).isCancelled()).isTrue();
     shield.bench.advance(2);
     FakeProjectile skull = shot("wither_skull", ghast);
     assertThat(shotAt(skull, ghast).isCancelled()).isTrue();
+    assertThat(AfterHit.burst(shield.bench, skull).isCancelled()).isTrue();
     shield.bench.advance(2);
 
-    assertThat(skull.shooter()).isSameAs(shield.bench.player);
+    assertThat(AfterHit.only(shield.bench, "fireball").shooter()).isSameAs(shield.bench.player);
+    assertThat(AfterHit.only(shield.bench, "wither_skull").shooter()).isSameAs(shield.bench.player);
   }
 
   @Test
@@ -83,7 +89,7 @@ class EmberGuardTest {
     FakeProjectile first = shot("small_fireball", blaze);
     shotAt(first, blaze);
     shield.bench.advance(2);
-    assertThat(first.data().getOrDefault(FACTOR, 0D)).isCloseTo(1D, within(1.0E-6D));
+    assertThat(AfterHit.only(shield.bench, "small_fireball").data().getOrDefault(FACTOR, 0D)).isCloseTo(1D, within(1.0E-6D));
   }
 
   @Test
@@ -93,7 +99,7 @@ class EmberGuardTest {
     FakeProjectile top = shot("small_fireball", blaze);
     shotAt(top, blaze);
     shield.bench.advance(2);
-    assertThat(top.data().getOrDefault(FACTOR, 0D)).isCloseTo(1.5D, within(1.0E-6D));
+    assertThat(AfterHit.only(shield.bench, "small_fireball").data().getOrDefault(FACTOR, 0D)).isCloseTo(1.5D, within(1.0E-6D));
   }
 
   @Test
@@ -108,13 +114,16 @@ class EmberGuardTest {
   }
 
   @Test
-  void aReturnedShotHurtsAFireImmuneShooterAtTheLevelShare() {
+  void aBlazeChargeTheHitUsedUpStillHurtsTheBlaze() {
     shield.ability(AbilitySlot.FIRST, 3, EmberGuard.class);
     FakeLiving blaze = shield.zombie(0.5D, 6D);
     blaze.setFireImmune(true);
-    FakeProjectile shot = shot("small_fireball", blaze);
-    shotAt(shot, blaze);
+    FakeProjectile charge = shot("small_fireball", blaze);
+    shotAt(charge, blaze);
+    charge.remove();
     shield.bench.advance(2);
+    FakeProjectile shot = AfterHit.only(shield.bench, "small_fireball");
+    assertThat(shot.velocity().z()).isPositive();
 
     shield.bench.adapt.post(new ProjectileHitEvent(shot, blaze, null, null));
     shield.bench.advance(2);

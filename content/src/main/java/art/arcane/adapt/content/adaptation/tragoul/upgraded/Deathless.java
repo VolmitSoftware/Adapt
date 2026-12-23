@@ -20,6 +20,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.DispatchMarks;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBlood;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLastRites;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrow;
@@ -39,12 +40,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
@@ -67,7 +65,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   private final Cooldowns raiseCooldowns = cooldowns();
   private final Map<UUID, Long> refusals = new ConcurrentHashMap<>();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
-  private final Set<EntityDamageEvent> skipped = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+  private final DispatchMarks skipped = new DispatchMarks();
 
   public Deathless() {
     super(ID);
@@ -104,7 +102,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   @Handle(priority = EventPriority.HIGH)
   public void onAbsorb(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || e.finalDamage() < getConfig().minDamageToAbsorb || skipped.contains(e)) {
+    if (!(e.entity() instanceof PlayerRef p) || e.finalDamage() < getConfig().minDamageToAbsorb || skipped.marked(e)) {
       return;
     }
     withAdaptedPlayer(p, e, () -> {
@@ -124,7 +122,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   /** Marks a hit a pair already absorbed, so Deathless neither absorbs it again nor starts its own absorb wait. */
   public void skipAbsorb(EntityDamageEvent e) {
-    skipped.add(e);
+    skipped.mark(e);
   }
 
   /** Told, on the player's thread, after a death save left the player at 1 health. */

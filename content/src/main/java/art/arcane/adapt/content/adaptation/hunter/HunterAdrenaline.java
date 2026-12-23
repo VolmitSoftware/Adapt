@@ -143,7 +143,7 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
     if (kill.active()) {
       AdaptApi.scheduler().runEntity(p, kill::end, 10);
     } else {
-      Looks.gatherRig(this, victimCenter.add(0, -0.6D, 0), 0.9D, 1.2D, 6, LOW_HEALTH_RED, FxKind.AESTHETIC, p);
+      Looks.gatherUncued(this, victimCenter.add(0, -0.6D, 0), 0.9D, 1.2D, 6, LOW_HEALTH_RED, FxKind.AESTHETIC, p);
       timeline(victimCenter, FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.COMBAT)

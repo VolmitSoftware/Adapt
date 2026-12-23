@@ -491,7 +491,7 @@
       "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.2 with minecraft:bread 4",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 30",
-      "execute as {actor} at @s run summon minecraft:item ~0 ~0.1 ~-4 {Item:{id:\"minecraft:iron_chestplate\",count:1},PickupDelay:600,Motion:[0.0,0.0,0.0]}"
+      "execute as {actor} at @s run summon minecraft:item ~0 ~0.1 ~-4 {Item:{id:\"minecraft:iron_chestplate\",count:1},PickupDelay:0,Motion:[0.0,0.0,0.0]}"
     ],
     "prelude": [
       {
@@ -525,20 +525,20 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 47
+        "ticks": 80
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 6
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.12,
+          0.47,
           -1.5
         ],
-        "aimError": 0.4
+        "aimError": 0
       },
       {
         "verb": "click",
@@ -562,12 +562,12 @@
       },
       {
         "verb": "look",
-        "yaw": 187,
-        "pitch": 16
+        "yaw": 198,
+        "pitch": 24
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -602,7 +602,7 @@
       }
     ],
     "expect": {
-      "visual": "On the scrap patch by the workshop an old iron chestplate lies in the dirt; the actor crouches over it and snips it with shears, and it splits into four iron ingots on the spot."
+      "visual": "On the grass by the ruined workshop wall an iron chestplate lies as a dropped item; the actor crouches in front of it and snips it with shears, chips burst from it and it turns on the spot into a small stack of iron ingots."
     }
   },
   "adapt:crafting/leather": {

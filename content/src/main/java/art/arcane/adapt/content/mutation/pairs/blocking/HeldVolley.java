@@ -114,6 +114,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
     if (TimePort.current().scale(shot, 0.0D, FROZEN_TICKS)) {
       held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>()).add(new Held(shot, incoming, System.currentTimeMillis()));
       GuardFx.accent(this, shot, BlockingDeclarations.CUE_FREEZE, FxArgs.EMPTY, p);
+      AdaptApi.scheduler().runEntity(shot, () -> RangedProjectiles.resend(shot, p), 1L);
       return Outcome.INSTANT;
     }
     shot.setGravity(false);
@@ -122,6 +123,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
     AdaptApi.scheduler().runEntity(shot, () -> {
       if (shot.isValid() && held.getOrDefault(p.uuid(), List.of()).stream().anyMatch((Held h) -> h.shot() == shot)) {
         shot.setVelocity(Vec3.ZERO);
+        RangedProjectiles.resend(shot, p);
       }
     }, 1L);
     held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>()).add(new Held(shot, incoming, System.currentTimeMillis()));

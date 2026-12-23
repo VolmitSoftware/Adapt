@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -59,7 +60,7 @@ public final class SkewerSlide extends PairAbility<SkewerSlide.Config> {
   private Subscription slipstream = Subscription.NONE;
 
   public SkewerSlide(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("stone_spear"));
+    super(slot, Config.class, ContentIds.itemOr(Id.minecraft("stone_spear"), Id.minecraft("trident")));
     requires(AgilitySlipstreamSlide.ID);
   }
 

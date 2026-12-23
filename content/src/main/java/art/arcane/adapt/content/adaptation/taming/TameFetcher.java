@@ -21,7 +21,6 @@ import art.arcane.adapt.platform.world.WorldRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -40,6 +39,8 @@ public final class TameFetcher {
   private static final double WOLF_LEASH_LIMIT_SQUARED = MAX_PATHFIND_RADIUS * MAX_PATHFIND_RADIUS;
   private static final double PICKUP_DISTANCE_SQUARED = 2.25D;
   private static final double DELIVER_DISTANCE_SQUARED = 4.0D;
+  /** How far in front of the wolf, toward its owner, a delivery lands, so the wolf does not hide it. */
+  private static final double DROP_AHEAD = 0.7D;
   private static final double MIN_WALK_SPEED = 0.1D;
   private static final double MAX_WALK_SPEED = 4.0D;
   private static final double DEFAULT_WALK_SPEED = 1.0D;
@@ -57,7 +58,6 @@ public final class TameFetcher {
   private final Adaptation<?> adaptation;
   private final Consumer<PlayerRef> onFetched;
   private final Map<UUID, FetchJob> activeFetches = new ConcurrentHashMap<>();
-  private final Set<UUID> reservedItems = ConcurrentHashMap.newKeySet();
   private final AtomicLong fetchSequence = new AtomicLong();
   private final AtomicBoolean closed = new AtomicBoolean(false);
 
@@ -80,8 +80,6 @@ public final class TameFetcher {
     for (FetchJob job : jobs) {
       abortFetch(job);
     }
-    activeFetches.clear();
-    reservedItems.clear();
   }
 
   /**
@@ -188,7 +186,7 @@ public final class TameFetcher {
       if (dispatched >= maxThisTick) {
         break;
       }
-      if (reservedItems.contains(item.uuid()) || !isFetchable(item, ownerId)
+      if (FetchClaims.taken(item.uuid()) || !isFetchable(item, ownerId)
           || !adaptation.preference(owner, TamingPreferences.ITEMS).accepts(item.item().type())) {
         continue;
       }
@@ -237,7 +235,7 @@ public final class TameFetcher {
       }
 
       if (adaptation.preference(owner, TamingPreferences.COLLAR).accepts(animals().collarColor(wolf))
-          && isFetchWolfEligible(wolf, ownerId) && eligible.test(wolf) && !activeFetches.containsKey(wolf.uuid())) {
+          && isFetchWolfEligible(wolf, ownerId) && eligible.test(wolf) && !FetchClaims.taken(wolf.uuid())) {
         available.add(wolf);
       }
       if (available.size() >= limit) {
@@ -259,15 +257,15 @@ public final class TameFetcher {
     }
 
     UUID itemId = item.uuid();
-    if (!reservedItems.add(itemId)) {
-      return false;
-    }
-
     FetchJob job = new FetchJob(pass, wolf, itemId, item, fetchSequence.incrementAndGet());
-    if (activeFetches.putIfAbsent(job.wolfId, job) != null) {
-      reservedItems.remove(itemId);
+    if (!FetchClaims.claim(itemId, job)) {
       return false;
     }
+    if (!FetchClaims.claim(job.wolfId, job)) {
+      FetchClaims.release(itemId, job);
+      return false;
+    }
+    activeFetches.put(job.wolfId, job);
 
     pass.wolves.remove(wolf);
     if (!AdaptApi.scheduler().runEntity(wolf, () -> beginOutboundOwned(job, itemLocation))) {
@@ -313,7 +311,17 @@ public final class TameFetcher {
 
   private void scheduleMaintenance(FetchJob job) {
     if (closed.get()
-        || !AdaptApi.scheduler().runEntity(job.wolf, () -> maintainFetchOwned(job), job.maintenanceTicks)) {
+        || !AdaptApi.scheduler().runEntity(job.wolf, () -> maintainFetchOwned(job), job.maintenanceTicks,
+        () -> wolfGone(job))) {
+      abortFetch(job);
+    }
+  }
+
+  /** A wolf gone alive was unloaded: its stack stays saved on it and drops when it loads again. */
+  private void wolfGone(FetchJob job) {
+    if (job.wolf.health() > 0D) {
+      releaseJob(job);
+    } else {
       abortFetch(job);
     }
   }
@@ -330,7 +338,7 @@ public final class TameFetcher {
     Loc wolfLocation = job.wolf.location();
     job.wolfLocation = wolfLocation;
     boolean scheduled = job.phase == FetchPhase.OUTBOUND
-        ? AdaptApi.scheduler().runEntity(job.item, () -> approachItemOwned(job, wolfLocation))
+        ? AdaptApi.scheduler().runEntity(job.item, () -> approachItemOwned(job, wolfLocation), () -> abortFetch(job))
         : AdaptApi.scheduler().runEntity(job.owner, () -> approachOwnerOwned(job, wolfLocation));
     if (!scheduled) {
       abortFetch(job);
@@ -408,9 +416,9 @@ public final class TameFetcher {
 
     ItemRef carried = current.copy();
     item.remove();
-    reservedItems.remove(job.itemId);
+    FetchClaims.release(job.itemId, job);
     job.carried.set(carried);
-    PetFx.carry(job.wolf, carried);
+    PetFx.carry(adaptation, job.wolf, carried);
     job.phase = FetchPhase.INBOUND;
     TamingFetch.pickupFx(adaptation, job.owner, itemLocation);
 
@@ -499,7 +507,9 @@ public final class TameFetcher {
     wolf.stopPathing();
     Loc from = wolf.location();
     TamingFetch.deliverFx(adaptation, job.owner, from);
-    deliver(wolf.world(), from.position(), carried, job.ownerId);
+    Vec3 home = ownerLocation.position().subtract(from.position()).withY(0D);
+    Vec3 ahead = home.lengthSquared() < 1.0D ? Vec3.ZERO : home.normalize().multiply(DROP_AHEAD);
+    deliver(wolf.world(), from.position().add(ahead), carried, job.ownerId);
     if (!job.paid) {
       return;
     }
@@ -539,7 +549,8 @@ public final class TameFetcher {
 
   private void releaseJob(FetchJob job) {
     activeFetches.remove(job.wolfId, job);
-    reservedItems.remove(job.itemId);
+    FetchClaims.release(job.itemId, job);
+    FetchClaims.release(job.wolfId, job);
   }
 
   private void abortFetch(FetchJob job) {
@@ -723,7 +734,7 @@ public final class TameFetcher {
     }
   }
 
-  private static final class FetchJob {
+  private final class FetchJob implements FetchClaims.Trip {
     private final UUID wolfId;
     private final MobRef wolf;
     private final UUID itemId;
@@ -753,6 +764,11 @@ public final class TameFetcher {
       this.maintenanceTicks = pass.maintenanceTicks;
       this.generation = generation;
       this.ownerLocation = pass.origin;
+    }
+
+    @Override
+    public void callOff() {
+      abortFetch(this);
     }
   }
 }

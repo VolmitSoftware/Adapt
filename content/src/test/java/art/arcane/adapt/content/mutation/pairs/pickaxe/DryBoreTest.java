@@ -56,6 +56,19 @@ class DryBoreTest {
   }
 
   @Test
+  void losingTheAbilityLetsTheWaterBackIn() {
+    bench.kit.learn("pickaxe", "seaborne", AbilitySlot.FIRST, 1);
+    PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 1));
+    bench.advance(25);
+
+    bench.kit.learn("pickaxe", "seaborne", AbilitySlot.FIRST, 0);
+    bench.world.set(0, 61, 1, "water");
+    bench.advance(25);
+
+    assertThat(bench.world.blockAt(0, 61, 1).type()).isEqualTo(WATER);
+  }
+
+  @Test
   void withoutTheAbilityTheWaterComesIn() {
     PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 1));
     bench.world.set(0, 61, 1, "water");

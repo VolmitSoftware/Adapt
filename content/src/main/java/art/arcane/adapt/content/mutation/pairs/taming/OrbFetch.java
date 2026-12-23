@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -97,7 +98,7 @@ public final class OrbFetch extends WolfErrandAbility<OrbFetch.Config> {
       }
 
       @Override
-      public void show(MobRef wolf) {
+      public void show(ContentComponent component, MobRef wolf) {
         carried = Fx.attach(OrbFetch.this, wolf, new FxCue(TamingDeclarations.CUE_ORB_CARRY,
             FxArgs.builder().integer("points", points).build()), FxKind.AESTHETIC, null);
       }

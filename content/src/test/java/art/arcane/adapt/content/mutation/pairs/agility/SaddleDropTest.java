@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.RecordingFx;
 
 import java.nio.file.Path;
@@ -26,8 +27,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Agility leading Taming, first ability: Saddle Drop lands you in the saddle of your saddled mount. */
 class SaddleDropTest {
@@ -163,6 +170,24 @@ class SaddleDropTest {
     bench.advance(1);
     assertThat(swap()).isTrue();
     assertThat(swap()).isFalse();
+  }
+
+  @Test
+  void aSteeredHorseGetsTheDashThroughItsRidersClient() {
+    learn(1);
+    AgilityMob horse = saddled(mount("horse", bench.player.uuid(), 0.5D, 0.5D, 0D));
+    FakePlayer rider = spy(bench.player);
+    horse.addPassenger(rider);
+    doReturn(horse).when(rider).vehicle();
+    doReturn(true).when(rider).sendMountMotion(eq(horse), any(Vec3.class));
+
+    bench.adapt.post(new PlayerSwapHandItemsEvent(rider, FakeItem.empty(), FakeItem.empty()));
+
+    ArgumentCaptor<Vec3> dash = ArgumentCaptor.forClass(Vec3.class);
+    verify(rider).sendMountMotion(eq(horse), dash.capture());
+    assertThat(dash.getValue().z()).isGreaterThan(1D);
+    assertThat(dash.getValue().y()).isGreaterThanOrEqualTo(0.32D);
+    assertThat(horse.velocity()).isEqualTo(Vec3.ZERO);
   }
 
   @Test

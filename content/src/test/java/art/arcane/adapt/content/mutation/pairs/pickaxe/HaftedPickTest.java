@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -80,6 +81,14 @@ class HaftedPickTest {
     bench.advance(4);
   }
 
+  /** A swing as the game runs it: the charge is spent after the pre-attack event and before the hit does damage. */
+  private void swing(FakeLiving target, double damage, float charge) {
+    bench.player.attackStrength(charge, true);
+    bench.adapt.post(new PrePlayerAttackEntityEvent(bench.player, target, true));
+    bench.player.attackStrength(0F, true);
+    swing(target, damage);
+  }
+
   /** Mines a natural block one step in front of the player, as the swing that breaks it. */
   private void mine() {
     bench.world.set(0, Y + 1, 1, "stone");
@@ -119,11 +128,34 @@ class HaftedPickTest {
   void aWeakSwingDoesNotCleave() {
     FakeLiving near = mob(1.5D, 3.0D);
     learn(1);
-    bench.player.attackStrength(0.5F, true);
 
-    swing(primary, 10D);
+    swing(primary, 10D, 0.5F);
 
     assertThat(near.damageTaken()).isZero();
+  }
+
+  @Test
+  void aFullSwingCleavesThoughTheGameSpendsItsChargeBeforeTheHit() {
+    FakeLiving near = mob(1.5D, 3.0D);
+    learn(1);
+
+    swing(primary, 10D, 1F);
+
+    assertThat(near.damageTaken()).isCloseTo(5D, within(1.0E-6D));
+  }
+
+  @Test
+  void aServerWithoutThePreAttackEventReadsTheChargeFromTheDamage() {
+    FakeLiving near = mob(1.5D, 3.0D);
+    learn(1);
+    bench.player.setAttributeBase(Attributes.ATTACK_DAMAGE, 10D);
+    bench.player.attackStrength(0F, true);
+
+    swing(primary, 5D);
+    assertThat(near.damageTaken()).isZero();
+
+    swing(primary, 10D);
+    assertThat(near.damageTaken()).isCloseTo(5D, within(1.0E-6D));
   }
 
   @Test

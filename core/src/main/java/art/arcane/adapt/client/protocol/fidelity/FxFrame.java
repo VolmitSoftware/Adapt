@@ -20,6 +20,8 @@ import java.util.Objects;
 public sealed interface FxFrame {
   int NO_ENTITY = -1;
   int NO_COLOR = -1;
+  /** Cue argument with the look of the player who caused a cue at a bare position. */
+  String CAUSE_LOOK = "cause_look";
 
   int opcode();
 

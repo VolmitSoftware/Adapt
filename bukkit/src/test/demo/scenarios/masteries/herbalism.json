@@ -135,11 +135,11 @@
     "shot": "both",
     "set": "herbalism-wheat",
     "start": [
-      1.5,
-      0,
-      1.5,
-      198,
-      14
+      8.5,
+      1,
+      0.5,
+      116,
+      22
     ],
     "grants": [
       "adapt unmutate all player={actor}",
@@ -150,24 +150,29 @@
       "adaptqa proof mastery {actor} herbalism/field_hand grant ms"
     ],
     "pre": [
+      "execute as {actor} at @s run fill ~-20 ~-1 ~-18 ~-12 ~1 ~16 minecraft:air replace #minecraft:crops",
+      "execute as {actor} at @s run fill ~-5 ~-1 ~-18 ~12 ~1 ~16 minecraft:air replace #minecraft:crops",
+      "execute as {actor} at @s run fill ~-11 ~-1 ~-18 ~-6 ~1 ~-7 minecraft:air replace #minecraft:crops",
+      "execute as {actor} at @s run fill ~-11 ~-1 ~-4 ~-6 ~1 ~16 minecraft:air replace #minecraft:crops",
+      "execute as {actor} at @s run fill ~-11 ~-1 ~-6 ~-6 ~-1 ~-5 minecraft:wheat[age=7] replace #minecraft:crops",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
       "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 24",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 10",
-      "execute as {actor} at @s run setblock ~2 ~ ~-2 minecraft:composter"
+      "execute as {actor} at @s run setblock ~-3 ~-1 ~-1 minecraft:composter"
     ],
     "subject": {
       "point": [
-        -1.0,
-        0.4,
-        -4.5
+        2.5,
+        0.5,
+        -1.5
       ]
     },
     "interest": [
       "subject",
       {
         "point": [
-          3.5,
+          5.5,
           0.6,
           -0.5
         ]
@@ -175,8 +180,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": -50
+      "panFrom": [
+        -5,
+        2.6,
+        5
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -184,40 +193,29 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 198,
-        "pitch": 14,
+        "yaw": 116,
+        "pitch": 22,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "glance",
-        "at": [
-          -2.5,
-          0.4,
-          -5.5
-        ],
-        "hold": 10
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          3.5,
-          0.8,
-          -0.5
-        ],
-        "aimError": 1
+        "verb": "look",
+        "yaw": 108,
+        "pitch": 30,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 14
+        "ticks": 34
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 16
       },
       {
         "verb": "click",
@@ -229,7 +227,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -241,12 +239,12 @@
       },
       {
         "verb": "look",
-        "yaw": 192,
-        "pitch": 12
+        "yaw": 118,
+        "pitch": 20
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -266,7 +264,14 @@
       }
     ],
     "expect": {
-      "visual": "At the corner of a ripe wheat field the actor crouches at a composter and uses it once; the ripe wheat is cut and replanted all the way to the far corner of the field and the seeds in the hotbar fly into the bin."
+      "visual": "Near the corner of a ripe wheat field the actor crouches at a composter and uses it once; the ripe wheat is cut and replanted as low sprouts all the way to the far corner of the field, the seeds in the hotbar are used up, and a green stalk with leaves rises out of the bin."
+    },
+    "povSubject": {
+      "point": [
+        2.5,
+        0.5,
+        -2.5
+      ]
     }
   },
   "foragers_table": {

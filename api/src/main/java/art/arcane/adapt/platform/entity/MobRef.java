@@ -85,6 +85,11 @@ public interface MobRef extends LivingRef {
     return false;
   }
 
+  /** A creeper's swell in ticks, from 0 up to its fuse length; 0 for other mobs. */
+  default int fuse() {
+    return 0;
+  }
+
   /** Sets a creeper's swell back to 0 so its fuse starts over; false for other mobs. */
   default boolean resetFuse() {
     return false;

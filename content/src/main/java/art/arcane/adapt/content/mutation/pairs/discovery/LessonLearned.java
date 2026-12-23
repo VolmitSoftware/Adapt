@@ -53,7 +53,7 @@ public final class LessonLearned extends ResistPayingAbility<LessonLearned.Confi
   private final Map<UUID, Long> guardUntil = playerState();
 
   public LessonLearned(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("shield"));
+    super(slot, Config.class, Id.minecraft("experience_bottle"));
   }
 
   @Override
@@ -129,7 +129,7 @@ public final class LessonLearned extends ResistPayingAbility<LessonLearned.Confi
     }
     guardUntil.put(player.uuid(), AdaptApi.clock().millis() + getConfig().guardWindowMillis);
     BlockingPerfectGuard.parryFlash(this, player);
-    cue(player.location(), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+    cue(player, FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .particle(Particles.dust(SkillMaterial.ENCHANTING_EXPERIENCE, 0.8F), 10, 0D, FxAnchors.SHIELD_HEIGHT, 0D, 0.4D, 0D));
     HudStatus.cooldown(player, this, cooldownMillis(level));
     return true;

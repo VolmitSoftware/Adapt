@@ -302,7 +302,8 @@ final class AdaptationRuntimeGuards {
     }
 
     if (target instanceof PlayerRef victim) {
-      return adaptation.allows(ProtectionCheck.PVP, attacker, victim.location(), victim);
+      return victim.gameMode() != GameMode.SPECTATOR
+          && adaptation.allows(ProtectionCheck.PVP, attacker, victim.location(), victim);
     }
 
     return adaptation.canPVE(attacker, target);

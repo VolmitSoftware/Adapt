@@ -35,6 +35,8 @@ public final class KineticsDive {
   private static final String SLOT_GRAVITY = "dive-gravity";
   private static final String SLOT_DRAG = "dive-drag";
   private static final int REFRESH_TICKS = 8;
+  /** How far behind the diver onlookers see the fall; the cone stays this long after the landing. */
+  static final int ONLOOKER_LAG_TICKS = 4;
 
   private final Adaptation<?> owner;
   private final Map<UUID, Boolean> diveMarked;
@@ -85,6 +87,14 @@ public final class KineticsDive {
     }
   }
 
+  /** Leaves the cone on the diver until onlookers have seen the landing too. */
+  private void landMeteor(PlayerRef p) {
+    FxAttach meteor = meteors.remove(p.uuid());
+    if (meteor != null && !AdaptApi.scheduler().runEntity(p, meteor::end, ONLOOKER_LAG_TICKS, meteor::end)) {
+      meteor.end();
+    }
+  }
+
   /** Ends every vapour cone, for an owner that is going away. */
   public void endMeteors() {
     for (FxAttach meteor : meteors.values()) {
@@ -94,7 +104,7 @@ public final class KineticsDive {
   }
 
   public void end(PlayerRef p) {
-    endMeteor(p);
+    landMeteor(p);
     if (diveMarked.isEmpty() && acceleratedAtTick.isEmpty()) {
       return;
     }

@@ -104,6 +104,11 @@ public class FakeMob extends FakeLiving implements MobRef {
   }
 
   @Override
+  public int fuse() {
+    return CREEPER.equals(type()) ? swell : 0;
+  }
+
+  @Override
   public boolean resetFuse() {
     if (!CREEPER.equals(type())) {
       return false;

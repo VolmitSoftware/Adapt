@@ -12,12 +12,14 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 /**
@@ -50,14 +52,13 @@ public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
         (int) (getConfig().stackDurationMillis / 50L));
     if (step.rose()) {
       int tier = step.tier();
-      cue(player.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.BRIMSTONE_HARDEN, FxArgs.builder()
-              .integer("tier", tier).build()), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
-          (FxEmitter fallback) -> {
-            Looks.shellRig(this, player.location().add(0D, 1D, 0D), 1.2D, false, 10, new Rgb(150, 60, 30), FxKind.FUNCTIONAL,
-                player);
-            fallback.sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((tier - 1) * 0.2F));
-          });
-
+      Loc chest = player.location().add(0D, 1D, 0D);
+      cue(chest, new FxCue(NetherDeclarations.Cues.BRIMSTONE_HARDEN, FxArgs.builder().integer("tier", tier).build()),
+          FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+          (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((tier - 1) * 0.2F)));
+      if (!LayerPort.current().available()) {
+        Looks.shell(this, chest, 1.2D, false, 10, new Rgb(150, 60, 30), FxKind.FUNCTIONAL, player);
+      }
     }
     return Outcome.INSTANT;
   }

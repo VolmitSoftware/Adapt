@@ -105,11 +105,11 @@ public final class LoadBearing extends PairAbility<LoadBearing.Config> {
       flow.protect(player.uuid(), now + getConfig().flowGraceMillis);
     }
     HudStatus.cooldown(player, this, interval);
-    fx(player, block.type());
+    show(player, block.type());
     return Outcome.QUIET;
   }
 
-  private void fx(PlayerRef player, Id block) {
+  private void show(PlayerRef player, Id block) {
     Loc chest = player.location().add(0D, getConfig().chestHeight, 0D);
     cue(chest, new FxCue(SwordsDeclarations.CUE_LOAD_BEARING, FxArgs.builder().id("block", block).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx

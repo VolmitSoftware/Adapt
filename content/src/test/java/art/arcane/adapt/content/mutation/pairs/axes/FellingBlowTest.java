@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -73,6 +74,23 @@ class FellingBlowTest {
     assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("bow"));
     axes.bench.player.setHandRaised(false);
     axes.bench.advance(50);
+    assertThat(rushing.damageTaken()).isEqualTo(10D);
+  }
+
+  @Test
+  void aDrawWhoseClickEndedOnABlockThatTookNoUseGuardsToo() {
+    learn(3);
+    FakeLiving rushing = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 2.5D);
+    FakeItem bow = FakeItem.tool("bow", 384);
+    axes.bench.player.holding(bow);
+    axes.bench.player.inventory().setItem(6, FakeItem.tool("netherite_axe", 2031));
+    axes.bench.player.setActiveItem(bow);
+    axes.bench.player.setHandRaised(true);
+
+    axes.bench.adapt.post(new PlayerInteractEvent(axes.bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bow, axes.bench.world.blockAt(0, 60, 4), BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
+    axes.bench.advance(10);
+
     assertThat(rushing.damageTaken()).isEqualTo(10D);
   }
 

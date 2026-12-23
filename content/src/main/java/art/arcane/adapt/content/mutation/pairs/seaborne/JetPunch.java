@@ -52,7 +52,7 @@ public final class JetPunch extends PairAbility<JetPunch.Config> {
       return;
     }
     SeaborneKit.followJet(player, getConfig().watchTicks, (int tick) -> {
-      for (LivingRef mob : SeaborneKit.around(player, player.location(), getConfig().reach)) {
+      for (LivingRef mob : SeaborneKit.passed(player, getConfig().reach)) {
         if (canDamageTarget(player, mob)) {
           fire(player, mob, mob.location(), false, heading);
           return false;

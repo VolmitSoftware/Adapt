@@ -36,7 +36,7 @@ class KineticsChargeLanceMovementTest extends AdaptTestBase {
     private static final Id STICK = Id.minecraft("stick");
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 1})
+    @ValueSource(ints = {0, 1, 2})
     void acceptedSprintMovementAddsDamageEvenWhenServerVelocityIsZero(int age) {
         assertCharge("moving", age, 10D * (1D + 0.28D * 2D));
     }

@@ -1,14 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.BreakWavePort;
+import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +78,34 @@ class BlinkBurrowTest {
     assertThat(e.to().y()).isCloseTo(Y - 7D, within(1.0E-9D));
     assertThat(e.to().x()).isCloseTo(0.5D, within(1.0E-9D));
     assertThat(e.to().z()).isCloseTo(4.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aStagedShaftIsEnteredOverItsCentre() {
+    bench.ability("rift", "excavation", AbilitySlot.SECOND, 1);
+    AdaptPorts.install(BreakWavePort.class, new BreakWavePort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public boolean start(PlayerRef breaker, List<BlockRef> ordered, BreakWaveSpec spec) {
+        ordered.forEach(spec.onBreak());
+        spec.onDone().run();
+        return true;
+      }
+    });
+    try {
+      PlayerTeleportEvent e = blink(new Loc(bench.world, 0.1D, Y, 4.9D));
+
+      assertThat(e.to().x()).isCloseTo(0.5D, within(1.0E-9D));
+      assertThat(e.to().y()).as("the player drops as the shaft opens").isCloseTo(Y, within(1.0E-9D));
+      assertThat(e.to().z()).isCloseTo(4.5D, within(1.0E-9D));
+      assertThat(bench.world.blockAt(0, Y - 3, 4).isAir()).isTrue();
+    } finally {
+      AdaptPorts.uninstall(BreakWavePort.class);
+    }
   }
 
   @Test

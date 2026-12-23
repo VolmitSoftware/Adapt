@@ -14,6 +14,9 @@ final class AgilityPairCuesCrafting {
     private static final int[] TIER_TINTS = {SkillMaterial.CRAFTING_COLD_IRON.packed(), SkillMaterial.CRAFTING_SPARK.packed(),
             SkillMaterial.GOLEMANCY_RUNE.packed(), SkillMaterial.NETHER_CRUST.packed()};
 
+    /** How far ahead of the armour the wearer sees the burst, in blocks. */
+    private static final double OWN_VIEW_REACH = 1.9D;
+
     private AgilityPairCuesCrafting() {
     }
 
@@ -56,18 +59,19 @@ final class AgilityPairCuesCrafting {
         }
     }
 
-    /** Thread and iron nuggets spray from the piece that took the hit. */
+    /** Thread and iron nuggets spray from the piece that took the hit; the wearer sees them burst in front of the eyes. */
     static void sparePlates(CueKit k) {
         Id item = k.id("item", Id.minecraft("iron_chestplate"));
         String name = item.path();
         double height = name.endsWith("helmet") ? PIECE_HEIGHTS[0] : name.endsWith("leggings") ? PIECE_HEIGHTS[2]
                 : name.endsWith("boots") ? PIECE_HEIGHTS[3] : PIECE_HEIGHTS[1];
         Vec3 piece = k.at(0.0D, height, 0.0D);
-        MotionArt.impact(k, 0, piece, 0.45D, 0, 5, SkillMaterial.CRAFTING_SPARK.packed());
+        Vec3 out = k.firstPersonActor() ? k.facing() : CueKit.flat(k.heading());
+        Vec3 from = k.firstPersonActor() ? piece.add(out.multiply(OWN_VIEW_REACH)).add(0.0D, 0.25D, 0.0D) : piece;
+        MotionArt.impact(k, 0, from, 0.45D, 0, 5, SkillMaterial.CRAFTING_SPARK.packed());
         if (k.at(0)) {
-            Vec3 out = CueKit.flat(k.heading());
-            k.cone(k.item(Id.minecraft("iron_nugget")), piece, out.add(0.0D, 0.3D, 0.0D), 50.0D, k.count(5), 0.05D, 0.2D);
-            k.cone(k.item(Id.minecraft("string")), piece, out.add(0.0D, 0.4D, 0.0D), 60.0D, k.count(3), 0.04D, 0.12D);
+            k.cone(k.item(Id.minecraft("iron_nugget")), from, out.add(0.0D, 0.3D, 0.0D), 50.0D, k.count(5), 0.05D, 0.2D);
+            k.cone(k.item(Id.minecraft("string")), from, out.add(0.0D, 0.4D, 0.0D), 60.0D, k.count(3), 0.04D, 0.12D);
             k.sound("minecraft:item.armor.equip_leather", 0.6D, 1.1D);
         }
     }

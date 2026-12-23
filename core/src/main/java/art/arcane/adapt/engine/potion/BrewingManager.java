@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.potion;
 
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -28,7 +29,6 @@ import art.arcane.adapt.util.common.scheduling.Tasks;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,28 +38,20 @@ public class BrewingManager {
 
   private static final Id GUNPOWDER = Id.minecraft("gunpowder");
   private static final Id DRAGON_BREATH = Id.minecraft("dragon_breath");
-  private static final Map<BrewingRecipe, Set<String>> recipes = new ConcurrentHashMap<>();
+  private static final Map<Id, Adaptation<?>> brewers = new ConcurrentHashMap<>();
   private static final Map<BlockRef, BrewingTask> activeTasks = new ConcurrentHashMap<>();
 
   private final Map<UUID, PendingBrewingClick> pendingClicks = new ConcurrentHashMap<>();
 
-  public static void registerRecipe(String adaptation, BrewingRecipe recipe) {
-    if (adaptation == null || adaptation.isBlank() || recipe == null) {
-      return;
+  /** Lets stands brew the recipes of {@code adaptation}, read again on every click so they follow its config. */
+  public static void registerRecipes(Adaptation<?> adaptation) {
+    if (!adaptation.getBrewingRecipes().isEmpty()) {
+      brewers.put(adaptation.getId(), adaptation);
     }
-
-    recipes.computeIfAbsent(recipe, unused -> ConcurrentHashMap.newKeySet()).add(adaptation);
   }
 
-  public static void unregisterRecipe(String adaptation, BrewingRecipe recipe) {
-    if (adaptation == null || recipe == null) {
-      return;
-    }
-
-    recipes.computeIfPresent(recipe, (registeredRecipe, adaptations) -> {
-      adaptations.remove(adaptation);
-      return adaptations.isEmpty() ? null : adaptations;
-    });
+  public static void unregisterRecipes(Adaptation<?> adaptation) {
+    brewers.remove(adaptation.getId(), adaptation);
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -129,10 +121,10 @@ public class BrewingManager {
       return;
     }
 
-    Set<String> requiredAdaptations = recipes.get(recipe);
     BrewingTask active = activeTasks.get(standBlock);
-    if (!playerHasRequiredAdaptation(adaptPlayer, requiredAdaptations)) {
-      if (active != null && !active.getRecipe().equals(recipe)) {
+    boolean brewing = active != null && active.getRecipe().id().equals(recipe.id());
+    if (!canBrew(adaptPlayer, recipe)) {
+      if (active != null && !brewing) {
         BrewingTask removed = activeTasks.remove(standBlock);
         if (removed != null) {
           removed.cancel();
@@ -141,7 +133,7 @@ public class BrewingManager {
       return;
     }
 
-    if (active != null && active.getRecipe().equals(recipe)) {
+    if (brewing) {
       return;
     }
 
@@ -215,9 +207,11 @@ public class BrewingManager {
   }
 
   private static boolean isRecipeIngredient(Id type) {
-    for (BrewingRecipe recipe : recipes.keySet()) {
-      if (recipe.ingredient().equals(type)) {
-        return true;
+    for (Adaptation<?> brewer : brewers.values()) {
+      for (BrewingRecipe recipe : brewer.getBrewingRecipes()) {
+        if (recipe.ingredient().equals(type)) {
+          return true;
+        }
       }
     }
     return false;
@@ -256,9 +250,11 @@ public class BrewingManager {
       return null;
     }
 
-    for (BrewingRecipe recipe : recipes.keySet()) {
-      if (BrewingTask.isValid(recipe, BrewingTask.Bottles.of(recipe), standBlock)) {
-        return recipe;
+    for (Adaptation<?> brewer : brewers.values()) {
+      for (BrewingRecipe recipe : brewer.getBrewingRecipes()) {
+        if (BrewingTask.isValid(recipe, BrewingTask.Bottles.of(recipe), standBlock)) {
+          return recipe;
+        }
       }
     }
 
@@ -266,28 +262,27 @@ public class BrewingManager {
   }
 
   private void warnUnfueled(BlockRef standBlock, AdaptPlayer adaptPlayer, PlayerRef clicker) {
-    for (Map.Entry<BrewingRecipe, Set<String>> entry : recipes.entrySet()) {
-      BrewingRecipe recipe = entry.getKey();
-      if (BrewingTask.hasInputs(recipe, BrewingTask.Bottles.of(recipe), standBlock)
-          && playerHasRequiredAdaptation(adaptPlayer, entry.getValue())) {
-        AdaptHud.actionBar(clicker, C.RED + AdaptLanguage.text(RuntimeMessages.BREW_FUEL_SHORT,
-            trusted("fuel", String.valueOf(BrewingTask.blazePowder(recipe.fuelCost())))));
-        return;
+    for (Adaptation<?> brewer : brewers.values()) {
+      if (!adaptPlayer.hasAdaptation(brewer.getId())) {
+        continue;
+      }
+      for (BrewingRecipe recipe : brewer.getBrewingRecipes()) {
+        if (BrewingTask.hasInputs(recipe, BrewingTask.Bottles.of(recipe), standBlock)) {
+          AdaptHud.actionBar(clicker, C.RED + AdaptLanguage.text(RuntimeMessages.BREW_FUEL_SHORT,
+              trusted("fuel", String.valueOf(BrewingTask.blazePowder(recipe.fuelCost())))));
+          return;
+        }
       }
     }
   }
 
-  private boolean playerHasRequiredAdaptation(AdaptPlayer player, Set<String> requiredAdaptations) {
-    if (player == null || requiredAdaptations == null || requiredAdaptations.isEmpty()) {
-      return false;
-    }
-
-    for (String adaptation : requiredAdaptations) {
-      if (player.hasAdaptation(Id.tryParseAdapt(adaptation))) {
+  /** Whether {@code player} learned one of the adaptations that add {@code recipe}. */
+  private static boolean canBrew(AdaptPlayer player, BrewingRecipe recipe) {
+    for (Adaptation<?> brewer : brewers.values()) {
+      if (brewer.isBrewingRecipe(recipe.id()) && player.hasAdaptation(brewer.getId())) {
         return true;
       }
     }
-
     return false;
   }
 

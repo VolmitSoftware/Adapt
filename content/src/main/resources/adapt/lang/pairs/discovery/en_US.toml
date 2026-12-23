@@ -344,8 +344,8 @@ lore2 = "Shot speed"
 
 [mutated.signature.discovery.chronos.third]
 name = "Spent Years"
-description = "When your bottles run dry, Instant Recall, Stasis Fields and Time Bombs spend your levels instead. Never for acceleration."
-usage = "Use Instant Recall, a Stasis Field or a Time Bomb with too little bottle time."
+description = "Your experience levels stand in for time. They pay off a Second Chance that is still recharging, and the extra seconds of a Time Bomb when your bottles run dry."
+usage = "Sneak and swap hands while Second Chance recharges, or throw a Time Bomb with a time extension set and too little bottle time."
 lore1 = "Bottle seconds per level"
 lore2 = "Pays for"
 

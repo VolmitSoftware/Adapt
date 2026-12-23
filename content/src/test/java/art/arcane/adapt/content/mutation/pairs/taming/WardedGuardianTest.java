@@ -40,7 +40,7 @@ class WardedGuardianTest {
     pets.player.inventory().setArmor(EquipmentSlot.CHEST, FakeItem.of("iron_chestplate").enchant("protection", 4));
     PetMob wolf = pets.wolf(1.5D, 0.5D);
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isCloseTo(18.16D, within(1.0E-9D));
   }
@@ -52,7 +52,7 @@ class WardedGuardianTest {
     PetMob wolf = pets.wolf(1.5D, 0.5D);
     wolf.setHealth(10D);
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isEqualTo(8D);
   }
@@ -64,7 +64,7 @@ class WardedGuardianTest {
     pets.player.inventory().setArmor(EquipmentSlot.CHEST, FakeItem.of("iron_chestplate").enchant("protection", 16));
     pets.player.inventory().setArmor(EquipmentSlot.HEAD, FakeItem.of("iron_helmet").enchant("protection", 16));
     PetMob wolf = pets.wolf(1.5D, 0.5D);
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
     assertThat(wolf.health()).isCloseTo(19.6D, within(1.0E-9D));
   }
 

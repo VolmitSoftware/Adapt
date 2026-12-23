@@ -25,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Growing and living looks for herbalism and taming: a ring of sprouts, creeping ground cover, an opening flower, paw
@@ -178,11 +179,20 @@ public final class NatureLooks {
     rig.later(life + 2, rig::close);
   }
 
-  /** A ring of pressed paw prints, toes out, that walk out from {@code from} to {@code radius} and fade. */
+  /**
+   * A ring of pressed paw prints, toes out, that walk out from {@code from} to {@code radius} and fade, for viewers
+   * whose client draws no cue of its own.
+   */
   public static void pawsRig(ContentComponent owner, Loc center, double from, double radius, int ticks, FxKind kind,
                              @Nullable PlayerRef cause) {
+    pawsRig(owner, center, from, radius, ticks, kind, cause, DisplayRig::fallbackViewer);
+  }
+
+  /** {@link #pawsRig(ContentComponent, Loc, double, double, int, FxKind, PlayerRef)} for the viewers {@code audience} takes. */
+  public static void pawsRig(ContentComponent owner, Loc center, double from, double radius, int ticks, FxKind kind,
+                             @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     int life = Math.max(8, ticks);
-    DisplayRig rig = open(owner, center, radius, life, kind, cause);
+    DisplayRig rig = open(owner, center, radius, life, kind, cause, audience);
     if (rig == null) {
       return;
     }
@@ -281,10 +291,15 @@ public final class NatureLooks {
 
   private static @Nullable DisplayRig open(ContentComponent owner, Loc center, double radius, int life, FxKind kind,
                                            @Nullable PlayerRef cause) {
+    return open(owner, center, radius, life, kind, cause, DisplayRig::fallbackViewer);
+  }
+
+  private static @Nullable DisplayRig open(ContentComponent owner, Loc center, double radius, int life, FxKind kind,
+                                           @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     if (Declarations.registered() || center == null || center.world() == null) {
       return null;
     }
-    return DisplayRig.open(owner, center, REACH + Math.max(0D, radius), life + 10, kind, cause, DisplayRig::fallbackViewer);
+    return DisplayRig.open(owner, center, REACH + Math.max(0D, radius), life + 10, kind, cause, audience);
   }
 
   private static void play(ContentComponent owner, Loc at, Id cue, FxArgs args, FxKind kind, @Nullable PlayerRef cause,

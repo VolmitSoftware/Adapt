@@ -67,6 +67,21 @@ class KelpTinctureTest {
   }
 
   @Test
+  void clearingTheRegenerationEndsTheBrineDraught() {
+    bench.ability("brewing", "seaborne", AbilitySlot.SECOND, 3);
+    KelpTincture ability = bench.handler("brewing", "seaborne", AbilitySlot.SECOND, KelpTincture.class);
+    bench.player.setInWater(true);
+    BrewTestKit.drink(bench, finish(recipe(ability, "dried_kelp")));
+    bench.advance(2);
+    assertThat(bench.player.effect(BrewTestKit.REGENERATION)).isNotNull();
+
+    bench.player.removeEffect(BrewTestKit.REGENERATION);
+    bench.advance(90);
+
+    assertThat(bench.player.effect(BrewTestKit.REGENERATION)).isNull();
+  }
+
+  @Test
   void aPlainAwkwardPotionGivesNothing() {
     bench.ability("brewing", "seaborne", AbilitySlot.SECOND, 3);
     bench.player.setInWater(true);

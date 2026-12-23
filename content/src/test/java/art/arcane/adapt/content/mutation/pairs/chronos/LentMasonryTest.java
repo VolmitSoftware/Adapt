@@ -96,9 +96,9 @@ class LentMasonryTest {
     learn(1);
     bottle(1.5D);
 
-    List<BlockRef> lent = wandFace(STONE);
+    List<BlockRef> face = wandFace(STONE);
 
-    assertThat(bench.placed(STONE, lent)).isEqualTo(3);
+    assertThat(face.stream().filter(TemporaryBlocks::isHeld)).hasSize(3);
     assertThat(stored()).isCloseTo(0D, within(CHARGE));
   }
 
@@ -230,7 +230,7 @@ class LentMasonryTest {
     wandFace(STONE);
 
     for (int z = 1; z <= 3; z++) {
-      assertThat(bench.world.blockAt(5, Y + 1, z).isAir()).isTrue();
+      assertThat(TemporaryBlocks.isHeld(bench.world.blockAt(5, Y + 1, z))).isFalse();
     }
     assertThat(TemporaryBlocks.isHeld(bench.world.blockAt(3, Y + 1, 2))).isTrue();
   }

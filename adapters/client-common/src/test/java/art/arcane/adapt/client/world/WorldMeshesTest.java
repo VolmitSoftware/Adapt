@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -56,6 +57,86 @@ class WorldMeshesTest {
             assertEquals(v[stride + i], v[4 * stride + i]);
             assertEquals(v[2 * stride + i], v[7 * stride + i]);
         }
+    }
+
+    @Test
+    void everyQuadOfARibbonIsWoundTowardTheCamera() {
+        Vec3[] straight = {Vec3.ZERO, new Vec3(1, 0.2, 0), new Vec3(2, 0.1, 0.3)};
+        // From the last camera the line of sight crosses the path, so the ribbon keeps a side that now lies the other way.
+        Vec3[] doubled = {Vec3.ZERO, new Vec3(0, 0.2, 2), new Vec3(0, 0.6, 3), new Vec3(0, 1.4, 3), new Vec3(0, 1.8, 2), new Vec3(0, 2, 0)};
+        for (Vec3[] path : List.of(straight, doubled)) {
+            double[] widths = new double[path.length];
+            Arrays.fill(widths, 0.05D);
+            for (Vec3 camera : List.of(new Vec3(0.5, 1, 6), new Vec3(0.3, 1, -6), new Vec3(5, 4, 1), new Vec3(-4, -3, 2))) {
+                WorldMeshes.show("ribbon", WorldMeshes.ribbon(TEXTURE, Vec3.ZERO, path, widths));
+                WorldMeshes.Batch batch = WorldMeshes.frame(camera.x(), camera.y(), camera.z(), 1).getFirst();
+                assertEquals((path.length - 1) * 4, batch.colors().length);
+                for (int quad = 0; quad < path.length - 1; quad++) {
+                    assertTrue(facing(batch, quad, camera) > 0, "quad " + quad + " from " + camera);
+                }
+            }
+        }
+    }
+
+    @Test
+    void closedShapesShowTheirFrontOutsideAndFlatOnesOnBothSides() {
+        Vec3 beside = new Vec3(6, 0.5, 0);
+        Vec3 above = new Vec3(0, 6, 0);
+        for (WorldMeshes.Mesh closed : List.of(WorldMeshes.band(TEXTURE, Vec3.ZERO, 2, 0, 1), WorldMeshes.sphere(TEXTURE, Vec3.ZERO, 2),
+                WorldMeshes.lathe(TEXTURE, Vec3.ZERO, new double[]{0.1, 2}, new double[]{1, 0}))) {
+            assertTrue(nearest(closed, beside) > 0);
+            assertTrue(nearest(closed, new Vec3(0, 0.5, 0)) < 0);
+        }
+        for (WorldMeshes.Mesh flat : List.of(WorldMeshes.disc(TEXTURE, Vec3.ZERO, 1, 2), WorldMeshes.arc(TEXTURE, Vec3.ZERO, 1, 2, 0, 2))) {
+            assertTrue(nearest(flat, above) > 0);
+            assertTrue(nearest(flat, above.multiply(-1)) > 0);
+        }
+        Vec3 through = new Vec3(0, 0, 1);
+        for (double way : new double[]{2, -2}) {
+            WorldMeshes.Mesh standing = WorldMeshes.arc(TEXTURE, Vec3.ZERO, 1, 2, 0, way).axis(through);
+            assertTrue(nearest(standing, through.multiply(6)) > 0);
+            assertTrue(nearest(standing, through.multiply(-6)) > 0);
+        }
+        assertTrue(nearest(WorldMeshes.sprite(TEXTURE, Vec3.ZERO, 1, 1), beside) > 0);
+    }
+
+    @Test
+    void aThickShellIsTheSameFromEverySideCapsIncluded() {
+        WorldMeshes.show("brick", WorldMeshes.lathe(TEXTURE, Vec3.ZERO, new double[]{0, 1, 1, 0}, new double[]{0.5, 0.5, -0.5, -0.5}));
+
+        float[] above = WorldMeshes.frame(0, 6, 0, 1).getFirst().vertices();
+
+        assertArrayEquals(above, WorldMeshes.frame(0, -6, 0, 1).getFirst().vertices());
+        assertArrayEquals(above, WorldMeshes.frame(6, 0, 0, 1).getFirst().vertices());
+    }
+
+    /** How far the quad of {@code mesh} nearest {@code camera} faces it: above zero shows its lit front. */
+    private static double nearest(WorldMeshes.Mesh mesh, Vec3 camera) {
+        WorldMeshes.clear();
+        WorldMeshes.show("shape", mesh);
+        WorldMeshes.Batch batch = WorldMeshes.frame(camera.x(), camera.y(), camera.z(), 1).getFirst();
+        double distance = Double.MAX_VALUE;
+        double facing = 0;
+        for (int quad = 0; quad < batch.colors().length / 4; quad++) {
+            double reach = corner(batch, quad, 0).add(corner(batch, quad, 2)).multiply(0.5).subtract(camera).length();
+            if (reach < distance) {
+                distance = reach;
+                facing = facing(batch, quad, camera);
+            }
+        }
+        return facing;
+    }
+
+    private static double facing(WorldMeshes.Batch batch, int quad, Vec3 camera) {
+        Vec3 first = corner(batch, quad, 0);
+        Vec3 second = corner(batch, quad, 1);
+        return second.subtract(first).cross(corner(batch, quad, 2).subtract(second)).dot(camera.subtract(first));
+    }
+
+    private static Vec3 corner(WorldMeshes.Batch batch, int quad, int corner) {
+        int at = (quad * 4 + corner) * WorldMeshes.STRIDE;
+        float[] v = batch.vertices();
+        return new Vec3(batch.originX() + v[at], batch.originY() + v[at + 1], batch.originZ() + v[at + 2]);
     }
 
     @Test

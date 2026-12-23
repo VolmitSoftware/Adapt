@@ -29,7 +29,7 @@ final class NetherPairCuesF {
         double rush = Shells.ease((k.age() + 1.0D) / RUSH_TICKS);
         double fade = k.envelope(1, 6);
         Vec3 feet = k.anchor();
-        ElementLooks.flames(k, 0, feet, 0.4D, 0.4D + 1.2D * rush, fade, true);
+        ElementLooks.flames(k, 0, feet, k.number("radius", 0.4D), 0.4D + 1.2D * rush, fade, true);
         Looks.wave(k, 1, feet.add(0.0D, CHEST, 0.0D), 0.3D, 1.6D, 0, 6, 6, SkillMaterial.CHRONOS_BRASS.packed());
         if (k.at(0)) {
             k.sound("minecraft:block.note_block.hat", 0.6D, 1.6D);

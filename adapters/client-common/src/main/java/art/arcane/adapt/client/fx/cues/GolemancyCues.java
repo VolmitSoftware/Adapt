@@ -414,8 +414,10 @@ public final class GolemancyCues {
     static void heavyCrit(CueKit k) {
         double out = Shells.ease((k.age() + 1.0D) / k.lifetime());
         Vec3 side = CueKit.side(k.heading());
-        double length = .29 + .46 * out;
-        k.mesh(0, WorldMeshes.card(MeshArt.BAND, k.anchor(), new double[]{.003, .106, .025, .002},
+        double reach = .5 * k.number("width", .6) + .45;
+        double grow = reach / .75;
+        double length = reach * (.39 + .61 * out);
+        k.mesh(0, WorldMeshes.card(MeshArt.BAND, k.anchor(), new double[]{.003 * grow, .106 * grow, .025 * grow, .002 * grow},
                 new double[]{length, .28 * length, -.46 * length, -length}).axis(side).across(k.heading())
                 .tint(0xFFF5D5).alpha(1 - out));
         if (k.at(0)) {

@@ -25,6 +25,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.util.Vector;
 
@@ -155,9 +157,14 @@ final class PlayerGapTranslations {
     }
   };
 
+  /** Spigot's riptide event is not cancellable, so its own type cannot be asked. */
+  private static boolean cancelled(Event event) {
+    return event instanceof Cancellable cancellable && cancellable.isCancelled();
+  }
+
   static final Translation<org.bukkit.event.player.PlayerRiptideEvent> RIPTIDE = BukkitTranslations.simple(
       org.bukkit.event.player.PlayerRiptideEvent.class, PlayerRiptideEvent.class, (event, poster) -> {
-        if (event.isCancelled()) {
+        if (cancelled(event)) {
           return;
         }
         Vector velocity = event.getVelocity();

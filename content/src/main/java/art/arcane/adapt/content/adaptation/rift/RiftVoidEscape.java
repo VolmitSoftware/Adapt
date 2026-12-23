@@ -252,7 +252,10 @@ public final class RiftVoidEscape {
         return;
       }
       p.setFallDistance(0f);
-      p.addEffect(EffectInstance.of(RiftVoidSkin.RESISTANCE, operation.plan().resistanceTicks(), operation.plan().resistanceAmplifier()).withAmbient(true).withParticles(false).withIcon(false));
+      // The game takes the icon flag of the newer effect, so a guard the save just gave keeps its icon here.
+      EffectInstance held = p.effect(RiftVoidSkin.RESISTANCE);
+      p.addEffect(EffectInstance.of(RiftVoidSkin.RESISTANCE, operation.plan().resistanceTicks(), operation.plan().resistanceAmplifier())
+          .withAmbient(true).withParticles(false).withIcon(held != null && held.icon()));
       Loc actualDestination = p.location();
       RiftVoidSkin.escapeFx(owner, p, operation.origin(), actualDestination);
       onEscape.accept(p);

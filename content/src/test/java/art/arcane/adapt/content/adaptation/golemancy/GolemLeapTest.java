@@ -13,6 +13,8 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
@@ -75,6 +77,7 @@ class GolemLeapTest {
     boolean launched = GolemLeap.leap(golem, new Loc(world, 6D, 64D, 0D), 2D, (GolemHandle g) -> landed.incrementAndGet());
 
     assertThat(launched).isTrue();
+    when(body.velocity()).thenReturn(Vec3.ZERO);
     ArgumentCaptor<Vec3> velocity = ArgumentCaptor.forClass(Vec3.class);
     verify(body).setVelocity(velocity.capture());
     assertThat(velocity.getValue().x()).isPositive();
@@ -106,17 +109,48 @@ class GolemLeapTest {
     assertThat(landed).hasValue(0);
   }
 
-  @Test
-  void launchArcReachesTheTargetHorizontally() {
+  @ParameterizedTest
+  @CsvSource({"10.4, 0, 1.5", "15, 0, 1.5", "3, 0, 1.5", "6, 2, 1.5", "6, -3, 2.5", "12, 0, 6", "8, 12, 3"})
+  void theLeapLandsOnItsTargetUnderVanillaDrag(double distance, double rise, double apex) {
     Loc from = new Loc(world, 0D, 64D, 0D);
-    Loc to = new Loc(world, 4D, 66D, 3D);
+    Loc to = new Loc(world, distance * 0.6D, 64D + rise, distance * 0.8D);
 
-    Vec3 launch = GolemLeap.launch(from, to, 1.5D);
+    Vec3 grounded = GolemLeap.launch(from, to, apex, 0.6D);
+    Vec3 airborne = GolemLeap.launch(from, to, apex, 1D);
 
-    double up = launch.y();
-    double airTicks = up / 0.08D + Math.sqrt(2D * 1.5D / 0.08D);
-    assertThat(launch.x() * airTicks).isCloseTo(4D, within(1.0E-9D));
-    assertThat(launch.z() * airTicks).isCloseTo(3D, within(1.0E-9D));
-    assertThat(up * up / (2D * 0.08D)).isCloseTo(3.5D, within(1.0E-9D));
+    Vec3 fromGround = new VanillaFlight(from.position(), grounded, true).land(to.y()).position();
+    Vec3 fromAir = new VanillaFlight(from.position(), airborne, false).land(to.y()).position();
+    assertThat(fromGround.subtract(to.position()).length()).isLessThan(1.0E-6D);
+    assertThat(fromAir.subtract(to.position()).length()).isLessThan(1.0E-6D);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 1.5", "2, 1.5", "0, 6", "12, 3"})
+  void theLeapPeaksItsApexAboveTheHigherEnd(double rise, double apex) {
+    Loc from = new Loc(world, 0D, 64D, 0D);
+    VanillaFlight flight = new VanillaFlight(from.position(), GolemLeap.launch(from, from.add(5D, rise, 0D), apex, 0.6D), true);
+
+    double peak = 0D;
+    while (flight.velocity().y() > 0D) {
+      flight = flight.tick(Double.NEGATIVE_INFINITY);
+      peak = flight.position().y() - 64D;
+    }
+
+    assertThat(peak).isBetween(rise + apex, rise + apex + 0.6D);
+  }
+
+  @Test
+  void aLandedGolemStopsWhereItLanded() {
+    AtomicInteger landed = new AtomicInteger();
+    GolemLeap.leap(golem, new Loc(world, 6D, 64D, 0D), 2D, (GolemHandle g) -> landed.incrementAndGet());
+    when(body.velocity()).thenReturn(new Vec3(0.4D, -0.08D, 0D));
+    when(body.isOnGround()).thenReturn(true);
+
+    while (!ticks.isEmpty()) {
+      ticks.poll().run();
+    }
+
+    assertThat(landed).hasValue(1);
+    verify(body).setVelocity(new Vec3(0D, -0.08D, 0D));
   }
 }

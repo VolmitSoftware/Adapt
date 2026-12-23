@@ -21,12 +21,14 @@
     ],
     "pre": [
       "gamerule mob_griefing false",
+      "execute at {actor} run fill ~-7 ~ ~-7 ~2 ~2 ~2 minecraft:air",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:wheat 12",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:lead 2",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin armorerCreeper -4.5 0 -3.5 minecraft:creeper",
+      "adaptqa demo walkin armorerCreeper -4.5 0 -3.5 minecraft:creeper {Fuse:38s}",
+      "execute at {actor} run tp @e[tag=armorerCreeper,limit=1] ~-1.5 ~ ~-3.55 -23 0",
       "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"armorerHorse\"],Tame:1b,Variant:1,PersistenceRequired:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},attributes:[{id:\"minecraft:max_health\",base:40d}],Health:40f}",
       "ride {actor} mount @e[tag=armorerHorse,limit=1,distance=..3]"
     ],
@@ -59,36 +61,38 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 176,
-        "pitch": 10
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} armorerCreeper actor"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:armorerCreeper",
-          "within": 6
-        },
-        "timeout": 100
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 13,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 100
+        "ticks": 110
       },
       {
-        "verb": "track",
-        "target": "tag:armorerCreeper",
-        "ticks": 40,
-        "lag": 3,
-        "wait": false
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 19,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.generic.explode",
-        "timeout": 70
+        "timeout": 80
       },
       {
         "verb": "mark",
@@ -96,7 +100,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 14
       },
       {
         "verb": "mark",
@@ -108,8 +112,8 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 15
+        "yaw": 165,
+        "pitch": 27
       },
       {
         "verb": "idle",
@@ -126,14 +130,21 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=armorerHorse,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(2[4-9]|3[0-9])(\\.\\d+)?[,}]",
+        "pattern": "\"health\":(2[6-9]|3[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
-        "text": "the horse under a raised shield keeps 24 or more of its 40 health through the blast, where without the Mastery it drops to about 15"
+        "text": "the horse under a raised shield is hurt by the blast but keeps 26 or more of its 40 health, where without the Mastery the same unobstructed blast drops it to about 22"
       }
     ],
     "expect": {
       "visual": "On a horse by the paddock the actor sees a creeper close in and raises the shield; it goes off under the horse, which staggers but keeps most of its hearts in the mount bar."
+    },
+    "povSubject": {
+      "point": [
+        -0.6,
+        0.9,
+        -0.7
+      ]
     }
   },
   "shield_line": {
@@ -157,12 +168,14 @@
       "adaptqa proof mastery {actor} blocking/shield_line grant ms"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[enchantments={\"minecraft:knockback\":1}]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin lineZ -4.5 0 -3.5 minecraft:zombie"
+      "adaptqa demo walkin lineZ -2.6 0 -1.6 minecraft:zombie",
+      "attribute @e[tag=lineZ,limit=1] minecraft:movement_speed base set 0.16",
+      "execute at {actor} run tp @e[tag=lineZ,limit=1] ~-3.1 ~ ~-3.1 -45 0"
     ],
     "subject": {
       "target": "actor"
@@ -181,11 +194,11 @@
     "control": {
       "expect": "absent"
     },
-    "hurt": "the point of the take: the shield stays down and the zombie's blow lands on the crouched actor",
+    "hurt": "the point of the take: the shield stays down and one zombie blow lands on the crouched actor, who then strikes back",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 150,
         "pitch": 8,
         "style": "instant"
       }
@@ -193,8 +206,10 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 9
+        "yaw": 139,
+        "pitch": 9,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "press",
@@ -204,17 +219,20 @@
         "ticks": 120
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:lineZ",
-          "within": 4
-        },
-        "timeout": 100
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 133,
+        "pitch": 12,
+        "ticks": 4,
+        "style": "pursuit"
       },
       {
         "verb": "track",
         "target": "tag:lineZ",
-        "ticks": 60,
+        "ticks": 34,
         "lag": 3,
         "offset": [
           0,
@@ -225,17 +243,16 @@
       },
       {
         "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 10
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 50
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.player.hurt",
-        "timeout": 50
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -243,7 +260,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -255,8 +272,8 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 12
+        "yaw": 143,
+        "pitch": 10
       },
       {
         "verb": "idle",
@@ -316,8 +333,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "item replace entity {opponent} weapon.mainhand with minecraft:iron_axe",
-      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-4.4 0 6"
+      "item replace entity {opponent} weapon.mainhand with minecraft:iron_axe[attribute_modifiers=[{type:\"minecraft:attack_damage\",id:\"minecraft:base_attack_damage\",amount:8.0,operation:\"add_value\",slot:\"mainhand\"},{type:\"minecraft:attack_speed\",id:\"minecraft:base_attack_speed\",amount:-3.1,operation:\"add_value\",slot:\"mainhand\"},{type:\"minecraft:entity_interaction_range\",id:\"demo:reach\",amount:2.5,operation:\"add_value\",slot:\"mainhand\"}]]",
+      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-4.9 0 6"
     ],
     "subject": {
       "target": "opponent"
@@ -328,8 +345,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
+      "panFrom": [
+        -5,
+        2.2,
+        -2.5
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -337,8 +358,8 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 172,
+        "pitch": 7,
         "style": "instant"
       },
       {
@@ -351,35 +372,20 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 9
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -0.7400000000000002
-        ],
-        "stop": 0.39,
-        "actor": "opponent",
-        "face": [
-          0.5,
-          1.14,
-          1.5
-        ]
-      },
-      {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 12
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 10
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -389,7 +395,7 @@
       {
         "verb": "track",
         "target": "opponent",
-        "ticks": 40,
+        "ticks": 48,
         "lag": 2,
         "offset": [
           0,
@@ -399,8 +405,11 @@
         "wait": false
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 8
       },
       {
         "verb": "press",
@@ -408,22 +417,27 @@
           "forward",
           "sprint"
         ],
-        "ticks": 5
+        "ticks": 14
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 8
       },
       {
         "verb": "press",
         "hold": [
           "jump"
         ],
-        "ticks": 2
+        "ticks": 4
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 10
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -442,7 +456,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 16
       },
       {
         "verb": "mark",
@@ -455,7 +469,7 @@
       {
         "verb": "look",
         "yaw": 182,
-        "pitch": 11
+        "pitch": 8
       },
       {
         "verb": "idle",
@@ -520,7 +534,10 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin turnSkel -0.5 0 -9.5 minecraft:skeleton",
+      "execute at {actor} run summon minecraft:skeleton ~-1 ~ ~-9.1 {Tags:[\"turnSkel\"],PersistenceRequired:1b}",
+      "attribute @e[tag=turnSkel,limit=1] minecraft:follow_range base set 1",
+      "attribute @e[tag=turnSkel,limit=1] minecraft:movement_speed base set 0.13",
+      "item replace entity @e[tag=turnSkel,limit=1] armor.head with minecraft:leather_helmet",
       "item replace entity @e[tag=turnSkel,limit=1] weapon.mainhand with minecraft:bow"
     ],
     "subject": {
@@ -531,11 +548,11 @@
     ],
     "camera": {
       "mode": "tripod",
-      "x": 8.9,
-      "y": 2.68,
-      "z": -3.1500000000000004,
+      "x": 6.6,
+      "y": 2.5,
+      "z": -1.6,
       "yaw": 90,
-      "pitch": 10,
+      "pitch": 12,
       "fit": 3
     },
     "control": {
@@ -545,51 +562,61 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 191,
-        "pitch": 7,
+        "yaw": 187,
+        "pitch": 6,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=turnSkel,limit=1] ~-0.6 ~ ~-5.4 0 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 173,
-        "pitch": 3,
-        "ticks": 9,
+        "yaw": 181,
+        "pitch": 7,
+        "ticks": 5,
         "style": "pursuit"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} turnSkel actor"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 5,
+        "ticks": 5,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 70
-      },
-      {
-        "verb": "track",
-        "target": "tag:turnSkel",
-        "ticks": 12,
-        "lag": 2
+        "ticks": 20
       },
       {
         "verb": "waitFor",
-        "sound": "minecraft:item.shield.block",
-        "timeout": 54
+        "sound": "minecraft:entity.skeleton.shoot",
+        "timeout": 30
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:turnSkel",
-        "ticks": 21,
-        "lag": 2,
-        "offset": [
-          0.24,
-          -0.32,
-          0
-        ]
+        "verb": "idle",
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -597,18 +624,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:turnSkel",
-        "ticks": 12,
-        "lag": 2,
-        "offset": [
-          -0.28,
-          0.09,
-          0
-        ]
+        "verb": "look",
+        "yaw": 166,
+        "pitch": 5,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -625,7 +648,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=turnSkel,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the parried arrow flies back into the skeleton; a plain Perfect Guard only stops it"

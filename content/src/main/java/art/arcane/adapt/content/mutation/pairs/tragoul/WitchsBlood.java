@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -15,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulReactiveDamage;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -54,6 +56,7 @@ public final class WitchsBlood extends PairAbility<WitchsBlood.Config> {
   private static final Id MAGIC = Id.minecraft("magic");
   private static final Id SPLASH_BREAK = Id.minecraft("entity.splash_potion.break");
   private static final long TICK_MILLIS = 50L;
+  private static final int DOSE_RING_TICKS = 14;
 
   private final Map<UUID, Coating> coatings = playerState();
   private Subscription thorns = Subscription.NONE;
@@ -174,6 +177,8 @@ public final class WitchsBlood extends PairAbility<WitchsBlood.Config> {
     TragoulCues.play(this, at, TragOulDeclarations.CUE_WITCHS_BLOOD, FxArgs.builder().integer("phase", 1)
         .color("tint", tint).build(), FxPriority.TRAIL, player,
         (FxEmitter fx) -> fx.dustBurst(tint, 4, 0.25D, 1F).sound(SPLASH_BREAK, 0.12F, 1.5F));
+    GearRigs.girdle(this, target, target.width() * 0.5D + 0.2D, target.width() * 0.5D + 0.6D, GearRigs.glass(tint), DOSE_RING_TICKS,
+        FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     return Outcome.QUIET;
   }
 
@@ -233,7 +238,7 @@ public final class WitchsBlood extends PairAbility<WitchsBlood.Config> {
     int doseAmplifier = amplifier;
     AdaptApi.scheduler().runEntity(target, () -> {
       if (target.isValid() && !target.isDead()) {
-        target.addEffect(EffectInstance.of(effect.type(), doseTicks, doseAmplifier));
+        target.addEffect(EffectInstance.of(effect.type(), doseTicks, doseAmplifier).withParticles(true));
       }
     });
     return doseTicks > 0;

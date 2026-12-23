@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeDisplay;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,25 @@ class RelicHoundTest {
 
     assertThat(pets.bench.world.blockAt(5, 60, 0).type()).isEqualTo(Id.minecraft("suspicious_sand"));
     assertThat(DiscoveryArchaeologist.companionFound(pets.bench.world.blockAt(5, 60, 0))).isTrue();
+    assertThat(carried()).isPositive();
+  }
+
+  @Test
+  void theFindIsSeenInTheWolfsMouthOnTheWayHome() {
+    ready(1);
+    pets.bench.world.spawnDisplays();
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    pets.bench.world.set(new BlockPos(5, 60, 0), FakeBlockState.of("suspicious_sand"));
+    tick();
+    assertThat(pets.bench.world.displays()).isEmpty();
+    wolf.moveTo(new Loc(pets.bench.world, 5.5D, 61D, 0.5D));
+    pets.bench.advance(5);
+
+    assertThat(pets.bench.world.displays()).anyMatch(FakeDisplay::isValid);
+
+    wolf.moveTo(pets.player.location());
+    pets.bench.advance(5);
+    assertThat(pets.bench.world.displays()).noneMatch(FakeDisplay::isValid);
     assertThat(carried()).isPositive();
   }
 

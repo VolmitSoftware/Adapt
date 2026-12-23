@@ -28,12 +28,13 @@
       "gamerule locator_bar false",
       "gamerule show_advancement_messages false",
       "kill @e[tag=ceremonyFoe]",
+      "execute at {actor} run fill ~ ~ ~-8 ~3 ~1 ~-3 minecraft:air replace minecraft:oxeye_daisy",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "adaptqa demo give {actor} 1 crook 1",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:iron_ingot 4",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run summon minecraft:iron_golem ~1.6 ~ ~-0.6 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"wardIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run summon minecraft:iron_golem ~-1.5 ~ ~-1.7 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"wardIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} wardIron guardian"
     ],
     "prelude": [
@@ -49,19 +50,23 @@
       },
       {
         "verb": "command",
-        "text": "adaptqa demo walkin wardHusk 0.5 0 -8.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}"
+        "text": "adaptqa demo walkin wardHusk 0.5 0 -6.0 minecraft:husk {CustomName:\"Husk\",attributes:[{id:\"minecraft:max_health\",base:140.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],Health:140.0f}"
       },
       {
         "verb": "command",
         "text": "attribute @e[tag=wardHusk,limit=1] minecraft:attack_damage base set 0"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=wardIron,limit=1] ~-1.5 ~ ~-1.7 180 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 181,
-        "pitch": 9,
-        "ticks": 9,
+        "yaw": 172,
+        "pitch": 11,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
@@ -72,31 +77,36 @@
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:wardHusk",
-          "within": 5
-        },
-        "timeout": 90
+        "verb": "wait",
+        "ticks": 8
       },
       {
-        "verb": "glance",
-        "target": "tag:adapt-qa-golemancy-iron-golem",
-        "hold": 4
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 4
       },
       {
         "verb": "spar",
         "target": "tag:wardHusk",
         "swings": 1,
         "range": [
-          2.2,
-          3.0
+          2.0,
+          3.2
         ],
         "trigger": 1,
-        "timeout": 60
+        "timeout": 30
       },
       {
-        "verb": "idle",
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
         "ticks": 6
       },
       {
@@ -105,17 +115,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:wardIron",
-        "ticks": 11,
-        "lag": 2
-      },
-      {
-        "verb": "idle",
         "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 14,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -134,8 +141,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
+      "panFrom": [
+        6.2,
+        2.2,
+        -1.9
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -160,6 +171,7 @@
     ],
     "expect": {
       "visual": "A husk closes in; the actor cuts at it once beside their guardian golem, the husk drags its feet slowed and the golem wheels round and punches it."
-    }
+    },
+    "hurt": "every raised servant takes a heart off the maximum health of its owner"
   }
 }

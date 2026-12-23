@@ -221,41 +221,192 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin tempA 0.4 0 -2.6 minecraft:zombie",
+      "adaptqa demo walkin tempA 0.5 0 -1.6 minecraft:zombie",
       "attribute @e[tag=tempA,limit=1] minecraft:attack_damage base set 0",
-      "adaptqa demo walkin tempB 2.6 0 -3.8 minecraft:zombie",
-      "attribute @e[tag=tempB,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=tempA,limit=1] minecraft:max_health base set 60",
+      "data merge entity @e[tag=tempA,limit=1] {Health:60f}",
+      "attribute @e[tag=tempA,limit=1] minecraft:knockback_resistance base set 0.5",
+      "attribute @e[tag=tempA,limit=1] minecraft:movement_speed base set 0.15",
+      "adaptqa demo walkin tempB 2.1 0 -3.3 minecraft:zombie",
+      "attribute @e[tag=tempB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=tempB,limit=1] minecraft:movement_speed base set 0.15",
+      "execute at {actor} run tp @e[tag=tempA,limit=1] ~ ~ ~-3.1 0 0",
+      "execute at {actor} run tp @e[tag=tempB,limit=1] ~1.6 ~ ~-4.8 0 0"
     ],
     "subject": {"target": "tag:tempA"},
     "interest": ["subject", {"target": "tag:tempB"}],
-    "camera": {"mode": "pan", "fit": 4, "angle": -70},
+    "camera": {"mode": "pan", "panFrom": [6, 2.6, -2.4], "fit": 2.8},
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 7, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "style": "instant"
+      },
+      {
+        "verb": "spar",
+        "target": "tag:tempA",
+        "swings": 3,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          12,
+          13
+        ],
+        "trigger": 0,
+        "timeout": 80
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=tempA,limit=1] minecraft:movement_speed base set 0.07"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=tempA,limit=1] minecraft:knockback_resistance base set 0.6"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=tempB,limit=1] minecraft:movement_speed base set 0.1"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=tempB,limit=1] minecraft:knockback_resistance base set 0.7"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "data merge entity @e[tag=tempA,limit=1] {Health:60f}"
+      },
+      {
+        "verb": "command",
+        "text": "data merge entity @e[tag=tempB,limit=1] {Health:20f}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=tempA,limit=1] ~ ~ ~-2.7 0 0"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=tempB,limit=1] ~1.5 ~ ~-2.7 0 0"
+      }
     ],
     "beats": [
-      {"verb": "look", "yaw": 186, "pitch": 8},
-      {"verb": "waitFor", "near": {"target": "tag:tempA", "within": 5}, "timeout": 50},
-      {"verb": "spar", "target": "tag:tempA", "swings": 3, "range": [2.2, 3.0], "gap": [12, 14], "trigger": 0, "timeout": 80},
-      {"verb": "track", "target": "tag:tempA", "ticks": 20, "lag": 2, "offset": [0, -0.2, 0], "wait": false},
-      {"verb": "press", "hold": ["jump"], "ticks": 2},
-      {"verb": "idle", "ticks": 7},
-      {"verb": "waitFor", "crosshair": "entity", "timeout": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "lookAt", "offset": [2.4, 1.0, -3.8]},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 12,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "spar",
+        "target": "tag:tempA",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          12,
+          13
+        ],
+        "trigger": 0,
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:tempA",
+        "ticks": 20,
+        "lag": 1,
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 14,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "length": "three hits fill the flow before the falling crit can release the slash",
     "assert": [
-      {"probe": "command", "command": "adaptqa demo entity @e[tag=tempB,limit=1] health", "op": "became", "pattern": "\"health\":(1[0-6]|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the full-flow crit slashes the second zombie the actor never aimed at; plain sword sweeps take a point at most"}
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=tempB,limit=1] health",
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1[0-6]|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the full-flow crit slashes the second zombie the actor never aimed at; plain sword sweeps take a point at most"
+      }
     ],
-    "expect": {"visual": "Two zombies come through the valley; three quick cuts build the gold trail on the blade, then a jumping crit on the first releases a crimson slash that catches the second one too."}
+    "expect": {"visual": "Two zombies close in on the actor, whose flow is already full from cuts made just before; one more quick cut on the first zombie throws a small steel spark off the blade, then a jumping crit on it releases a crimson slash that catches the second one too."},
+    "rig": "Three cuts on the first zombie are made just before filming to fill the flow. Both zombies are then slowed, given more knockback resistance and put back in place at full health, so they stay in reach of the slash and do not crowd the camera afterwards. The first zombie has 60 health, and neither zombie deals damage."
   },
   "adapt:swords/upgrade/duelists_verdict": {
     "site": "meadow-birch",

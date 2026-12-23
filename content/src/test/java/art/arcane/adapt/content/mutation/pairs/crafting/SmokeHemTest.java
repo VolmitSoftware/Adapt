@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeMob;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,23 @@ class SmokeHemTest {
     assertThat(count()).isEqualTo(2);
     assertThat(zombie.target()).isNull();
     assertThat(craft.bench.ready(hem)).isFalse();
+  }
+
+  @Test
+  void aSaveRollsARingOfDarkSmokeOutFromTheFeet() {
+    learn(1);
+    pellets(1);
+    assertThat(smoke()).isZero();
+
+    core.unseenBy(craft.bench.player, watcher(4.5D));
+    craft.bench.advance(2);
+
+    assertThat(smoke()).isGreaterThanOrEqualTo(8L);
+  }
+
+  private long smoke() {
+    return craft.bench.world.blockDisplays().stream()
+        .filter((FakeWorld.DisplayRequest part) -> part.block().type().equals(Id.minecraft("black_concrete_powder"))).count();
   }
 
   @Test

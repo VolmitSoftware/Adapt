@@ -146,107 +146,66 @@
     }
   },
   "adapt:blocking/bulwark_bash": {
-    "site": "meadow-birch",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      7
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
-      "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin bashA 0.2 0 -2.8 minecraft:zombie",
-      "adaptqa demo walkin bashB 2.1 0 -3.4 minecraft:zombie",
-      "attribute @e[tag=bashA,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=bashB,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:bashA"
-    },
-    "interest": [
-      "subject",
+    "assert": [
       {
-        "target": "tag:bashB"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 4,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=bashB,limit=1] effects",
+        "control": true,
+        "op": "became",
+        "pattern": "minecraft:slowness",
+        "probe": "command",
+        "text": "the zombie beside the one struck is thrown back and staggered too, which one plain crit never does"
+      },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 7,
-        "style": "instant"
+        "at": "result",
+        "op": "delta>=",
+        "path": [
+          "stats",
+          "blocking.bulwark-bash.mobs-bashed"
+        ],
+        "probe": "snapshot",
+        "text": "the bash counts both zombies",
+        "value": 2
       }
     ],
     "beats": [
-      {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 8
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:bashA",
-          "within": 5.5
-        },
-        "timeout": 100
-      },
-      {
-        "verb": "glance",
-        "target": "tag:bashB",
-        "hold": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:bashA",
-        "ticks": 30,
-        "lag": 2,
-        "wait": false
-      },
       {
         "verb": "press",
         "hold": [
           "forward",
           "sprint"
         ],
-        "ticks": 10
+        "ticks": 30
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "verb": "track",
+        "target": "tag:bashA",
+        "ticks": 26,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:bashA",
+          "within": 7.4
+        },
+        "timeout": 60
       },
       {
         "verb": "press",
         "hold": [
+          "forward",
+          "sprint",
           "jump"
         ],
-        "ticks": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "crosshair": "entity",
-        "timeout": 10
+        "descending": true,
+        "timeout": 20
       },
       {
         "verb": "click",
@@ -257,8 +216,18 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 194,
+        "pitch": 5,
+        "ticks": 21,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -266,51 +235,78 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          1.0,
-          -4.6
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 14,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=bashB,limit=1] effects",
-        "op": "became",
-        "pattern": "minecraft:slowness",
-        "at": "result",
-        "control": true,
-        "text": "the zombie beside the one struck is thrown back and staggered too, which one plain crit never does"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "blocking.bulwark-bash.mobs-bashed"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "at": "result",
-        "text": "the bash counts both zombies"
-      }
-    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        8.8,
+        3.2,
+        -7.3
+      ],
+      "fit": 2.1
+    },
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "Two zombies shamble out of the birches; the actor sprints, jumps and crits the nearer one with the shield on the arm, and a shockwave throws both zombies back and leaves them staggering."
-    }
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:bashB"
+      }
+    ],
+    "level": 5,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "adaptqa demo walkin bashA 2.3 0 -19.7 minecraft:zombie",
+      "adaptqa demo walkin bashB 1.3 0 -19.7 minecraft:zombie",
+      "attribute @e[tag=bashA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=bashB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=bashA,limit=1] minecraft:movement_speed base set 0.178",
+      "attribute @e[tag=bashB,limit=1] minecraft:movement_speed base set 0.178"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-birch",
+    "start": [
+      1.5,
+      0,
+      11.9,
+      184,
+      9
+    ],
+    "subject": {
+      "target": "tag:bashA"
+    },
+    "view": "home"
   },
   "adapt:blocking/chainarmorer": {
     "site": "workshop",
@@ -488,7 +484,9 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin counterZ 0.4 0 -2.6 minecraft:zombie"
+      "adaptqa demo walkin counterZ 0.4 0 -2.6 minecraft:zombie {IsBaby:1b}",
+      "attribute @e[tag=counterZ,limit=1] minecraft:movement_speed base set 0.07",
+      "attribute @e[tag=counterZ,limit=1] minecraft:knockback_resistance base set 0"
     ],
     "subject": {
       "target": "tag:counterZ"
@@ -502,48 +500,43 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 166,
+        "pitch": 18,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=counterZ,limit=1] ~ ~ ~-2.45"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 9
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:counterZ",
-          "within": 6
-        },
-        "timeout": 100
+        "yaw": 155,
+        "pitch": 18,
+        "ticks": 8
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 90
+        "ticks": 140
       },
       {
-        "verb": "track",
-        "target": "tag:counterZ",
-        "ticks": 60,
-        "lag": 3,
-        "offset": [
-          0,
-          -0.3,
-          0
-        ],
-        "wait": false
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 155,
+        "pitch": 25,
+        "ticks": 8
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:item.shield.block",
-        "timeout": 70
+        "timeout": 60
       },
       {
         "verb": "mark",
@@ -551,7 +544,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -559,20 +552,25 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 12
+        "yaw": 156,
+        "pitch": 34,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
       }
     ],
     "maxTicks": 200,
@@ -581,14 +579,14 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=counterZ,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the zombie whose swing the shield caught loses health, where a plain block never hurts the attacker"
       }
     ],
     "expect": {
-      "visual": "In the valley a zombie walks up and swings at the raised shield; the shield catches it and the zombie flinches back hurt as the blow is turned on it."
+      "visual": "In the valley a baby zombie walks up and swings at the raised shield; the shield catches it and the baby zombie flinches back hurt as the blow is turned on it."
     }
   },
   "adapt:blocking/horsearmorer": {
@@ -775,12 +773,18 @@
     }
   },
   "adapt:blocking/interpose": {
-    "site": "meadow-birch",
-    "view": "home",
     "shot": "both",
-    "set": "arena",
     "level": 5,
     "opponent": true,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A wounded friend faces a zombie at the edge of the birch glade; the actor crouches a few steps away with the shield up, and when the zombie lands a blow the friend flashes red, translucent blue hexagonal ward plates flash at the friend and in front of the actor, and a thin line runs from the friend to the actor's guard as it takes most of the hit."
+    },
+    "site": "meadow-birch",
+    "view": "home",
+    "set": "arena",
     "start": [
       0.5,
       0,
@@ -794,11 +798,12 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "item replace entity {opponent} weapon.mainhand with minecraft:stone_sword",
+      "item replace entity {opponent} weapon.mainhand with minecraft:stone_sword[minecraft:attribute_modifiers=[{type:\"minecraft:knockback_resistance\",id:\"adaptqa:steady\",amount:0.75d,operation:\"add_value\",slot:\"mainhand\"}]]",
       "effect give {opponent} minecraft:hunger 3 255 true",
       "damage {opponent} 15",
-      "adaptqa demo walkin interposeZ 2.4 0 -3.2 minecraft:zombie",
-      "execute as {actor} at @s run tp {opponent} ~1.8 ~ ~-1.7 180 6"
+      "adaptqa demo walkin interposeZ 2.4 0 -5.4 minecraft:zombie",
+      "attribute @e[tag=interposeZ,limit=1] minecraft:attack_damage base set 1.5",
+      "execute as {actor} at @s run tp {opponent} ~2.2 ~ ~-2.9 180 6"
     ],
     "subject": {
       "target": "opponent"
@@ -811,16 +816,17 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        6.1,
+        2.6,
+        1.1
+      ],
+      "fit": 2.75
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 165,
+        "yaw": 203,
         "pitch": 8,
         "style": "instant"
       },
@@ -830,27 +836,17 @@
         "pitch": 6,
         "style": "instant",
         "actor": "opponent"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 158,
-        "pitch": 9
-      },
-      {
-        "verb": "glance",
-        "target": "opponent",
-        "hold": 10
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:interposeZ",
-          "within": 5
+          "within": 9
         },
         "timeout": 100
-      },
+      }
+    ],
+    "beats": [
       {
         "verb": "track",
         "target": "tag:interposeZ",
@@ -864,15 +860,14 @@
           "sneak",
           "use"
         ],
-        "ticks": 100
+        "ticks": 120
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          2.4,
-          1.1,
-          -1.6
-        ]
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 6,
+        "ticks": 12,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
@@ -884,6 +879,13 @@
         "name": "trigger"
       },
       {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 9,
+        "ticks": 16,
+        "style": "pursuit"
+      },
+      {
         "verb": "idle",
         "ticks": 6
       },
@@ -893,12 +895,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 150,
-        "pitch": 12
+        "yaw": 203,
+        "pitch": 16
       },
       {
         "verb": "idle",
@@ -936,8 +938,12 @@
         "text": "part of the zombie's hit on the friend goes to the actor"
       }
     ],
-    "expect": {
-      "visual": "A wounded friend backs off from a zombie at the edge of the birch glade; the actor crouches beside them with the shield up, and when the zombie lands a blow a line runs from the friend to the actor's shield as it takes most of the hit."
+    "povSubject": {
+      "point": [
+        1.35,
+        0.9,
+        -1.9
+      ]
     }
   },
   "adapt:blocking/mirror_block": {
@@ -964,8 +970,11 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin mirrorSkel 0.5 0 -9.5 minecraft:skeleton",
-      "item replace entity @e[tag=mirrorSkel,limit=1] weapon.mainhand with minecraft:bow"
+      "execute at {actor} run summon minecraft:skeleton ~ ~ ~-5.5 {Tags:[\"mirrorSkel\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:3.0d},{id:\"minecraft:movement_speed\",base:0.05d}]}",
+      "item replace entity @e[tag=mirrorSkel,limit=1] armor.head with minecraft:leather_helmet",
+      "item replace entity @e[tag=mirrorSkel,limit=1] weapon.mainhand with minecraft:bow",
+      "attribute @e[tag=mirrorSkel,limit=1] minecraft:follow_range base set 3",
+      "attribute @e[tag=mirrorSkel,limit=1] minecraft:movement_speed base set 0.05"
     ],
     "subject": {
       "target": "tag:mirrorSkel"
@@ -974,13 +983,13 @@
       "subject"
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 8.9,
-      "y": 2.68,
-      "z": -3.1500000000000004,
-      "yaw": 90,
-      "pitch": 10,
-      "fit": 3
+      "mode": "pan",
+      "panFrom": [
+        5.7,
+        2.1,
+        -2.8
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -988,17 +997,28 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 191,
-        "pitch": 7,
+        "yaw": 194,
+        "pitch": 5,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 181,
-        "pitch": 3,
-        "ticks": 9,
+        "yaw": 187,
+        "pitch": 5,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} mirrorSkel actor"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
@@ -1006,18 +1026,13 @@
         "hold": [
           "use"
         ],
-        "ticks": 70
+        "ticks": 130
       },
       {
         "verb": "track",
         "target": "tag:mirrorSkel",
-        "ticks": 12,
-        "lag": 2
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:item.shield.block",
-        "timeout": 80
+        "ticks": 16,
+        "lag": 1
       },
       {
         "verb": "mark",
@@ -1026,11 +1041,11 @@
       {
         "verb": "track",
         "target": "tag:mirrorSkel",
-        "ticks": 21,
+        "ticks": 18,
         "lag": 2,
         "offset": [
-          0.24,
-          -0.32,
+          -1.1,
+          0.3,
           0
         ]
       },
@@ -1040,22 +1055,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 10
       },
       {
-        "verb": "track",
-        "target": "tag:mirrorSkel",
-        "ticks": 12,
-        "lag": 2,
-        "offset": [
-          -0.28,
-          0.09,
-          0
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1068,7 +1079,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=mirrorSkel,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the skeleton is hit by its own arrow, where a plain shield drops it at the actor's feet"
@@ -1079,43 +1090,49 @@
     }
   },
   "adapt:blocking/multiarmor": {
+    "shot": "both",
+    "level": 1,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the cliff top the actor runs off the edge in an iron chestplate; partway down the drop it turns into elytra wings on the back, and the actor skims forward in a short low glide over the grass at the foot of the cliff and lands with the wings still on."
+    },
     "site": "cliff",
     "view": "home",
-    "shot": "both",
     "set": "ledge",
-    "level": 1,
     "start": [
       0.5,
-      8,
+      11,
       3.0,
       180,
       12
     ],
     "pre": [
+      "execute as {actor} at @s run fill ~0 ~-3 ~-3 ~1 ~-1 ~1 minecraft:stone_bricks",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20",
-      "item replace entity {actor} hotbar.7 with minecraft:elytra",
-      "item replace entity {actor} hotbar.8 with minecraft:iron_chestplate"
+      "item replace entity {actor} hotbar.7 with minecraft:elytra[enchantments={unbreaking:3}]",
+      "item replace entity {actor} hotbar.8 with minecraft:iron_chestplate",
+      "item replace entity {actor} armor.feet with minecraft:iron_boots[enchantments={feather_falling:7}]"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.9,
+        2.8,
+        -10.5
+      ]
     },
-    "interest": [
-      "subject"
-    ],
     "camera": {
-      "mode": "pan",
-      "panFrom": [
-        -8.0,
-        1.6,
-        -15.0
-      ],
-      "fit": 4
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": -8.2,
+      "y": 3.3,
+      "z": -10.0,
+      "yaw": -80,
+      "pitch": -10,
+      "fit": 2
     },
     "hurt": "a glide that comes in steep can cost a heart on landing",
     "prelude": [
@@ -1132,12 +1149,12 @@
       {
         "verb": "window",
         "action": "click",
-        "slot": 43
+        "slot": 44
       },
       {
         "verb": "window",
         "action": "click",
-        "slot": 44
+        "slot": 43
       },
       {
         "verb": "screenKey",
@@ -1145,24 +1162,51 @@
       },
       {
         "verb": "slot",
-        "index": 8
+        "index": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
         "verb": "slot",
         "index": 0
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 21,
-        "ticks": 13,
-        "style": "pursuit"
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "press",
@@ -1170,29 +1214,67 @@
           "forward",
           "sprint"
         ],
-        "ticks": 18
+        "ticks": 34
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 2,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 26
+        "near": {
+          "point": [
+            0.5,
+            4.8,
+            -3.2
+          ],
+          "within": 1.2
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:item.armor.equip_elytra",
-        "timeout": 16
+        "verb": "idle",
+        "ticks": 1
       },
       {
-        "verb": "tap",
-        "key": "jump"
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 1
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 50
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -1204,14 +1286,14 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 10,
-        "ticks": 13,
+        "yaw": 195,
+        "pitch": 8,
+        "ticks": 8,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1234,31 +1316,159 @@
         "text": "halfway down the drop the chestplate turns into the elytra merged into it"
       }
     ],
-    "expect": {
-      "visual": "On the cliff top the actor runs off the edge in an iron chestplate; four blocks down it folds out into elytra wings, the actor glides out over the valley and lands with the chestplate back."
-    },
     "povSubject": {
       "point": [
         0.5,
-        0.1,
-        -5.5
+        0.8,
+        -19.0
       ]
-    }
+    },
+    "rig": "The elytra and the chestplate are merged and put on before the film, and the swap cooldown runs out before the run-up. A stone platform on the cliff top gives three more blocks of drop, so the wings have room to level out above the grass, and the actor runs along its west edge so that the platform hides little of him from the camera below. The boots carry feather falling to soften the landing. The wings appear after a fall of about five blocks, and a jump press in the air right after that opens them for a glide down to the grass; the second press follows at once as a backup. No jump is pressed near the ground, because that would launch the actor again. After the landing the actor crouches, which spreads the worn wings away from the back so that they can be told from a cape. The elytra is enchanted, so it shimmers. The chestplate returns only on a step taken on the ground 3 seconds or more after the swap, and the actor stays in place by then."
   },
   "adapt:blocking/perfect_guard": {
-    "site": "meadow-birch",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "opponent": true,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      8
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity {opponent} effects",
+        "control": true,
+        "op": "became",
+        "pattern": "minecraft:slowness",
+        "probe": "command",
+        "text": "the blow caught as the shield comes up staggers the attacker with slowness, which a plain shield never does"
+      },
+      {
+        "at": "result",
+        "op": "became",
+        "path": [
+          "guard",
+          "lastHit",
+          "cancelled"
+        ],
+        "probe": "snapshot",
+        "text": "the sword blow on the actor is cancelled",
+        "value": true
+      }
     ],
+    "beats": [
+      {
+        "lag": 2,
+        "offset": [
+          0,
+          0.3,
+          0
+        ],
+        "target": "opponent",
+        "ticks": 57,
+        "verb": "track",
+        "wait": false
+      },
+      {
+        "lag": 2,
+        "offset": [
+          0,
+          0.14,
+          0
+        ],
+        "target": "opponent",
+        "ticks": 11,
+        "verb": "track"
+      },
+      {
+        "lag": 2,
+        "offset": [
+          0,
+          -0.1,
+          0
+        ],
+        "target": "opponent",
+        "ticks": 32,
+        "verb": "track",
+        "wait": false
+      },
+      {
+        "actor": "opponent",
+        "face": [
+          0.5,
+          1.2,
+          1.5
+        ],
+        "stop": 0.38,
+        "to": [
+          0.6,
+          0,
+          -0.86
+        ],
+        "verb": "approach"
+      },
+      {
+        "hold": [
+          "use"
+        ],
+        "ticks": 19,
+        "verb": "press"
+      },
+      {
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "actor": "opponent",
+        "key": "attack",
+        "verb": "click"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 14,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 10,
+        "verb": "idle"
+      },
+      {
+        "pitch": 10.59,
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 181.56
+      },
+      {
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "camera": {
+      "fit": 2.8,
+      "mode": "pan",
+      "panFrom": [
+        -5.18,
+        2.25,
+        -2.69
+      ]
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the birch meadow a sparring partner steps in and swings; the actor raises the shield as the blade comes down, a slate-rimmed glass ward flashes on the shield and drops in chips, and the partner is shoved back staggering."
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 5,
+    "maxTicks": 200,
+    "opponent": true,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
@@ -1268,143 +1478,35 @@
       "item replace entity {opponent} weapon.mainhand with minecraft:iron_sword",
       "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-4.2 0 8"
     ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "actor": "opponent",
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 2
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-birch",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
     "subject": {
       "target": "opponent"
     },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "camera": {
-      "mode": "tripod",
-      "x": 6.4,
-      "y": 2.1,
-      "z": 0.95,
-      "yaw": 99,
-      "pitch": 10,
-      "fit": 2.8
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      },
-      {
-        "verb": "look",
-        "yaw": 2,
-        "pitch": 8,
-        "style": "instant",
-        "actor": "opponent"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 9
-      },
-      {
-        "verb": "track",
-        "target": "opponent",
-        "ticks": 45,
-        "lag": 2,
-        "offset": [
-          0,
-          0.3,
-          0
-        ],
-        "wait": false
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.6,
-          0,
-          -0.86
-        ],
-        "stop": 0.38,
-        "actor": "opponent"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "ticks": 19
-      },
-      {
-        "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "click",
-        "key": "attack",
-        "actor": "opponent"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 14
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
-      },
-      {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 15,
-        "style": "pursuit",
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity {opponent} effects",
-        "op": "became",
-        "pattern": "minecraft:slowness",
-        "at": "result",
-        "control": true,
-        "text": "the blow caught as the shield comes up staggers the attacker with slowness, which a plain shield never does"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "guard",
-          "lastHit",
-          "cancelled"
-        ],
-        "op": "became",
-        "value": true,
-        "at": "result",
-        "text": "the sword blow on the actor is cancelled"
-      }
-    ],
-    "expect": {
-      "visual": "On the birch meadow a sparring partner steps in and swings; the actor raises the shield as the blade comes down, a slate-rimmed glass ward flashes on the shield and drops in chips, and the partner is shoved back staggering."
-    }
+    "view": "home"
   },
   "adapt:blocking/phalanx_crafter": {
     "site": "workshop",
@@ -1726,23 +1828,29 @@
     "level": 5,
     "opponent": true,
     "start": [
-      0.5,
+      -1.3,
       0,
-      1.0,
-      180,
-      7
+      -0.4,
+      270,
+      10
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} weapon.mainhand with minecraft:air",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "item replace entity {opponent} hotbar.0 with minecraft:bow",
-      "item replace entity {opponent} hotbar.1 with minecraft:arrow 12",
-      "adaptqa demo walkin wallSkel 0.5 0 -8.5 minecraft:skeleton",
-      "damage @e[tag=wallSkel,limit=1] 1 minecraft:arrow by {opponent}",
-      "execute as {actor} at @s run tp {opponent} ~1.8 ~ ~1.2 180 4"
+      "item replace entity {actor} armor.head with minecraft:skeleton_skull",
+      "item replace entity {opponent} armor.head with minecraft:skeleton_skull",
+      "item replace entity {opponent} hotbar.0 with minecraft:air",
+      "attribute {opponent} minecraft:knockback_resistance base set 1",
+      "execute at {actor} run fill ~1 ~ ~-3.4 ~4 ~1 ~1 minecraft:air",
+      "execute as {actor} at @s run tp {opponent} ~2.7 ~ ~1.0 180 2",
+      "execute at {actor} run summon minecraft:skeleton ~2.7 ~ ~-3.3 {Tags:[\"wallSkel\"],PersistenceRequired:1b,Rotation:[0f,0f],attributes:[{id:\"minecraft:follow_range\",base:2.0d},{id:\"minecraft:movement_speed\",base:0.02d}]}",
+      "attribute @e[tag=wallSkel,limit=1] minecraft:follow_range base set 2",
+      "attribute @e[tag=wallSkel,limit=1] minecraft:movement_speed base set 0.02",
+      "item replace entity @e[tag=wallSkel,limit=1] armor.head with minecraft:iron_helmet",
+      "item replace entity @e[tag=wallSkel,limit=1] weapon.mainhand with minecraft:bow[enchantments={\"minecraft:power\":2}]"
     ],
     "subject": {
       "target": "opponent"
@@ -1755,33 +1863,37 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": 70
+      "panFrom": [
+        -2.3,
+        1.9,
+        -4.3
+      ],
+      "fit": 2.6
     },
     "control": {
       "expect": "absent"
     },
     "prelude": [
       {
+        "verb": "slot",
+        "index": 0,
+        "actor": "opponent"
+      },
+      {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 7,
+        "yaw": 272,
+        "pitch": 10,
         "style": "instant"
       },
       {
         "verb": "look",
-        "yaw": 189,
-        "pitch": 3,
+        "yaw": 180,
+        "pitch": 2,
         "style": "instant",
         "actor": "opponent"
       }
     ],
     "beats": [
-      {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 8
-      },
       {
         "verb": "press",
         "hold": [
@@ -1790,49 +1902,51 @@
         "ticks": 150
       },
       {
-        "verb": "slot",
-        "index": 0,
-        "actor": "opponent"
-      },
-      {
         "verb": "track",
         "target": "tag:wallSkel",
-        "ticks": 60,
+        "ticks": 110,
         "actor": "opponent",
         "wait": false
       },
       {
-        "verb": "glance",
-        "target": "opponent",
-        "hold": 10
+        "verb": "look",
+        "yaw": 250,
+        "pitch": 12,
+        "ticks": 6
       },
       {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 22,
-        "actor": "opponent"
+        "verb": "command",
+        "text": "adaptqa demo aggro {opponent} wallSkel actor"
+      },
+      {
+        "verb": "look",
+        "yaw": 257,
+        "pitch": 12,
+        "ticks": 5
       },
       {
         "verb": "track",
-        "target": "tag:wallSkel",
-        "ticks": 70,
-        "lag": 4,
+        "point": [
+          1.62,
+          0.98,
+          -1.07
+        ],
+        "ticks": 22,
         "wait": false
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.hurt",
-        "timeout": 70
+        "timeout": 40
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "watch",
+        "target": "opponent",
+        "ticks": 14
       },
       {
         "verb": "mark",
@@ -1840,16 +1954,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 10
+        "yaw": 282,
+        "pitch": 14,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1880,7 +1995,10 @@
       }
     ],
     "expect": {
-      "visual": "A friend trades shots with a skeleton from just behind the actor's shoulder; the actor holds the shield up toward it, and when the skeleton's arrow strikes the friend it flashes off the cover of the shield and does little harm."
+      "visual": "A friend stands to the side of the actor's raised shield and faces a skeleton that aims its bow at the friend. When the skeleton's arrow strikes the friend, a small ward dome flashes over the friend's head and an arc of ward light sweeps out behind the actor; the arc is seen from outside only, because in first person it opens behind the camera and the dome over the friend is the sign in view."
+    },
+    "povSubject": {
+      "target": "opponent"
     }
   },
   "adapt:blocking/shieldbearers_resolve": {
@@ -1904,7 +2022,7 @@
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
       "item replace entity {opponent} weapon.mainhand with minecraft:iron_axe",
-      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-4.6 0 6"
+      "execute as {actor} at @s run tp {opponent} ~ ~ ~-2.45 0 6"
     ],
     "subject": {
       "target": "actor"
@@ -1918,8 +2036,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2.5,
-      "angle": -80
+      "panFrom": [
+        4.4,
+        2.1,
+        -1.9
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -1927,16 +2049,16 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      },
-      {
-        "verb": "look",
         "yaw": 0,
         "pitch": 6,
         "style": "instant",
         "actor": "opponent"
+      },
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
@@ -1946,30 +2068,25 @@
         "pitch": 9
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -0.7400000000000002
-        ],
-        "stop": 0.39,
-        "actor": "opponent",
-        "face": [
-          0.5,
-          1.14,
-          1.5
-        ]
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 14,
+        "ticks": 4
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 90
+        "ticks": 130
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 12
       },
       {
         "verb": "click",
@@ -1977,12 +2094,16 @@
         "actor": "opponent"
       },
       {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 25
       },
       {
         "verb": "mark",
@@ -1990,12 +2111,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 11
+        "yaw": 173,
+        "pitch": 10
       },
       {
         "verb": "idle",
@@ -2017,7 +2138,8 @@
         "op": "became",
         "value": true,
         "control": true,
-        "text": "with the right button still held the shield comes back up under two seconds after the axe knocked it down, where a plain shield stays down five"
+        "text": "with the right button still held the shield comes back up under two seconds after the axe knocked it down, where a plain shield stays down five",
+        "at": "settled"
       },
       {
         "probe": "command",
@@ -2030,7 +2152,7 @@
       }
     ],
     "expect": {
-      "visual": "On the riverbank a sparring partner chops the raised shield down with an axe; the shield snaps back with a ring of steel and is raised again within two seconds, while a plain shield would stay down."
+      "visual": "On the riverbank a sparring partner chops the raised shield down with an axe; a large shield image pops up in front of the actor for a moment, and about two seconds after the blow the actor's own shield is raised again, while a plain shield would stay down."
     },
     "povSubject": {
       "target": "opponent"
@@ -2063,14 +2185,14 @@
       "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=120]",
       "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:damage=150]",
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:damage=90]",
-      "adaptqa demo walkin temperZ -0.2 0 -2.6 minecraft:zombie"
+      "adaptqa demo walkin temperZ 0.4 0 -2.6 minecraft:zombie {IsBaby:1b}",
+      "attribute @e[tag=temperZ,limit=1] minecraft:movement_speed base set 0.07"
     ],
     "subject": {
       "target": "tag:temperZ"
     },
     "interest": [
-      "subject",
-      "hand"
+      "subject"
     ],
     "control": {
       "expect": "absent"
@@ -2078,48 +2200,44 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 9,
+        "yaw": 172,
+        "pitch": 18,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=temperZ,limit=1] ~ ~ ~-2.45"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 183,
-        "pitch": 10
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:temperZ",
-          "within": 6
-        },
-        "timeout": 100
+        "yaw": 170,
+        "pitch": 28,
+        "ticks": 8
       },
       {
         "verb": "press",
         "hold": [
+          "sneak",
           "use"
         ],
-        "ticks": 90
+        "ticks": 140
       },
       {
-        "verb": "track",
-        "target": "tag:temperZ",
-        "ticks": 60,
-        "lag": 3,
-        "offset": [
-          0,
-          -0.3,
-          0
-        ],
-        "wait": false
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 38,
+        "ticks": 8
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:item.shield.block",
-        "timeout": 70
+        "timeout": 60
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=temperZ,limit=1] minecraft:movement_speed base set 0"
       },
       {
         "verb": "mark",
@@ -2127,7 +2245,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:item.shield.block",
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -2139,12 +2266,9 @@
       },
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 14
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 168,
+        "pitch": 23,
+        "ticks": 8
       },
       {
         "verb": "mark",

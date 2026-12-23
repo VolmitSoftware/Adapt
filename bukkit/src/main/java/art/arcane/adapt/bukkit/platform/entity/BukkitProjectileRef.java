@@ -22,7 +22,6 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Fireball;
 import org.bukkit.entity.WitherSkull;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.SpectralArrow;
@@ -284,7 +283,7 @@ public final class BukkitProjectileRef extends BukkitEntityRef implements Projec
   }
 
   /** Spigot before 1.20.5 only has the direction, which it scales into the acceleration. */
-  private static Vector acceleration(Fireball fireball) {
+  static Vector acceleration(Fireball fireball) {
     try {
       return fireball.getAcceleration();
     } catch (NoSuchMethodError absent) {
@@ -292,7 +291,7 @@ public final class BukkitProjectileRef extends BukkitEntityRef implements Projec
     }
   }
 
-  private static void setAcceleration(Fireball fireball, Vector acceleration) {
+  static void setAcceleration(Fireball fireball, Vector acceleration) {
     try {
       fireball.setAcceleration(acceleration);
     } catch (NoSuchMethodError absent) {
@@ -323,12 +322,7 @@ public final class BukkitProjectileRef extends BukkitEntityRef implements Projec
   @Override
   public void setPickupItem(ItemRef item) {
     if (item != null && !item.isEmpty() && projectile() instanceof AbstractArrow arrow) {
-      ItemStack stack = BukkitRefs.item(item).clone();
-      try {
-        arrow.setItemStack(stack);
-      } catch (NoSuchMethodError absent) {
-        arrow.setItem(stack);
-      }
+      PaperCompat.setArrowItem(arrow, BukkitRefs.item(item).clone());
     }
   }
 

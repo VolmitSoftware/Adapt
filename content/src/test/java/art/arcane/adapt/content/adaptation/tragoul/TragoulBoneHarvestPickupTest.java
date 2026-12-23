@@ -2,10 +2,12 @@ package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -80,6 +82,16 @@ class TragoulBoneHarvestPickupTest {
     profile.getData().addMasterwork(SkillTragOul.ID);
 
     assertThat(buffsFromBoneGlobe()).isEqualTo(2);
+  }
+
+  @Test
+  void aClientWithTheModSeesTheBloodDrawnIn() {
+    CueClients clients = CueClients.install(adapt, player);
+
+    harvest.applyBuff(player, true, 1);
+
+    assertThat(clients.cues(player)).containsOnlyOnce(Looks.GATHER);
+    assertThat(clients.shown(player)).isEmpty();
   }
 
   private int buffsFromBoneGlobe() {

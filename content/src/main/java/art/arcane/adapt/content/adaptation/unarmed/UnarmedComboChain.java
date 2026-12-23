@@ -56,6 +56,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -265,7 +266,8 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   }
 
   public static void feedback(Adaptation<?> owner, PlayerRef cause, Loc hitLocation, int stacks, int maxStacks) {
-    FxCue counter = new FxCue(UnarmedDeclarations.cue("combo"), meterArgs(stacks, maxStacks));
+    FxCue counter = new FxCue(UnarmedDeclarations.cue("combo"), meterArgs(stacks, maxStacks,
+        cause.location().position().subtract(hitLocation.position())));
     if (stacks >= maxStacks) {
       Loc center = hitLocation.add(0, 1, 0);
       Fx.cue(owner, center, counter, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause,
@@ -291,15 +293,16 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
 
   /**
    * The span encodes the fraction of the combo built in degrees for older clients. A positive lock marks a full chain.
+   * The direction runs from the target to the attacker, so the mark is drawn in front of the body.
    */
-  static FxArgs meterArgs(int stacks, int maxStacks) {
+  static FxArgs meterArgs(int stacks, int maxStacks, Vec3 toAttacker) {
     double fill = maxStacks <= 0 ? 1D : Math.min(1D, stacks / (double) maxStacks);
     Rgb tint = new Rgb((int) Math.round(230 + (25 * fill)), (int) Math.round(200 - (120 * fill)), (int) Math.round(120 - (90 * fill)));
     return FxArgs.builder().integer("stacks", stacks).integer("max", maxStacks)
         .number("span", 360D * fill).integer("meter", Math.max(3, (int) Math.round(18 * fill)))
         .integer("sparks", 3 + Math.min(14, stacks * 2)).number("spread", 0.12D + (0.03D * Math.min(10, stacks)))
         .integer("lock", stacks >= maxStacks ? 14 : 0).number("pitch", Math.min(2D, 0.85D + (stacks * 0.09D)))
-        .color("tint", tint).build();
+        .color("tint", tint).vector("direction", new Vec3(toAttacker.x(), 0D, toAttacker.z())).build();
   }
 
   static void brokenFx(Adaptation<?> owner, PlayerRef cause, Loc loc) {

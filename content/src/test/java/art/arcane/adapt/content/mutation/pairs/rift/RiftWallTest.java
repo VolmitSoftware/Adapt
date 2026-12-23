@@ -2,12 +2,14 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ExplosionPrimeEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -69,12 +71,43 @@ class RiftWallTest {
     FakeProjectile arrow = arrow(glass.get(0), -1.5D);
 
     ProjectileHitEvent hit = hitBlock(arrow, glass.get(0));
-    bench.advance(1);
+    bench.advance(2);
 
     assertThat(hit.isCancelled()).isTrue();
     assertThat(arrow.shooter()).isSameAs(bench.player);
     assertThat(arrow.velocity().z()).isGreaterThan(0D);
     assertThat(damageOnShooter(arrow)).isCloseTo(3.6D, within(1.0E-9D));
+  }
+
+  @Test
+  void anArrowTheGameSticksInTheGlassStillComesBackFromTheWall() {
+    List<BlockRef> glass = plant(1);
+    FakeProjectile arrow = arrow(glass.get(0), -1.5D);
+
+    hitBlock(arrow, glass.get(0));
+    AfterHit.stick(arrow);
+    bench.advance(1);
+
+    FakeProjectile back = AfterHit.only(bench, "arrow");
+    assertThat(back.isInBlock()).isFalse();
+    assertThat(back.location().z()).isGreaterThan(glass.get(0).z() + 1D);
+    assertThat(back.velocity().z()).isGreaterThan(1D);
+    assertThat(damageOnShooter(back)).isCloseTo(3.6D, within(1.0E-9D));
+  }
+
+  @Test
+  void aFireballSpentOnTheWallComesBackWithoutBurstingThere() {
+    List<BlockRef> glass = plant(1);
+    FakeProjectile fireball = shot("fireball", glass.get(0), -1.5D);
+
+    hitBlock(fireball, glass.get(0));
+    ExplosionPrimeEvent atTheWall = AfterHit.burst(bench, fireball);
+    bench.advance(1);
+
+    assertThat(atTheWall.isCancelled()).isTrue();
+    FakeProjectile back = AfterHit.only(bench, "fireball");
+    assertThat(back.shooter()).isSameAs(bench.player);
+    assertThat(back.velocity().z()).isGreaterThan(1D);
   }
 
   @Test
@@ -177,6 +210,7 @@ class RiftWallTest {
     List<BlockRef> glass = plant(1);
     BlockRef cell = glass.get(0);
     FakeProjectile arrow = arrow(cell, -1.5D);
+    bench.advance(11);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, null,
         bench.player.inventory().mainHand(), cell, BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
     assertThat(livingWall.span(bench.player.uuid())).isNull();
@@ -226,8 +260,12 @@ class RiftWallTest {
   }
 
   private FakeProjectile arrow(BlockRef cell, double vz) {
+    return shot("arrow", cell, vz);
+  }
+
+  private FakeProjectile shot(String type, BlockRef cell, double vz) {
     Loc at = new Loc(bench.world, cell.x() + 0.5D, cell.y() + 0.5D, cell.z() + (vz < 0D ? 1.1D : -0.1D));
-    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), at));
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft(type), at));
     arrow.setShooter(shooter);
     arrow.setVelocity(new Vec3(0D, 0D, vz));
     return arrow;

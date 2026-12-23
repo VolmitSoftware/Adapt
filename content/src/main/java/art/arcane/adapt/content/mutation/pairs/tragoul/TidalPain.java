@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
@@ -91,12 +93,12 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
     }
     later(player, use.level(), overflow.health());
     window.start(player.uuid(), getConfig().quietTicks);
-    TragoulCues.play(this, player.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_TIDE_WARD, FxArgs.EMPTY,
-        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> {
-          Looks.shellRig(this, player.location().add(0D, 1D, 0D), 0.8D, false, 12, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
-          fx.sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.5F);
-        });
-
+    Loc chest = player.location().add(0D, 1D, 0D);
+    TragoulCues.play(this, chest, TragOulDeclarations.CUE_TIDE_WARD, FxArgs.EMPTY, FxPriority.GAMEPLAY, player,
+        (FxEmitter fx) -> fx.sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.5F));
+    if (!LayerPort.current().available() && Looks.drawn(FxKind.AESTHETIC)) {
+      Looks.shell(this, chest, 0.8D, false, 12, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+    }
     return Outcome.lasting(player, getConfig().quietTicks);
   }
 

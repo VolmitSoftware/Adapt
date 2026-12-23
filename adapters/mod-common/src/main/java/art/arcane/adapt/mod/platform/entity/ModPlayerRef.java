@@ -265,6 +265,12 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     }
 
     @Override
+    public boolean sendMountMotion(EntityRef mount, Vec3 velocity) {
+        return velocity.isFinite() && ModClientMotion.sendMountMotion(handle(), mount.entityId(),
+            new net.minecraft.world.phys.Vec3(velocity.x(), velocity.y(), velocity.z()));
+    }
+
+    @Override
     public boolean sendClimbableTagOverride(Id block) {
         return ModClientMotion.sendClimbableTagOverride(handle(), block);
     }

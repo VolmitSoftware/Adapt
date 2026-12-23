@@ -60,7 +60,7 @@ public final class RooftopChain extends PairAbility<RooftopChain.Config> {
     if (killer == null || getActiveLevel(killer) <= 0) {
       return;
     }
-    fire(killer, victim, victim.location(), Mutations.farmed(killer, victim));
+    fire(killer, victim, victim.location(), Mutations.farmed(killer, victim), e);
   }
 
   @Override
@@ -88,10 +88,11 @@ public final class RooftopChain extends PairAbility<RooftopChain.Config> {
     if (amplifier >= 0 && ticks > 0) {
       player.addEffect(EffectInstance.of(SPEED, ticks, amplifier));
     }
+    EntityDeathEvent death = context(EntityDeathEvent.class);
     Vec3 back = player.location().direction().multiply(-1D);
     cue(player.location(), new FxCue(StealthDeclarations.cue("rooftop_chain"), FxArgs.builder()
-            .vector("dir", back).vector("body", use.target() == null ? player.location().position()
-                : use.target().location().position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+            .vector("dir", back).vector("body", death == null ? player.location().position()
+                : death.entity().location().position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.burst(Particles.SMOKE, 3, 0.15D).sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 1.6F));
     addStat(player, "stealth.rooftop-chain.chains", 1);
     return Outcome.QUIET;

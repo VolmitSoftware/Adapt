@@ -250,8 +250,14 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
     cooldowns.clear(player.uuid());
   }
 
-  /** Makes the player's first hit on {@code target} within {@code windowMillis} an opening strike, seen or not. */
+  /**
+   * Makes the player's first hit on {@code target} within {@code windowMillis} an opening strike, seen or not; does
+   * nothing for a player without Death Mark.
+   */
   public void open(PlayerRef player, LivingRef target, long windowMillis) {
+    if (getActiveLevel(player) <= 0) {
+      return;
+    }
     FxAttach sigil = Fx.attachOwn(this, player, new FxCue(StealthDeclarations.cue("death_mark_sigil"), FxArgs.builder()
         .entity("target", target.uuid()).number("height", target.height()).build()), FxKind.AESTHETIC);
     Opening opening = new Opening(target.uuid(), AdaptApi.clock().millis() + windowMillis, sigil);

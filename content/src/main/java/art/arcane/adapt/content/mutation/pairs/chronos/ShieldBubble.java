@@ -27,6 +27,8 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -207,12 +209,13 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
       }
       catchAround(center);
       cue(center, new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.TRAIL, FxKind.AESTHETIC,
-          player,
-          (FxEmitter cueFx) -> {
-            if (ticksLeft % RIG_EVERY < PULSE_TICKS) {
-              ChronosCues.marksRig(ShieldBubble.this, center.add(0D, -0.9D, 0D), FxKind.AESTHETIC, player, radius, radius);
-            }
+          player, (FxEmitter ignored) -> {
           });
+      // The cue leaves a bubble this large to the field, and a plugin server has no fields.
+      if (ticksLeft % RIG_EVERY < PULSE_TICKS && Looks.drawn(FxKind.AESTHETIC)) {
+        ChronosCues.marksRig(ShieldBubble.this, center.add(0D, -0.9D, 0D), FxKind.AESTHETIC, player, radius, radius,
+            GearRigs.audience(field != null));
+      }
     }
 
     private void catchAround(Loc center) {

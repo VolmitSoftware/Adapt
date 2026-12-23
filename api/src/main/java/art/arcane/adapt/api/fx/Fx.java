@@ -63,7 +63,7 @@ public final class Fx {
 
   /**
    * Starts a cue that follows {@code entity} until ended: a trail, aura, tether or hold. When the result is not
-   * {@link FxAttach#active()}, no client can play it and the caller runs its timeline as before.
+   * {@link FxAttach#active()}, some viewer's client cannot play it and the caller runs its own timeline for everyone.
    */
   public static FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind,
                                 @Nullable PlayerRef cause) {

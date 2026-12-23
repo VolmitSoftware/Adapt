@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -64,6 +65,18 @@ class LacedSteelTest {
     assertThat(coated.type()).isEqualTo(Id.minecraft("iron_axe"));
     assertThat(String.join("|", coated.lore())).contains("32");
     assertThat(cues).hasSize(1);
+  }
+
+  @Test
+  void theCraftWorksWhenTheTableMatchedInfusedGearsRecipe() {
+    craft.ability(AbilitySlot.SECOND, 1, LacedSteel.class);
+    ItemRef shown = CraftingBench.item("chainmail_chestplate");
+
+    CraftItemEvent taken = craft.craft(shown, Id.adapt("brewing-infused-gear-one"), FakeItem.tool("iron_axe", 250),
+        Potions.of("poison", 1800));
+
+    assertThat(taken.isCancelled()).isFalse();
+    assertThat(taken.currentItem().type()).isEqualTo(Id.minecraft("iron_axe"));
   }
 
   @Test

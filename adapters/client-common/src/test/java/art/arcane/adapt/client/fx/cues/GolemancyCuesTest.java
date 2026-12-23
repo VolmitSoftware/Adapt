@@ -135,6 +135,15 @@ class GolemancyCuesTest {
     }
 
     @Test
+    void heavyCritReachesOutOfABigBody() {
+        GolemancyCues.heavyCrit(kit(new Recorder(), 4, 6, FxArgs.builder().number("width", 1.95D).build()));
+        List<Vec3> points = vertices();
+
+        assertTrue(points.stream().anyMatch((Vec3 point) -> point.subtract(ANCHOR).length() > 1.3D));
+        assertTrue(points.stream().allMatch((Vec3 point) -> point.subtract(ANCHOR).length() < 1.5D));
+    }
+
+    @Test
     void shieldFlashStandsOnTheAnchorFacingTheThreatAndFadesOverItsTicks() {
         Vec3 threat = new Vec3(0.0D, 0.0D, 1.0D);
         GolemancyCues.shieldFlash(kit(new Recorder(), 0, 10, FxArgs.builder().vector("direction", threat).build()));

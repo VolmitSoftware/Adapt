@@ -112,7 +112,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     if (mark.active()) {
       AdaptApi.scheduler().runEntity(killer, mark::end, 8);
     } else {
-      Looks.gatherRig(this, corpse.add(0, -0.4D, 0), 0.6D, 0.8D, 6, new Rgb(242, 193, 78), FxKind.AESTHETIC, killer);
+      Looks.gatherUncued(this, corpse.add(0, -0.4D, 0), 0.6D, 0.8D, 6, new Rgb(242, 193, 78), FxKind.AESTHETIC, killer);
       timeline(corpse, FxKind.AESTHETIC, killer)
           .duration(2)
           .priority(FxPriority.COMBAT)

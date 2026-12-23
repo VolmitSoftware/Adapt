@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Slots of a container block (chest, barrel, hopper, shulker box); reads return the live stack. */
-public final class FakeContainer implements InventoryRef {
+public class FakeContainer implements InventoryRef {
   private static final int MAX_STACK = 64;
   private final ItemRef[] slots;
 

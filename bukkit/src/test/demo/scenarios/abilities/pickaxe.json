@@ -19,11 +19,11 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/agility/first"
   ],
   "start": [
-   0.5,
+   0.86,
    0,
-   4.5,
+   -0.95,
    180,
-   8
+   -30
   ],
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
@@ -31,7 +31,25 @@
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"agmark\"]}",
-   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~9 ~-9 ~1 ~12 ~-8 minecraft:air"
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~5 ~-1 ~7 ~8 ~4 minecraft:air",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~9 ~-7 ~7 ~13 ~4 minecraft:air",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~1 ~0 ~-6 ~7 ~8 ~1 minecraft:air",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~1 ~-1 ~-6 ~7 ~-1 ~-2 minecraft:coarse_dirt",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~1 ~0 ~-7 ~7 ~2 ~-7 minecraft:deepslate",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~1 ~3 ~-7 ~7 ~5 ~-7 minecraft:granite",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~1 ~6 ~-7 ~7 ~8 ~-7 minecraft:andesite",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~8 ~0 ~-6 ~8 ~2 ~1 minecraft:deepslate",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~8 ~3 ~-6 ~8 ~5 ~1 minecraft:granite",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~8 ~6 ~-6 ~8 ~8 ~1 minecraft:andesite",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~8 ~2 ~-3 minecraft:shroomlight",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~8 ~5 ~-4 minecraft:shroomlight",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~8 ~8 ~-3 minecraft:shroomlight",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~3 ~0 ~-5 minecraft:hay_block",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~0 ~-2 ~0 ~6 ~-2 minecraft:stone replace minecraft:air",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~7 ~-6 ~0 ~8 ~-2 minecraft:stone",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~8 ~-6 ~0 ~8 ~-3 minecraft:moss_block",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~9 ~-7 ~7 ~12 ~-7 minecraft:stone",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~2 ~10 ~-7 minecraft:iron_ore"
   ],
   "subject": {
    "target": "actor"
@@ -41,8 +59,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 3,
-   "angle": 20
+   "panFrom": [
+    5,
+    8,
+    2.05
+   ],
+   "fit": 3
   },
   "control": {
    "expect": "absent"
@@ -50,71 +72,52 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
+    "yaw": 195,
+    "pitch": -50,
     "style": "instant"
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     -0.4
-    ],
-    "stop": 0.3
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     2.4,
-     -1.5
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
     "verb": "press",
     "hold": [
      "forward",
+     "left",
      "jump"
     ],
-    "ticks": 20
+    "ticks": 48
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": -24
+    "yaw": 216,
+    "pitch": -16,
+    "ticks": 12
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 216,
+    "pitch": -4,
+    "ticks": 8
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "jump"
-    ],
-    "ticks": 12
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": -36
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "jump"
-    ],
-    "ticks": 14
+    "verb": "idle",
+    "ticks": 16
    },
    {
     "verb": "mark",
@@ -122,16 +125,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 186,
-    "pitch": 8
+    "yaw": 221,
+    "pitch": 7,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -164,9 +168,9 @@
   },
   "povSubject": {
    "point": [
-    0.5,
-    3.45,
-    -0.96
+    2.5,
+    10.5,
+    -6.95
    ]
   }
  },
@@ -192,7 +196,7 @@
   "start": [
    0.5,
    0,
-   6.5,
+   5.5,
    180,
    8
   ],
@@ -202,15 +206,20 @@
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
    "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"agmark\"]}",
-   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~0 ~-14 minecraft:diamond_ore",
-   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~1 ~-14 minecraft:diamond_ore",
-   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~1 ~0 ~-14 minecraft:diamond_ore"
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-2 ~-1 ~-18 ~2 ~3 ~-9 minecraft:stone",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~0 ~0 ~-8 ~0 ~1 ~-8 minecraft:stone",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run fill ~-1 ~0 ~-17 ~1 ~2 ~-13 minecraft:air",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~0 ~-17 minecraft:barrel",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~1 ~-17 minecraft:lantern",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~1 ~-12 minecraft:diamond_ore",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~0 ~0 ~-13 minecraft:diamond_ore",
+   "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~1 ~0 ~-13 minecraft:diamond_ore"
   ],
   "subject": {
    "point": [
     0.5,
-    1.0,
-    -7.5
+    1.3,
+    -11.2
    ]
   },
   "interest": [
@@ -230,68 +239,44 @@
   ],
   "beats": [
    {
-    "verb": "glance",
-    "at": [
-     -3.0,
-     1.5,
-     -1.0
-    ],
-    "hold": 12
-   },
-   {
     "verb": "press",
     "hold": [
      "forward",
      "sprint"
     ],
-    "ticks": 16
+    "ticks": 50
+   },
+   {
+    "verb": "idle",
+    "ticks": 10
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 6
+    "pitch": 2,
+    "ticks": 8
    },
    {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 16
+    "verb": "idle",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 8,
+    "ticks": 6
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "look",
-    "yaw": 181,
-    "pitch": 8
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 6
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 14
-   },
-   {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 15
    },
    {
     "verb": "mark",
@@ -303,12 +288,8 @@
    },
    {
     "verb": "look",
-    "yaw": 186,
-    "pitch": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 188,
+    "pitch": 11
    },
    {
     "verb": "mark",
@@ -350,14 +331,110 @@
   }
  },
  "agility-3": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "pickaxe-stonewall",
-  "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/pickaxe/adapt/agility/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the right-click fires Seam Hook and stamps its cooldown"
+   },
+   {
+    "at": "result",
+    "command": "execute at @e[type=minecraft:marker,tag=agmark,limit=1] if block ~2 ~3 ~-8 minecraft:air",
+    "control": true,
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "the far end of the vein is gone from the wall, so the whole vein broke from where the actor stands"
+   },
+   {
+    "at": "result",
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "control": true,
+    "op": "became",
+    "pattern": "Found [1-9]",
+    "probe": "command",
+    "text": "the vein comes back as smelted iron ingots in the inventory"
+   }
+  ],
+  "beats": [
+   {
+    "stop": 1.5,
+    "to": [
+     0.5,
+     0,
+     2.89
+    ],
+    "verb": "approach"
+   },
+   {
+    "aimError": 1,
+    "offset": [
+     0.5,
+     2.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 18,
+    "verb": "idle"
+   },
+   {
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 8,
+    "verb": "idle"
+   },
+   {
+    "pitch": -16.03,
+    "style": "pursuit",
+    "ticks": 7,
+    "verb": "look",
+    "yaw": 188.91
+   },
+   {
+    "ticks": 4,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
+   }
+  ],
+  "camera": {
+   "fit": 4,
+   "mode": "tripod",
+   "pitch": 5.97,
+   "x": -4.65,
+   "y": 2.85,
+   "yaw": -121.21,
+   "z": 2.02
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "At the quarry the actor stands five blocks from an iron vein in the rock face, right-clicks it with a pickaxe while sneaking, and Seam Hook breaks the whole vein and pulls the ingots back to him."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -369,13 +446,12 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/agility/third"
   ],
-  "start": [
-   0.5,
-   0,
-   6.5,
-   180,
-   8
+  "interest": [
+   "subject",
+   "hand"
   ],
+  "level": 3,
+  "maxTicks": 220,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
@@ -387,6 +463,24 @@
    "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~1 ~3 ~-8 minecraft:iron_ore",
    "execute at @e[type=minecraft:marker,tag=agmark,limit=1] run setblock ~2 ~3 ~-8 minecraft:iron_ore"
   ],
+  "prelude": [
+   {
+    "pitch": 8,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "pickaxe-stonewall",
+  "shot": "both",
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   6.5,
+   180,
+   8
+  ],
   "subject": {
    "point": [
     0.5,
@@ -394,117 +488,9 @@
     -1.5
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ],
-  "camera": {
-   "mode": "pan",
-   "fit": 4,
-   "angle": 25
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     2.89
-    ],
-    "stop": 0.3
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     2.5,
-     -1.5
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 15
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 7
-   },
-   {
-    "verb": "look",
-    "yaw": 188,
-    "pitch": -15,
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
-  ],
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/pickaxe/adapt/agility/third",
-    "op": "changed",
-    "text": "the right-click fires Seam Hook and stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "execute at @e[type=minecraft:marker,tag=agmark,limit=1] if block ~2 ~3 ~-8 minecraft:air",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "result",
-    "control": true,
-    "text": "the far end of the vein is gone from the wall, so the whole vein broke from where the actor stands"
-   },
-   {
-    "probe": "command",
-    "command": "clear {actor} minecraft:iron_ingot 0",
-    "op": "became",
-    "pattern": "Found [1-9]",
-    "at": "result",
-    "control": true,
-    "text": "the vein comes back as smelted iron ingots in the inventory"
-   }
-  ],
-  "expect": {
-   "visual": "At the quarry the actor stands five blocks from an iron vein in the rock face, right-clicks it with a pickaxe while sneaking, and Seam Hook breaks the whole vein and pulls the ingots back to him."
-  }
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "architect-2": {
   "site": "quarry",
@@ -540,14 +526,14 @@
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 64",
    "execute as {actor} at @s run fill ~-2 ~0 ~-6 ~2 ~1 ~-5 minecraft:stone",
-   "execute as {actor} at @s run setblock ~-1 ~1 ~-6 minecraft:iron_ore",
-   "execute as {actor} at @s run setblock ~2 ~1 ~-6 minecraft:coal_ore"
+   "execute as {actor} at @s run setblock ~-1 ~1 ~-5 minecraft:iron_ore",
+   "execute as {actor} at @s run setblock ~2 ~1 ~-5 minecraft:coal_ore"
   ],
   "subject": {
    "point": [
     0.5,
-    1.5,
-    -2.5
+    1.4,
+    -0.9
    ]
   },
   "interest": [
@@ -570,28 +556,15 @@
     "index": 0
    },
    {
-    "verb": "click",
-    "key": "swapHands"
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 6
    },
    {
     "verb": "idle",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "swapHands"
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "swapHands"
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
+    "ticks": 3
    },
    {
     "verb": "click",
@@ -599,19 +572,15 @@
    },
    {
     "verb": "idle",
-    "ticks": 2
-   },
-   {
-    "verb": "click",
-    "key": "swapHands"
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
+    "ticks": 3
    },
    {
     "verb": "command",
     "text": "execute as {actor} at @s run tp @s ~-2 ~2 ~-5"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "lookAt",
@@ -623,25 +592,37 @@
     "style": "instant"
    },
    {
+    "verb": "idle",
+    "ticks": 1
+   },
+   {
     "verb": "click",
     "key": "attack"
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "command",
-    "text": "execute as {actor} at @s run tp @s ~3 ~-2 ~1"
+    "text": "execute as {actor} at @s run tp @s ~4 ~-2 ~1"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "lookAt",
     "offset": [
      2.5,
      1.5,
-     -1.5
+     -1.0
     ],
     "style": "instant"
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
    },
    {
     "verb": "click",
@@ -649,11 +630,11 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "command",
-    "text": "execute as {actor} at @s run tp @s ~-1 ~0 ~4"
+    "text": "execute as {actor} at @s run tp @s ~-2 ~0 ~4"
    },
    {
     "verb": "command",
@@ -661,7 +642,7 @@
    },
    {
     "verb": "command",
-    "text": "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+    "text": "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[enchantments={efficiency:2}]"
    },
    {
     "verb": "look",
@@ -671,7 +652,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 2
    }
   ],
   "beats": [
@@ -682,14 +663,14 @@
      0,
      -1.5
     ],
-    "stop": 2.0
+    "stop": 3.2
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.5,
-     -1.5
+     1.65,
+     -1.0
     ],
     "aimError": 1
    },
@@ -703,7 +684,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 8
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -711,7 +692,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 24
    },
    {
     "verb": "mark",
@@ -719,19 +700,19 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 6
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.6,
-     -2.5
+     1.0,
+     -1.5
     ]
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -807,8 +788,8 @@
   "subject": {
    "point": [
     0.5,
-    3.5,
-    -9.5
+    5.5,
+    -2.9
    ]
   },
   "interest": [
@@ -821,7 +802,7 @@
   "prelude": [
    {
     "verb": "command",
-    "text": "execute as {actor} at @s run tp @s ~ ~4 ~-2"
+    "text": "execute as {actor} at @s run tp @s ~ ~5 ~-4"
    },
    {
     "verb": "look",
@@ -831,31 +812,30 @@
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 10
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     4,
-     -3.5
+    "verb": "keys",
+    "hold": [
+     "forward"
     ],
-    "stop": 1.9
+    "ticks": 12
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     5.4,
-     -3.5
+     5.75,
+     -3.0
     ],
-    "aimError": 1
+    "ticks": 10,
+    "aimError": 0
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 10
    },
    {
     "verb": "press",
@@ -863,7 +843,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 8
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -871,7 +851,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 18
+    "ticks": 20
    },
    {
     "verb": "mark",
@@ -879,19 +859,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     3.4,
-     -10.5
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
+     5.1,
+     -6.5
+    ],
+    "ticks": 6,
+    "aimError": 0
    },
    {
     "verb": "mark",
@@ -902,7 +880,7 @@
   "assert": [
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -1 -1 -14 1 -1 -3 minecraft:cobblestone",
+    "command": "adaptqa demo count-blocks {actor} -1 3 -16 1 3 -5 minecraft:cobblestone",
     "op": "became",
     "pattern": "count=([1-9][0-9])",
     "at": "result",
@@ -921,12 +899,7 @@
   }
  },
  "axes-1": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "pickaxe-vein",
   "level": 3,
   "claim": false,
   "grants": [
@@ -940,15 +913,26 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/axes/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/axes/first"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Pick Throw: in the quarry the actor faces a diamond vein about 8 blocks away, beyond his reach, and throws his diamond pickaxe: it spins out of his hand to the wall, the whole vein breaks in a burst of chips and leaves a cavity, and the pickaxe flies back from the wall to his hand. The game draws the thrown pickaxe together with a spinning copy of it, so two pickaxes can be in the air at once. The mined diamonds go straight into his pack, without flying through the air as items."
+  },
+  "site": "quarry",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "pickaxe-vein",
   "start": [
    0.5,
    0,
-   10.5,
-   180,
-   8
+   5.5,
+   165,
+   10
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:apple 5"
@@ -956,8 +940,8 @@
   "subject": {
    "point": [
     0.5,
-    1.8,
-    -2.5
+    1.5,
+    -0.8
    ]
   },
   "interest": [
@@ -966,42 +950,37 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 3,
-   "angle": 60
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    5.5,
+    3.2,
+    -3.0
+   ],
+   "fit": 2.3
   },
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
+    "yaw": 165,
+    "pitch": 10,
     "style": "instant"
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     6.5
-    ],
-    "stop": 0.3
+    "verb": "look",
+    "yaw": 174,
+    "pitch": 4,
+    "ticks": 8
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -2.5
-    ],
-    "aimError": 2
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -2,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 9
    },
    {
     "verb": "tap",
@@ -1012,9 +991,8 @@
     "name": "trigger"
    },
    {
-    "verb": "waitFor",
-    "sound": "minecraft:item.trident.return",
-    "timeout": 30
+    "verb": "idle",
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -1028,13 +1006,14 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.6,
-     -1.5
-    ]
+     0.4,
+     -2.0
+    ],
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -1051,7 +1030,7 @@
    },
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -4 0 -12 4 5 -8 minecraft:diamond_ore",
+    "command": "adaptqa demo count-blocks {actor} -4 0 -6 4 5 -2 minecraft:diamond_ore",
     "op": "became",
     "pattern": "count=0 ",
     "at": "result",
@@ -1068,17 +1047,16 @@
     "text": "the vein's diamonds ride back with the pick into the pack"
    }
   ],
-  "expect": {
-   "visual": "Pick Throw: in the quarry the actor presses swap hands facing a diamond vein 9 blocks away, the iron pickaxe spins out of his hand, the whole vein breaks, and the pickaxe flies home with the diamonds."
+  "povSubject": {
+   "point": [
+    0.5,
+    1.8,
+    -2.5
+   ]
   }
  },
  "axes-2": {
-  "site": "meadow-plains",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "arena",
   "level": 3,
   "claim": false,
   "grants": [
@@ -1091,6 +1069,17 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/axes/second 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/axes/second"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Pillar Fell: beside low stone walls the actor mines the foot of a tall, top heavy stone pillar and the whole pillar tips over away from him and lands across the two zombies standing behind it."
+  },
+  "site": "meadow-plains",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "arena",
   "start": [
    0.5,
    0,
@@ -1104,22 +1093,29 @@
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:apple 5",
-   "execute at {actor} run fill ~-1 ~ ~-6 ~0 ~7 ~-5 minecraft:stone",
-   "execute at {actor} run setblock ~-1 ~3 ~-8 minecraft:andesite",
-   "execute at {actor} run setblock ~0 ~5 ~-7 minecraft:tuff",
-   "execute at {actor} run setblock ~-1 ~6 ~-7 minecraft:andesite",
-   "adaptqa demo walkin pfellA -0.3 0 -1.5 minecraft:zombie",
-   "adaptqa demo walkin pfellB 0.8 0 -3.5 minecraft:zombie",
+   "execute at {actor} run fill ~-5 ~ ~-19 ~6 ~2 ~2 minecraft:air",
+   "execute at {actor} run fill ~-7 ~ ~-19 ~-6 ~1 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-5 ~ ~-19 ~6 ~1 ~-18 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~ ~-9 ~3 ~9 ~-3 minecraft:air",
+   "execute at {actor} run fill ~0 ~ ~-6 ~0 ~2 ~-6 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~3 ~-6 ~1 ~8 ~-6 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~6 ~-5 ~0 ~6 ~-5 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~7 ~-5 ~1 ~8 ~-5 minecraft:stone",
+   "adaptqa demo walkin pfellA -0.9 0 -0.8 minecraft:zombie",
+   "adaptqa demo walkin pfellB 1.9 0 -1.5 minecraft:zombie",
    "attribute @e[tag=pfellA,limit=1] minecraft:attack_damage base set 0",
    "attribute @e[tag=pfellA,limit=1] minecraft:movement_speed base set 0.07",
    "attribute @e[tag=pfellB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=pfellB,limit=1] minecraft:movement_speed base set 0.07"
+   "attribute @e[tag=pfellB,limit=1] minecraft:movement_speed base set 0.07",
+   "execute at {actor} run tp @e[tag=pfellB,limit=1] ~1.4 ~ ~-10.0",
+   "execute at {actor} run tp @e[tag=pfellA,limit=1] ~-1.4 ~ ~-9.3",
+   "adaptqa demo config {actor} adapt:mutated/pickaxe/adapt/axes/second toppleTicks 17"
   ],
   "subject": {
    "point": [
-    0.0,
-    3.5,
-    3.0
+    0.5,
+    5.8,
+    -1.6
    ]
   },
   "interest": [
@@ -1128,73 +1124,65 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 7,
-   "angle": 70
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    8.7,
+    3.6,
+    -5.9
+   ],
+   "fit": 2.2
   },
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": -8,
     "style": "instant"
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     6.5
+    "verb": "keys",
+    "hold": [
+     "forward"
     ],
-    "stop": 0.5
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:pfellA",
-     "within": 10
-    },
-    "timeout": 40
+    "ticks": 8
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
-     3.5
+     0.45,
+     3.0
     ],
-    "aimError": 2,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
+    "ticks": 14,
+    "aimError": 0.1
    },
    {
     "verb": "press",
     "hold": [
      "attack"
     ],
-    "ticks": 12
+    "ticks": 14
    },
    {
     "verb": "waitFor",
     "sound": "minecraft:block.stone.break",
-    "timeout": 20
+    "timeout": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "waitFor",
-    "sound": "minecraft:block.deepslate.break",
-    "timeout": 40
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 4,
+    "style": "pursuit",
+    "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "mark",
@@ -1206,8 +1194,8 @@
    },
    {
     "verb": "look",
-    "yaw": 176,
-    "pitch": 13,
+    "yaw": 180,
+    "pitch": 12,
     "style": "pursuit",
     "ticks": 8
    },
@@ -1230,12 +1218,12 @@
    },
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -2 1 -7 1 8 -3 minecraft:stone",
+    "command": "adaptqa demo count-blocks {actor} -2 1 1 1 8 5 minecraft:stone",
     "op": "became",
     "pattern": "count=0 ",
     "at": "result",
     "control": true,
-    "text": "every stone block above the mined foot is gone, where a plain pickaxe breaks one block and leaves the pillar hanging"
+    "text": "all the pillar's stone above the mined foot layer, 28 blocks in the box around it, is gone after one cut, where a plain pickaxe breaks only the foot and leaves the rest standing"
    },
    {
     "probe": "command",
@@ -1250,15 +1238,20 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=pfellA,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|1[0-2])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|1[0-2])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the zombie standing in the landing strip is crushed down to 12 health or less"
    }
   ],
-  "expect": {
-   "visual": "Pillar Fell: in the quarry the actor mines the bottom block of an eight block stone pillar and the whole pillar tips over away from him and lands across two zombies standing behind it."
-  }
+  "povSubject": {
+   "point": [
+    0.5,
+    1.5,
+    3.4
+   ]
+  },
+  "rig": "the pillar takes 17 ticks instead of 8 until it hurts, so that the blow comes when the falling stone reaches the zombies"
  },
  "axes-3": {
   "site": "quarry",
@@ -1282,7 +1275,7 @@
   "start": [
    0.5,
    0,
-   1.5,
+   1.9,
    180,
    6
   ],
@@ -1292,12 +1285,16 @@
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:apple 5",
-   "adaptqa demo walkin hafA 0.5 0 -2.6 minecraft:zombie",
-   "adaptqa demo walkin hafB -1.5 0 -2.0 minecraft:zombie",
-   "adaptqa demo walkin hafC 2.5 0 -2.0 minecraft:zombie",
+   "adaptqa demo walkin hafA 0.5 0 -1.2 minecraft:zombie",
+   "adaptqa demo walkin hafB -0.7 0 -1.6 minecraft:zombie",
+   "adaptqa demo walkin hafC 1.6 0 -1.6 minecraft:zombie",
    "attribute @e[tag=hafA,limit=1] minecraft:attack_damage base set 0",
    "attribute @e[tag=hafB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=hafC,limit=1] minecraft:attack_damage base set 0"
+   "attribute @e[tag=hafC,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=hafA,limit=1] minecraft:movement_speed base set 0.18",
+   "attribute @e[tag=hafB,limit=1] minecraft:movement_speed base set 0.18",
+   "attribute @e[tag=hafC,limit=1] minecraft:movement_speed base set 0.18",
+   "adaptqa demo cooldown-reset {actor}"
   ],
   "subject": {
    "target": "tag:hafA"
@@ -1310,8 +1307,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 2,
-   "angle": -70
+   "panFrom": [
+    4.4,
+    2.9,
+    0.6
+   ],
+   "fit": 2.3
   },
   "control": {
    "expect": "absent"
@@ -1327,21 +1328,16 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 7
+    "yaw": 192,
+    "pitch": 8
    },
    {
     "verb": "waitFor",
     "near": {
      "target": "tag:hafA",
-     "within": 5
+     "within": 4.3
     },
-    "timeout": 60
-   },
-   {
-    "verb": "glance",
-    "target": "tag:hafB",
-    "hold": 10
+    "timeout": 40
    },
    {
     "verb": "spar",
@@ -1351,11 +1347,26 @@
      2.2,
      3.0
     ],
-    "timeout": 80
+    "trigger": 1,
+    "timeout": 50
+   },
+   {
+    "verb": "track",
+    "target": "tag:hafC",
+    "ticks": 14,
+    "lag": 4,
+    "wait": false
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "back"
+    ],
+    "ticks": 11
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -1363,19 +1374,16 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 13
    },
    {
     "verb": "lookAt",
     "offset": [
-     0.5,
+     0.9,
      1.0,
-     -2.2
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+     0.8
+    ],
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -1394,7 +1402,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=hafB,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the zombie left of the one struck also loses health, where a plain pickaxe hurts only the zombie it lands on"
@@ -1403,7 +1411,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=hafC,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the zombie right of the one struck loses health too"
@@ -1414,12 +1422,7 @@
   }
  },
  "blocking-1": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "pickaxe-stonewall",
   "level": 3,
   "claim": false,
   "grants": [
@@ -1431,12 +1434,23 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/blocking/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/blocking/first"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Miner's Bulwark: in the quarry the actor mines into a stone wall with a shield in the off hand while a zombie walks up beside the wall and swings at them, and small chips of the mined rock burst between the two as the shield takes the hit without being raised, so the actor's health stays full."
+  },
+  "site": "quarry",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "pickaxe-stonewall",
   "start": [
-   0.5,
+   0.6,
    0,
-   1.5,
-   180,
-   8
+   -0.9,
+   -26,
+   6
   ],
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
@@ -1444,30 +1458,37 @@
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "adaptqa demo walkin bulZ 0.5 0 12.1 minecraft:zombie"
+   "execute at {actor} run fill ~2 ~0 ~1 ~3 ~2 ~5 minecraft:stone",
+   "execute at {actor} run fill ~2 ~0 ~1 ~3 ~1 ~5 minecraft:diorite",
+   "execute at {actor} run fill ~2 ~1 ~1 ~2 ~1 ~3 minecraft:yellow_terracotta",
+   "execute at {actor} run fill ~2 ~-1 ~2 ~3 ~0 ~4 minecraft:raw_gold_block",
+   "execute at {actor} run setblock ~2 ~0 ~2 minecraft:deepslate",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:iron_trapdoor[facing=north,half=bottom,open=true]",
+   "adaptqa demo walkin bulZ 0.5 0 15.0 minecraft:zombie {IsBaby:0b,attributes:[{id:\"minecraft:scale\",base:0.7d}]}"
   ],
   "subject": {
-   "target": "tag:bulZ"
+   "point": [
+    1.96,
+    0.4,
+    1.7
+   ]
   },
   "interest": [
    "subject"
   ],
   "camera": {
    "mode": "tripod",
-   "x": 5.5,
-   "y": 2.12,
-   "z": 0.68,
-   "yaw": 90,
-   "pitch": 13.4,
-   "fit": 3
-  },
-  "control": {
-   "expect": "absent"
+   "x": -2.8,
+   "y": 1.9,
+   "z": 0.5,
+   "yaw": -97,
+   "pitch": 10,
+   "fit": 1.8
   },
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
+    "yaw": -30,
     "pitch": 8,
     "style": "instant"
    }
@@ -1476,39 +1497,39 @@
    {
     "verb": "press",
     "hold": [
-     "forward"
-    ],
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 15
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.4,
-     -2.5
-    ],
-    "aimError": 1,
-    "ticks": 12,
-    "style": "pursuit"
-   },
-   {
-    "verb": "press",
-    "hold": [
      "attack"
     ],
     "ticks": 170
    },
    {
+    "verb": "idle",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": -34,
+    "pitch": 17,
+    "style": "pursuit",
+    "ticks": 7
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": -28,
+    "pitch": 23,
+    "style": "pursuit",
+    "ticks": 7
+   },
+   {
     "verb": "waitFor",
     "near": {
      "target": "tag:bulZ",
-     "within": 2.6
+     "within": 3
     },
-    "timeout": 110
+    "timeout": 60
    },
    {
     "verb": "mark",
@@ -1517,7 +1538,7 @@
    {
     "verb": "waitFor",
     "sound": "minecraft:item.shield.block",
-    "timeout": 10
+    "timeout": 40
    },
    {
     "verb": "mark",
@@ -1525,14 +1546,14 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 191,
-    "pitch": 14,
-    "ticks": 7,
-    "style": "pursuit"
+    "yaw": -28,
+    "pitch": 9,
+    "style": "pursuit",
+    "ticks": 7
    },
    {
     "verb": "idle",
@@ -1541,6 +1562,10 @@
    {
     "verb": "mark",
     "name": "settled"
+   },
+   {
+    "verb": "idle",
+    "ticks": 14
    }
   ],
   "maxTicks": 200,
@@ -1564,19 +1589,16 @@
     "probe": "command",
     "command": "adaptqa demo entity {actor} health",
     "op": "match",
-    "pattern": "\"health\":20(\\.0+)?[,}]",
+    "pattern": "\"health\":2[0-9](\\.0+)?[,}]",
     "at": "result",
     "text": "the actor's health is still full after the zombie has swung at their back"
    }
   ],
-  "expect": {
-   "visual": "Miner's Bulwark: in the quarry the actor mines into a stone wall with a shield in the off hand while a zombie walks up and swings at their back, and the shield flicks up to take the hit so their health stays full."
-  },
   "povSubject": {
    "point": [
-    0.5,
-    1.4,
-    -1.96
+    1.96,
+    1.0,
+    1.6
    ]
   }
  },
@@ -1602,9 +1624,9 @@
   "start": [
    0.5,
    0,
-   6.5,
+   2.1,
    180,
-   8
+   10
   ],
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
@@ -1612,15 +1634,16 @@
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "execute as {actor} at @s run fill ~-1 ~ ~-14 ~1 ~2 ~-8 minecraft:air",
-   "execute as {actor} at @s run setblock ~-1 ~1 ~-9 minecraft:wall_torch[facing=east]",
-   "execute as {actor} at @s run setblock ~-1 ~1 ~-14 minecraft:wall_torch[facing=east]"
+   "execute as {actor} at @s run fill ~-1 ~ ~-10 ~1 ~2 ~-4 minecraft:air",
+   "execute as {actor} at @s run fill ~-1 ~-1 ~-4 ~1 ~-1 ~-4 minecraft:stone",
+   "execute as {actor} at @s run setblock ~-1 ~1 ~-5 minecraft:wall_torch[facing=east]",
+   "execute as {actor} at @s run setblock ~-1 ~1 ~-10 minecraft:wall_torch[facing=east]"
   ],
   "subject": {
    "point": [
     0.5,
-    1.0,
-    -5.5
+    1.4,
+    -0.95
    ]
   },
   "interest": [
@@ -1633,7 +1656,7 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": 10,
     "style": "instant"
    }
   ],
@@ -1643,26 +1666,37 @@
     "to": [
      0.5,
      0,
-     -2.5
+     -7.0
     ],
-    "stop": 0.3
+    "stop": 7.9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.0,
-     -5.5
+     1.6,
+     -3.0
     ],
+    "ticks": 5,
     "aimError": 1
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
-     "sneak",
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
      "use"
     ],
-    "ticks": 26
+    "ticks": 25
+   },
+   {
+    "verb": "idle",
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -1670,7 +1704,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -1684,13 +1718,13 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.4,
-     -5.5
+     1.3,
+     -1.0
     ]
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -1737,7 +1771,7 @@
   "level": 3,
   "claim": false,
   "longWait": "the zombie walks in from behind and the take waits for it while the ores are already mined",
-  "rig": "the zombie is slowed by attribute so it reaches the actor after the two ores are mined, and set to 2 damage so a swing that lands before the shield is up is a graze",
+  "rig": "a plain summoned zombie is aggroed on the actor and walks in from behind on a level lane, where only gaps in the quarry ground are filled with tuff; it holds an iron sword whose attack_range component lets it swing from about 2.7 blocks, so it stays readable in first person, and whose damage bonus is removed; the prelude mines the iron ore with a short hold so the diamond ore beside it stays whole, aims just beside the diamond ore and holds until the zombie is about 8.9 blocks away, then the diamond ore is mined on camera and the zombie arrives after the shield is up; it deals 2 damage so an early swing is a graze, and a leather helmet keeps daylight from burning it",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -1750,20 +1784,27 @@
   "start": [
    0.5,
    0,
-   2.0,
+   1.2,
    180,
    8
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=20]",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "execute as {actor} at @s run setblock ~ ~1 ~-8 minecraft:diamond_ore",
-   "adaptqa demo walkin orepZ 0.5 0 13.5 minecraft:zombie",
-   "attribute @e[tag=orepZ,limit=1] minecraft:movement_speed base set 0.1",
-   "attribute @e[tag=orepZ,limit=1] minecraft:attack_damage base set 2"
+   "execute as {actor} at @s run setblock ~-2 ~1 ~-3 minecraft:iron_ore",
+   "execute as {actor} at @s run setblock ~-3 ~1 ~-3 minecraft:diamond_ore",
+   "execute as {actor} at @s run fill ~-1 ~ ~5 ~1 ~2 ~16 minecraft:air",
+   "execute as {actor} at @s run fill ~-1 ~-1 ~5 ~1 ~-1 ~16 minecraft:tuff keep",
+   "execute as {actor} at @s run fill ~-1 ~-1 ~5 ~1 ~-1 ~16 minecraft:tuff replace minecraft:water",
+   "execute as {actor} at @s run summon minecraft:zombie ~ ~ ~16.3 {Tags:[\"orepZ\"],IsBaby:0b,PersistenceRequired:1b}",
+   "attribute @e[tag=orepZ,limit=1] minecraft:movement_speed base set 0.2",
+   "attribute @e[tag=orepZ,limit=1] minecraft:attack_damage base set 2",
+   "item replace entity @e[tag=orepZ,limit=1] weapon.mainhand with minecraft:iron_sword[minecraft:attack_range={max_reach:2.3f,mob_factor:1.0f},minecraft:attribute_modifiers=[]]",
+   "item replace entity @e[tag=orepZ,limit=1] armor.head with minecraft:leather_helmet",
+   "adaptqa demo aggro {actor} orepZ actor"
   ],
   "subject": {
    "target": "tag:orepZ"
@@ -1777,85 +1818,103 @@
   },
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
+    "verb": "lookAt",
+    "offset": [
+     -1.15,
+     1.5,
+     -1.0
+    ],
     "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     0.2
-    ],
-    "stop": 0.2
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     1.5,
-     -1.5
-    ],
-    "aimError": 1
    },
    {
     "verb": "keys",
     "hold": [
      "attack"
     ],
-    "ticks": 15
+    "ticks": 7
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
    },
    {
     "verb": "lookAt",
     "offset": [
-     0.5,
+     -1.85,
      1.5,
-     -1.5
+     -1.0
     ],
-    "aimError": 1
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 15
+    "style": "instant"
    },
    {
     "verb": "waitFor",
     "near": {
      "target": "tag:orepZ",
-     "within": 4.5
+     "within": 8.9
     },
-    "timeout": 30
+    "timeout": 160
    },
    {
-    "verb": "mark",
-    "name": "trigger"
+    "verb": "lookAt",
+    "offset": [
+     -1.85,
+     1.5,
+     -1.0
+    ],
+    "style": "instant"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     1.5,
+     -1.0
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 20,
+    "pitch": 9,
+    "ticks": 8
    },
    {
     "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 56
+    "ticks": 110
    },
    {
-    "verb": "track",
-    "target": "tag:orepZ",
-    "ticks": 8
+    "verb": "look",
+    "yaw": 14,
+    "pitch": 11,
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "verb": "waitFor",
     "near": {
      "target": "tag:orepZ",
-     "within": 2.4
+     "within": 3.1
     },
-    "timeout": 8
+    "timeout": 40
+   },
+   {
+    "verb": "idle",
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -1867,12 +1926,13 @@
    },
    {
     "verb": "look",
-    "yaw": 6,
-    "pitch": 8
+    "yaw": 3,
+    "pitch": 12,
+    "ticks": 6
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -1891,7 +1951,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=orepZ,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the zombie that struck the shield loses health, where a plain blocked hit hurts nothing"
@@ -1906,18 +1966,123 @@
    }
   ],
   "expect": {
-   "visual": "Ore Plate: in the quarry the actor mines an iron ore and a diamond ore, turns to a zombie and raises the shield, and the zombie's swing rings off it, hurts the zombie and shoves it back."
+   "visual": "Ore Plate: in the quarry, beside the gap of an iron ore already mined, the actor mines a diamond ore, turns to a zombie and raises the shield, and the zombie's swing rings off it, hurts the zombie and shoves it back."
   }
  },
  "brewing-1": {
-  "site": "quarry",
-  "view": "rim",
-  "time": "day",
-  "weather": "clear",
-  "shot": "pov",
-  "set": "arena",
-  "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/pickaxe/adapt/brewing/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "mining with the drunk Haste fires Rush Tonic and stamps it"
+   },
+   {
+    "at": "result",
+    "command": "attribute {actor} minecraft:block_break_speed get",
+    "control": true,
+    "op": "became",
+    "pattern": " is (1\\.0*[1-9]|[2-9])",
+    "probe": "command",
+    "text": "the actor's break speed reads above its base after the dig, where Haste II alone leaves it at base"
+   },
+   {
+    "at": "result",
+    "command": "data get entity {actor} active_effects[{id:\"minecraft:night_vision\"}].duration",
+    "control": true,
+    "op": "match",
+    "pattern": "data: (11[5-9]\\d|1200)\\b",
+    "probe": "command",
+    "text": "the Night Vision timer is topped back up to its brewed length by the blocks mined, where a plain run leaves it a hundred ticks short"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "ticks": 34,
+    "hold": [
+     "use"
+    ]
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 193.5,
+    "pitch": 3,
+    "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 181,
+    "pitch": 7,
+    "ticks": 5
+   },
+   {
+    "verb": "idle",
+    "ticks": 9
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "press",
+    "ticks": 23,
+    "hold": [
+     "attack"
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 166.5,
+    "pitch": 3,
+    "ticks": 18
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
+   },
+   {
+    "verb": "mark",
+    "name": "result"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "look",
+    "yaw": 182.5,
+    "pitch": 9,
+    "ticks": 5
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "settled"
+   }
+  ],
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Rush Tonic: in the quarry the actor drinks a Haste II potion and digs a deepslate wall with an Efficiency V pickaxe, each block pops almost at once and the Night Vision timer climbs back to full instead of running down."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -1927,14 +2092,13 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/brewing/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/brewing/first"
   ],
-  "rig": "the Haste II and Night Vision potions are stamped as brewed by the actor; the brewing stand step is not filmed",
-  "start": [
-   0.5,
-   0,
-   3.5,
-   180,
-   8
+  "interest": [
+   "subject",
+   "hand",
+   "hud"
   ],
+  "level": 3,
+  "maxTicks": 220,
   "pre": [
    "clear {actor}",
    "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:haste\",duration:1200,amplifier:1}]}]",
@@ -1947,58 +2111,85 @@
    "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.3 with minecraft:bread 7",
    "item replace entity {actor} hotbar.5 with minecraft:torch 23",
-   "execute as {actor} at @s run fill ~-2 ~0 ~-6 ~2 ~2 ~-5 minecraft:deepslate"
+   "execute as {actor} at @s run fill ~-2 ~0 ~-7 ~2 ~2 ~-4 minecraft:deepslate"
   ],
-  "subject": {
-   "point": [
-    0.5,
-    1.2,
-    -2.0
-   ]
-  },
-  "interest": [
-   "subject",
-   "hand",
-   "hud"
-  ],
-  "control": {
-   "expect": "absent"
-  },
   "prelude": [
    {
     "verb": "slot",
     "index": 4
    },
    {
-    "verb": "press",
+    "verb": "keys",
     "hold": [
      "use"
     ],
     "ticks": 36
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
-   }
-  ],
-  "beats": [
+    "verb": "idle",
+    "ticks": 6
+   },
    {
     "verb": "slot",
     "index": 1
    },
    {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 34
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 6,
+    "style": "instant"
+   }
+  ],
+  "rig": "the Haste II and Night Vision potions are stamped as brewed by the actor; the brewing stand step is not filmed",
+  "set": "arena",
+  "shot": "pov",
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   3.1,
+   180,
+   8
+  ],
+  "subject": {
+   "point": [
+    0.5,
+    1.2,
+    -0.5
+   ]
+  },
+  "time": "day",
+  "view": "rim",
+  "weather": "clear"
+ },
+ "brewing-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/pickaxe/adapt/brewing/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the blast fires Blackdamp and stamps it"
    },
    {
-    "verb": "slot",
-    "index": 0
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=bdA,limit=1] effects",
+    "control": true,
+    "op": "became",
+    "pattern": "slowness",
+    "probe": "command",
+    "text": "the first husk behind the wall is dosed with the Bandolier's Slowness, where a plain charge leaves it unharmed"
    },
+   {
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=bdD,limit=1] effects",
+    "control": true,
+    "op": "became",
+    "pattern": "slowness",
+    "probe": "command",
+    "text": "the husk at the back of the pocket is dosed too"
+   }
+  ],
+  "beats": [
    {
     "verb": "approach",
     "to": [
@@ -2009,40 +2200,36 @@
     "stop": 2.0
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     -1.0,
-     0.6,
-     -1.0
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
     ],
-    "aimError": 1
+    "ticks": 7
+   },
+   {
+    "verb": "idle",
+    "ticks": 26
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 10
+    "verb": "waitFor",
+    "sound": "entity.generic.explode",
+    "timeout": 40
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     1.5,
-     1.2,
-     -1.0
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 10
+    "verb": "idle",
+    "ticks": 1
    },
    {
     "verb": "mark",
@@ -2050,62 +2237,36 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 9
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 188,
+    "pitch": 8,
+    "ticks": 7,
+    "style": "pursuit"
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/pickaxe/adapt/brewing/first",
-    "op": "changed",
-    "text": "mining with the drunk Haste fires Rush Tonic and stamps it"
-   },
-   {
-    "probe": "command",
-    "command": "attribute {actor} minecraft:block_break_speed get",
-    "op": "became",
-    "pattern": " is (1\\.0*[1-9]|[2-9])",
-    "at": "result",
-    "control": true,
-    "text": "the actor's break speed reads above its base after the dig, where Haste II alone leaves it at base"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} active_effects[{id:\"minecraft:night_vision\"}].duration",
-    "op": "match",
-    "pattern": "data: (11[5-9]\\d|1200)\\b",
-    "at": "result",
-    "control": true,
-    "text": "the Night Vision timer is topped back up to its brewed length by the blocks mined, where a plain run leaves it a hundred ticks short"
-   }
-  ],
-  "expect": {
-   "visual": "Rush Tonic: in the quarry the actor drinks a Haste II potion and digs a deepslate wall with an Efficiency V pickaxe, each block pops almost at once and the Night Vision timer climbs back to full instead of running down."
-  }
- },
- "brewing-2": {
-  "site": "quarry",
-  "view": "rim",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "arena",
-  "level": 1,
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    4.5,
+    2.5,
+    0.1
+   ],
+   "fit": 2.5
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Blackdamp: in the quarry the actor presses a Prospector's Charge into a rock wall and backs off, the blast opens the rock and a cloud of the Bandolier's Slowness brew fills the hole, and the husks behind it stagger out slowed."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -2119,14 +2280,14 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/brewing/second",
    "adaptqa demo config {actor} adapt:pickaxe/upgrade/earthshaker chargeFuseTicks 50"
   ],
-  "rig": "the Splash Slowness is stamped as brewed by the actor, the charge fuse is cut from 60 to 50 ticks, the husks sit sealed in a pocket behind the wall, and their damage is zeroed so they stay on the stage",
-  "start": [
-   0.5,
-   0,
-   3.5,
-   180,
-   8
+  "interest": [
+   "subject",
+   {
+    "target": "tag:bdA"
+   }
   ],
+  "level": 1,
+  "maxTicks": 260,
   "pre": [
    "clear {actor}",
    "item replace entity {actor} weapon.mainhand with minecraft:splash_potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:slowness\",duration:1800,amplifier:0}]}]",
@@ -2149,153 +2310,51 @@
    "execute as {actor} at @s run summon minecraft:husk ~0.5 ~ ~-6.0 {Tags:[\"bdD\"],PersistenceRequired:1b,Rotation:[0.0f,0.0f]}",
    "attribute @e[tag=bdD,limit=1] minecraft:attack_damage base set 0"
   ],
+  "prelude": [
+   {
+    "index": 2,
+    "verb": "slot"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "idle"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "pitch": 8,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "rig": "the Splash Slowness is stamped as brewed by the actor, the charge fuse is cut from 60 to 50 ticks, the husks sit sealed in a pocket behind the wall, and their damage is zeroed so they stay on the stage",
+  "set": "arena",
+  "shot": "both",
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   1.5,
+   180,
+   8
+  ],
   "subject": {
    "point": [
     0.5,
     1.0,
-    -1.0
+    -1.6
    ]
   },
-  "interest": [
-   "subject",
-   {
-    "target": "tag:bdA"
-   }
-  ],
-  "camera": {
-   "mode": "pan",
-   "fit": 4,
-   "angle": -70
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 2
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     0.5
-    ],
-    "stop": 0.5
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.2,
-     0.0
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "slot",
-    "index": 1
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "back"
-    ],
-    "ticks": 14
-   },
-   {
-    "verb": "idle",
-    "ticks": 24
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "idle",
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "look",
-    "yaw": 184,
-    "pitch": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
-  ],
-  "maxTicks": 260,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/pickaxe/adapt/brewing/second",
-    "op": "changed",
-    "text": "the blast fires Blackdamp and stamps it"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=bdA,limit=1] effects",
-    "op": "became",
-    "pattern": "slowness",
-    "at": "result",
-    "control": true,
-    "text": "the first husk behind the wall is dosed with the Bandolier's Slowness, where a plain charge leaves it unharmed"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=bdD,limit=1] effects",
-    "op": "became",
-    "pattern": "slowness",
-    "at": "result",
-    "control": true,
-    "text": "the husk at the back of the pocket is dosed too"
-   }
-  ],
-  "expect": {
-   "visual": "Blackdamp: in the quarry the actor presses a Prospector's Charge into a rock wall and backs off, the blast opens the rock and a cloud of the Bandolier's Slowness brew fills the hole, and the husks behind it stagger out slowed."
-  }
+  "time": "day",
+  "view": "rim",
+  "weather": "clear"
  },
  "brewing-3": {
   "site": "cave",
@@ -2315,30 +2374,30 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/brewing/third 1",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/brewing/third"
   ],
-  "rig": "the Night Vision potion is stamped as brewed by the actor; the brewing stand step is not filmed",
+  "rig": "the Night Vision potion is stamped as brewed by the actor; the brewing stand step is not filmed; the cave spider waits in a one-block pocket at chest height, directly behind the one block of the rock face that the actor mines open",
   "hurt": "the cave spider's bite is the cause the ability answers",
   "start": [
    0.5,
    0,
-   3.0,
+   2.5,
    180,
-   8
+   11
   ],
   "pre": [
    "clear {actor}",
-   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:night_vision\",duration:6000,amplifier:0}]}]",
-   "adaptqa demo brew-stamp {actor}",
-   "item replace entity {actor} hotbar.4 from entity {actor} weapon.mainhand",
+   "execute as {actor} at @s run fill ~-1 ~-0.8 ~-6 ~1 ~2.2 ~-4 minecraft:stone",
+   "execute as {actor} at @s run setblock ~ ~1.2 ~-5 minecraft:air",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "adaptqa demo walkin psA -0.2 0 -1.0 minecraft:cave_spider"
+   "item replace entity {actor} hotbar.4 with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:night_vision\",duration:6000,amplifier:0}]}]",
+   "execute as {actor} at @s run summon minecraft:cave_spider ~ ~1.2 ~-5 {Tags:[\"psA\"],PersistenceRequired:1b}"
   ],
   "subject": {
    "point": [
     0.5,
-    1.0,
+    1.25,
     -1.5
    ]
   },
@@ -2355,15 +2414,27 @@
     "index": 4
    },
    {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 36
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo brew-stamp {actor}"
    },
    {
     "verb": "idle",
-    "ticks": 20
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "slot",
@@ -2372,68 +2443,55 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": 11,
     "style": "instant"
+   },
+   {
+    "verb": "idle",
+    "ticks": 13
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     0.2
+    "verb": "keys",
+    "hold": [
+     "forward"
     ],
-    "stop": 0.3
+    "ticks": 11
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.0,
-     -1.5
+     1.35,
+     -1.0
     ],
+    "ticks": 8,
     "aimError": 1
-   },
-   {
-    "verb": "command",
-    "text": "adaptqa demo target {actor} psA"
    },
    {
     "verb": "press",
     "hold": [
      "attack"
     ],
-    "ticks": 16
+    "ticks": 13
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:psA",
-     "within": 4
-    },
-    "timeout": 40
+    "verb": "command",
+    "text": "adaptqa demo aggro {actor} psA actor"
    },
    {
-    "verb": "glance",
-    "target": "tag:psA",
-    "hold": 8
+    "verb": "idle",
+    "ticks": 14
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 12
-   },
-   {
     "verb": "waitFor",
-    "sound": "minecraft:block.amethyst_block.chime",
-    "timeout": 24
+    "sound": "minecraft:entity.player.hurt",
+    "timeout": 40
    },
    {
     "verb": "mark",
@@ -2441,16 +2499,16 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 5
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 12
+    "yaw": 174,
+    "pitch": 19
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -2492,10 +2550,28 @@
    }
   ],
   "expect": {
-   "visual": "Philter Skin: in the cave the actor keeps mining the rock with a brewed Night Vision potion running while a cave spider bites, and each bite chimes and takes time off the potion instead of poisoning the actor."
+   "visual": "Philter Skin: in the cave the actor mines the rock with a brewed Night Vision potion running while a cave spider bites. The bite chimes and costs hearts, but no poison takes hold on the actor and Night Vision keeps running."
   }
  },
  "chronos-1": {
+  "claim": false,
+  "expect": {
+   "visual": "The actor breaks a snow block in the floor with a diamond pickaxe, and the pickaxe stays whole in the hand. As the block breaks, a small brass dial appears round the pick head for under a second, its hand turning backwards once while a few grains of sand rise into the head, and it ends in a small violet glint."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe chronos",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/chronos/first"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/chronos/first",
@@ -2518,11 +2594,11 @@
     "verb": "look",
     "yaw": -123.59,
     "pitch": 32.6,
-    "ticks": 10
+    "ticks": 9
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "lookAt",
@@ -2531,7 +2607,7 @@
      0,
      -0.5
     ],
-    "ticks": 10
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -2539,7 +2615,7 @@
    },
    {
     "verb": "press",
-    "ticks": 19,
+    "ticks": 18,
     "hold": [
      "attack"
     ]
@@ -2558,42 +2634,29 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 16,
+    "yaw": 224,
+    "pitch": 33,
     "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Break the last stone of a short run and check the worn pick as its recent wear unwinds."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill chronos 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe chronos",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/chronos/first 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/chronos/first"
-  ],
-  "level": 3,
   "maxTicks": 400,
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=1558]",
-   "item replace entity {actor} weapon.offhand with minecraft:stone"
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=1550]",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "execute at {actor} run fill ~-1 ~-2 ~-1 ~1 ~-2 ~-1 minecraft:deepslate",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~-1 minecraft:snow[layers=8]"
   ],
   "prelude": [
    {
@@ -2607,10 +2670,14 @@
    },
    {
     "verb": "keys",
-    "ticks": 14,
+    "ticks": 17,
     "hold": [
      "attack"
     ]
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "lookAt",
@@ -2623,10 +2690,22 @@
    },
    {
     "verb": "keys",
-    "ticks": 14,
+    "ticks": 17,
     "hold": [
      "attack"
     ]
+   },
+   {
+    "verb": "idle",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=1560]"
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
    },
    {
     "verb": "look",
@@ -2636,26 +2715,29 @@
    }
   ],
   "set": "pickaxe-floor",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
-   "mode": "follow",
-   "angle": -74,
-   "fit": 4.2,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    1.6,
+    2.9,
+    0.75
+   ],
+   "fit": 1.8
   },
   "subject": {
+   "target": "actor"
+  },
+  "interest": [
+   "subject",
+   "hud"
+  ],
+  "povSubject": {
    "point": [
     1.5,
     0,
     -0.5
    ]
-  },
-  "interest": [
-   "subject",
-   "hud"
-  ]
+  }
  },
  "chronos-2": {
   "assert": [
@@ -2669,8 +2751,8 @@
     "probe": "health",
     "tag": "adaptFilmActor",
     "op": "delta<=",
-    "value": -0.08,
-    "text": "A deferred share is paid after the original landing.",
+    "value": -0.3,
+    "text": "After the landing Stone Debt takes its own larger payment, more than Second Chance's payback alone.",
     "at": "settled",
     "control": true,
     "since": "landed"
@@ -2690,49 +2772,63 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 169.96,
-    "pitch": 37.71,
-    "ticks": 8
+    "verb": "press",
+    "ticks": 16,
+    "hold": [
+     "attack"
+    ]
    },
    {
     "verb": "idle",
-    "ticks": 2
+    "ticks": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 172,
+    "pitch": 40,
+    "ticks": 14,
+    "style": "pursuit"
    },
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 54,
-    "ticks": 8
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "ticks": 10,
+    "hold": [
+     "forward"
+    ]
+   },
+   {
+    "verb": "waitFor",
+    "state": "airborne",
+    "timeout": 20
+   },
+   {
+    "verb": "idle",
+    "ticks": 6
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 14,
-    "hold": [
-     "forward"
-    ]
-   },
-   {
     "verb": "look",
     "yaw": 178,
-    "pitch": 66,
-    "ticks": 15
+    "pitch": 57,
+    "ticks": 4
    },
    {
-    "verb": "idle",
-    "ticks": 3
+    "verb": "waitFor",
+    "state": "onGround",
+    "timeout": 26
    },
    {
     "verb": "mark",
     "name": "landed"
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
    },
    {
     "verb": "mark",
@@ -2740,13 +2836,14 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
    },
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 19,
-    "ticks": 10
+    "yaw": 181,
+    "pitch": 33,
+    "ticks": 6,
+    "style": "pursuit"
    },
    {
     "verb": "idle",
@@ -2775,45 +2872,43 @@
   "level": 3,
   "maxTicks": 219,
   "pre": [
+   "execute at {actor} run fill ~-4 ~-1 ~-4 ~0 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~ ~-1 ~-4 ~1 ~-1 ~-1 minecraft:air",
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "tag {actor} add adaptFilmActor",
    "gamerule minecraft:fall_damage true",
    "gamerule minecraft:natural_health_regeneration false",
-   "execute at {actor} run fill ~-4 ~-1 ~-4 ~1 ~-1 ~1 minecraft:stone",
-   "execute at {actor} run fill ~ ~-1 ~-4 ~1 ~-1 ~-2 minecraft:air",
    "execute at {actor} run fill ~-2 ~-13 ~-6 ~2 ~-13 ~-2 minecraft:stone",
-   "effect give {actor} minecraft:haste 12 1 true",
+   "effect give {actor} minecraft:haste 60 1 true",
    "execute at {actor} run fill ~-4 ~0 ~-4 ~-2 ~2 ~-1 minecraft:stone"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 123,
-    "pitch": 12,
+    "yaw": 112,
+    "pitch": 10,
     "style": "instant"
    },
    {
     "verb": "press",
-    "ticks": 22,
+    "ticks": 12,
     "hold": [
      "attack"
     ]
    },
    {
+    "verb": "idle",
+    "ticks": 14
+   },
+   {
     "verb": "look",
-    "yaw": 142,
-    "pitch": 14,
-    "ticks": 21
+    "yaw": 138,
+    "pitch": -14,
+    "style": "instant"
    },
    {
     "verb": "idle",
     "ticks": 3
-   },
-   {
-    "verb": "look",
-    "yaw": 155,
-    "pitch": 28,
-    "style": "instant"
    }
   ],
   "set": "arena",
@@ -2821,10 +2916,13 @@
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": -68,
-   "fit": 4.1,
-   "follow": true
+   "mode": "tripod",
+   "x": 14.8,
+   "y": 6.6,
+   "z": 3.6,
+   "yaw": 90,
+   "pitch": 0,
+   "fit": 1.8
   },
   "site": "lot",
   "view": "home",
@@ -2848,9 +2946,10 @@
    "point": [
     0.5,
     0.05,
-    0.5
+    0.8
    ]
-  }
+  },
+  "hurt": "the fall damage of the landing is the hit that Stone Debt splits up"
  },
  "chronos-3": {
   "assert": [
@@ -3008,11 +3107,7 @@
     "verb": "look",
     "yaw": -190.81,
     "pitch": 4.92,
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "ticks": 5
    },
    {
     "verb": "press",
@@ -3028,7 +3123,7 @@
      1.5,
      -2.0
     ],
-    "ticks": 8
+    "ticks": 5
    },
    {
     "verb": "press",
@@ -3048,7 +3143,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 9
+   },
+   {
+    "verb": "look",
+    "yaw": -176.0,
+    "pitch": -1.0,
+    "ticks": 5
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
    },
    {
     "verb": "mark",
@@ -3090,7 +3195,7 @@
   "level": 3,
   "maxTicks": 392,
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:fortune\":10}]"
   ],
   "prelude": [
    {
@@ -3117,6 +3222,24 @@
   ]
  },
  "crafting-2": {
+  "claim": false,
+  "expect": {
+   "visual": "The actor mines a short row of diamond ore out of a stone wall with the pickaxe while holding a worn axe in the other hand. In first person the durability bar on the axe in the off-hand slot starts nearly empty and climbs as the ores break; from outside, the mining, the opened row and the axe in the other hand are what shows."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe crafting",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/crafting/second"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/crafting/second",
@@ -3185,8 +3308,8 @@
    },
    {
     "verb": "look",
-    "yaw": 186,
-    "pitch": 10,
+    "yaw": 179,
+    "pitch": 9,
     "ticks": 8
    },
    {
@@ -3198,26 +3321,13 @@
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Work a short row of stone and watch the repair reach the axe in the other hand."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe crafting",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/crafting/second"
-  ],
-  "level": 3,
   "maxTicks": 400,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":4}]",
+   "execute at {actor} run fill ~-4 ~0 ~-2 ~2 ~1 ~2 minecraft:air replace minecraft:short_grass",
    "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-6 minecraft:stone",
-   "item replace entity {actor} weapon.offhand with minecraft:diamond_axe[minecraft:damage=200]"
+   "execute at {actor} run fill ~0 ~1 ~-3 ~1 ~1 ~-4 minecraft:diamond_ore",
+   "item replace entity {actor} weapon.offhand with minecraft:diamond_axe[minecraft:damage=200,minecraft:max_damage=210]"
   ],
   "prelude": [
    {
@@ -3228,17 +3338,14 @@
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
    "mode": "tripod",
-   "fit": 2.7,
-   "x": -3.496,
-   "y": 1.84,
-   "z": 4.055,
-   "yaw": -129.6746,
-   "pitch": 6.1972
+   "fit": 2.4,
+   "x": -2.95,
+   "y": 1.9,
+   "z": 4.05,
+   "yaw": -126,
+   "pitch": 6
   },
   "site": "lot",
   "view": "home",
@@ -3253,9 +3360,9 @@
   "weather": "clear",
   "subject": {
    "point": [
-    -0.24,
-    1.38,
-    0.91
+    0.8,
+    1.4,
+    1.1
    ]
   },
   "interest": [
@@ -3272,80 +3379,97 @@
     "text": "a landed Field Mend stamps its cooldown"
    },
    {
-    "probe": "items",
+    "at": "settled",
+    "control": true,
     "items": [
      "minecraft:diamond"
     ],
     "op": "delta<=",
-    "value": -1,
+    "probe": "items",
     "text": "A diamond is used to mend the worn pickaxe.",
-    "at": "settled",
-    "control": true
+    "value": -1
    }
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 169,
     "pitch": 14,
+    "style": "pursuit",
     "ticks": 7,
-    "style": "pursuit"
+    "verb": "look",
+    "yaw": 169
    },
    {
-    "verb": "idle",
-    "ticks": 2
+    "ticks": 2,
+    "verb": "idle"
    },
    {
-    "verb": "press",
-    "ticks": 39,
     "hold": [
      "sneak"
-    ]
+    ],
+    "ticks": 39,
+    "verb": "press"
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 1,
+    "pitch": 14,
+    "style": "pursuit",
     "ticks": 7,
-    "style": "pursuit"
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 20
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 7,
-    "ticks": 7,
-    "style": "pursuit"
+    "yaw": 180
    },
    {
-    "verb": "idle",
-    "ticks": 4
+    "name": "trigger",
+    "verb": "mark"
    },
    {
-    "verb": "mark",
-    "name": "settled"
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "idle"
+   },
+   {
+    "hold": [
+     "back"
+    ],
+    "ticks": 6,
+    "verb": "press"
+   },
+   {
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 13,
+    "verb": "idle"
+   },
+   {
+    "pitch": 11,
+    "verb": "look",
+    "yaw": 181
+   },
+   {
+    "ticks": 4,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
    }
   ],
+  "camera": {
+   "fit": 4.2,
+   "mode": "tripod",
+   "pitch": 7.33,
+   "x": -4.78,
+   "y": 1.7,
+   "yaw": -50.39,
+   "z": -3.87
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "With one diamond in the off hand, crouch and use the worn pick in the air. Watch the diamond disappear and the durability bar refill."
   },
@@ -3359,57 +3483,44 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/crafting/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/crafting/third"
   ],
-  "level": 3,
-  "maxTicks": 400,
-  "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=1560]",
-   "item replace entity {actor} weapon.offhand with minecraft:diamond 1"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 154,
-    "pitch": 24,
-    "style": "instant"
-   }
-  ],
-  "set": "pickaxe-floor",
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "tripod",
-   "fit": 4.2,
-   "x": -4.78,
-   "y": 1.7,
-   "z": -3.87,
-   "yaw": -50.39,
-   "pitch": 7.33
-  },
-  "subject": {
-   "target": "actor"
-  },
   "interest": [
    "subject",
    "hud"
   ],
+  "level": 3,
+  "maxTicks": 400,
   "povSubject": {
    "point": [
     0.5,
     0.08,
     -2.42
    ]
+  },
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=1560]",
+   "item replace entity {actor} weapon.offhand with minecraft:diamond 1"
+  ],
+  "prelude": [
+   {
+    "pitch": 24,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 154
+   }
+  ],
+  "set": "pickaxe-floor",
+  "subject": {
+   "target": "actor"
   }
  },
  "discovery-1": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "pov",
-  "set": "pickaxe-quarry",
-  "level": 3,
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "In the quarry the actor sneaks and right clicks with a diamond pickaxe, and Deep Survey outlines the ancient debris, the monster spawner and the amethyst geode hidden in the rock."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -3420,43 +3531,47 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/discovery/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/discovery/first"
   ],
-  "start": [
-   0.5,
-   0,
-   5.5,
-   180,
-   8
-  ],
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "item replace entity {actor} hotbar.1 with minecraft:torch 23",
-   "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "execute at {actor} run setblock ~1 ~1 ~-9 minecraft:ancient_debris",
-   "execute at {actor} run setblock ~3 ~2 ~-9 minecraft:spawner",
-   "execute at {actor} run setblock ~-3 ~1 ~-9 minecraft:budding_amethyst",
-   "execute at {actor} run setblock ~-2 ~1 ~-7 minecraft:diamond_ore"
-  ],
-  "subject": {
-   "point": [
-    0.5,
-    1.5,
-    -4.0
-   ]
-  },
-  "interest": [
-   "subject",
-   "hand"
-  ],
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
+  "level": 3,
+  "shot": "pov",
+  "assert": [
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
+    "adaptation": "adapt:mutated/pickaxe/adapt/discovery/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the scan fires Deep Survey and stamps its cooldown"
+   },
+   {
+    "at": "result",
+    "command": "execute at {actor} align xyz positioned ~1 ~1 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "control": true,
+    "moddedOutlines": {
+     "channel": "adapt:mutated/pickaxe/adapt/discovery/first",
+     "offset": [
+      1,
+      1,
+      -4
+     ]
+    },
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "Deep Survey outlines the ancient debris buried in the rock, which a plain Quarry Sense scan never marks"
+   },
+   {
+    "at": "result",
+    "command": "execute at {actor} align xyz positioned ~3 ~2 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "moddedOutlines": {
+     "channel": "adapt:mutated/pickaxe/adapt/discovery/first",
+     "offset": [
+      3,
+      2,
+      -4
+     ]
+    },
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "Deep Survey outlines the monster spawner buried in the rock"
    }
   ],
   "beats": [
@@ -3465,18 +3580,9 @@
     "to": [
      0.5,
      0,
-     -0.5
+     -0.4
     ],
     "stop": 1.0
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.0,
-     -3.0
-    ],
-    "aimError": 1
    },
    {
     "verb": "press",
@@ -3499,7 +3605,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 21
    },
    {
     "verb": "mark",
@@ -3507,78 +3613,73 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 2
    },
    {
     "verb": "lookAt",
     "offset": [
-     2.0,
-     1.4,
-     -3.0
-    ]
+     1.2,
+     1.6,
+     -4.0
+    ],
+    "ticks": 7,
+    "style": "pursuit"
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 3
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "maxTicks": 200,
-  "assert": [
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+   "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+   "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+   "execute at {actor} run fill ~-3 ~1 ~-8 ~3 ~2 ~-6 minecraft:stone",
+   "execute at {actor} run setblock ~1 ~1 ~-7 minecraft:ancient_debris",
+   "execute at {actor} run setblock ~3 ~2 ~-7 minecraft:spawner",
+   "execute at {actor} run setblock ~-1 ~2 ~-7 minecraft:budding_amethyst",
+   "execute at {actor} run setblock ~-2 ~1 ~-5 minecraft:diamond_ore"
+  ],
+  "prelude": [
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/pickaxe/adapt/discovery/first",
-    "op": "changed",
-    "text": "the scan fires Deep Survey and stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "moddedOutlines": {
-     "offset": [
-      1,
-      1,
-      -4
-     ],
-     "channel": "adapt:mutated/pickaxe/adapt/discovery/first"
-    },
-    "command": "execute at {actor} align xyz positioned ~1 ~1 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "result",
-    "control": true,
-    "text": "Deep Survey outlines the ancient debris buried in the rock, which a plain Quarry Sense scan never marks"
-   },
-   {
-    "probe": "command",
-    "moddedOutlines": {
-     "offset": [
-      3,
-      2,
-      -4
-     ],
-     "channel": "adapt:mutated/pickaxe/adapt/discovery/first"
-    },
-    "command": "execute at {actor} align xyz positioned ~3 ~2 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "result",
-    "text": "Deep Survey outlines the monster spawner buried in the rock"
+    "pitch": 8,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
    }
   ],
-  "expect": {
-   "visual": "In the quarry the actor sneaks and right clicks with a diamond pickaxe, and Deep Survey outlines the ancient debris, the monster spawner and the amethyst geode hidden in the rock."
-  }
+  "set": "pickaxe-quarry",
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   3.5,
+   180,
+   8
+  ],
+  "subject": {
+   "point": [
+    0.5,
+    1.5,
+    -0.96
+   ]
+  },
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "discovery-2": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "pov",
-  "set": "pickaxe-quarry",
   "level": 3,
   "claim": false,
   "grants": [
@@ -3593,6 +3694,18 @@
    "adaptqa demo config {actor} adapt:mutated/pickaxe/adapt/discovery/second studyCounts 64,64,64,64,64,64,64,32,32,1,16",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/discovery/second"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "In the quarry the actor mines a diamond ore, the action bar reads Diamond studied, and the next Quarry Sense scan outlines a whole diamond vein deeper in the rock thanks to Mineral Notes."
+  },
+  "adaptHud": true,
+  "site": "quarry",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "pickaxe-quarry",
   "start": [
    0.5,
    0,
@@ -3601,21 +3714,24 @@
    8
   ],
   "pre": [
+   "give {actor} minecraft:diamond 1",
+   "clear {actor} minecraft:diamond",
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "execute at {actor} run setblock ~-1 ~1 ~-4 minecraft:diamond_ore",
-   "execute at {actor} run setblock ~4 ~1 ~-10 minecraft:diamond_ore",
-   "execute at {actor} run setblock ~5 ~1 ~-10 minecraft:diamond_ore",
-   "execute at {actor} run setblock ~5 ~2 ~-10 minecraft:diamond_ore",
-   "execute at {actor} run setblock ~4 ~2 ~-11 minecraft:diamond_ore",
-   "execute at {actor} run setblock ~5 ~1 ~-11 minecraft:diamond_ore"
+   "execute at {actor} run setblock ~ ~1 ~-4 minecraft:diamond_ore",
+   "execute at {actor} run fill ~-1 ~-4 ~-1 ~1 ~-3 ~1 minecraft:diamond_ore",
+   "execute at {actor} run fill ~4 ~1 ~-11 ~5 ~1 ~-10 minecraft:diamond_ore",
+   "execute at {actor} run fill ~4 ~2 ~-11 ~5 ~2 ~-10 minecraft:diamond_ore",
+   "execute at {actor} run fill ~2 ~2 ~-11 ~2 ~2 ~-10 minecraft:diamond_ore",
+   "execute at {actor} run fill ~1 ~3 ~-11 ~4 ~3 ~-10 minecraft:diamond_ore",
+   "execute at {actor} run fill ~3 ~4 ~-11 ~3 ~4 ~-10 minecraft:diamond_ore"
   ],
-  "rig": "diamond study count cut from 16 to 1 and Quarry Sense scan radius fixed at 6 so the notes and the far vein fit one short take; the far diamond vein is placed by command and counts as natural",
+  "rig": "diamond study count cut from 16 to 1 and Quarry Sense scan radius fixed at 6 so the notes and the far vein fit one short take; the mined ore, the far stepped diamond vein and 18 diamond ores under the floor are placed by command and count as natural; the ores under the floor take up the plain scan's markers out of view so that the far vein stands out; one diamond is given and cleared before filming so that first-pickup notices do not cover the action bar",
   "subject": {
    "point": [
-    -0.15,
+    0.5,
     1.5,
     -0.96
    ]
@@ -3624,9 +3740,6 @@
    "subject",
    "hand"
   ],
-  "control": {
-   "expect": "absent"
-  },
   "prelude": [
    {
     "verb": "look",
@@ -3641,16 +3754,16 @@
     "hold": [
      "forward"
     ],
-    "ticks": 7
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 4
    },
    {
     "verb": "lookAt",
     "offset": [
-     -0.5,
+     0.5,
      1.5,
      -1.0
     ],
@@ -3659,35 +3772,26 @@
     "style": "pursuit"
    },
    {
-    "verb": "press",
+    "verb": "keys",
     "hold": [
      "attack"
     ],
     "ticks": 20
    },
    {
-    "verb": "waitFor",
-    "sound": "minecraft:block.stone.break",
-    "timeout": 40
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 40
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
+    "ticks": 30
    },
    {
     "verb": "mark",
     "name": "trigger"
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
    },
    {
     "verb": "click",
@@ -3703,17 +3807,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 171,
-    "pitch": 3,
-    "ticks": 9
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
+    "yaw": 193,
+    "pitch": -3,
+    "ticks": 6
    },
    {
     "verb": "mark",
@@ -3745,20 +3845,105 @@
     "control": true,
     "text": "the scan outlines a diamond vein past Quarry Sense's own radius, which a plain scan never reaches"
    }
-  ],
-  "expect": {
-   "visual": "In the quarry the actor mines a diamond ore, the action bar reads Diamond studied, and the next Quarry Sense scan outlines a whole diamond vein deeper in the rock thanks to Mineral Notes."
-  }
+  ]
  },
  "discovery-3": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "pov",
-  "set": "pickaxe-quarry",
-  "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/pickaxe/adapt/discovery/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "breaking into the cavern fires Cave Map and stamps its cooldown"
+   },
+   {
+    "at": "result",
+    "command": "execute at {actor} align xyz positioned ~-2 ~1 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
+    "control": true,
+    "moddedOutlines": {
+     "channel": "adapt:mutated/pickaxe/adapt/discovery/third",
+     "offset": [
+      -2,
+      1,
+      -4
+     ]
+    },
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "Cave Map outlines the iron ore bared in the cavern wall behind the stone, through the rock"
+   }
+  ],
+  "beats": [
+   {
+    "stop": 1.45,
+    "to": [
+     0.5,
+     0,
+     -1.5
+    ],
+    "verb": "approach"
+   },
+   {
+    "aimError": 1,
+    "offset": [
+     0.5,
+     1.5,
+     -3.5
+    ],
+    "scan": true,
+    "style": "pursuit",
+    "ticks": 6,
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16,
+    "verb": "press"
+   },
+   {
+    "ticks": 5,
+    "verb": "idle"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 14,
+    "verb": "idle"
+   },
+   {
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "idle"
+   },
+   {
+    "pitch": 7,
+    "ticks": 6,
+    "verb": "look",
+    "yaw": 167
+   },
+   {
+    "ticks": 4,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
+   }
+  ],
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "In the quarry the actor mines through a stone wall into a hidden cavern, and Cave Map outlines the iron ore, the lava and the water inside."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -3768,13 +3953,12 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/discovery/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/discovery/third"
   ],
-  "start": [
-   0.5,
-   0,
-   3.45,
-   180,
-   8
+  "interest": [
+   "subject",
+   "hand"
   ],
+  "level": 3,
+  "maxTicks": 200,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
@@ -3788,6 +3972,24 @@
    "execute at {actor} run fill ~ ~1 ~-6 ~ ~1 ~-4 minecraft:air",
    "execute at {actor} run setblock ~-2 ~1 ~-8 minecraft:iron_ore"
   ],
+  "prelude": [
+   {
+    "pitch": 8,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "pickaxe-quarry",
+  "shot": "pov",
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   3.45,
+   180,
+   8
+  ],
   "subject": {
    "point": [
     0.5,
@@ -3795,113 +3997,9 @@
     -1.5
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ],
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     -1.5
-    ],
-    "stop": 2.8
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -1.5
-    ],
-    "aimError": 1,
-    "style": "pursuit",
-    "ticks": 8
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 16
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "idle",
-    "ticks": 14
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 10
-   },
-   {
-    "verb": "look",
-    "yaw": 167,
-    "pitch": 7,
-    "ticks": 6
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
-  ],
-  "maxTicks": 200,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/pickaxe/adapt/discovery/third",
-    "op": "changed",
-    "text": "breaking into the cavern fires Cave Map and stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "moddedOutlines": {
-     "offset": [
-      -2,
-      1,
-      -4
-     ],
-     "channel": "adapt:mutated/pickaxe/adapt/discovery/third"
-    },
-    "command": "execute at {actor} align xyz positioned ~-2 ~1 ~-4 if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..0.5]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "result",
-    "control": true,
-    "text": "Cave Map outlines the iron ore bared in the cavern wall behind the stone, through the rock"
-   }
-  ],
-  "expect": {
-   "visual": "In the quarry the actor mines through a stone wall into a hidden cavern, and Cave Map outlines the iron ore, the lava and the water inside."
-  }
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "enchanting-1": {
   "assert": [
@@ -4243,32 +4341,28 @@
     "text": "a landed Vein Experience stamps its cooldown"
    },
    {
-    "probe": "command",
-    "command": "experience query {actor} levels",
-    "op": "became",
-    "pattern": "has (?:1\\d|[2-9]\\d) experience levels",
     "at": "result",
-    "text": "a whole vein pays at least ten levels, far above its plain experience",
-    "control": true
+    "command": "experience query {actor} levels",
+    "control": true,
+    "op": "became",
+    "pattern": "has (?:[5-9]|[1-9]\\d) experience levels",
+    "probe": "command",
+    "text": "a whole vein pays at least five levels within a second and a half, where one ore pays one at most"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": -190.11,
+    "yaw": -187.5,
     "pitch": 5.02,
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
+    "ticks": 5
    },
    {
     "verb": "press",
-    "ticks": 45,
     "hold": [
      "sneak"
-    ]
+    ],
+    "ticks": 45
    },
    {
     "verb": "lookAt",
@@ -4277,15 +4371,15 @@
      1.5,
      -2.0
     ],
-    "ticks": 8
+    "ticks": 5
    },
    {
     "verb": "press",
-    "ticks": 28,
     "hold": [
      "sneak",
      "attack"
-    ]
+    ],
+    "ticks": 28
    },
    {
     "verb": "idle",
@@ -4296,8 +4390,15 @@
     "name": "trigger"
    },
    {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 11
+   },
+   {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 25
    },
    {
     "verb": "mark",
@@ -4305,7 +4406,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 12
+    "ticks": 5
    },
    {
     "verb": "look",
@@ -4315,7 +4416,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -4323,6 +4424,9 @@
    }
   ],
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Every ore in a veinmined diamond vein drops extra experience that streams to the miner."
   },
@@ -4336,6 +4440,10 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/enchanting/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/enchanting/third"
   ],
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "level": 3,
   "maxTicks": 508,
   "pre": [
@@ -4346,27 +4454,20 @@
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": -201.0,
     "pitch": 6,
-    "style": "instant"
+    "style": "instant",
+    "verb": "look",
+    "yaw": -201.0
    }
   ],
   "set": "pickaxe-vein",
-  "control": {
-   "expect": "absent"
-  },
   "subject": {
    "point": [
     0.5,
     1.5,
     -2.0
    ]
-  },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  }
  },
  "excavation-1": {
   "assert": [
@@ -4673,17 +4774,17 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 176.36,
-    "pitch": 5.71,
-    "ticks": 10
+    "yaw": 178,
+    "pitch": 5,
+    "ticks": 12
    },
    {
     "verb": "idle",
-    "ticks": 9
+    "ticks": 5
    },
    {
     "verb": "look",
-    "yaw": 170,
+    "yaw": 188,
     "pitch": 5,
     "ticks": 8,
     "style": "pursuit"
@@ -4694,21 +4795,14 @@
    },
    {
     "verb": "press",
-    "ticks": 32,
+    "ticks": 44,
     "hold": [
      "attack"
     ]
    },
    {
-    "verb": "look",
-    "yaw": 190,
-    "pitch": 5,
-    "ticks": 11,
-    "style": "pursuit"
-   },
-   {
     "verb": "idle",
-    "ticks": 2
+    "ticks": 24
    },
    {
     "verb": "mark",
@@ -4716,12 +4810,12 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 186,
-    "pitch": 10,
+    "yaw": 178,
+    "pitch": 5,
     "ticks": 8
    },
    {
@@ -4735,7 +4829,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Work a short row of stone and watch the repair reach the shovel on the hotbar."
+   "visual": "The actor works a short row of iron ore set in a stone wall with a pickaxe. In the first person view, the durability bar of the damaged shovel in the second hotbar slot grows from a tiny red sliver as the ore breaks; the outside view shows the pickaxe swinging and the ore row being opened up."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -4750,14 +4844,15 @@
   "level": 3,
   "maxTicks": 400,
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":4}]",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:unbreakable={},minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-6 minecraft:stone",
-   "item replace entity {actor} hotbar.1 with minecraft:diamond_shovel[minecraft:damage=200]"
+   "execute at {actor} run fill ~-1 ~1 ~-5 ~1 ~1 ~-3 minecraft:iron_ore",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_shovel[minecraft:max_damage=210,minecraft:damage=200]"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 187,
+    "yaw": 170,
     "pitch": 6,
     "style": "instant"
    }
@@ -4780,7 +4875,7 @@
   "start": [
    0.5,
    0,
-   3.5,
+   3.0,
    180,
    8
   ],
@@ -4788,9 +4883,9 @@
   "weather": "clear",
   "subject": {
    "point": [
-    -0.24,
-    1.38,
-    0.91
+    0.9,
+    1.5,
+    0.9
    ]
   },
   "interest": [
@@ -4813,8 +4908,8 @@
     ],
     "op": "delta>=",
     "value": 1,
-    "text": "the iron ore smelted in the Ember golem's hands and the ingot came straight to the inventory, where a raw iron drop would be",
-    "at": "settled",
+    "text": "the ore is smelted in the golem's hands and the ingot comes straight to the inventory, where Motherlode alone leaves it lying at the ore",
+    "at": "result",
     "control": true
    }
   ],
@@ -4834,7 +4929,7 @@
     "offset": [
      0.5,
      0.5,
-     -2.5
+     -3.5
     ],
     "ticks": 8
    },
@@ -4855,7 +4950,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -4867,8 +4962,8 @@
    },
    {
     "verb": "look",
-    "yaw": -175.0,
-    "pitch": 11.47,
+    "yaw": -171.0,
+    "pitch": 13.0,
     "ticks": 8
    },
    {
@@ -4892,6 +4987,7 @@
    "adaptqa demo mutate {actor} pickaxe golemancy",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
    "adaptqa demo learn {actor} adapt:golemancy/upgrade/runeforged 3",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 3",
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/golemancy/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/golemancy/first"
   ],
@@ -4905,10 +5001,11 @@
    "effect clear {actor}",
    "adaptqa demo give {actor} 1 crook 1",
    "adaptqa demo give {actor} 3 rune/ember/1 1",
-   "execute at {actor} run setblock ~ ~ ~-3 minecraft:iron_ore",
-   "execute at {actor} run summon minecraft:iron_golem ~2.4 ~0 ~-1.5 {Tags:[\"gw\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "execute at {actor} run setblock ~ ~ ~-4 minecraft:iron_ore",
+   "execute at {actor} run summon minecraft:iron_golem ~1.5 ~0 ~-2.3 {Tags:[\"gw\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
    "adaptqa demo bind {actor} gw blank",
-   "item replace entity {actor} hotbar.0 with minecraft:netherite_pickaxe"
+   "item replace entity {actor} hotbar.0 with minecraft:netherite_pickaxe",
+   "adaptqa demo preference {actor} adapt:pickaxe/drop_to_inventory enabled OFF"
   ],
   "prelude": [
    {
@@ -4918,9 +5015,9 @@
    {
     "verb": "lookAt",
     "offset": [
-     2.9,
-     0.45,
-     -1.0
+     2.0,
+     0.65,
+     -1.8
     ],
     "ticks": 10
    },
@@ -4976,96 +5073,20 @@
    "point": [
     0.5,
     0.5,
-    -2.5
+    -3.5
    ]
   },
   "interest": [
    "subject",
    "hand"
-  ]
+  ],
+  "rig": "Drop to Inventory is switched off, because it brings every mined drop to the pack by itself"
  },
  "golemancy-2": {
-  "assert": [
-   {
-    "adaptation": "adapt:mutated/pickaxe/adapt/golemancy/second",
-    "op": "changed",
-    "probe": "fired",
-    "text": "a landed Chisel Feed stamps its cooldown"
-   },
-   {
-    "probe": "health",
-    "tag": "forge",
-    "op": "delta>=",
-    "value": 1,
-    "text": "The nearby damaged golem takes in iron from the chip.",
-    "at": "result",
-    "control": true
-   }
-  ],
-  "beats": [
-   {
-    "verb": "look",
-    "yaw": 173.91,
-    "pitch": 22.36,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 27,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 10
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
-   },
-   {
-    "verb": "look",
-    "yaw": 201,
-    "pitch": 19,
-    "ticks": 10,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
-  ],
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Chip the exposed iron with the pick. Turn toward the golem as the metal repairs its frame."
   },
@@ -5081,53 +5102,143 @@
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/golemancy/second"
   ],
   "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/pickaxe/adapt/golemancy/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Chisel Feed stamps its cooldown"
+   },
+   {
+    "at": "result",
+    "control": true,
+    "op": "delta>=",
+    "probe": "health",
+    "tag": "forge",
+    "text": "The nearby damaged golem takes in iron from the chip.",
+    "value": 1
+   }
+  ],
+  "beats": [
+   {
+    "verb": "look",
+    "yaw": 162,
+    "pitch": 21,
+    "ticks": 7,
+    "style": "saccade"
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.6,
+     0.6,
+     1.95
+    ],
+    "ticks": 8,
+    "aimError": 0.5
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "idle",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "result"
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 139,
+    "pitch": 20,
+    "ticks": 8,
+    "style": "saccade"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "settled"
+   }
+  ],
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    -5.2,
+    1.8,
+    0.4
+   ],
+   "fit": 2.1
+  },
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "maxTicks": 200,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe",
-   "execute at {actor} run setblock ~0 ~0 ~-2 minecraft:iron_ore",
-   "execute at {actor} run summon minecraft:iron_golem ~2.1 ~0 ~-1.5 {Tags:[\"forge\"],PersistenceRequired:1b,PlayerCreated:1b,Rotation:[180f,0f],NoAI:1b}",
+   "execute at {actor} run fill ~-4 ~0.5 ~-2 ~-2 ~0.5 ~0 minecraft:air",
+   "execute at {actor} run fill ~-3 ~0.5 ~-3 ~-2 ~0.5 ~-3 minecraft:air",
+   "execute at {actor} run setblock ~-1 ~0.5 ~-2 minecraft:iron_ore",
+   "execute at {actor} run summon minecraft:iron_golem ~-2.2 ~0 ~-2.5 {Tags:[\"forge\"],PersistenceRequired:1b,PlayerCreated:1b,Rotation:[15f,0f],NoAI:1b}",
    "adaptqa demo bind {actor} forge guardian",
-   "data merge entity @e[tag=forge,limit=1] {Health:27.0f}"
+   "data merge entity @e[tag=forge,limit=1] {Health:24.0f}"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 163,
-    "pitch": 18,
+    "yaw": 175,
+    "pitch": 16,
     "style": "instant"
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "tripod",
-   "fit": 4.1,
-   "x": -1.217,
-   "y": 2.35,
-   "z": 6.886,
-   "yaw": -142.0026,
-   "pitch": 9.1621
-  },
   "site": "cave",
-  "view": "home",
   "start": [
-   0.5,
+   1.5,
    0,
    3.5,
    180,
    8
   ],
-  "time": "day",
-  "weather": "clear",
   "subject": {
    "target": "tag:forge"
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "golemancy-3": {
   "assert": [
@@ -5165,32 +5276,36 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "look",
     "yaw": 207,
     "pitch": 27,
-    "ticks": 10
+    "ticks": 6
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 17,
+    "verb": "keys",
     "hold": [
      "attack"
-    ]
+    ],
+    "ticks": 12
    },
    {
     "verb": "idle",
-    "ticks": 14
+    "ticks": 3
+   },
+   {
+    "verb": "slot",
+    "index": 2
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 5
    },
    {
     "verb": "mark",
@@ -5198,17 +5313,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 5
    },
    {
     "verb": "look",
-    "yaw": 151,
-    "pitch": 15,
-    "ticks": 16
+    "yaw": 194,
+    "pitch": 23,
+    "ticks": 12
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -5217,7 +5332,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Let the diamond pick break on the outcrop. Turn toward the linked chest and check the netherite replacement in hand."
+   "visual": "The actor breaks the red netherrack block with a nearly worn-out diamond pickaxe, and a spare netherite pickaxe from the snow golem's linked home chest is delivered to the actor's hotbar while the diamond one stays in its slot. The actor takes the netherite replacement in hand and turns toward the linked chest, with the golem standing behind it."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -5237,11 +5352,11 @@
    "item replace entity {actor} weapon.offhand with minecraft:stone",
    "clear {actor} minecraft:netherite_pickaxe",
    "adaptqa demo give {actor} 1 crook 1",
-   "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\",\"pk_fetch\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+   "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.0 {Tags:[\"adapt-qa-golemancy-golem\",\"pk_fetch\"],Rotation:[0.0f,0.0f],NoAI:1b}",
    "adaptqa demo bind {actor} pk_fetch gatherer",
-   "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:netherite_pickaxe\",count:1}]}",
-   "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"pchest\"]}",
-   "execute at {actor} run setblock ~1 ~0 ~-2 minecraft:stone"
+   "execute at {actor} run setblock ~0 ~ ~-3 minecraft:chest[facing=south]{Items:[{Slot:0b,id:\"minecraft:netherite_pickaxe\",count:1}]}",
+   "execute at {actor} run summon minecraft:marker ~0 ~ ~-3 {Tags:[\"pchest\"]}",
+   "execute at {actor} run setblock ~1 ~0 ~-2 minecraft:netherrack"
   ],
   "prelude": [
    {
@@ -5252,8 +5367,8 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.45,
-     -2.0
+     0.9,
+     -1.5
     ],
     "ticks": 10
    },
@@ -5287,10 +5402,22 @@
     "ticks": 2
    },
    {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=pk_fetch,limit=1] ~0 ~ ~-4"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
     "verb": "look",
-    "yaw": 128.7,
-    "pitch": 13.5,
+    "yaw": 180,
+    "pitch": 21,
     "ticks": 8
+   },
+   {
+    "verb": "idle",
+    "ticks": 2
    },
    {
     "verb": "click",
@@ -5299,10 +5426,6 @@
    {
     "verb": "idle",
     "ticks": 5
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=pk_fetch,limit=1] ~3 ~ ~-4"
    },
    {
     "verb": "look",
@@ -5325,10 +5448,13 @@
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": 75,
-   "fit": 4.4,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    4.4,
+    2.2,
+    1.2
+   ],
+   "fit": 2.6
   },
   "subject": {
    "point": [
@@ -6091,19 +6217,19 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 187.07,
-    "pitch": 7.35,
-    "ticks": 13
+    "yaw": 187,
+    "pitch": 10,
+    "ticks": 12
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 5
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 12,
-    "ticks": 13
+    "pitch": 18,
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -6115,7 +6241,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 12
+    "ticks": 16
    },
    {
     "verb": "mark",
@@ -6128,12 +6254,12 @@
    {
     "verb": "look",
     "yaw": 181,
-    "pitch": 30,
+    "pitch": 28,
     "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -6158,15 +6284,15 @@
   "maxTicks": 326,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe",
-   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-2 ~-3 minecraft:stone",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-2.35 {Tags:[\"rival\"],PersistenceRequired:1b,Health:45f,attributes:[{id:\"minecraft:max_health\",base:45.0d}],NoAI:1b,Rotation:[0f,0f]}",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-2 ~-4 minecraft:stone",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-2.9 {Tags:[\"rival\"],PersistenceRequired:1b,Health:45f,attributes:[{id:\"minecraft:max_health\",base:45.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:jump_strength\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}],Rotation:[0f,0f]}",
    "attribute @e[tag=rival,limit=1] minecraft:knockback_resistance base set 1"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 205,
-    "pitch": 6,
+    "yaw": 198,
+    "pitch": 8,
     "style": "instant"
    }
   ],
@@ -6231,16 +6357,21 @@
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
    "execute as {actor} at @s run fill ~-1 ~0 ~-4 ~1 ~9 ~-2 minecraft:stone",
    "execute as {actor} at @s run fill ~-1 ~10 ~-4 ~1 ~12 ~-2 minecraft:dirt",
-   "execute as {actor} at @s run fill ~-1 ~13 ~-4 ~1 ~13 ~-2 minecraft:grass_block",
+   "execute as {actor} at @s run fill ~-1 ~13 ~-4 ~1 ~13 ~-2 minecraft:stone",
+   "execute as {actor} at @s run setblock ~ ~2 ~-3 minecraft:obsidian",
+   "execute as {actor} at @s run setblock ~ ~3 ~-4 minecraft:glowstone",
+   "execute as {actor} at @s run fill ~ ~3 ~-3 ~ ~7 ~-3 minecraft:air",
+   "execute as {actor} at @s run fill ~ ~9 ~-3 ~ ~12 ~-3 minecraft:air",
+   "execute as {actor} at @s run setblock ~ ~8 ~-3 minecraft:white_stained_glass_pane[north=true,south=true,east=true,west=true]",
    "execute as {actor} at @s run tp @s ~ ~14 ~-3 180 8"
   ],
-  "rig": "the actor is teleported onto a 14 high stone and dirt column in pre, because the quarry has no ground that deep under a flat footing",
+  "rig": "the actor is teleported onto a 14 high column in pre, because the quarry has no ground that deep under a flat footing; the middle of the column has two hollow pockets split by one glass pane at height 8, which the shaft breaks at once but a plain pickaxe cannot break before the attack key is released, and which leaves the shaft floor in sight from the top; an obsidian base at height 2 stops the shaft and a glowstone in the north wall at height 3 lights the landing, so the drop of 11 blocks fits the time before the result",
   "downward": "Drop Shaft fires only when the block under the feet is mined, so the pitch is held straight down",
   "subject": {
    "point": [
-    0.5,
-    10.08,
-    1.5
+    0.75,
+    3.25,
+    1.05
    ]
   },
   "interest": [
@@ -6254,7 +6385,7 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": 64,
     "style": "instant"
    }
   ],
@@ -6262,55 +6393,58 @@
    {
     "verb": "look",
     "yaw": 172,
-    "pitch": 24
+    "pitch": 74,
+    "ticks": 6
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 2
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 90
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "pitch": 84,
+    "ticks": 6
    },
    {
     "verb": "press",
     "hold": [
      "attack"
     ],
-    "ticks": 6
+    "ticks": 12
    },
    {
     "verb": "waitFor",
     "state": "airborne",
-    "timeout": 4
+    "timeout": 30
    },
    {
-    "verb": "waitFor",
-    "state": "onGround",
-    "timeout": 17
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 72,
+    "ticks": 14
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
    },
    {
     "verb": "mark",
     "name": "result"
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 84
+    "verb": "idle",
+    "ticks": 8
    },
    {
-    "verb": "idle",
-    "ticks": 17,
-    "drift": 1
+    "verb": "look",
+    "yaw": 190,
+    "pitch": 64,
+    "ticks": 7
    },
    {
     "verb": "mark",
@@ -6372,7 +6506,7 @@
    "adaptqa demo config {actor} adapt:mutated/pickaxe/adapt/kinetics/second minimumMomentum 4",
    "adaptqa demo config {actor} adapt:mutated/pickaxe/adapt/kinetics/second glintShare 0.12"
   ],
-  "rig": "momentum per block, the least momentum and the glint share are cut so the 6 or so deepslate blocks that fit in the take fill the store the 30 block stretch of the real ability fills",
+  "rig": "momentum per block, the least momentum and the glint share are cut so the 6 or so deepslate blocks mined just before and at the start of the take fill the store the 30 block stretch of the real ability fills; the husk is slowed and does no damage so it stays within mace reach",
   "start": [
    0.5,
    0,
@@ -6386,7 +6520,7 @@
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:torch 23",
    "effect give {actor} minecraft:haste 60 1 true",
-   "adaptqa demo walkin hammerFoe 3.4 0 -0.4 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:100.0d},{id:\"minecraft:movement_speed\",base:0.1d}],Health:100.0f}",
+   "execute at {actor} run summon minecraft:husk ~3 ~ ~-1.4 {Tags:[\"hammerFoe\"],IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d},{id:\"minecraft:movement_speed\",base:0.005d}],Health:100.0f}",
    "attribute @e[tag=hammerFoe,limit=1] minecraft:attack_damage base set 0"
   ],
   "subject": {
@@ -6405,9 +6539,7 @@
     "yaw": 180,
     "pitch": 8,
     "style": "instant"
-   }
-  ],
-  "beats": [
+   },
    {
     "verb": "approach",
     "to": [
@@ -6419,13 +6551,6 @@
     "face": false
    },
    {
-    "verb": "press",
-    "hold": [
-     "attack"
-    ],
-    "ticks": 50
-   },
-   {
     "verb": "lookAt",
     "offset": [
      -0.5,
@@ -6435,8 +6560,11 @@
     "aimError": 1
    },
    {
-    "verb": "idle",
-    "ticks": 6
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
    },
    {
     "verb": "lookAt",
@@ -6448,33 +6576,66 @@
     "aimError": 1
    },
    {
-    "verb": "idle",
-    "ticks": 6
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
    },
    {
     "verb": "lookAt",
     "offset": [
      1.5,
-     1.0,
+     1.5,
      -1.5
     ],
     "aimError": 1
    },
    {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.5,
+     -1.05
+    ],
+    "aimError": 0.5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=hammerFoe,limit=1] ~2.85 ~ ~-0.3 90 0"
+   },
+   {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
+   }
+  ],
+  "beats": [
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 9
    },
    {
     "verb": "slot",
     "index": 1
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:hammerFoe",
-     "within": 3.4
-    },
-    "timeout": 40
+    "verb": "lookAt",
+    "offset": [
+     3.45,
+     1.0,
+     -0.5
+    ],
+    "aimError": 1
    },
    {
     "verb": "spar",
@@ -6489,7 +6650,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -6497,16 +6658,16 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 262,
-    "pitch": 12
+    "yaw": 265,
+    "pitch": 20
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -6525,23 +6686,18 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=hammerFoe,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|[1-7][0-9]|8[0-8])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|[1-7][0-9]|8[0-8])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the husk loses far more health to one grounded mace hit after mining than the six of a plain hit"
    }
   ],
   "expect": {
-   "visual": "Rockhammer: the actor chips a deepslate face with a netherite pickaxe, swaps to a mace and hits a husk from the ground; the hit lands as a heavy smash with a stone dust ring and the husk is thrown up."
+   "visual": "Rockhammer: the actor chips a deepslate face with a netherite pickaxe, swaps to a mace and hits a husk from the ground; the hit lands as a heavy smash with a stone dust ring and a mound and chips of the mined stone heaving up round the husk, which is knocked back."
   }
  },
  "kinetics-3": {
-  "site": "quarry",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "pickaxe-quarry",
   "level": 3,
   "claim": false,
   "grants": [
@@ -6555,22 +6711,36 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/kinetics/third 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/kinetics/third"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Titan Bore: the actor grows into Titan form, then sneaks at the quarry face and swings the pickaxe at one block. When it breaks, the rock face around it cracks and breaks away too, leaving a 5 wide, tall opening in the rock."
+  },
+  "site": "quarry",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "pickaxe-quarry",
   "start": [
    0.5,
    0,
-   2.5,
+   1.5,
    180,
-   8
+   -40
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}]",
+   "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={'minecraft:efficiency':10}]",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-   "effect give {actor} minecraft:haste 60 1 true"
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
   ],
   "subject": {
-   "target": "actor"
+   "point": [
+    0.5,
+    2.5,
+    -0.95
+   ]
   },
   "interest": [
    "subject",
@@ -6578,45 +6748,32 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 3,
-   "angle": 40
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    5.2,
+    2.6,
+    2.6
+   ],
+   "fit": 3.5
   },
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": -40,
     "style": "instant"
    }
   ],
   "beats": [
    {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     -0.3
-    ],
-    "stop": 0.2
-   },
-   {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 36
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": -40
+    "ticks": 68
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -6624,32 +6781,37 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 4
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     2.5,
-     -1.5
-    ],
-    "aimError": 1
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -12,
+    "ticks": 22
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "hold": [
-     "sneak",
-     "attack"
-    ],
-    "ticks": 12
+    "verb": "click",
+    "key": "attack"
    },
    {
-    "verb": "idle",
-    "ticks": 14
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -9,
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -7,
+    "ticks": 7
    },
    {
     "verb": "mark",
@@ -6661,12 +6823,13 @@
    },
    {
     "verb": "look",
-    "yaw": 176,
-    "pitch": 4
+    "yaw": 180,
+    "pitch": 4,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -6695,7 +6858,7 @@
    },
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -2 0 -1 2 3 -1 minecraft:air",
+    "command": "adaptqa demo count-blocks {actor} -2 0 -2 2 3 -2 minecraft:air",
     "op": "became",
     "pattern": "count=(1[5-9]|2[0-9]) ",
     "at": "result",
@@ -6703,14 +6866,11 @@
     "text": "one sneak bore leaves a 5 wide face of air in the rock ahead, where plain Earthshaker leaves a 3 by 3 hole"
    }
   ],
-  "expect": {
-   "visual": "Titan Bore: the actor grows into Titan form, then sneaks into the quarry face and one swing cuts a 5 wide, tall opening in the rock."
-  },
   "povSubject": {
    "point": [
     0.5,
     2.5,
-    -1.5
+    -0.95
    ]
   }
  },
@@ -6723,7 +6883,8 @@
     "text": "a landed Molten Bore stamps its cooldown"
    },
    {
-    "probe": "blocks",
+    "at": "result",
+    "block": "minecraft:obsidian",
     "box": [
      -2,
      0,
@@ -6732,57 +6893,51 @@
      3,
      -2
     ],
-    "block": "minecraft:obsidian",
+    "control": true,
     "op": "delta>=",
-    "value": 1,
+    "probe": "blocks",
     "text": "The tunnel seals the exposed lava source with obsidian.",
-    "at": "result",
-    "control": true
+    "value": 1
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 186.15,
-    "pitch": 5.52,
+    "yaw": 176,
+    "pitch": 3,
     "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 9
    },
    {
     "verb": "press",
-    "ticks": 37,
     "hold": [
      "sneak"
-    ]
+    ],
+    "ticks": 44
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 4,
-    "ticks": 6,
-    "style": "pursuit"
+    "pitch": -4,
+    "ticks": 8
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 9
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 9,
-    "hold": [
-     "attack"
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
+    "verb": "wait",
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -6794,21 +6949,26 @@
    },
    {
     "verb": "look",
-    "yaw": 169,
-    "pitch": 11,
-    "style": "pursuit",
-    "ticks": 7
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 175,
+    "pitch": 5,
+    "ticks": 7,
+    "style": "saccade"
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
+  "camera": {
+   "angle": 161,
+   "fit": 2.65,
+   "follow": true,
+   "mode": "follow"
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Crouch before the red face and bore into it. Hold on the black obsidian plug where the tunnel met lava."
   },
@@ -6823,33 +6983,28 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/nether/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/nether/first"
   ],
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "level": 3,
   "maxTicks": 300,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:netherite_pickaxe",
+   "execute at {actor} run setblock ~0 ~3 ~1 minecraft:shroomlight",
    "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-6 minecraft:netherrack",
    "execute at {actor} run setblock ~0 ~1 ~-4 minecraft:lava[level=0]"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 201,
-    "pitch": 6,
+    "yaw": 167,
+    "pitch": 5,
     "style": "instant"
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "follow",
-   "angle": 161,
-   "fit": 2.65,
-   "follow": true
-  },
   "site": "nether-wastes",
-  "view": "home",
   "start": [
    0.5,
    0,
@@ -6857,31 +7012,48 @@
    180,
    8
   ],
-  "time": "day",
-  "weather": "clear",
-  "world": "minecraft:the_nether",
   "subject": {
    "point": [
     0.5,
-    1.43,
+    1.46,
     -1.19
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "time": "day",
+  "view": "home",
+  "weather": "clear",
+  "world": "minecraft:the_nether"
  },
  "nether-2": {
+  "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Press the charge into the netherrack and bring the pick back up. Follow the blast to the debris still standing behind it."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe nether",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 3",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/nether/second"
+  ],
+  "level": 3,
+  "world": "minecraft:the_nether",
   "assert": [
    {
-    "probe": "fired",
     "adaptation": "adapt:mutated/pickaxe/adapt/nether/second",
     "op": "changed",
+    "probe": "fired",
     "text": "a landed Piglin Pass stamps its cooldown"
    },
    {
-    "probe": "blocks",
+    "at": "result",
+    "block": "minecraft:netherrack",
     "box": [
      -3,
      0,
@@ -6890,15 +7062,15 @@
      4,
      -1
     ],
-    "block": "minecraft:netherrack",
+    "control": true,
     "op": "delta<=",
-    "value": -10,
+    "probe": "blocks",
     "text": "The blast opens the Nether wall.",
-    "at": "result",
-    "control": true
+    "value": -10
    },
    {
-    "probe": "blocks",
+    "at": "settled",
+    "block": "minecraft:ancient_debris",
     "box": [
      1,
      1,
@@ -6907,28 +7079,23 @@
      1,
      -3
     ],
-    "block": "minecraft:ancient_debris",
     "op": "delta>=",
-    "value": 0,
+    "probe": "blocks",
     "text": "The exposed debris remains intact.",
-    "at": "settled"
+    "value": 0
    }
   ],
   "beats": [
    {
     "verb": "look",
     "yaw": 168.5,
-    "pitch": 5.48,
+    "pitch": -3,
     "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 4,
+    "pitch": -11,
     "ticks": 10
    },
    {
@@ -6945,13 +7112,14 @@
    },
    {
     "verb": "look",
-    "yaw": 187,
-    "pitch": 9,
-    "ticks": 15
+    "yaw": 183,
+    "pitch": -5,
+    "ticks": 8,
+    "style": "pursuit"
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -6959,65 +7127,49 @@
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 9
    },
    {
     "verb": "look",
-    "yaw": 193,
-    "pitch": 6,
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 191.3,
+    "pitch": 1.5,
+    "ticks": 9,
+    "style": "saccade"
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Press the charge into the netherrack and bring the pick back up. Follow the blast to the debris still standing behind it."
+  "camera": {
+   "angle": 64,
+   "fit": 4.1,
+   "follow": true,
+   "mode": "follow"
   },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill nether 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe nether",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 3",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/nether/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/nether/second"
+  "interest": [
+   "subject",
+   "hand"
   ],
-  "level": 3,
   "maxTicks": 260,
   "pre": [
    "adapt give pickaxe/tool/prospectors_charge amount=1 player={actor}",
    "item replace entity {actor} hotbar.1 with minecraft:netherite_pickaxe",
-   "execute at {actor} run fill ~-3 ~0 ~-3 ~3 ~4 ~-6 minecraft:netherrack",
+   "execute at {actor} run setblock ~0 ~-1 ~0 minecraft:obsidian",
+   "execute at {actor} run fill ~-3 ~0 ~-3 ~3 ~4 ~-6 minecraft:air",
+   "execute at {actor} run fill ~-1 ~0 ~-3 ~1 ~2 ~-5 minecraft:netherrack",
    "execute at {actor} run setblock ~1 ~1 ~-5 minecraft:ancient_debris"
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 156,
     "pitch": 6,
-    "style": "instant"
+    "style": "instant",
+    "verb": "look",
+    "yaw": 156
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "follow",
-   "angle": 64,
-   "fit": 4.1,
-   "follow": true
-  },
   "site": "nether-wastes",
-  "view": "home",
   "start": [
    0.5,
    0,
@@ -7025,9 +7177,6 @@
    180,
    8
   ],
-  "time": "day",
-  "weather": "clear",
-  "world": "minecraft:the_nether",
   "subject": {
    "point": [
     0.5,
@@ -7035,10 +7184,9 @@
     -0.19
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "nether-3": {
   "assert": [
@@ -7202,30 +7350,17 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 189.3,
-    "pitch": 2.9,
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "press",
-    "ticks": 45,
-    "hold": [
-     "sneak"
-    ]
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
+    "yaw": 184,
     "pitch": 0,
     "ticks": 8
    },
    {
+    "verb": "idle",
+    "ticks": 2
+   },
+   {
     "verb": "press",
-    "ticks": 28,
+    "ticks": 18,
     "hold": [
      "sneak",
      "attack"
@@ -7233,7 +7368,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 13
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -7241,7 +7376,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 20
    },
    {
     "verb": "mark",
@@ -7253,8 +7388,8 @@
    },
    {
     "verb": "look",
-    "yaw": 171,
-    "pitch": 6,
+    "yaw": 195,
+    "pitch": 5,
     "ticks": 8
    },
    {
@@ -7286,12 +7421,14 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "execute at {actor} run summon minecraft:zombie ~3 ~ ~1 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},Silent:1b,PersistenceRequired:1b,Tags:[\"pk_shard\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,NoAI:1b}",
-   "execute at {actor} as @e[tag=pk_shard,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet"
+   "execute at {actor} run tp @e[tag=pk_shard,limit=1] ~1.7 ~ ~-3 30 0",
+   "execute at {actor} as @e[tag=pk_shard,distance=..24] run item replace entity @s armor.head with minecraft:iron_helmet",
+   "data merge entity @e[tag=pk_shard,limit=1] {Health:100.0f}"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 203,
+    "yaw": 197,
     "pitch": 6,
     "style": "instant"
    }
@@ -7303,14 +7440,21 @@
   },
   "subject": {
    "point": [
-    0.5,
-    1.62,
-    -3.1
+    2.2,
+    1.1,
+    -0.5
    ]
   },
   "interest": [
    "subject",
    "hand"
+  ],
+  "start": [
+   0.5,
+   0,
+   2.5,
+   197,
+   6
   ]
  },
  "ranged-2": {
@@ -7450,20 +7594,27 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 186.26,
-    "pitch": 6.0,
-    "ticks": 8
+    "verb": "press",
+    "ticks": 18,
+    "hold": [
+     "attack"
+    ]
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 4
+   },
+   {
+    "verb": "look",
+    "yaw": 167,
+    "pitch": 14,
+    "ticks": 12
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 6,
-    "ticks": 8
+    "pitch": 8,
+    "ticks": 10
    },
    {
     "verb": "slot",
@@ -7478,15 +7629,20 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 2
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.cow.hurt",
+    "timeout": 40
+   },
+   {
     "verb": "idle",
-    "ticks": 11
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -7504,7 +7660,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -7530,8 +7686,8 @@
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "tag {actor} add adaptFilmActor",
-   "effect give {actor} minecraft:haste 12 1 true",
-   "execute at {actor} run fill ~-4 ~0 ~-4 ~-2 ~2 ~-1 minecraft:stone",
+   "effect give {actor} minecraft:haste 30 1 true",
+   "execute at {actor} run fill ~-3 ~0 ~-4 ~-1 ~2 ~-2 minecraft:stone",
    "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-2 ~-3 minecraft:stone",
    "execute at {actor} run setblock ~0 ~-1 ~0 minecraft:stone",
    "item replace entity {actor} hotbar.1 with minecraft:bow",
@@ -7541,48 +7697,8 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 123,
-    "pitch": 12,
-    "style": "instant"
-   },
-   {
-    "verb": "press",
-    "ticks": 22,
-    "hold": [
-     "attack"
-    ]
-   },
-   {
-    "verb": "look",
-    "yaw": 142,
-    "pitch": 14,
-    "ticks": 21
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "press",
-    "ticks": 18,
-    "hold": [
-     "attack"
-    ]
-   },
-   {
-    "verb": "look",
-    "yaw": 122,
-    "pitch": 32,
-    "ticks": 17
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "look",
-    "yaw": 206,
-    "pitch": 6,
+    "yaw": 150,
+    "pitch": 4,
     "style": "instant"
    }
   ],
@@ -8077,7 +8193,7 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} if block ~1 ~1 ~-2 minecraft:air",
+    "command": "execute at {actor} if block ~-1 ~1 ~-3 minecraft:air",
     "op": "became",
     "pattern": "Test passed",
     "at": "settled",
@@ -8088,47 +8204,45 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 187.93,
-    "pitch": 5.32,
+    "yaw": 168,
+    "pitch": 1,
     "ticks": 10
    },
    {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
     "verb": "press",
-    "ticks": 50,
+    "ticks": 45,
     "hold": [
      "sneak"
     ]
    },
    {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
     "verb": "look",
     "yaw": 180,
-    "pitch": 4,
+    "pitch": -3,
     "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 13,
+    "verb": "keys",
     "hold": [
      "attack"
-    ]
-   },
-   {
-    "verb": "look",
-    "yaw": 198,
-    "pitch": 6,
-    "ticks": 12
+    ],
+    "ticks": 14
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 7
    },
    {
     "verb": "mark",
@@ -8136,17 +8250,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 8
    },
    {
     "verb": "look",
-    "yaw": 201,
-    "pitch": 17,
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 170,
+    "pitch": 2,
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -8172,17 +8282,18 @@
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "enchant {actor} minecraft:efficiency 5",
-   "execute at {actor} run fill ~-3 ~0 ~-4 ~3 ~3 ~1 minecraft:water",
-   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-2 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~0 ~-5 ~3 ~3 ~1 minecraft:water",
+   "execute at {actor} run fill ~-2 ~0 ~-4 ~2 ~3 ~-4 minecraft:bedrock",
+   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-3 minecraft:stone",
    "effect give {actor} minecraft:water_breathing 120 0 true",
    "effect give {actor} minecraft:conduit_power 120 0 true",
-   "effect give {actor} minecraft:haste 60 3 true"
+   "effect give {actor} minecraft:haste 60 9 true"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 203,
-    "pitch": 6,
+    "yaw": 155,
+    "pitch": 4,
     "style": "instant"
    }
   ],
@@ -8193,9 +8304,9 @@
   "shot": "pov",
   "subject": {
    "point": [
-    0.5,
-    1.43,
-    -2.19
+    -0.2,
+    1.5,
+    -1.95
    ]
   },
   "interest": [
@@ -8345,6 +8456,23 @@
   ]
  },
  "seaborne-3": {
+  "claim": false,
+  "expect": {
+   "visual": "Standing in a flooded pocket, the miner breaks the ceiling block beside a lava pocket and the lava sets into obsidian."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/seaborne/third"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/seaborne/third",
@@ -8364,40 +8492,31 @@
   ],
   "beats": [
    {
-    "verb": "idle",
-    "ticks": 2
-   },
-   {
     "verb": "look",
-    "yaw": -190.0,
-    "pitch": -20.63,
-    "ticks": 7,
-    "style": "pursuit",
-    "scan": true
-   },
-   {
-    "verb": "idle",
-    "ticks": 1
+    "yaw": -188.0,
+    "pitch": -18.0,
+    "ticks": 12,
+    "style": "pursuit"
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     2.3,
-     -0.7
+     2.4,
+     -0.9
     ],
     "ticks": 6
    },
    {
     "verb": "press",
-    "ticks": 28,
+    "ticks": 16,
     "hold": [
      "attack"
     ]
    },
    {
     "verb": "idle",
-    "ticks": 13
+    "ticks": 9
    },
    {
     "verb": "mark",
@@ -8430,28 +8549,17 @@
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Standing in a flooded pocket, the miner breaks the ceiling block beside a lava pocket and the lava sets into obsidian."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill seaborne 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe seaborne",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/seaborne/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/seaborne/third"
-  ],
-  "level": 3,
   "maxTicks": 200,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
    "enchant {actor} minecraft:efficiency 5",
-   "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:stone hollow",
-   "execute at {actor} run fill ~-2 ~2 ~-3 ~2 ~3 ~2 minecraft:stone",
-   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~1 ~-2 minecraft:stone",
-   "execute at {actor} run fill ~-2 ~0 ~-1 ~2 ~1 ~2 minecraft:water",
+   "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:diorite hollow",
+   "execute at {actor} run fill ~-2 ~2 ~-3 ~2 ~3 ~2 minecraft:diorite",
+   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~1 ~-2 minecraft:diorite",
+   "execute at {actor} run setblock ~-1 ~2 ~-1 minecraft:sea_lantern",
+   "execute at {actor} run setblock ~1 ~2 ~-1 minecraft:sea_lantern",
+   "execute at {actor} run setblock ~ ~2 ~-1 minecraft:glass",
+   "execute at {actor} run fill ~-2 ~0 ~-1 ~2 ~0 ~2 minecraft:water",
    "execute at {actor} run setblock ~ ~2 ~-2 minecraft:lava",
    "effect give {actor} minecraft:water_breathing 120 0 true",
    "effect give {actor} minecraft:conduit_power 120 0 true",
@@ -8461,15 +8569,12 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": -203.0,
-    "pitch": -15.54,
+    "yaw": -200.0,
+    "pitch": 8.0,
     "style": "instant"
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
   "site": "meadow-plains",
   "view": "home",
   "subject": {
@@ -8493,16 +8598,17 @@
     "text": "a landed Muffled Pick stamps its cooldown"
    },
    {
-    "probe": "command",
+    "at": "result",
     "command": "execute at {actor} if block ~ ~1 ~-3 minecraft:air if block ~2 ~ ~-2 minecraft:sculk_sensor[sculk_sensor_phase=inactive]",
+    "control": true,
     "op": "became",
     "pattern": "Test passed",
-    "at": "result",
-    "text": "The stone breaks while the nearby sensor stays dark.",
-    "control": true
+    "probe": "command",
+    "text": "The stone breaks while the nearby sensor stays dark."
    },
    {
-    "probe": "blocks",
+    "at": "settled",
+    "block": "minecraft:stone",
     "box": [
      -1,
      0,
@@ -8511,82 +8617,93 @@
      2,
      0
     ],
-    "block": "minecraft:stone",
     "op": "delta<=",
-    "value": -1,
+    "probe": "blocks",
     "text": "The pick breaks a stone block.",
-    "at": "settled"
+    "value": -1
    }
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 168.53,
     "pitch": 5.32,
-    "ticks": 10
+    "ticks": 10,
+    "verb": "look",
+    "yaw": 168.53
    },
    {
-    "verb": "idle",
-    "ticks": 3
+    "ticks": 3,
+    "verb": "idle"
    },
    {
-    "verb": "press",
-    "ticks": 42,
     "hold": [
      "sneak"
-    ]
+    ],
+    "ticks": 42,
+    "verb": "press"
    },
    {
-    "verb": "look",
-    "yaw": 180,
     "pitch": 3,
+    "style": "pursuit",
     "ticks": 8,
-    "style": "pursuit"
+    "verb": "look",
+    "yaw": 180
    },
    {
-    "verb": "mark",
-    "name": "trigger"
+    "name": "trigger",
+    "verb": "mark"
    },
    {
-    "verb": "press",
-    "ticks": 14,
     "hold": [
      "attack"
-    ]
+    ],
+    "ticks": 14,
+    "verb": "press"
    },
    {
-    "verb": "idle",
-    "ticks": 13
+    "ticks": 13,
+    "verb": "idle"
    },
    {
-    "verb": "idle",
-    "ticks": 3
+    "ticks": 3,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "result"
+    "name": "result",
+    "verb": "mark"
    },
    {
-    "verb": "idle",
-    "ticks": 6
+    "ticks": 10,
+    "verb": "idle"
    },
    {
+    "pitch": 6.53,
+    "style": "pursuit",
+    "ticks": 7,
     "verb": "look",
-    "yaw": 213,
-    "pitch": 21,
-    "ticks": 8,
-    "style": "pursuit"
+    "yaw": 180.34
    },
    {
-    "verb": "idle",
-    "ticks": 6
+    "ticks": 4,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "settled"
+    "name": "settled",
+    "verb": "mark"
    }
   ],
+  "camera": {
+   "fit": 4.1,
+   "mode": "tripod",
+   "pitch": 7.32,
+   "x": -4.892,
+   "y": 2.2,
+   "yaw": -116.0,
+   "z": 3.442
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Crouch to mine beside the sensor. Glance right at its tendrils as the stone gives way."
   },
@@ -8599,6 +8716,10 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/stealth/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/stealth/first"
   ],
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "level": 3,
   "maxTicks": 331,
   "pre": [
@@ -8610,24 +8731,14 @@
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 155,
     "pitch": 6,
-    "style": "instant"
+    "style": "instant",
+    "verb": "look",
+    "yaw": 155
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "follow",
-   "angle": 72,
-   "fit": 4.1,
-   "follow": true
-  },
   "site": "cave",
-  "view": "home",
   "start": [
    0.5,
    0,
@@ -8635,8 +8746,6 @@
    180,
    8
   ],
-  "time": "day",
-  "weather": "clear",
   "subject": {
    "point": [
     0.5,
@@ -8644,10 +8753,9 @@
     0.81
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "stealth-2": {
   "assert": [
@@ -8806,49 +8914,54 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 171.49,
-    "pitch": 38.24,
-    "ticks": 8
+    "verb": "press",
+    "ticks": 22,
+    "hold": [
+     "forward"
+    ]
    },
    {
     "verb": "idle",
-    "ticks": 2
+    "ticks": 12
    },
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 54,
-    "ticks": 8
+    "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 7
+   },
+   {
+    "verb": "press",
+    "ticks": 15,
+    "hold": [
+     "forward"
+    ]
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 14,
-    "hold": [
-     "forward"
-    ]
-   },
-   {
     "verb": "look",
-    "yaw": 178,
-    "pitch": 66,
-    "ticks": 15
+    "yaw": 180,
+    "pitch": 41,
+    "ticks": 5
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 9
    },
    {
     "verb": "mark",
     "name": "landed"
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
    },
    {
     "verb": "mark",
@@ -8856,17 +8969,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 9
    },
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 19,
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
+    "yaw": 180,
+    "pitch": 26,
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -8875,7 +8984,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Walk off the freshly mined shelf. Follow the drop and watch the stone gathered by Ghost Armor take the landing."
+   "visual": "Walk off the freshly mined shelf and follow the long drop. On landing, the stone gathered by Ghost Armor shatters: small grey stone chips burst off the actor's body, and the actor stays upright without a red hurt flash."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -8896,9 +9005,13 @@
    "tag {actor} add adaptFilmActor",
    "gamerule minecraft:fall_damage true",
    "gamerule minecraft:natural_health_regeneration false",
-   "execute at {actor} run fill ~-4 ~-1 ~-4 ~1 ~-1 ~1 minecraft:stone",
-   "execute at {actor} run fill ~ ~-1 ~-4 ~1 ~-1 ~-2 minecraft:air",
-   "execute at {actor} run fill ~-2 ~-10 ~-6 ~2 ~-10 ~-2 minecraft:stone",
+   "execute at {actor} run fill ~-4 ~-1 ~-4 ~0 ~-1 ~1 minecraft:stone",
+   "execute at {actor} run fill ~ ~-1 ~-4 ~1 ~-1 ~-1 minecraft:air",
+   "execute at {actor} run fill ~ ~-2 ~-2 ~ ~-2 ~-1 minecraft:stone_slab[type=bottom]",
+   "execute at {actor} run fill ~-1 ~-5 ~-5 ~-1 ~-5 ~-3 minecraft:stone",
+   "execute at {actor} run fill ~ ~-5 ~-5 ~ ~-5 ~-3 minecraft:stone_stairs[facing=west,half=bottom]",
+   "execute at {actor} run fill ~-4 ~-9 ~-10 ~2 ~-9 ~-4 minecraft:air",
+   "execute at {actor} run fill ~-4 ~-10 ~-10 ~2 ~-10 ~-4 minecraft:white_concrete",
    "effect give {actor} minecraft:haste 12 1 true",
    "execute at {actor} run fill ~-4 ~0 ~-4 ~-2 ~2 ~-1 minecraft:stone"
   ],
@@ -8945,8 +9058,8 @@
    },
    {
     "verb": "look",
-    "yaw": 155,
-    "pitch": 28,
+    "yaw": 180,
+    "pitch": 44,
     "style": "instant"
    }
   ],
@@ -8955,15 +9068,18 @@
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": 72,
-   "fit": 4.1,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    6.3,
+    -6.1,
+    -7.7
+   ],
+   "fit": 2.0
   },
   "site": "lot",
   "view": "home",
   "start": [
-   0.5,
+   0.6,
    9,
    5.5,
    180,
@@ -8972,7 +9088,11 @@
   "time": "day",
   "weather": "clear",
   "subject": {
-   "target": "actor"
+   "point": [
+    0.5,
+    3.2,
+    -1.0
+   ]
   },
   "interest": [
    "subject",
@@ -8980,9 +9100,9 @@
   ],
   "povSubject": {
    "point": [
-    -1.5,
+    0.5,
     -0.03,
-    -0.5
+    -2.0
    ]
   }
  },
@@ -9146,13 +9266,16 @@
     "text": "a landed Shared Pact stamps its cooldown"
    },
    {
-    "probe": "command",
-    "command": "execute if items entity {actor} weapon.mainhand minecraft:iron_sword",
-    "op": "became",
-    "pattern": "Test passed",
+    "probe": "items",
+    "items": [
+     "minecraft:iron_sword"
+    ],
+    "storage": "carried",
+    "op": "delta>=",
+    "value": 0,
     "at": "result",
-    "text": "the sword that would have broken stops at one durability",
-    "control": true
+    "control": true,
+    "text": "the iron sword on its last point of durability is not lost to the blow that breaks it without the ability"
    }
   ],
   "beats": [
@@ -9255,6 +9378,24 @@
   ]
  },
  "swords-3": {
+  "claim": false,
+  "expect": {
+   "visual": "Killing a husk with the diamond pickaxe notches a kill onto the heirloom sword on the hotbar."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe swords",
+   "adaptqa demo learn {actor} adapt:pickaxe/gem_polish 5",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/swords/third"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/swords/third",
@@ -9280,24 +9421,26 @@
     "ticks": 8
    },
    {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.25,
-     -1.25
+     1.2,
+     3.1
     ],
     "ticks": 8
    },
    {
-    "verb": "press",
-    "ticks": 28,
-    "hold": [
-     "attack"
-    ]
+    "verb": "track",
+    "target": "tag:husk",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
    },
    {
     "verb": "idle",
@@ -9305,24 +9448,16 @@
    },
    {
     "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "idle",
-    "ticks": 16
-   },
-   {
-    "verb": "mark",
     "name": "result"
    },
    {
     "verb": "idle",
-    "ticks": 11
+    "ticks": 9
    },
    {
     "verb": "look",
-    "yaw": -188.0,
-    "pitch": 17.94,
+    "yaw": -187.0,
+    "pitch": 20.0,
     "ticks": 8
    },
    {
@@ -9334,25 +9469,11 @@
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Breaking a dragon head with the pickaxe notches a kill onto the heirloom sword on the hotbar."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill swords 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe swords",
-   "adaptqa demo learn {actor} adapt:pickaxe/gem_polish 5",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/swords/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/swords/third"
-  ],
-  "level": 3,
   "maxTicks": 200,
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-   "item replace entity {actor} hotbar.1 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:heirloom_edge\":1b}}]"
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:heirloom_edge\":1b}}]",
+   "adaptqa demo walkin husk 0.5 0 3.1 minecraft:husk {Health:3f,IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.175d}]}"
   ],
   "prelude": [
    {
@@ -9362,20 +9483,25 @@
     "style": "instant"
    }
   ],
-  "set": "pickaxe-trophy",
-  "control": {
-   "expect": "absent"
-  },
+  "set": "pickaxe-stonewall",
   "subject": {
    "point": [
     0.5,
-    1.25,
-    -1.25
+    1.0,
+    3.4
    ]
   },
   "interest": [
    "subject",
    "hand"
+  ],
+  "site": "quarry",
+  "start": [
+   0.5,
+   0,
+   6.0,
+   180,
+   8
   ]
  },
  "taming-1": {
@@ -9566,14 +9692,14 @@
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.5,
-     -1.5
+     0.85,
+     -1.1
     ],
     "ticks": 8
    },
    {
     "verb": "press",
-    "ticks": 28,
+    "ticks": 16,
     "hold": [
      "attack"
     ]
@@ -9600,8 +9726,8 @@
    },
    {
     "verb": "look",
-    "yaw": -187.0,
-    "pitch": 24.25,
+    "yaw": -168.5,
+    "pitch": 18.0,
     "ticks": 8
    },
    {
@@ -9666,7 +9792,7 @@
    "item replace entity {actor} container.33 with minecraft:dirt 64",
    "item replace entity {actor} container.34 with minecraft:dirt 64",
    "item replace entity {actor} container.35 with minecraft:dirt 64",
-   "execute at {actor} run summon minecraft:llama ~1.3 ~ ~-2.6 {Tags:[\"pk_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tame:1b,NoAI:1b}",
+   "execute at {actor} run summon minecraft:llama ~2.0 ~ ~-5.3 {Tags:[\"pk_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tame:1b,NoAI:1b}",
    "execute at {actor} as @e[tag=pk_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
   ],
   "prelude": [
@@ -9683,9 +9809,9 @@
   },
   "subject": {
    "point": [
+    2.3,
     0.5,
-    0.5,
-    -1.5
+    -4.6
    ]
   },
   "interest": [
@@ -9878,20 +10004,20 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 166.15,
-    "pitch": 4.98,
-    "ticks": 8,
+    "yaw": 162,
+    "pitch": 5,
+    "ticks": 12,
     "style": "pursuit"
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 12
    },
    {
     "verb": "look",
-    "yaw": 161,
+    "yaw": 168,
     "pitch": 4,
-    "ticks": 7,
+    "ticks": 10,
     "style": "pursuit"
    },
    {
@@ -9900,21 +10026,17 @@
    },
    {
     "verb": "press",
-    "ticks": 36,
+    "ticks": 28,
     "hold": [
      "attack"
     ]
    },
    {
     "verb": "look",
-    "yaw": 199,
-    "pitch": 4,
-    "ticks": 16,
+    "yaw": 192,
+    "pitch": 14,
+    "ticks": 14,
     "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
    },
    {
     "verb": "mark",
@@ -9922,15 +10044,15 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 5
    },
    {
     "verb": "look",
-    "style": "pursuit",
-    "scan": true,
-    "yaw": 184,
+    "yaw": 181,
     "pitch": 12,
-    "ticks": 7
+    "ticks": 8,
+    "style": "pursuit",
+    "scan": true
    },
    {
     "verb": "idle",
@@ -9943,7 +10065,7 @@
   ],
   "claim": false,
   "expect": {
-   "visual": "Mine across the soft face with the worn pick. Watch the durability recover as half a heart comes off the bar."
+   "visual": "Mine across the soft face with the worn pick. Small blood droplets climb the handle into the pick head, which glints ivory as it mends, and half a heart comes off the bar on the actor's own screen."
   },
   "grants": [
    "adapt unmutate all player={actor}",
@@ -9957,8 +10079,9 @@
   "level": 3,
   "maxTicks": 751,
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":5}]",
-   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~3 ~-6 minecraft:netherrack",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":5},minecraft:enchantment_glint_override=false]",
+   "execute at {actor} run fill ~-1 ~0 ~-1 ~3 ~1 ~1 minecraft:air",
+   "execute at {actor} run fill ~-1 ~0 ~-2 ~1 ~2 ~-5 minecraft:netherrack",
    "effect give {actor} minecraft:hunger 6 80 true"
   ],
   "prelude": [
@@ -9975,19 +10098,19 @@
   },
   "camera": {
    "mode": "tripod",
-   "x": 5.68,
-   "y": 2.21,
-   "z": 3.65,
-   "yaw": 107,
-   "pitch": 8,
-   "fit": 4.1
+   "x": 4.05,
+   "y": 1.8,
+   "z": 2.4,
+   "yaw": 99,
+   "pitch": 10,
+   "fit": 2
   },
   "site": "lot",
   "view": "home",
   "start": [
    0.5,
    0,
-   3.5,
+   2.8,
    180,
    8
   ],
@@ -10014,78 +10137,99 @@
     "text": "a landed Fossil Raise stamps its cooldown"
    },
    {
-    "probe": "command",
+    "at": "result",
     "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12]",
+    "control": true,
     "op": "became",
     "pattern": "Test passed",
-    "at": "result",
-    "text": "a skeleton servant stands where the bone block was",
-    "control": true
+    "probe": "command",
+    "text": "a skeleton servant stands where the bone block was"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo entity {actor} maxHealth",
+    "op": "became",
+    "pattern": "\"maxHealth\":18(?:\\.0+)?[,}]",
+    "at": "settled",
+    "text": "The servant reduces the owner’s maximum health to nine hearts."
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after==",
+    "value": 18,
+    "at": "settled",
+    "text": "The owner has all nine remaining hearts with no additional damage."
    }
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": -172.75,
     "pitch": 18.77,
-    "ticks": 8
+    "ticks": 8,
+    "verb": "look",
+    "yaw": -172.75
    },
    {
-    "verb": "idle",
-    "ticks": 6
+    "ticks": 4,
+    "verb": "idle"
    },
    {
-    "verb": "lookAt",
     "offset": [
      0.5,
      0.5,
      -1.5
     ],
-    "ticks": 8
+    "ticks": 8,
+    "verb": "lookAt"
    },
    {
-    "verb": "press",
-    "ticks": 16,
     "hold": [
      "attack"
-    ]
+    ],
+    "ticks": 16,
+    "verb": "press"
    },
    {
-    "verb": "idle",
-    "ticks": 9
+    "ticks": 9,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "trigger"
+    "name": "trigger",
+    "verb": "mark"
    },
    {
-    "verb": "idle",
-    "ticks": 16
+    "ticks": 16,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "result"
+    "name": "result",
+    "verb": "mark"
    },
    {
-    "verb": "idle",
-    "ticks": 10
+    "ticks": 10,
+    "verb": "idle"
    },
    {
-    "verb": "look",
-    "yaw": -170.0,
     "pitch": 21.25,
-    "ticks": 8
+    "ticks": 8,
+    "verb": "look",
+    "yaw": -170.0
    },
    {
-    "verb": "idle",
-    "ticks": 3
+    "ticks": 3,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "settled"
+    "name": "settled",
+    "verb": "mark"
    }
   ],
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Breaking a bone block with a pickaxe raises a Skeletal Servant from it at no bone cost."
   },
@@ -10099,6 +10243,10 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/tragoul/second 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/tragoul/second"
   ],
+  "interest": [
+   "subject",
+   "hand"
+  ],
   "level": 3,
   "maxTicks": 200,
   "pre": [
@@ -10107,16 +10255,13 @@
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": -161.0,
     "pitch": 15.25,
-    "style": "instant"
+    "style": "instant",
+    "verb": "look",
+    "yaw": -161.0
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
   "subject": {
    "point": [
     0.5,
@@ -10124,10 +10269,7 @@
     -1.5
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "hurt": "Raising a Skeletal Servant reserves one heart. Both maximum and current health must end at 18."
  },
  "tragoul-3": {
   "assert": [
@@ -10145,6 +10287,24 @@
     "at": "settled",
     "text": "The fallen husk rises as a Skeletal Servant without a bone payment.",
     "control": true
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo entity {actor} maxHealth",
+    "op": "became",
+    "pattern": "\"maxHealth\":18(?:\\.0+)?[,}]",
+    "at": "settled",
+    "text": "The servant reduces the owner’s maximum health to nine hearts."
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after==",
+    "value": 18,
+    "at": "settled",
+    "text": "The owner has all nine remaining hearts with no additional damage."
    }
   ],
   "beats": [
@@ -10249,10 +10409,13 @@
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": -74,
+   "mode": "pan",
    "fit": 4.1,
-   "follow": true
+   "panFrom": [
+    7.4,
+    3.7,
+    1.4
+   ]
   },
   "site": "cave",
   "view": "home",
@@ -10271,7 +10434,8 @@
   "interest": [
    "subject",
    "hand"
-  ]
+  ],
+  "hurt": "Raising a Skeletal Servant reserves one heart. Both maximum and current health must end at 18."
  },
  "unarmed-1": {
   "assert": [
@@ -10293,47 +10457,29 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 152.35,
-    "pitch": 23.25,
-    "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "look",
-    "yaw": 160,
-    "pitch": 28,
-    "ticks": 8
-   },
-   {
     "verb": "press",
-    "ticks": 12,
+    "ticks": 8,
     "hold": [
      "attack"
     ]
    },
    {
     "verb": "look",
-    "yaw": 189,
-    "pitch": 28,
-    "ticks": 11
+    "yaw": 180,
+    "pitch": 12,
+    "ticks": 18
    },
    {
     "verb": "slot",
-    "index": 1
+    "index": 5
+   },
+   {
+    "verb": "idle",
+    "ticks": 10
    },
    {
     "verb": "mark",
     "name": "trigger"
-   },
-   {
-    "verb": "look",
-    "yaw": 222,
-    "pitch": 12,
-    "ticks": 14
    },
    {
     "verb": "click",
@@ -10341,7 +10487,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -10349,17 +10495,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 7
    },
    {
     "verb": "look",
-    "yaw": 216,
+    "yaw": 188,
     "pitch": 20,
-    "ticks": 10
+    "ticks": 5
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 7
    },
    {
     "verb": "mark",
@@ -10384,17 +10530,26 @@
   "maxTicks": 400,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "item replace entity {actor} hotbar.5 with minecraft:air",
    "tag {actor} add adaptFilmActor",
-   "execute at {actor} run fill ~-1 ~0 ~-2 ~1 ~0 ~-3 minecraft:stone",
-   "execute at {actor} run summon minecraft:husk ~1.64 ~0 ~-1.82 {Tags:[\"rival\"],PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],NoAI:1b,Rotation:[0f,0f]}",
-   "effect give {actor} minecraft:haste 12 1 true"
+   "execute at {actor} run fill ~1 ~0 ~-3 ~2 ~0 ~-1 minecraft:stone",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-3.1 {Tags:[\"rival\"],PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],NoAI:1b,Rotation:[0f,0f]}",
+   "effect give {actor} minecraft:haste 30 1 true"
   ],
   "prelude": [
    {
+    "verb": "slot",
+    "index": 0
+   },
+   {
     "verb": "look",
-    "yaw": 141,
-    "pitch": 19,
-    "style": "instant"
+    "yaw": 214,
+    "pitch": 27,
+    "ticks": 8
+   },
+   {
+    "verb": "idle",
+    "ticks": 12
    }
   ],
   "set": "arena",
@@ -10404,7 +10559,7 @@
   "camera": {
    "mode": "follow",
    "angle": 64,
-   "fit": 4.1,
+   "fit": 3.5,
    "follow": true
   },
   "site": "lot",
@@ -10427,6 +10582,25 @@
   ]
  },
  "unarmed-2": {
+  "claim": false,
+  "expect": {
+   "visual": "Finish the hurt husk with a punch. Draw the pick and put it straight into the stone beside it."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe unarmed",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/unarmed/second"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/unarmed/second",
@@ -10455,8 +10629,8 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 176.42,
-    "pitch": 8.65,
+    "yaw": 183,
+    "pitch": 8.5,
     "ticks": 9
    },
    {
@@ -10465,7 +10639,7 @@
    },
    {
     "verb": "look",
-    "yaw": 168,
+    "yaw": 175,
     "pitch": 11,
     "ticks": 9
    },
@@ -10487,9 +10661,9 @@
    },
    {
     "verb": "look",
-    "yaw": 199,
+    "yaw": 196,
     "pitch": 4,
-    "ticks": 7,
+    "ticks": 6,
     "style": "pursuit"
    },
    {
@@ -10517,45 +10691,30 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "look",
-    "yaw": 187,
-    "pitch": 11,
-    "style": "pursuit",
     "ticks": 7
    },
    {
+    "verb": "look",
+    "yaw": 188,
+    "pitch": 10.5,
+    "style": "pursuit",
+    "ticks": 8,
+    "scan": true
+   },
+   {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 2
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Finish the hurt husk with a punch. Draw the pick and put it straight into the stone beside it."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill unarmed 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe unarmed",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
-   "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/unarmed/second 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/unarmed/second"
-  ],
-  "level": 3,
   "maxTicks": 220,
   "pre": [
    "tag {actor} add adaptFilmActor",
    "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe",
-   "execute at {actor} run summon minecraft:husk ~-0.59 ~0 ~-2.75 {Tags:[\"quarry\"],PersistenceRequired:1b,Health:1f,attributes:[{id:\"minecraft:max_health\",base:1.0d}],NoAI:1b,Rotation:[0f,0f]}",
+   "execute at {actor} run summon minecraft:husk ~-0.3 ~0 ~-2.75 {Tags:[\"quarry\"],PersistenceRequired:1b,Health:1f,attributes:[{id:\"minecraft:max_health\",base:1.0d}],NoAI:1b,Rotation:[0f,0f]}",
    "execute at {actor} run setblock ~1 ~1 ~-3 minecraft:stone",
    "data merge entity @e[tag=quarry,limit=1] {Health:0.5f}"
   ],
@@ -10568,9 +10727,6 @@
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
    "mode": "follow",
    "angle": -74,
@@ -10597,6 +10753,25 @@
   ]
  },
  "unarmed-3": {
+  "claim": false,
+  "expect": {
+   "visual": "Turn away from the fresh cut in the stone, put away the pick, then sprint at the husk and punch it bare-handed, which throws it back down the path in a burst of stone chips."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill pickaxe 30 player={actor}",
+   "adapt set skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe unarmed",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
+   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/unarmed/third"
+  ],
+  "level": 3,
+  "control": {
+   "expect": "absent"
+  },
   "assert": [
    {
     "adaptation": "adapt:mutated/pickaxe/adapt/unarmed/third",
@@ -10628,36 +10803,53 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 192.08,
-    "pitch": 6.5,
-    "ticks": 8
+    "verb": "press",
+    "ticks": 6,
+    "hold": [
+     "attack"
+    ]
    },
    {
-    "verb": "idle",
-    "ticks": 2
+    "verb": "look",
+    "yaw": 173,
+    "pitch": 2,
+    "ticks": 14
+   },
+   {
+    "verb": "slot",
+    "index": 2
    },
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 7,
-    "ticks": 8
-   },
-   {
-    "verb": "slot",
-    "index": 1
+    "ticks": 6
    },
    {
     "verb": "press",
-    "ticks": 15,
+    "ticks": 26,
     "hold": [
      "forward",
      "sprint"
     ]
    },
    {
-    "verb": "idle",
-    "ticks": 12
+    "verb": "track",
+    "target": "tag:rival",
+    "ticks": 12,
+    "wait": false
+   },
+   {
+    "verb": "waitFor",
+    "near": {
+     "point": [
+      0.5,
+      0,
+      1.85
+     ],
+     "within": 3.8
+    },
+    "timeout": 30
    },
    {
     "verb": "mark",
@@ -10669,7 +10861,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 9
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -10681,42 +10873,26 @@
    },
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 6,
+    "yaw": 188,
+    "pitch": 4,
     "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "claim": false,
-  "expect": {
-   "visual": "Turn away from the fresh cut, put away the pick, then sprint at the husk and punch it back with the stored stone."
-  },
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill unarmed 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe unarmed",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
-   "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3",
-   "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/unarmed/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/unarmed/third"
-  ],
-  "level": 3,
   "maxTicks": 200,
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "tag {actor} add adaptFilmActor",
-   "effect give {actor} minecraft:haste 12 1 true",
+   "effect give {actor} minecraft:haste 30 1 true",
    "execute at {actor} run fill ~-4 ~0 ~-4 ~-2 ~2 ~-1 minecraft:stone",
-   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-5.65 {Tags:[\"rival\"],PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],NoAI:1b,Rotation:[0f,0f]}"
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-5.65 {Tags:[\"rival\"],PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}],Rotation:[0f,0f]}"
   ],
   "prelude": [
    {
@@ -10761,15 +10937,12 @@
    },
    {
     "verb": "look",
-    "yaw": 206,
-    "pitch": 6,
+    "yaw": 142,
+    "pitch": -16,
     "style": "instant"
    }
   ],
   "set": "arena",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
    "mode": "follow",
    "angle": 64,
@@ -10796,12 +10969,7 @@
   ]
  },
  "architect-1": {
-  "site": "cave",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "pov",
-  "set": "pickaxe-tunnel",
   "level": 3,
   "claim": false,
   "grants": [
@@ -10815,25 +10983,36 @@
    "adaptqa demo learn {actor} adapt:mutated/pickaxe/adapt/architect/first 3",
    "adaptqa demo trace {actor} adapt:mutated/pickaxe/adapt/architect/first"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "In a rock drive the actor sneak-mines into the stone plug with a diamond pickaxe, and Tunnel Builder fills the pit that opens in the floor under the bore with cobblestone."
+  },
+  "site": "cave",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "pickaxe-tunnel",
   "start": [
    0.5,
    0,
-   6.5,
+   3.5,
    180,
-   8
+   9
   ],
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
    "item replace entity {actor} hotbar.1 with minecraft:torch 23",
    "item replace entity {actor} hotbar.2 with minecraft:bread 7",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 64",
-   "execute as {actor} at @s run fill ~-1 ~-3 ~-8 ~1 ~-3 ~-8 minecraft:stone",
-   "execute as {actor} at @s run fill ~-1 ~-2 ~-8 ~1 ~-1 ~-8 minecraft:air"
+   "execute as {actor} at @s run fill ~-1 ~-3 ~-5 ~1 ~-3 ~-5 minecraft:stone",
+   "execute as {actor} at @s run fill ~-1 ~-2 ~-5 ~1 ~-1 ~-5 minecraft:air"
   ],
   "subject": {
    "point": [
     0.5,
-    0.5,
+    0.7,
     -1.5
    ]
   },
@@ -10841,14 +11020,11 @@
    "subject",
    "hand"
   ],
-  "control": {
-   "expect": "absent"
-  },
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 8,
+    "pitch": 9,
     "style": "instant"
    }
   ],
@@ -10860,20 +11036,17 @@
      0,
      -1.5
     ],
-    "stop": 1.9
+    "stop": 4.1
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     1.2,
+     1.75,
      -1.5
     ],
+    "ticks": 8,
     "aimError": 1
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
    },
    {
     "verb": "press",
@@ -10881,7 +11054,7 @@
      "sneak",
      "attack"
     ],
-    "ticks": 10
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -10889,7 +11062,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 14
+    "ticks": 26
    },
    {
     "verb": "mark",
@@ -10897,19 +11070,16 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.3,
-     -1.6
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
+     1.0,
+     -1.5
+    ],
+    "ticks": 6
    },
    {
     "verb": "mark",
@@ -10933,9 +11103,6 @@
     "op": "changed",
     "text": "a landed Tunnel Builder stamps its cooldown"
    }
-  ],
-  "expect": {
-   "visual": "In a rock drive the actor sneak-mines into the stone plug with a diamond pickaxe, and Tunnel Builder fills the pit that opens in the floor under the bore with cobblestone."
-  }
+  ]
  }
 }

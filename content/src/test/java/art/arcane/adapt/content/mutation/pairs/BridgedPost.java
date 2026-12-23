@@ -4,15 +4,19 @@ import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
  * Posts one native event the way the Bukkit bridge does: a fresh copy for each priority, all sharing one dispatch id,
- * with the cancelled flag and damage carried from priority to priority through the native state. A click carries its
+ * with the cancelled flag, damage, drops and barter outcome carried from priority to priority through the native state. A click carries its
  * block and item use instead, as Bukkit keeps both on the native event and reports it cancelled when the block use is
  * denied.
  */
@@ -29,6 +33,7 @@ public final class BridgedPost {
     UseResult[] uses = first instanceof PlayerInteractEvent click
         ? new UseResult[] {click.useBlock(), click.useItem()}
         : null;
+    List<Object> items = List.copyOf(items(first));
     E copy = first;
     for (EventPriority priority : EventPriority.values()) {
       if (copy == null) {
@@ -45,7 +50,11 @@ public final class BridgedPost {
       if (copy instanceof EntityDamageEvent d) {
         d.setDamage(damage[0]);
       }
+      List<Object> carried = items(copy);
+      carried.clear();
+      carried.addAll(items);
       bus.post(copy, priority);
+      items = List.copyOf(carried);
       if (copy instanceof PlayerInteractEvent click) {
         uses[0] = click.useBlock();
         uses[1] = click.useItem();
@@ -62,5 +71,14 @@ public final class BridgedPost {
       copy = null;
     }
     throw new IllegalStateException("no MONITOR priority");
+  }
+
+  /** The event's editable drops or barter outcome; an empty list for any other event. */
+  @SuppressWarnings("unchecked")
+  private static List<Object> items(AdaptEvent e) {
+    if (e instanceof BlockDropItemEvent drops) {
+      return (List<Object>) (List<?>) drops.items();
+    }
+    return e instanceof PiglinBarterEvent barter ? (List<Object>) (List<?>) barter.outcome() : new ArrayList<>();
   }
 }

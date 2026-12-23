@@ -369,7 +369,7 @@ lore2 = "Chalk fill speed"
 [mutated.signature.enchanting.architect.third]
 name = "Silken Erasure"
 description = "Your Chalk Wand erases natural terrain at the speed of your Silk Touch tool, a column or a 3x3 face at once, into your inventory as Silk Touch drops. Ores and blocks harder than deepslate are never erased. Each block costs the tool 1 durability, and Wrecking Hand can undo it."
-usage = "Break a natural block with the Chalk Wand while a Silk Touch tool is on your hotbar"
+usage = "Break a natural block with the Chalk Wand while a Silk Touch tool is on your hotbar. Sneak to set a chalk point on it instead"
 lore1 = "Blocks erased per swing"
 lore2 = "Hardest block erased"
 

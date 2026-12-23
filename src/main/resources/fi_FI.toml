@@ -4070,6 +4070,7 @@ tag = "Mestariteos"
 bonus = "Mestariteos +{bonus}"
 attribute_tag = "Mestariteoksen terä"
 lore = ["mahdollisuus takoa mestariteos", "lisäkestävyyden enimmäismäärä", "mahdollisuus yhteensopivaan I-tason lumoukseen", "Enimmäistasolla mahdollisuus pieneen ominaisuusbonukseen"]
+reserve = "Varanto {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "Hiipiminen ja käsien vaihto tiivistää pinosi missä tahansa ilman työpöytää."
@@ -4164,7 +4165,7 @@ usage = "Hiivi + napsauta oikealla kompassi kädessä"
 name = "Kartografin pulssi"
 not_found = "Kompassipulssi: rakennelmaa ei löytynyt {range} lohkon säteeltä."
 target = "Kompassipulssi: {x}, {z}"
-description = "Lukitse kompassi kohti lähellä olevaa rakennelmaa ja näe yksityinen hehkuva suuntaviiva. Jokainen pulssi maksaa nälkää."
+description = "Lukitse kompassi kohti lähellä olevaa rakennelmaa ja näe yksityinen hehkuva suuntaviiva. Adapt-asiakkaalla rakennelman yllä näkyy myös valokeila, ja ruudun yläreuna kertoo sen suunnan ja etäisyyden. Jokainen pulssi maksaa nälkää."
 lore1 = "Rakennelmien hakusäde"
 lore2 = "Pulssin jäähyaika"
 lore = ["Rakennelmien hakusäde", "Pulssin jäähyaika"]
@@ -4195,6 +4196,7 @@ description = "Ensimmäinen vierailusi kuhunkin biomiin tai rakennelmatyyppiin a
 lore1 = "Ensivierailun XP-purske"
 lore2 = "Nopeuspuuskan kesto"
 lore = ["Ensivierailun XP-purske", "Nopeuspuuskan kesto"]
+long_road_logged = "{structure} kirjattu. Kuudes aisti ohittaa sen nyt."
 
 [adapt.discovery.field_notes]
 masterwork = "Lajia vastaan kerätty bonuksesi vähentää myös sen lajin sinulle tekemää vahinkoa saman verran."
@@ -4203,6 +4205,7 @@ description = "Ensimmäinen tappo kustakin olentolajista antaa paljon kokemusta,
 lore1 = "Vahinkobonuksen enimmäismäärä lajia kohden"
 lore2 = "Ensitapon XP-palkkio"
 lore = ["Vahinkobonuksen enimmäismäärä lajia kohden", "Ensitapon XP-palkkio"]
+guided = "Kenttäopas {factor}x: {species}-muistiinpanot +{bonus} vahinkoa, enintään {cap}"
 
 [adapt.discovery.polymath]
 name = "Monitaituri"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Tämä golemi ei koskaan taistele ja jatkaa työtä. Napsauta
 combat_locked_lore = "Vartijagolemi puolustaa aina, joten sen taistelua ei voi kytkeä pois"
 pack = "Pakkaa"
 pack_lore = "Tiivistää tämän golemin Uinuva golemi -lohkoksi, jonka voit asettaa herättääksesi sen"
+
+[adapt.golemancy.rune_lattice]
+title = "Riimuristikko"
+slot_locked = "Lukittu riimupaikka"
+slot_empty = "Tyhjä riimupaikka"
 
 [adapt.golemancy.tools]
 needs_rod = "Tarvitsee ongen kotiarkkuunsa"
@@ -5540,6 +5548,7 @@ lore3 = "x kertyvä nälkä"
 lore4 = "x Nälän kesto"
 lore5 = "x Tuurin kesto"
 lore = ["Saat passiivista onnea iskusta", "x Tuuri osuessa", "x kertyvä nälkä", "x Nälän kesto", "x Tuurin kesto"]
+lucky_catch = "Metsästäjän tuuri toi: {item}."
 
 [adapt.hunter.regen]
 masterwork = "Uudistuminen on sitä vahvempaa, mitä vähemmän terveyttä sinulla on osuman hetkellä."
@@ -7163,6 +7172,10 @@ locked = "Palvelin määrää paperin kaikille."
 [adapt.snippets.xp]
 inspired = "Inspiroitunut! Uuden toiminnan bonus"
 
+[adapt.snippets.hud]
+shown = "{line}: päällä."
+hidden = "{line}: pois."
+
 [adapt.stealth.ghost_armor]
 masterwork = "Kun panssari murtuu, sen murtanut olento kadottaa sinut."
 name = "Haamupanssari"
@@ -7714,6 +7727,8 @@ lore1 = "Kombokertymien enimmäismäärä"
 lore2 = "Vahinko kertymää kohden"
 lore3 = "Komboikkuna"
 lore = ["Kombokertymien enimmäismäärä", "Vahinko kertymää kohden", "Komboikkuna"]
+hud = "Kombo {stacks}/{max}"
+hud_lost = "Kombo {stacks}/{max}, isku meni ohi"
 
 [adapt.unarmed.disarm]
 masterwork = "Osuma täysillä Komboketju-pinoilla riisuu aina aseista."
@@ -7869,6 +7884,8 @@ config_reset_target = "Taidon tunnus, mukautuksen tunnus, tai all"
 debug_adaptation_permissions = "Tulosta jokaisen mukautuksen käyttöoikeus konsoliin"
 debug_skill_permissions = "Tulosta jokaisen taidon käyttöoikeus konsoliin"
 masterwork_preview = "Toista taidon mestariteosseremonia tekemättä mestariteosta"
+hud = "Näytä tai piilota taito-XP-kertymäsi, tasonnousuilmoitukset tai paketin HUD-elementit"
+hud_line = "xp, level tai widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} ja {partner} ovat nyt {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Esteettiset tehosteet"
 dark_mode = "Tumma tila"
 light = "Vaalea"
 dark = "Tumma"
+xp_line = "Taito-XP-kertymät"
+level_line = "Tasonnousuilmoitukset"
+pack_hud = "HUD-elementit"
 
 [adapt.ranged.preferences]
 all = "Kaikki sallitut"
@@ -9528,7 +9548,6 @@ description = ["Enimmäisraja, jota sovelletaan osioon core.maxRecipeListPrecaut
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Toimintopalkin XP-ilmoitus"
-description = ["Näyttää kootut taito-XP-kertymät toimintopalkissa.", "Vaikutus: Poista tämä käytöstä estääksesi vain taito-XP-tikkerin; XP-palkinnot ja eteneminen jatkuvat normaalisti."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Toimintopalkin XP-näytön kesto (ms)"
@@ -9536,7 +9555,6 @@ description = ["Millisekunnit, joiden ajan koottu taito-XP-kertymä näkyy toimi
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Toimintopalkin tasoilmoitus"
-description = ["Näyttää taitotasoilmoitukset toimintopalkissa.", "Vaikutus: Poista tämä käytöstä estääksesi taitotasotekstin; eteneminen ja tasonnousuäänet säädetään erikseen."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Toimintopalkin mestaritasoilmoitus"
@@ -34932,12 +34950,6 @@ lore1 = "Leviämissäde"
 lore2 = "Enintään näivettyneitä vihollisia"
 lore3 = "Verta wither-luurangosta"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Liikemääräpankki"
-description = "Tavallisen juoksun ylittävä nopeus, jonka tuot nuijaiskuun olentoon, talletetaan: Komeetan iskuaalto kasvaa sen mukana, enintään 50% vahvemmaksi, ja laskeudut säilyttäen sen nopeuden."
-lore1 = "Suurin shokkiaallon lisä"
-lore2 = "Säilytetyn nopeuden kesto"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Korustarha"
 lore1 = "Chorus-hedelmän kantama lohkoina"
@@ -35526,6 +35538,16 @@ restore_nothing = "Täällä ei ole mitään palautettavaa"
 restore_no_time = "Tallennettua aikaa ei ole tarpeeksi"
 restore_drops_missing = "Osa pudonneista esineistä puuttuu"
 restore_protected = "Et voi rakentaa tähän"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Pidennä aikapommia"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Säästä aika"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Hiivi + napsauta oikealla ametistinsirpale kädessä."
@@ -36445,11 +36467,6 @@ lore1 = "Paiston nopeutuskerroin"
 name = "Nopeutettu vuorovesi"
 description = "Ajan herran aura toimii myös merellä: merilevä, meriruoho ja merikurkut kasvavat lähelläsi, ja tasolta 2 alkaen kilpikonnan munat kuoriutuvat aiemmin."
 lore1 = "Kasvun todennäköisyys pulssia kohti"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Kärsivällinen sivellin"
-description = "Ajan herran auran sisällä loppuun harjattu epäilyttävä lohko voi antaa toisen löydön. Tasolla 3 se antaa aina."
-lore1 = "Toisen löydön todennäköisyys"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Pullotettu parannus"
@@ -37513,12 +37530,6 @@ name = "Takaisinponnistusvastaisku"
 description = "Kun lähitaisteluosuma osuu sinuun, palautumishyppy hyökkääjää kohti virittää vastaiskun siihen ilman kilpeä. Ensimmäinen miekan osumasi siihen ennen laskeutumista on vastaisku."
 lore1 = "Vastaiskun voima"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Leijakilpi"
-description = "Kun juokset kilpi toisessa kädessä, takaa tulevat laukaukset osuvat kilpeen nostamatta sitä, ja osa lähetetään takaisin ampujalle. Jokainen näin pysäytetty laukaus kuluttaa kilpeä kuin tavallinen torjunta."
-lore1 = "Takakaari, asteina"
-lore2 = "Todennäköisyys lähettää takaisin"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Kilpikierähdys"
 description = "Kierähdys kilpi toisessa kädessä nousee suoraan Linnakeasentoon ilman paikallaan seisomista. Säilytät sen tönäisynkestävyyden ja ammusvähennyksen muutaman sekunnin."
@@ -37614,11 +37625,6 @@ description = "Ampumasi lohkoon juuttuneet nuolet muuttuvat kiipeilykiiloiksi, j
 lore1 = "Nuoliroikkumisia ennen laskeutumista"
 usage = "Hiivi ilmassa olevan nuolen vieressä roikkuaksesi, päästä irti hypätäksesi"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Liukuvirittäminen"
-description = "Jousen jännittäminen liu'un aikana säilyttää liu'un nopeuden, ja liuku jatkuu hieman pidempään jousen ollessa jännitettynä. Nuolen ampuminen päättää liu'un."
-lore1 = "Liukua pidennetty"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Vastatuli"
 description = "Väistämäsi laukaus merkitsee sen ampujan. Seuraava nuolesi siihen muutaman sekunnin sisällä hakeutuu siihen kuten Sydäntenetsijä, ilman lukitusta."
@@ -37675,11 +37681,6 @@ name = "Vaihesyöksy"
 description = "Ohueen seinään tähdätty ilmasyöksy kulkee sen läpi ja tulee ulos toiselta puolelta, jos siellä on tilaa seistä. Kerran ilmassaoloa kohden."
 lore1 = "Paksuin seinä, lohkoina"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Peesitasku"
-description = "Liu'un aikana ohittamasi pudotetut esineet lentävät ääreisarkkuusi kuin Tyhjyysmagneetti vetäisi ne. Sinun ei koskaan tarvitse pysähtyä poimimaan saalista juostessa."
-lore1 = "Poimintasäde, lohkoina"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Lentopotku"
 description = "Paljain käsin tehty lyönti heti seinähypyn tai ilmasyöksyn jälkeen lasketaan juoksun Yllätysiskuksi, ja sen tönäisy kasvaa nopeutesi mukaan."
@@ -37694,7 +37695,6 @@ usage = "Lyö olentoa roikkuessasi seinässä"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Kevyt levy"
-description = "Kun Panssaroinnin panssarointi on päälläsi, Titaanin nyrkkien Lasitykki laskee puetun panssarisi vähemmäksi, joten voit rynnätä panssaroituna ja lyödä silti lähes kuin paljaana."
 lore1 = "Sivuutettu käytetty panssari"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Merkin aika"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Ponnistus ja purenta"
-description = "Maaiskusi lennättämät olennot ovat vapaata riistaa: ulottuvilla olevat lemmikit loikkaavat ja puraisevat niitä niiden ollessa ilmassa, ja puremaan lisätään Kesyn vahinko."
 lore1 = "Lemmikkien kantama lohkoina"
 lore2 = "Puremakerroin"
 
@@ -39004,12 +39003,6 @@ lore1 = "Kulutettu osa kilven kestävyydestä"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Rengaspanssarin sovittaja"
 lore1 = "Vähemmän kilven kulumista osaa kohden"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Jaettu siemaus"
-lore1 = "Jaettu ajaksi"
-lore2 = "Odotus pelaajaa kohden jakojen välillä"
-usage = "Hiivi ja torju alle 40% terveydellä olevan liittolaisen lähellä"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Jaettu ruokakomero"
@@ -39932,12 +39925,6 @@ name = "Kasvitieteilijän kartasto"
 description = "Ensimmäinen vierailusi biomiin antaa sinulle yhden sen alkuperäisistä kasveista: taimen, siemeniä tai kukan. Tarkka silmä piirtää ääriviivat myös lähellä oleville harvinaisille kasveille: hehkumarjoille, kaakaolle, kannukasveille ja itiökukinnoille."
 lore1 = "Harvinaisten kasvien kantama lohkoina"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Siemenholvi"
-description = "Epäilyttävän hiekan tai soran harjaaminen voi paljastaa vanhan siemenen: soihtukukan siemeniä, kannukasvin palon tai harvoin nuuskijan munan."
-lore1 = "Siemenen mahdollisuus"
-lore2 = "Nuuskijan munan mahdollisuus"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Kotimaa"
 lore1 = "Haun kantama lohkoina"
@@ -40226,13 +40213,6 @@ lore3 = "Terävyys tasolta"
 name = "Pidelty tieto"
 lore1 = "Lasketaan kokemus torjuttua osumaa kohden"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Suojelukirja"
-description = "Nosta lumottu kirja yhtä osumaa vastaan, kun sinulla ei ole kilpeä. Kirjaan tallennettu Suojaus vahvistaa torjuntaa."
-lore1 = "Torjuttu osuus iskusta"
-lore2 = "Lisäosuus Suojaustasoa kohden"
-usage = "Hiivi kirja toisessa kädessä ja ilman kilpeä"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Mestariteostarjoukset"
 description = "Mestariteos-varusteiden lumouspöytätarjoukset saavat ylimääräistä kirjahyllyvoimaa."
@@ -40320,11 +40300,6 @@ name = "Kohtalon vilaus"
 description = "Arvo uudet lumoustarjoukset Aikaa pullossa -esineen ajalla."
 lore1 = "Pullotettu aika arvontaa kohden"
 usage = "Hiivi + napsauta lumouspöytää oikealla, kun toisessa kädessä on Aikaa pullossa"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Kulutetut tunnit"
-description = "Jokainen tekemäsi lumous kaataa aikaa kantamaasi Aikaa pullossa -pulloon."
-lore1 = "Aika lumousta kohden"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Mustakivikirjasto"
@@ -41081,12 +41056,6 @@ lore1 = "Luujauhoa Sadonkorjaajaa kohden"
 name = "Kotikasvatetut päät"
 description = "Jokainen itse kasvattamasi ja korjaamasi kurpitsa antaa yhdelle Huurrerunkoa varten rakentamallesi lumigolemille suuremman aloitusterveyden."
 lore1 = "Golemin lisäterveys"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Haavoittunut isku"
-description = "Haavoittuneena Verihurman matalan terveyden tehostus ulottuu Murskaavan halkaisun sivuosumiin, ja sen kartio levenee terveytesi laskiessa."
-lore1 = "Verihurman bonus sivuiskuissa"
-lore2 = "Kaaren leveys lähellä nollaterveyttä"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Kaarnaparannus"
@@ -41860,11 +41829,6 @@ usage = "Louhi jalkojesi alla oleva lohko hiipimättä"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Louhoksen järistys"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Suonen purkaus"
-description = "Passiivinen: kun Emäsuoni rikkoo suonen (yhden malmin louhiminen rikkoo kaikki sen yhteydessä olevat lohkot), suonen viimeisestä lohkosta purkautuu puuska, joka heittää ympärillä olevat vihamieliset olennot pois luotasi vahingoittamatta niitä."
-lore1 = "Purkauksen säde"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Kivisirpaleet"
 description = "Passiivinen: jokainen ylimääräinen lohko, jonka Maanjäristäjä poraa (kallion louhiminen hakulla rikkoo myös 3 x 3 seinämän ympärillä), voi ampua kivisirpaleen, joka vahingoittaa lähintä vihamielistä olentoa kantamalla. Myrskylaukauksella sirpale osuu myös seuraavaan vihamieliseen olentoon sen takana, ja Metsästäjän verkolla se hidastaa kohdettaan."
@@ -42337,8 +42301,6 @@ lore2 = "Potkuja ennen laskeutumista"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Juoksupäästö"
-description = "Kiihdytyksen huippunopeudella ammuttu nuoli ottaa osan juoksunopeudestasi mukaansa ja lentää nopeammin. Ampuminen ei katkaise juoksuasi."
-lore1 = "Lisänuolen nopeus huippujuoksunopeudella"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Kaivulaukaus"
@@ -43072,7 +43034,6 @@ lore1 = "Onnekkuus kaksinkertaistettu"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Laivan kissa"
-description = "Omistamasi kissa lähelläsi kalastaessasi tuo sinulle silloin tällöin oman saaliinsa."
 lore1 = "Kissan kantama (lohkoa)"
 
 [adapt.mutated.signature.seaborne.taming.first]

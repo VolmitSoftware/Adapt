@@ -76,7 +76,7 @@ final class EntityGapTranslations {
     public void bridge(org.bukkit.event.entity.EntitySpawnEvent event, Poster poster) {
       if (event.getEntity() instanceof ExperienceOrb orb) {
         if (!event.isCancelled()) {
-          poster.post(new ExperienceOrbSpawnEvent((ExperienceOrbRef) entity(orb), entity(orbSource(orb))));
+          poster.post(new ExperienceOrbSpawnEvent((ExperienceOrbRef) entity(orb), entity(PaperApi.orbSource(orb))));
         }
         return;
       }
@@ -214,15 +214,6 @@ final class EntityGapTranslations {
       }
     }
     return true;
-  }
-
-  /** The entity an orb came from: Paper records it, Spigot does not. */
-  private static org.bukkit.entity.Entity orbSource(ExperienceOrb orb) {
-    if (!PaperApi.isPaper()) {
-      return null;
-    }
-    java.util.UUID source = orb.getSourceEntityId();
-    return source == null ? null : orb.getWorld().getEntity(source);
   }
 
   static final Translation<org.bukkit.event.entity.EntityTeleportEvent> TELEPORT = new Translation<>(

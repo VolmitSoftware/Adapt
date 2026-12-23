@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.engine.fx.FxViewers;
 import art.arcane.adapt.engine.notification.AdvancementNotification;
 import art.arcane.adapt.engine.notification.Notifier;
 import art.arcane.adapt.engine.protection.RegionGrantRuntime;
@@ -1178,6 +1179,12 @@ public class AdaptPlayer extends TickedObject {
       nextDeadline = Math.min(nextDeadline, now + SPATIAL_INTERVAL_MS);
     }
     return Math.max(MIN_TICK_INTERVAL_MS, nextDeadline - now);
+  }
+
+  /** The player arrives at {@code at} this tick; effects played there reach them before the next position update. */
+  void movedTo(Loc at) {
+    fxPosition = new FxPosition(at.world(), at.x(), at.y(), at.z());
+    FxViewers.stale();
   }
 
   private Loc capturePosition() {

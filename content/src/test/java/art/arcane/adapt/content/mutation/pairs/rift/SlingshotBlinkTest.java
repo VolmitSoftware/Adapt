@@ -51,6 +51,19 @@ class SlingshotBlinkTest {
   }
 
   @Test
+  void aBlinkTakenFromAJumpStretchesLevelOverTheGround() {
+    bench.ability("rift", "kinetics", AbilitySlot.SECOND, 1);
+    RiftArrivalMoves.floor(bench);
+    bench.player.moveTo(bench.player.location().add(0D, 1.2D, 0D));
+    run(0.3D);
+
+    PlayerTeleportEvent e = blink(10.5D);
+
+    assertThat(e.to().x()).isCloseTo(13.5D, within(1.0E-9D));
+    assertThat(e.to().y()).isCloseTo(SignatureBench.Y, within(1.0E-9D));
+  }
+
+  @Test
   void theTopLevelReachesAsFarAsTheSpeedAllows() {
     bench.ability("rift", "kinetics", AbilitySlot.SECOND, 3);
     run(0.3D);

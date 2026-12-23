@@ -28,7 +28,7 @@ final class ChronosEnchantPairCues {
      * after the bottle was empty adds the table's chime.
      */
     static void borrowedRunes(CueKit k) {
-        Vec3 item = k.handPoint(true);
+        Vec3 item = DiscoveryArt.held(k);
         if (k.at(0) && k.flag("first")) {
             k.sound("minecraft:block.enchantment_table.use", 0.5D, 1.2D);
         }

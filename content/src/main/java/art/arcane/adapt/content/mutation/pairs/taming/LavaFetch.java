@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherFireResist;
+import art.arcane.adapt.content.adaptation.taming.FetchClaims;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -78,7 +79,7 @@ public final class LavaFetch extends WolfErrandAbility<LavaFetch.Config> {
         || item.isDead()) {
       return;
     }
-    if (errands.claimed(item.uuid())) {
+    if (errands.chasing(item.uuid())) {
       e.setCancelled(true);
       return;
     }
@@ -127,10 +128,12 @@ public final class LavaFetch extends WolfErrandAbility<LavaFetch.Config> {
    * or stands nearer to and that no wolf went for before; the item stops burning. False when none goes.
    */
   private boolean fetch(PlayerRef player, ItemEntityRef item, double reach) {
-    if (errands.claimed(item.uuid()) || tried.containsKey(item.uuid()) || item.thrower() != null
+    if (errands.chasing(item.uuid()) || tried.containsKey(item.uuid()) || item.thrower() != null
         || (item.owner() != null && !player.uuid().equals(item.owner())) || nearerPlayer(player, item, reach)) {
       return false;
     }
+    // A wolf on any other trip stops at the shore while the drop burns.
+    FetchClaims.callOff(item.uuid());
     double itemY = item.location().y();
     MobRef wolf = availableWolf(player, getConfig().wolfRadius, item.location(),
         (MobRef candidate) -> Math.abs(candidate.location().y() - itemY) <= getConfig().wadeHeight);

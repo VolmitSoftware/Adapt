@@ -17,10 +17,12 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.SeekTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -58,7 +60,7 @@ public final class HomingDraught extends PairAbility<HomingDraught.Config> {
   private static final Map<UUID, Flight> FLIGHTS = new ConcurrentHashMap<>();
 
   public HomingDraught(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    super(slot, Config.class, Id.minecraft("splash_potion"));
   }
 
   @Override
@@ -181,6 +183,12 @@ public final class HomingDraught extends PairAbility<HomingDraught.Config> {
     HunterBloodTrail trail = PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class);
     if (trail != null) {
       for (LivingRef trailed : trail.trailed(thrower)) {
+        hunted.add(trailed.uuid());
+      }
+    }
+    StalkersTrail stalkers = HunterKit.stalkers(thrower);
+    if (stalkers != null) {
+      for (LivingRef trailed : stalkers.trailedBy(thrower, stalkers.getTrackingRange(stalkers.getActiveLevel(thrower)))) {
         hunted.add(trailed.uuid());
       }
     }

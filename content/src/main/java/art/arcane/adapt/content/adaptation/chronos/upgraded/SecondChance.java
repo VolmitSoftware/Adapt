@@ -23,11 +23,13 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.PressChain;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBorrowedTime;
+import art.arcane.adapt.content.adaptation.chronos.ChronosBottle;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDebt;
 import art.arcane.adapt.content.adaptation.chronos.ChronosGesture;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglass;
 import art.arcane.adapt.content.adaptation.chronos.ChronosHourglassGuard;
+import art.arcane.adapt.content.adaptation.chronos.ChronosInstantRecall;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewindJump;
@@ -286,11 +288,16 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   }
 
   private void rewindNow(PlayerRef p, Adaptation.BlockActionContext context) {
-    long now = System.currentTimeMillis();
-    long cooldownMillis = getCooldownMillis(context.level());
     ChronosRecallHistory.Snapshot snapshot = history.find(p, getRewindMillis(context.level()));
-    if (snapshot == null || jump.pending(p.uuid())
-        || !ChronosHourglassGuard.DEATH_SAVE.activate(p, now, cooldownMillis)) {
+    boolean possible = snapshot != null && !jump.pending(p.uuid());
+    long left = ChronosHourglassGuard.DEATH_SAVE.remaining(p, System.currentTimeMillis());
+    if (possible && ChronosBottle.buyRecharge(p, ChronosBottle.CostKind.RECALL, left)) {
+      reduceCooldown(p, left);
+    }
+    long now = System.currentTimeMillis();
+    boolean ready = possible && ChronosHourglassGuard.DEATH_SAVE.isReady(p, now);
+    long cooldownMillis = ready ? ChronosInstantRecall.scaled(p, getCooldownMillis(context.level())) : 0L;
+    if (!ready || !ChronosHourglassGuard.DEATH_SAVE.activate(p, now, cooldownMillis)) {
       if (clockSounds(p)) {
         ChronosSoundFX.playClockReject(this, p);
       }

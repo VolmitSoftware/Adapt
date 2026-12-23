@@ -1560,7 +1560,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
           if (tick == 0) {
-            TradeLooks.frameRig(this, center, Vec3.UP, TradeLooks.Frame.STRAP, 0.8D, 0.15D, 0D, 10, null,
+            TradeLooks.frameUncued(this, center, Vec3.UP, TradeLooks.Frame.STRAP, 0.8D, 0.15D, 0D, 10, null,
                 FxKind.AESTHETIC, p);
             fx.particle(Particles.PORTAL, 2, 0, 0.2D, 0, 0.3D, 0.02D);
             fx.chord(Sounds.ITEM_BUNDLE_INSERT, 0.8F, 0.8F, Sounds.BLOCK_WOOL_PLACE, 0.6F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F);

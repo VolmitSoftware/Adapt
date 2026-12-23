@@ -97,6 +97,15 @@ class PhilterSkinTest {
   }
 
   @Test
+  void aBiteWithoutAKnownSourceIsRefused() {
+    learn(1);
+    drink(EffectInstance.of(NIGHT_VISION, BREWED, 0));
+
+    assertThat(apply(POISON, EntityPotionEffectEvent.Cause.ATTACK, null).isCancelled()).isTrue();
+    assertThat(apply(POISON, EntityPotionEffectEvent.Cause.POTION_SPLASH, null).isCancelled()).isFalse();
+  }
+
+  @Test
   void elderGuardianFatigueIsRefused() {
     learn(1);
     drink(EffectInstance.of(NIGHT_VISION, BREWED, 0));

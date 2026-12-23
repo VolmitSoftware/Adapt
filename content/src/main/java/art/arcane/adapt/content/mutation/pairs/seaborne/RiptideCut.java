@@ -66,7 +66,7 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
     int most = byLevel(getConfig().mobsByLevel, level);
     Set<UUID> cut = new HashSet<>();
     SeaborneKit.followJet(player, getConfig().watchTicks, (int tick) -> {
-      for (LivingRef mob : SeaborneKit.around(player, player.location(), getConfig().reach)) {
+      for (LivingRef mob : SeaborneKit.passed(player, getConfig().reach)) {
         if (cut.size() < most && !cut.contains(mob.uuid()) && canDamageTarget(player, mob)) {
           cut.add(mob.uuid());
           fire(player, mob, mob.location(), false);

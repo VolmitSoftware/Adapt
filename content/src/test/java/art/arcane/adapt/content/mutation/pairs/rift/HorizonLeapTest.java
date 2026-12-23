@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -65,6 +67,30 @@ class HorizonLeapTest {
     assertThat(bench.player.location().blockY()).isEqualTo(Y);
     assertThat(pearls()).isEqualTo(2);
     assertThat(bench.ready(leap)).as("own cooldown running").isFalse();
+  }
+
+  @Test
+  void theLandingIsDrawnAFewTicksAfterTheArrival() {
+    learn(1);
+    ground(192, 0, 60);
+    List<AdaptEffectEvent> landings = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (Id.adapt("rift/horizon_leap").equals(event.cue()) && !event.args().flag("depart")) {
+        landings.add(event);
+      }
+    });
+
+    pressTwice();
+    for (int tick = 0; tick < 20 && bench.player.location().x() < 100D; tick++) {
+      bench.advance(1);
+    }
+    assertThat(bench.player.location().x()).isGreaterThan(100D);
+    bench.advance(3);
+    assertThat(landings).isEmpty();
+
+    bench.advance(5);
+    assertThat(landings).singleElement().satisfies((AdaptEffectEvent event) ->
+        assertThat(event.location().x()).isBetween(191D, 194D));
   }
 
   @Test
@@ -230,13 +256,17 @@ class HorizonLeapTest {
   }
 
   private void doubleJump() {
+    pressTwice();
+    bench.advance(6);
+  }
+
+  private void pressTwice() {
     ReportedJumps.reporting(bench.player.uuid(), true);
     bench.player.setOnGround(true);
     move();
     bench.player.setOnGround(false);
     press();
     press();
-    bench.advance(6);
   }
 
   private void press() {

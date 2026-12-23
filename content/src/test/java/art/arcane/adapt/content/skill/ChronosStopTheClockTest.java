@@ -200,8 +200,9 @@ class ChronosStopTheClockTest {
     player.holding(ChronoTimeBottle.withStoredSeconds(60D));
 
     adapt.post(new PlayerInteractEntityEvent(player, calf, Hand.MAIN_HAND, new Vec3(0D, 0.5D, 0D)));
-    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
     platform.scheduler().advance(1);
+    // Read after the wait: the bottle refills by the real clock.
+    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
     airClick();
 
     assertThat(afterCalf).isLessThan(60D);
@@ -215,8 +216,9 @@ class ChronosStopTheClockTest {
     player.holding(ChronoTimeBottle.withStoredSeconds(60D));
 
     adapt.post(new PlayerInteractEntityEvent(player, calf, Hand.MAIN_HAND, new Vec3(0D, 0.5D, 0D)));
-    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
     platform.scheduler().advance((int) (UseDebounce.REPEAT_TICKS + UseDebounce.LATE_TICKS) + 1);
+    // Read after the wait: the bottle refills by the real clock.
+    double afterCalf = ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand());
     airClick();
 
     assertThat(ChronoTimeBottle.getStoredSeconds(player.inventory().mainHand())).isCloseTo(afterCalf - 20D, within(1.0E-6D));

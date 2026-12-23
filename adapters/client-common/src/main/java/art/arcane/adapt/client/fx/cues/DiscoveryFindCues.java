@@ -232,7 +232,8 @@ final class DiscoveryFindCues {
                 Vec3 bearing = at.subtract(k.anchor());
                 double middle = Math.atan2(-bearing.z(), bearing.x());
                 double half = Math.toRadians(25.0D);
-                k.mesh(seat, WorldMeshes.arcBand(texture, new Vec3(k.anchor().x(), at.y() - 0.07D, k.anchor().z()), 0.2D, 0.0D, 0.14D,
+                double skin = seat < 2 ? 0.3D : 0.54D;
+                k.mesh(seat, WorldMeshes.arcBand(texture, new Vec3(k.anchor().x(), at.y() - 0.07D, k.anchor().z()), skin, 0.0D, 0.14D,
                         middle - half, middle + half).segments(4).repeat(0.25D).alpha(alpha));
             }
         }

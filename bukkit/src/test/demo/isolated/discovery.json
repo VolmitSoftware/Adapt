@@ -1,36 +1,40 @@
 {
   "adapt:discovery/insight": {
-    "site": "meadow-plains",
-    "view": "home",
-    "set": "discovery-pasture",
+    "site": "meadow-flower",
+    "set": "arena",
     "level": 5,
     "claim": false,
     "start": [
       0.5,
       0,
-      2.5,
-      180,
-      8
+      0.5,
+      182,
+      -8
     ],
     "grants": [
       "adapt set skill discovery 30 player={actor}",
       "adaptqa demo learn {actor} adapt:discovery/insight 5"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:wheat 12",
+      "item replace entity {actor} weapon.mainhand with minecraft:bread 6",
       "item replace entity {actor} hotbar.1 with minecraft:lead 2",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:iron_sword",
-      "adaptqa demo walkin lookCow -1.2 0 -1.4 minecraft:cow",
-      "adaptqa demo walkin lookPig 2.1 0 -1.6 minecraft:pig"
+      "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~1 ~-3 minecraft:air",
+      "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~ ~-3 minecraft:rail",
+      "execute at {actor} run setblock ~-1 ~ ~-4 minecraft:air",
+      "execute at {actor} run setblock ~1 ~ ~-4 minecraft:air",
+      "execute at {actor} run summon minecraft:cow ~-1 ~ ~-4 {Tags:[\"lookCow\"],PersistenceRequired:1b,Rotation:[0f,0f]}",
+      "execute at {actor} run summon minecraft:pig ~1 ~ ~-4 {Tags:[\"lookPig\"],PersistenceRequired:1b,Rotation:[0f,0f]}",
+      "adaptqa demo config {actor} adapt:discovery/insight xpCooldownMs 0"
     ],
     "subject": {
-      "target": "tag:lookCow"
+      "target": "tag:lookPig"
     },
     "interest": [
       "subject",
       {
-        "target": "tag:lookPig"
+        "target": "tag:lookCow"
       }
     ],
     "control": {
@@ -39,24 +43,31 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 182,
+        "pitch": -8,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 25
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 10
+        "yaw": 166,
+        "pitch": 6,
+        "ticks": 9
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:lookCow",
-          "within": 5
-        },
-        "timeout": 50
+        "verb": "look",
+        "yaw": 167,
+        "pitch": 13,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -64,30 +75,23 @@
       },
       {
         "verb": "track",
-        "target": "tag:lookCow",
-        "ticks": 14,
-        "lag": 3
-      },
-      {
-        "verb": "track",
         "target": "tag:lookPig",
-        "ticks": 10,
-        "lag": 4
+        "ticks": 24,
+        "lag": 3
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
-        "target": "tag:lookPig",
-        "ticks": 22,
-        "lag": 4,
-        "offset": [
-          0,
-          0.3,
-          0
-        ]
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 11,
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -121,7 +125,8 @@
       }
     ],
     "expect": {
-      "visual": "In the pasture a cow and a pig wander up; the actor looks at the cow and a plate opens over it with its health, then turns to the pig and the plate moves across with the pig's numbers."
-    }
+      "visual": "In the pasture a cow and a pig stand side by side, ringed by rails; the actor looks at the cow and a plate opens over it with its health, then turns to the pig and the plate moves across with the pig's numbers."
+    },
+    "rig": "Flat rails around the cow and the pig keep them from strolling off. The ten second pause between two counted creatures is switched off."
   }
 }

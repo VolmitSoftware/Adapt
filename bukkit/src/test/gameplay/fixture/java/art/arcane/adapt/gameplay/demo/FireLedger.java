@@ -36,7 +36,8 @@ final class FireLedger extends ConcurrentHashMap<String, Long> {
     public Long put(String key, Long value) {
         long tick = clock.getAsLong();
         fires.merge(key, new Fires(1, tick), (Fires before, Fires next) -> new Fires(before.count() + 1, tick));
-        return super.put(key, value);
+        // The traced 1 ms would hold the ability for the rest of the tick, so it is ready from the moment it fired.
+        return super.put(key, value - System.currentTimeMillis() == 1L ? value - 1L : value);
     }
 
     /** The engine's quit sweep drops an empty map, which would lose the counts whenever any player leaves. */

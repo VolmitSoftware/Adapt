@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,5 +64,17 @@ class BrimstoneSkinTest {
     nether.bench.breakBlock(nether.stone("stone"));
 
     assertThat(nether.bench.player.hasEffect(RESISTANCE)).isFalse();
+  }
+
+  @Test
+  void whereNoLayerIsWornAClientWithTheModSeesTheCrustAsAShell() {
+    nether.bench.platform.host().effect(RESISTANCE, EffectCategory.BENEFICIAL, false);
+    BrimstoneSkin ability = nether.learn(AbilitySlot.THIRD, 1, BrimstoneSkin.class);
+    ability.getConfig().blocksPerStackByLevel = new int[]{1, 1, 1};
+    CueClients clients = CueClients.install(nether.bench.adapt, nether.bench.player);
+
+    nether.bench.breakBlock(nether.stone("netherrack"));
+
+    assertThat(clients.cues(nether.bench.player)).containsOnlyOnce(Looks.SHELL);
   }
 }

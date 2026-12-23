@@ -25,6 +25,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,6 +42,11 @@ import java.util.function.Predicate;
 public final class DisplayRig {
   private static final int MAX_LIVE = 96;
   private static final int MAX_PARTS = 48;
+  /**
+   * Ticks from a part's first showing before it may move. A client draws a part first where it finds it on its own next
+   * tick, so a move sent sooner than that is never seen as one.
+   */
+  private static final int STAND_TICKS = 2;
   private static final Set<DisplayRig> LIVE = ConcurrentHashMap.newKeySet();
 
   private final ContentComponent owner;
@@ -50,6 +56,8 @@ public final class DisplayRig {
   private final @Nullable UUID cause;
   private final List<DisplayRef> parts = new CopyOnWriteArrayList<>();
   private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
+  private final Map<DisplayRef, Move> held = new ConcurrentHashMap<>();
+  private final Map<DisplayRef, Long> shownAt = new ConcurrentHashMap<>();
   private volatile boolean closed;
 
   private DisplayRig(ContentComponent owner, Loc anchor, double reach, Predicate<PlayerRef> audience, @Nullable UUID cause) {
@@ -162,9 +170,32 @@ public final class DisplayRig {
     return adopt(part);
   }
 
-  /** Moves {@code part} to {@code pose}, eased by the client over {@code ticks}. */
+  /**
+   * Moves {@code part} to {@code pose}, eased by the client over {@code ticks}. A move in the first ticks after the part
+   * is shown starts a little later and arrives on time.
+   */
   public void pose(DisplayRef part, Transform pose, int ticks) {
     if (closed || part == null || !part.isValid()) {
+      return;
+    }
+    Long shown = shownAt.get(part);
+    long wait = shown == null ? 0L : shown + STAND_TICKS - AdaptApi.clock().tick();
+    if (wait > 0L && ticks > wait) {
+      Move move = new Move(pose, ticks - (int) wait);
+      held.put(part, move);
+      later((int) wait, () -> {
+        if (held.remove(part, move)) {
+          ease(part, pose, move.ticks());
+        }
+      });
+      return;
+    }
+    held.remove(part);
+    ease(part, pose, ticks);
+  }
+
+  private static void ease(DisplayRef part, Transform pose, int ticks) {
+    if (!part.isValid()) {
       return;
     }
     part.setInterpolationDelay(0);
@@ -177,6 +208,10 @@ public final class DisplayRig {
     WorldRef world = anchor.world();
     if (closed || world == null || !world.isLoaded()) {
       return;
+    }
+    long now = AdaptApi.clock().tick();
+    for (DisplayRef part : parts) {
+      shownAt.putIfAbsent(part, now);
     }
     double reachSquared = reach * reach;
     for (PlayerRef player : world.players()) {
@@ -234,6 +269,8 @@ public final class DisplayRig {
       }
     }
     parts.clear();
+    held.clear();
+    shownAt.clear();
     viewers.clear();
   }
 
@@ -326,6 +363,10 @@ public final class DisplayRig {
     return new Quat((float) qx, (float) qy, (float) qz, (float) qw);
   }
 
+  /** A move that waits until every client has drawn its part once. */
+  private record Move(Transform pose, int ticks) {
+  }
+
   private boolean room() {
     return !closed && parts.size() < MAX_PARTS && anchor.world() != null && anchor.world().isLoaded();
   }
@@ -353,6 +394,9 @@ public final class DisplayRig {
       return null;
     }
     parts.add(part);
+    if (!viewers.isEmpty()) {
+      shownAt.put(part, AdaptApi.clock().tick());
+    }
     for (UUID id : viewers) {
       PlayerRef player = AdaptApi.platform().host().player(id);
       if (player != null) {

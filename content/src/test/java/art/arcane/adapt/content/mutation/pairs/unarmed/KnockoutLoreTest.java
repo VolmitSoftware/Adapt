@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -133,6 +136,24 @@ class KnockoutLoreTest {
     moves.kill(zombie);
 
     assertThat(damage(EquipmentSlot.HEAD)).isEqualTo(50);
+  }
+
+  @Test
+  void theGlyphsRiseFromTheBody() {
+    learn(1);
+    wear(EquipmentSlot.HEAD, "iron_helmet", 50, true);
+    List<AdaptEffectEvent> glyphs = new ArrayList<>();
+    Id cue = UnarmedDeclarations.cue("lore_glyphs");
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        glyphs.add(event);
+      }
+    });
+
+    moves.kill(zombie);
+
+    assertThat(glyphs).singleElement().satisfies((AdaptEffectEvent event) ->
+        assertThat(event.location().position()).isEqualTo(zombie.location().position()));
   }
 
   @Test

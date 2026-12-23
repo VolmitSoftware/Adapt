@@ -64,6 +64,21 @@ class LivingArrowTest {
   }
 
   @Test
+  void aFastThrowPiercesWhatItFlewPastSinceTheLastTick() {
+    learn(1);
+    FakeLiving first = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 4.5D);
+    FakeLiving aside = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 4.5D);
+
+    moves.hurl(zombie);
+    moves.fly(zombie, new Vec3(0D, 0.2D, 2.5D), false);
+    zombie.moveTo(new Loc(bench.world, 0.5D, SignatureBench.Y + 0.6D, 6.2D));
+    moves.fly(zombie, new Vec3(0D, 0D, 2.5D), false);
+
+    assertThat(first.damageTaken()).isCloseTo(4D, within(1.0E-9D));
+    assertThat(aside.damageTaken()).isZero();
+  }
+
+  @Test
   void theTopLevelBouncesOffAWall() {
     learn(3);
     bench.world.set(new BlockPos(0, SignatureBench.Y, 4), FakeBlockState.of("stone"));

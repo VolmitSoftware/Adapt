@@ -332,9 +332,6 @@ class UnarmedHooksTest {
   void theDeclaredBindingsAreOwnedByTheirPairsAndTheClapOwnersChanged() {
     assertThat(UnarmedDeclarations.BRICK_RING.owners()).hasSize(1);
     assertThat(UnarmedDeclarations.TEMPER.owners()).hasSize(1);
-    assertThat(UnarmedDeclarations.INK.owners()).hasSize(1);
-    assertThat(UnarmedDeclarations.WAY_BACK.owners()).hasSize(1);
-    assertThat(UnarmedDeclarations.BOWSTRING.owners()).hasSize(1);
     assertThat(UnarmedDeclarations.CLAP.owners()).hasSize(7);
     assertThat(UnarmedDeclarations.CLAP.owners()).noneMatch((Id owner) -> owner.toString().contains("unarmed_axes_3")
         || owner.toString().contains("unarmed_brewing_3") || owner.toString().contains("unarmed_kinetics_1"));

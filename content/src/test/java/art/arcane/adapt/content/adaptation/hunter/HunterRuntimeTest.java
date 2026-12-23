@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.engine.platform.EngineLastDamage;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
@@ -9,6 +10,7 @@ import art.arcane.adapt.api.internal.ClientFeatures;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 
 import art.arcane.adapt.api.content.Adaptation;
@@ -31,6 +33,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -213,6 +216,36 @@ class HunterRuntimeTest {
     assertEquals(0D, profile.getData().getStat("hunter.drop-to-inv.items-caught"));
     assertTrue(platform.fx().particles().stream()
         .noneMatch((RecordingFx.Particle particle) -> particle.spec().type().equals(Particles.WAX_ON.type())));
+  }
+
+  @Test
+  void whereTheHaulCueIsNotAttachedAClientWithTheModSeesTheGather() {
+    learn(HunterDropToInventory.class, 1);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+    List<ItemRef> drops = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      drops.add(FakeItem.of("leather"));
+    }
+
+    adapt.post(death(zombie(), drops));
+
+    assertTrue(clients.cues(player).contains(Looks.GATHER));
+  }
+
+  @Test
+  void whereTheAdrenalineKillCueIsNotAttachedAClientWithTheModSeesTheGather() {
+    learn(HunterAdrenaline.class, 1);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+    player.setHealth(4D);
+    FakeLiving victim = zombie();
+    victim.setHealth(1D);
+
+    adapt.post(new EntityDamageByEntityEvent(victim, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 4D, false, FinalDamage.IDENTITY));
+
+    assertTrue(clients.cues(player).contains(Looks.GATHER));
   }
 
   @Test

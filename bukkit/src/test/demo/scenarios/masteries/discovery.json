@@ -127,18 +127,8 @@
     "settle": 120
   },
   "long_road": {
-    "site": "ruins",
-    "view": "home",
-    "set": "discovery-structure-approach",
     "level": 5,
     "claim": false,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      164,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill discovery 30 player={actor}",
@@ -148,6 +138,23 @@
       "adaptqa proof mastery {actor} discovery/long_road reset rs",
       "adaptqa proof masterwork {actor} discovery on mw",
       "adaptqa proof mastery {actor} discovery/long_road grant ms"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Walk into the edge of a village with a compass in hand, a village house in view ahead. Trailblazer marks the first visit with a Village Plains banner, and Long Road's line says the village is logged and Sixth Sense passes over it now."
+    },
+    "adaptHud": true,
+    "site": "ruins",
+    "view": "home",
+    "set": "discovery-structure-approach",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      164,
+      8
     ],
     "pre": [
       "kill @e[type=minecraft:marker,tag=ceremonyMark]",
@@ -160,43 +167,48 @@
     ],
     "subject": {
       "point": [
-        -0.5,
-        0.08,
-        -9.5
+        -1.9,
+        3.1,
+        -12
       ]
     },
     "interest": [
       "hud"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 163,
-        "pitch": 11,
+        "yaw": 160,
+        "pitch": 10,
         "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
+        "yaw": 173,
         "pitch": 8,
         "ticks": 9
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 15
+        "ticks": 42
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 4,
+        "yaw": 166,
+        "pitch": 3,
         "ticks": 7
       },
       {
@@ -204,21 +216,25 @@
         "name": "trigger"
       },
       {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
         "verb": "press",
         "hold": [
-          "forward"
+          "jump"
         ],
-        "ticks": 16
+        "ticks": 12
       },
       {
         "verb": "look",
-        "yaw": 170,
+        "yaw": 171,
         "pitch": 2,
         "ticks": 7
       },
       {
         "verb": "idle",
-        "ticks": 5,
+        "ticks": 6,
         "drift": 0.5
       },
       {
@@ -232,13 +248,13 @@
       },
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 5,
+        "yaw": 162,
+        "pitch": 4,
         "ticks": 7
       },
       {
         "verb": "idle",
-        "ticks": 6,
+        "ticks": 3,
         "drift": 0.6
       },
       {
@@ -270,10 +286,7 @@
         "text": "The first visit names the village and explains the Long Road filter on the HUD."
       }
     ],
-    "expect": {
-      "visual": "Walk onto the village road with a compass. Trailblazer marks the first visit and Long Road says Sixth Sense will skip that type from now on."
-    },
-    "adaptHud": true
+    "settle": 200
   },
   "scholar": {
     "site": "meadow-flower",
@@ -327,11 +340,6 @@
     ],
     "beats": [
       {
-        "verb": "idle",
-        "ticks": 6,
-        "drift": 1
-      },
-      {
         "verb": "look",
         "yaw": 188,
         "pitch": 8
@@ -379,23 +387,59 @@
         "timeout": 60
       },
       {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
         "verb": "point",
-        "label": "Choose skills",
+        "widget": "leaf:next",
         "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mouse",
         "action": "click"
       },
       {
-        "verb": "waitUi",
-        "label": "Scholar 0/5",
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "point",
-        "label": "Pickaxe",
+        "label": "Choose skills",
         "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "point",
+        "widget": "slot-24",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -406,22 +450,16 @@
         "action": "click"
       },
       {
-        "verb": "waitUi",
-        "label": "Scholar 1/5",
-        "timeout": 30
+        "verb": "wait",
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "point",
-        "label": "Scholar 1/5",
-        "ticks": 10
-      },
-      {
         "verb": "wait",
-        "ticks": 12
+        "ticks": 24
       },
       {
         "verb": "mark",
@@ -442,7 +480,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor opens the skills menu, goes to Discovery's Masterwork page, presses Choose skills on the Scholar card and picks Pickaxe; the tile glints and reads Skipped and the count goes to 1 of 5."
+      "visual": "The actor opens the skills menu, goes to Discovery's Masterwork page, turns two pages with the arrow at the foot to reach the Scholar card, presses Choose skills on it and picks Pickaxe; the tile glints and reads Skipped and the count goes to 1 of 5."
     }
   },
   "survivor": {
@@ -502,18 +540,13 @@
     ],
     "beats": [
       {
-        "verb": "idle",
-        "ticks": 4,
-        "drift": 1
-      },
-      {
         "verb": "approach",
         "to": [
           0.5,
           0,
           -2.5
         ],
-        "stop": 0.4
+        "stop": 0.9
       },
       {
         "verb": "mark",
@@ -545,7 +578,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 13
       },
       {
         "verb": "look",
@@ -568,10 +601,10 @@
         "probe": "command",
         "command": "attribute {actor} minecraft:armor get",
         "op": "steady",
-        "pattern": "is ([4-9]|[1-9][0-9])(\\.|$)",
+        "pattern": "is (?:[7-9]|[1-9][0-9]+)(?:\\.[0-9]+)?$",
         "at": "result",
         "control": true,
-        "text": "the armor built inside the ruin stays up after the actor walks out onto the grass"
+        "text": "out on the grass the actor keeps 7 or more armor from the blocks around, where a plain World Armor falls below 6"
       },
       {
         "probe": "snapshot",
@@ -585,7 +618,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor walks out of the half buried ruined portal onto the lakeside grass; the armor bar on the HUD stays full through the next re-read instead of draining away."
+      "visual": "The actor walks out of the half buried ruined portal onto the lakeside grass; the armor bar on the HUD, partly filled by the blocks of the ruin, sinks only a little and stays about four icons full through the next re-read instead of draining away."
     }
   }
 }

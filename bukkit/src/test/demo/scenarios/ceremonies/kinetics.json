@@ -8,46 +8,56 @@
       0.5,
       0,
       2.5,
-      168,
-      8
+      180,
+      6
     ],
     "pre": [
       "gamerule locator_bar false",
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[enchantments={\"minecraft:knockback\":1},enchantment_glint_override=false]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin ceremonyFoe 0.5 0 -2.6 minecraft:husk {IsBaby:0b}",
-      "attribute @e[tag=ceremonyFoe,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin ceremonyFoe 0.5 0 -0.4 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=ceremonyFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=ceremonyFoe,limit=1] minecraft:movement_speed base set 0.16"
     ],
     "prelude": [
       {
         "verb": "look",
-        "yaw": 168,
-        "pitch": 8,
+        "yaw": 180,
+        "pitch": 6,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 179,
-        "pitch": 6
+        "yaw": 170,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14
       },
       {
         "verb": "track",
-        "target": "tag:ceremonyFoe",
-        "ticks": 38,
+        "point": [
+          0.5,
+          0.65,
+          -1.4
+        ],
+        "ticks": 20,
         "lag": 2,
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ceremonyFoe",
-          "within": 4.4
-        },
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "waitFor",
@@ -64,7 +74,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 14
+        "ticks": 24
       },
       {
         "verb": "mark",
@@ -72,16 +82,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 13
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 15
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
+        "yaw": 180,
+        "pitch": 5
       },
       {
         "verb": "mark",
@@ -94,8 +100,12 @@
     },
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": 85
+      "panFrom": [
+        5.4,
+        2.2,
+        -2.0
+      ],
+      "fit": 2.6
     },
     "levelUp": {
       "skill": "adapt:kinetics",

@@ -48,7 +48,7 @@ public final class TakenBack extends PairAbility<TakenBack.Config> {
   private final Map<UUID, Long> lockedUntil = playerState();
 
   public TakenBack(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("clock"));
+    super(slot, Config.class, Id.minecraft("glistering_melon_slice"));
   }
 
   @Override

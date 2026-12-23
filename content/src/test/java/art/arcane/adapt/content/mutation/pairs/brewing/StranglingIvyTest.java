@@ -110,6 +110,19 @@ class StranglingIvyTest {
   }
 
   @Test
+  void aRoofCloseOverThePhantomDoesNotBreakTheGrip() {
+    learn(1);
+    FakeLiving phantom = flier("phantom", 0.5D, 3D, 0.5D);
+    bench.world.set(new BlockPos(0, Y + 4, 0), FakeBlockState.of("stone"));
+
+    splash(phantom);
+    bench.advance(SETTLED);
+
+    assertThat(phantom.location().y()).isCloseTo(Y, within(1.0E-9D));
+    assertThat(Roots.rooted(phantom)).isTrue();
+  }
+
+  @Test
   void blazesAndBreezesAreDraggedToo() {
     learn(1);
     FakeLiving blaze = flier("blaze", 0.5D, 4D, 0.5D);

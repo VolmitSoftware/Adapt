@@ -59,7 +59,8 @@ class RelogCooldownTest {
   }
 
   @AfterEach
-  void stop() {
+  void stop() throws Exception {
+    shared().remove(player.uuid());
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -126,8 +127,19 @@ class RelogCooldownTest {
 
   @SuppressWarnings("unchecked")
   private static Map<UUID, Long> cooldowns(Adaptation<?> adaptation) throws Exception {
+    if (adaptation instanceof ChronosRewind) {
+      return shared();
+    }
     Field field = adaptation.getClass().getDeclaredField("cooldowns");
     field.setAccessible(true);
     return (Map<UUID, Long>) field.get(adaptation);
+  }
+
+  /** Rewind and Second Chance share one recharge, kept outside the ability. */
+  @SuppressWarnings("unchecked")
+  private static Map<UUID, Long> shared() throws Exception {
+    Field field = ChronosRewind.class.getDeclaredField("SHARED_COOLDOWNS");
+    field.setAccessible(true);
+    return (Map<UUID, Long>) field.get(null);
   }
 }

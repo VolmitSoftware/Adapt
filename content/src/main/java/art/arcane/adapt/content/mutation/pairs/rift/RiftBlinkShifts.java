@@ -53,7 +53,8 @@ public final class RiftBlinkShifts {
 
   /**
    * The farthest safe spot up to {@code extra} blocks past the blink's landing along its line, in clear sight of the
-   * landing and open to the player, or null when there is none.
+   * landing and open to the player, or null when there is none. A line that runs down into the ground, as after a
+   * jump, is followed level instead.
    */
   public static @Nullable Loc stretched(Adaptation<?> owner, PlayerTeleportEvent e, double extra) {
     Loc from = RiftMoves.from(e);
@@ -62,10 +63,16 @@ public final class RiftBlinkShifts {
       return null;
     }
     Vec3 travel = to.position().subtract(from.position());
-    if (travel.lengthSquared() < 0.0001D) {
+    Loc further = past(owner, e, travel, extra);
+    return further == null && travel.y() < 0D ? past(owner, e, travel.withY(0D), extra) : further;
+  }
+
+  private static @Nullable Loc past(Adaptation<?> owner, PlayerTeleportEvent e, Vec3 line, double extra) {
+    if (line.lengthSquared() < 0.0001D) {
       return null;
     }
-    Vec3 direction = travel.normalize();
+    Loc to = e.to();
+    Vec3 direction = line.normalize();
     PlayerRef player = e.player();
     double eye = player.eyeLocation().y() - player.location().y();
     Loc sight = to.add(0D, eye, 0D);

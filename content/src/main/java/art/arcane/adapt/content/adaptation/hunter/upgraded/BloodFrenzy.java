@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -101,9 +102,10 @@ public class BloodFrenzy extends SkillUpgrade<BloodFrenzy.Config> {
     statLore(v, Format.duration(getConfig().hungerDurationTicks * level * 50L, 1), 3);
   }
 
-  @Handle
+  /** After every handler that may cancel the hit, so a dodged or parried one sets nothing off. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e)) {
+    if (!(e.entity() instanceof PlayerRef p) || !isAdaptableDamageCause(e) || !HunterStruck.landed(e)) {
       return;
     }
 

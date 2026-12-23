@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
@@ -176,11 +177,12 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
     shell(player, ward.points);
     if (before <= 0D && ward.points > 0D) {
-      cue(player.location().add(0D, 1.0D, 0D), new FxCue(SeaborneDeclarations.Cues.WARD_RAISE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
-        Looks.shellRig(this, player.location().add(0D, 1.0D, 0D), 0.85D, false, 14, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
-        fallback.sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F);
-      });
-
+      Loc chest = player.location().add(0D, 1.0D, 0D);
+      cue(chest, new FxCue(SeaborneDeclarations.Cues.WARD_RAISE, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F));
+      if (!LayerPort.current().available() && Looks.drawn(FxKind.AESTHETIC)) {
+        Looks.shell(this, chest, 0.85D, false, 14, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+      }
     }
   }
 

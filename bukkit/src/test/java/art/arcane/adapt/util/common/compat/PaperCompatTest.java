@@ -15,15 +15,20 @@ import org.bukkit.entity.Snowman;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.util.BoundingBox;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.mockito.invocation.InvocationOnMock;
 
+import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -35,6 +40,17 @@ class PaperCompatTest {
   @BeforeAll
   static void initializeRegistries() {
     TestVersion.initializeRegistries();
+  }
+
+  @Test
+  void anEffectNamesItsGiverWhereTheServerTellsIt() {
+    boolean told = Arrays.stream(EntityPotionEffectEvent.class.getMethods())
+        .anyMatch((Method method) -> method.getName().equals("getSource"));
+    Zombie giver = mock(Zombie.class);
+    EntityPotionEffectEvent event = mock(EntityPotionEffectEvent.class, (InvocationOnMock call) ->
+        call.getMethod().getName().equals("getSource") ? giver : RETURNS_DEFAULTS.answer(call));
+
+    assertThat(PaperCompat.potionEffectSource(event)).isSameAs(told ? giver : null);
   }
 
   @Test

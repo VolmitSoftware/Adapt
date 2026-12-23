@@ -71,6 +71,17 @@ class TallGrassTest {
   }
 
   @Test
+  void aMobAcrossTheFieldDoesNotPickAWalkerInGrassAsItsTarget() {
+    learn(1);
+    cover();
+
+    assertThat(PairTests.target(bench, PairTests.watcher(bench, 7D), bench.player).isCancelled()).isTrue();
+    assertThat(PairTests.target(bench, PairTests.watcher(bench, 1.5D), bench.player).isCancelled()).isFalse();
+    bench.player.setSprinting(true);
+    assertThat(PairTests.target(bench, PairTests.watcher(bench, 7D), bench.player).isCancelled()).isFalse();
+  }
+
+  @Test
   void sprintingBreaksTheVeil() {
     learn(1);
     cover();

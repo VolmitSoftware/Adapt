@@ -6,8 +6,11 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -40,6 +43,16 @@ class TridentGuardTest {
   @AfterEach
   void stop() {
     rig.close();
+  }
+
+  @Test
+  void emptyHandRightClicksDoNotStartADraw() {
+    TridentGuard guard = rig.sea.ability(AbilitySlot.FIRST, 1, TridentGuard.class);
+    for (InteractAction action : List.of(InteractAction.RIGHT_CLICK_AIR, InteractAction.RIGHT_CLICK_BLOCK)) {
+      guard.on(new PlayerInteractEvent(rig.player, action, Hand.MAIN_HAND, null, null, null, null, null, null));
+    }
+
+    assertThat(rig.melee(rig.zombie(2D), 6D).isCancelled()).isFalse();
   }
 
   @Test

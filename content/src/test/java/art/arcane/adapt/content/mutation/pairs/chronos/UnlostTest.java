@@ -7,15 +7,22 @@ import art.arcane.adapt.content.mutation.pairs.crafting.Forging;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillCrafting;
+import art.arcane.adapt.pack.FakeMenuHost;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ItemDespawnEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,12 +40,14 @@ class UnlostTest {
   @TempDir
   Path data;
 
+  private final FakeMenuHost menus = new FakeMenuHost();
   private SignatureBench bench;
   private Unlost unlost;
 
   @BeforeEach
   void start() {
-    bench = new SignatureBench(data, List.of(SkillChronos.class, SkillCrafting.class));
+    bench = new SignatureBench(TestPlatform.builder(data).menus(menus).build(),
+        List.of(SkillChronos.class, SkillCrafting.class));
   }
 
   @AfterEach
@@ -171,6 +180,20 @@ class UnlostTest {
     assertThat(cues).hasSize(1);
     assertThat(unlost.recall(bench.player, 0)).isFalse();
     assertThat(bench.count(Id.minecraft("diamond_sword"))).isEqualTo(1);
+  }
+
+  @Test
+  void theClockListsLostGearAsLinesOfThePage() {
+    learn(1);
+    destroy(crafted("diamond_sword", bench.player), EntityRemoveEvent.Cause.DESTROYED);
+    bench.player.inventory().setMainHand(FakeItem.of("clock"));
+    bench.player.setSneaking(true);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(menus.opened).hasSize(1);
+    assertThat(menus.opened.getFirst().buttons().get(4).meta().role()).isEqualTo(MenuRole.ENTRY);
   }
 
   @Test

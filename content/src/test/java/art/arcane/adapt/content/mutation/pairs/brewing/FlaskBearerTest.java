@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.golem.GolemCargo;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -11,8 +13,10 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillGolemancy;
+import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -113,6 +117,17 @@ class FlaskBearerTest {
     flask.tick(bench.player);
     bench.advance(2);
     assertThat(pet.health()).isGreaterThan(5D);
+  }
+
+  @Test
+  void aGolemYouBuiltTakesThePotionToo() {
+    ability(1);
+    GolemHandle golem = golems.golem(2.5D);
+    MobOrigin.record(golem.entity(), CreatureSpawnEvent.Reason.BUILD_IRONGOLEM);
+
+    load(golem, splash("healing"));
+
+    assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
   }
 
   @Test
@@ -293,5 +308,43 @@ class FlaskBearerTest {
     bench.advance(2);
 
     assertThat(cues).hasSizeGreaterThanOrEqualTo(2);
+  }
+
+  /** The cue of one healing potion thrown at {@code pet} by a golem two blocks from it. */
+  private AdaptEffectEvent thrownAt(FakeLiving pet) {
+    FlaskBearer flask = ability(1);
+    load(golems.golem(pet.location().x() - 2D), splash("healing"));
+    List<AdaptEffectEvent> cues = BrewTestKit.cues(bench, BrewingDeclarations.Cues.FLASK_BEARER);
+    flask.tick(bench.player);
+    bench.advance(2);
+    return cues.stream().filter((AdaptEffectEvent cue) -> "throw".equals(cue.args().text("kind", ""))).findFirst().orElseThrow();
+  }
+
+  @Test
+  void theThrowCarriesTheWayToItsTargetWhereNoItemFlies() {
+    FakeLiving pet = hurtPet(4.5D, bench.player.uuid());
+
+    AdaptEffectEvent thrown = thrownAt(pet);
+
+    Vec3 middle = pet.location().position().add(0D, pet.height() * 0.5D, 0D);
+    Vec3 flight = thrown.args().vector("flight", null);
+    assertThat(flight).isNotNull();
+    assertThat(flight.x()).isCloseTo(2D, within(1.0E-6D));
+    assertThat(thrown.location().position().add(flight).distance(middle)).isLessThan(1.0E-6D);
+  }
+
+  @Test
+  void theThrowCarriesNoWayWhereTheItemItselfFlies() {
+    AdaptPorts.install(FlyInPort.class, new FlyInPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+    });
+    try {
+      assertThat(thrownAt(hurtPet(4.5D, bench.player.uuid())).args().vector("flight", null)).isNull();
+    } finally {
+      AdaptPorts.uninstall(FlyInPort.class);
+    }
   }
 }

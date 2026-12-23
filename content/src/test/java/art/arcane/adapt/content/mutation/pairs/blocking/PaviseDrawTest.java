@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -104,6 +105,23 @@ class PaviseDrawTest {
     assertThat(hit.isCancelled()).isTrue();
     assertThat(arrow.shooter()).isSameAs(shield.bench.player);
     assertThat(arrow.velocity().z()).isPositive();
+  }
+
+  @Test
+  void aDrawWhoseClickEndedOnABlockThatTookNoUseReturnsAnEarlyShotToo() {
+    shield.ability(AbilitySlot.FIRST, 1, PaviseDraw.class);
+    FakeProjectile arrow = shot(shield.zombie(0.5D, 8D));
+    shield.shield();
+    FakeItem bow = FakeItem.tool("bow", 384);
+    shield.bench.player.inventory().setMainHand(bow);
+    shield.bench.player.setActiveItem(bow);
+    shield.bench.adapt.post(new PlayerInteractEvent(shield.bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bow, shield.bench.world.blockAt(0, SignatureBench.Y - 1, 4), BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
+
+    shotHit(arrow);
+    shield.bench.advance(2);
+
+    assertThat(arrow.shooter()).isSameAs(shield.bench.player);
   }
 
   @Test

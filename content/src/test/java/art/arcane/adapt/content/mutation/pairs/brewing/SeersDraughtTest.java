@@ -85,6 +85,19 @@ class SeersDraughtTest {
   }
 
   @Test
+  void theSightOutlivesADrinkThatGivesNightVisionAfterItsEvent() {
+    bench.ability("brewing", "discovery", AbilitySlot.FIRST, 1);
+    bench.handler("brewing", "discovery", AbilitySlot.FIRST, SeersDraught.class);
+    worldgen(0, 14, "chest");
+
+    BrewTestKit.drink(bench, BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "night_vision"));
+    bench.player.addEffect(EffectInstance.of(BrewTestKit.NIGHT_VISION, 3600, 0));
+    bench.advance(2);
+
+    assertThat(marks.keys()).contains("loot-0," + Y + ",14");
+  }
+
+  @Test
   void aPlayerPlacedChestIsNeverOutlined() {
     bench.ability("brewing", "discovery", AbilitySlot.FIRST, 3);
     placed(0, 6, "chest");

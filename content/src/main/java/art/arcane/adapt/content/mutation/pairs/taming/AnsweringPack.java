@@ -58,7 +58,7 @@ public final class AnsweringPack extends PairAbility<AnsweringPack.Config> {
   private Subscription cancelHook = Subscription.NONE;
 
   public AnsweringPack(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("bone"));
+    super(slot, Config.class, Id.minecraft("lead"));
     requires(MirrorGuard.ID);
   }
 

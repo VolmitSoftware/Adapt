@@ -329,7 +329,7 @@ public final class BastionStep extends PairAbility<BastionStep.Config> {
     @ConfigDoc(value = "Upward speed the rise gives you, in blocks per tick.", impact = "Higher values jump you higher before the block sets.")
     double liftVelocity = 0.42D;
     @ConfigDoc(value = "Ticks after the lift before the block sets under you.", impact = "Lower values set it sooner; too low sets it inside you.")
-    int placeDelayTicks = 3;
+    int placeDelayTicks = 5;
     @ConfigDoc(value = "How far from the column's side mobs are shoved, in blocks.", impact = "Higher values shove a wider ring.")
     double shoveReach = 1.2D;
     @ConfigDoc(value = "The step stays open while another player stands within this many blocks.", impact = "Rarely needs changing.")

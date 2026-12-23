@@ -89,7 +89,7 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
 
   @Handle
   public void on(EntityDamageEvent e) {
-    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e)) {
+    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e) && HunterStruck.landed(e)) {
       boon(p);
     }
   }

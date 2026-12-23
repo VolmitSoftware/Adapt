@@ -5,11 +5,11 @@
     "set": "discovery-cache",
     "level": 5,
     "start": [
-      0.5,
+      2.4,
       0,
-      1.5,
-      236,
-      10
+      0.6,
+      230,
+      8
     ],
     "grants": [
       "adapt unmutate all player={actor}",
@@ -23,14 +23,18 @@
       "item replace entity {actor} hotbar.1 with minecraft:torch 18",
       "item replace entity {actor} hotbar.2 with minecraft:bread 5",
       "item replace entity {actor} hotbar.3 with minecraft:dirt 32",
-      "execute as {actor} at @s run setblock ~-3 ~ ~-4 minecraft:chest[facing=south]",
-      "execute as {actor} at @s run setblock ~3 ~ ~-4 minecraft:chest[facing=south]",
-      "execute as {actor} at @s run setblock ~-1 ~1 ~-5 minecraft:chest[facing=south]",
-      "execute as {actor} at @s run setblock ~1 ~ ~-5 minecraft:spawner"
+      "execute as {actor} at @s run setblock ~-1 ~ ~-1 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-1 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~ ~ ~-1 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~ ~1 ~-1 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~-4 ~ ~-3 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~-2 ~ ~-3 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~-3 ~1 ~-4 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~-3 ~ ~-4 minecraft:spawner"
     ],
     "subject": {
       "point": [
-        0.5,
+        -0.5,
         0.5,
         -3.0
       ]
@@ -45,25 +49,32 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 236,
-        "pitch": 10,
+        "yaw": 230,
+        "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 30
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          0.6
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "left"
         ],
-        "stop": 0.4
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 14
+        "yaw": 167,
+        "pitch": 13
       },
       {
         "verb": "mark",
@@ -72,11 +83,11 @@
       {
         "verb": "watch",
         "at": [
-          0.5,
+          -0.5,
           0.5,
           -3.0
         ],
-        "ticks": 30,
+        "ticks": 22,
         "drift": 1
       },
       {
@@ -85,19 +96,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 10
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          3.5,
-          0.4,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 7
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",

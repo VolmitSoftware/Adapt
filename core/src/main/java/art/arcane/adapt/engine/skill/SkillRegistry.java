@@ -22,7 +22,6 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.addon.BuildScope;
 import art.arcane.adapt.engine.bridge.ComponentBuilder;
 import art.arcane.adapt.engine.ComponentRegistrar;
@@ -1130,10 +1129,11 @@ public class SkillRegistry extends TickedObject {
   }
 
   /**
-   * The other registered crafting recipes with the same pattern and ingredients as {@code recipe}, such as one
-   * signature's tool registered for both leads. A crafting grid matches only one of them, whichever the server finds.
+   * The other registered crafting recipes that fit the grid of {@code recipe}: the same pattern and ingredients, such as
+   * one signature's tool registered for both leads, or a shapeless recipe that takes what lies in {@code matrix}. The
+   * server matches only one of them, whichever it finds first.
    */
-  public List<RecipeSpec> getRecipeTwins(Id recipe) {
+  public List<RecipeSpec> getRecipeTwins(Id recipe, List<ItemRef> matrix) {
     RecipeSpec matched = recipeSpec(recipe == null ? null : adaptationRecipeIndex.get(recipe));
     if (matched == null) {
       return List.of();
@@ -1141,7 +1141,7 @@ public class SkillRegistry extends TickedObject {
     List<RecipeSpec> twins = new ArrayList<>(1);
     for (AdaptRecipeBook.Unlock unlock : adaptationRecipeIndex.values()) {
       RecipeSpec candidate = unlock.key().equals(recipe) ? null : recipeSpec(unlock);
-      if (candidate != null && sameGrid(matched, candidate)) {
+      if (candidate != null && (sameGrid(matched, candidate) || takes(candidate, matrix))) {
         twins.add(candidate);
       }
     }
@@ -1168,6 +1168,46 @@ public class SkillRegistry extends TickedObject {
       return ingredientCounts(a.ingredients()).equals(ingredientCounts(b.ingredients()));
     }
     return false;
+  }
+
+  /** Whether a shapeless recipe takes exactly the filled cells of {@code matrix}, one ingredient each. */
+  private static boolean takes(RecipeSpec recipe, List<ItemRef> matrix) {
+    if (!(recipe instanceof RecipeSpec.Shapeless shapeless)) {
+      return false;
+    }
+    List<ItemRef> cells = new ArrayList<>(matrix.size());
+    for (ItemRef cell : matrix) {
+      if (cell != null && !cell.isEmpty()) {
+        cells.add(cell);
+      }
+    }
+    return cells.size() == shapeless.ingredients().size() && assigns(shapeless.ingredients(), cells);
+  }
+
+  private static boolean assigns(List<Ingredient> ingredients, List<ItemRef> cells) {
+    if (ingredients.isEmpty()) {
+      return true;
+    }
+    for (int index = 0; index < cells.size(); index++) {
+      if (!takes(ingredients.getFirst(), cells.get(index))) {
+        continue;
+      }
+      List<ItemRef> left = new ArrayList<>(cells);
+      left.remove(index);
+      if (assigns(ingredients.subList(1, ingredients.size()), left)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean takes(Ingredient ingredient, ItemRef cell) {
+    return switch (ingredient) {
+      case Ingredient.AnyOf any -> any.types().contains(cell.type());
+      case Ingredient.Exact exact -> exact.item().isSimilar(cell);
+      case Ingredient.Matching matching -> matching.base().equals(cell.type()) && matching.matches().test(cell);
+      case Ingredient.Tag ignored -> false;
+    };
   }
 
   private static Map<Ingredient, Integer> ingredientCounts(List<Ingredient> ingredients) {
@@ -1321,9 +1361,7 @@ public class SkillRegistry extends TickedObject {
       removeAdaptationRecipeIndex(recipe.key(), adaptation);
       RecipeHostAccess.unregister(recipe);
     }
-    for (BrewingRecipe recipe : adaptation.getBrewingRecipes()) {
-      BrewingManager.unregisterRecipe(adaptation.getId().toString(), recipe);
-    }
+    BrewingManager.unregisterRecipes(adaptation);
   }
 
   private void registerAdaptationRecipesNow(Adaptation<?> adaptation) {
@@ -1331,9 +1369,7 @@ public class SkillRegistry extends TickedObject {
       RecipeHostAccess.register(recipe);
       indexAdaptationRecipe(new AdaptRecipeBook.Unlock(recipe.key(), adaptation, recipe.requiredLevel()));
     }
-    for (BrewingRecipe recipe : adaptation.getBrewingRecipes()) {
-      BrewingManager.registerRecipe(adaptation.getId().toString(), recipe);
-    }
+    BrewingManager.registerRecipes(adaptation);
   }
 
   private boolean shouldDelayRecipeRegistrationForFolia() {

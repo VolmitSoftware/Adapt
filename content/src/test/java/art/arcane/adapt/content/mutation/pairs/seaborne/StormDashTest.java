@@ -100,6 +100,18 @@ class StormDashTest {
   }
 
   @Test
+  void aDashOverACreaturesHeadStrikesIt() {
+    learn(1);
+    FakeLiving below = MutationKit.zombie(sea.bench.world, 1.0D, SignatureBench.Y - 2.6D, 0.5D);
+    FakeLiving farBelow = MutationKit.zombie(sea.bench.world, 1.0D, SignatureBench.Y - 6D, 0.5D);
+
+    dash();
+
+    assertThat(below.damageTaken()).isPositive();
+    assertThat(farBelow.damageTaken()).isZero();
+  }
+
+  @Test
   void theSameCreatureIsNotStruckTwiceWithinTheGap() {
     learn(1);
     FakeLiving zombie = sea.zombie(0.8D);

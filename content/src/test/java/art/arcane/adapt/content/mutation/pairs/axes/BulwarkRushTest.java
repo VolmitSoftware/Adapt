@@ -158,6 +158,19 @@ class BulwarkRushTest {
     assertThat(ahead.damageTaken()).isGreaterThan(path);
   }
 
+  @Test
+  void theEndSwingHitsAtFullStrengthWhereTheServerCannotRefillIt() {
+    learn(1);
+    FakeLiving ahead = MutationKit.zombie(axes.bench.world, 0.5D, SignatureBench.Y, 3.0D);
+    rush();
+    double path = ahead.damageTaken();
+    axes.bench.player.attackStrength(0.1F, false);
+
+    axes.bench.advance(10);
+
+    assertThat(ahead.damageTaken() - path).isGreaterThan(8D);
+  }
+
   private BulwarkRush learn(int level) {
     axes.bench.ability("axes", "blocking", AbilitySlot.SECOND, level);
     return axes.bench.handler("axes", "blocking", AbilitySlot.SECOND, BulwarkRush.class);

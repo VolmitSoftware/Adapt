@@ -238,14 +238,16 @@ public final class BastionRally extends PairAbility<BastionRally.Config> {
     fire(player, null, player.location(), Mutations.farmed(player, null), new Bash(ring));
   }
 
-  /** The golems in range standing within the ring tolerance of their formation slot. */
+  /** The golems in range standing at their formation slot, or within the bash radius of you when they have none. */
   private List<GolemHandle> ringed(PlayerRef player, int level) {
     List<GolemHandle> ring = new ArrayList<>();
-    double tolerance = getConfig().ringTolerance;
+    Loc center = player.location();
     for (GolemHandle handle : Golems.near(player, byLevel(getConfig().radiusByLevel, level), (GolemHandle h) -> true)) {
-      Loc slot = GolemFormation.slot(handle, player.location());
-      if (slot != null && slot.sameWorld(handle.entity().location())
-          && slot.distanceSquared(handle.entity().location()) <= tolerance * tolerance) {
+      Loc slot = GolemFormation.slot(handle, center);
+      Loc post = slot == null ? center : slot;
+      double tolerance = slot == null ? getConfig().bashRadius : getConfig().ringTolerance;
+      if (post.sameWorld(handle.entity().location())
+          && post.distanceSquared(handle.entity().location()) <= tolerance * tolerance) {
         ring.add(handle);
       }
     }

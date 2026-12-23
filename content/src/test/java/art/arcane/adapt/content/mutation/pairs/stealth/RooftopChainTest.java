@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
@@ -11,6 +12,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -145,6 +147,17 @@ class RooftopChainTest {
     unseenKill();
     assertThat(bench.player.effect(Id.minecraft("speed")).amplifier()).isEqualTo(1);
     assertThat(bench.player.effect(Id.minecraft("speed")).durationTicks()).isEqualTo(80);
+  }
+
+  @Test
+  void theTrailLeadsBackToTheBody() {
+    learn(1);
+    List<AdaptEffectEvent> trails = StealthCueLog.cues(bench, "rooftop_chain");
+
+    unseenKill();
+
+    assertThat(trails).singleElement().satisfies((AdaptEffectEvent event) ->
+        assertThat(event.args().vector("body", Vec3.ZERO)).isNotEqualTo(bench.player.location().position()));
   }
 
   @Test

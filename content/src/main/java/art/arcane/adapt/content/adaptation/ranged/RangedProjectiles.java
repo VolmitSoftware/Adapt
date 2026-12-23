@@ -6,10 +6,13 @@ import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.viewer.ViewerHost;
 
+import java.util.List;
 import java.util.UUID;
 
 /** Projectile kinds shared by the ranged skill and the per-projectile state its adaptations keep. */
@@ -67,6 +70,28 @@ public final class RangedProjectiles {
   public static void redirect(ProjectileRef projectile, EntityRef owner) {
     if (!TRIDENT.equals(projectile.type())) {
       projectile.setShooter(owner);
+    }
+  }
+
+  /**
+   * Sends {@code shot} anew to everyone who sees it except {@code struck}. A game client drops its own copy of an arrow
+   * that reaches another player, also when the hit was called off.
+   */
+  public static void resend(ProjectileRef shot, PlayerRef struck) {
+    if (!isArrowLike(shot)) {
+      return;
+    }
+    ViewerHost viewers = AdaptApi.platform().viewers();
+    for (PlayerRef viewer : List.copyOf(viewers.trackingPlayers(shot))) {
+      if (viewer.uuid().equals(struck.uuid())) {
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(viewer, () -> {
+        if (shot.isValid() && viewers.canSee(viewer, shot)) {
+          viewers.hideEntity(viewer, shot);
+          viewers.showEntity(viewer, shot);
+        }
+      });
     }
   }
 

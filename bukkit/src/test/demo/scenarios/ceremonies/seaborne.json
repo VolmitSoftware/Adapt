@@ -212,8 +212,8 @@
         "action": "click"
       },
       {
-        "verb": "wait",
-        "ticks": 6
+        "verb": "idle",
+        "ticks": 14
       },
       {
         "verb": "mark",
@@ -225,7 +225,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -233,17 +233,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 10
       },
       {
         "verb": "point",
         "x": 150,
         "y": 121,
-        "ticks": 13
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -265,7 +265,7 @@
         "probe": "command",
         "command": "adapt masterwork player={actor}",
         "op": "became",
-        "pattern": "☠ [^§]*§r §6⚜§r",
+        "pattern": "Seaborne§r §6⚜§r",
         "text": "confirming in the menu masterworks Seaborne"
       }
     ],

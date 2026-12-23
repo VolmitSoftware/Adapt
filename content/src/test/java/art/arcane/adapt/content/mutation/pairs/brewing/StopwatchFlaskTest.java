@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
@@ -101,6 +102,43 @@ class StopwatchFlaskTest {
     bench.advance(25);
     assertThat(TemporalFreezeRegistry.isFrozen(zombie)).isFalse();
     assertThat(zombie.attributeValue(Attributes.MOVEMENT_SPEED)).isCloseTo(SPEED, within(1.0E-9D));
+  }
+
+  @Test
+  void aLitCreeperDoesNotExplodeWhileFrozenAndBurnsOnOnceItThaws() {
+    flask(3);
+    BurningCreeper creeper = BurningCreeper.at(bench.world, 0.5D, SignatureBench.Y, 3.5D, 14);
+
+    splash("weakness", creeper.mob());
+    creeper.burn(() -> bench.advance(1), 40);
+    assertThat(creeper.exploded()).isFalse();
+    assertThat(creeper.mob().swell()).isBetween(13, 16);
+    creeper.burn(() -> bench.advance(1), 20);
+
+    assertThat(creeper.exploded()).isTrue();
+  }
+
+  @Test
+  void aCreeperAboutToExplodeIsStoppedInTime() {
+    flask(1);
+    BurningCreeper creeper = BurningCreeper.at(bench.world, 0.5D, SignatureBench.Y, 3.5D, 28);
+
+    splash("weakness", creeper.mob());
+    creeper.burn(() -> bench.advance(1), 20);
+
+    assertThat(creeper.exploded()).isFalse();
+  }
+
+  @Test
+  void aCreeperLitWhileFrozenHissesOnce() {
+    flask(3);
+    BurningCreeper creeper = BurningCreeper.at(bench.world, 0.5D, SignatureBench.Y, 3.5D, 0);
+
+    splash("weakness", creeper.mob());
+    creeper.burn(() -> bench.advance(1), 40);
+
+    assertThat(creeper.exploded()).isFalse();
+    assertThat(creeper.hisses()).isEqualTo(1);
   }
 
   @Test

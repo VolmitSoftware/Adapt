@@ -329,8 +329,16 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         return;
       }
 
+      if (waterPlans.containsKey(id)) {
+        return;
+      }
+      // The aim plan lags behind small turns, so the face the block really went on decides.
+      BlockFace side = e.against() == null ? null : faceBetween(e.against(), e.block());
+      if (side != null && side != BlockFace.SELF && e.hand() == Hand.MAIN_HAND) {
+        runPlayerViewport(side, e.against(), e.itemInHand().type(), p);
+      }
       Map<BlockRef, BlockFace> blocks = totalMap.get(id);
-      if (blocks == null || blocks.isEmpty() || waterPlans.containsKey(id)) {
+      if (blocks == null || blocks.isEmpty()) {
         return;
       }
       if (!ownsPlacementFootprint(p, e.block(), blocks)) {

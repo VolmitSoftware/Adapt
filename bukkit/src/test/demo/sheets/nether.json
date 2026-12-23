@@ -129,18 +129,20 @@
       180,
       9
     ],
-    "settle": 50,
-    "rig": "Blaze Leech feeds on half of the hits on a burning target at level 5; luck makes the second swing feed every take so the one hit the clip shows is the one that pays",
+    "settle": 100,
+    "rig": "Blaze Leech feeds on half of the hits on a burning target at level 5; luck makes the second swing feed every take so the one hit the clip shows is the one that pays. A short hunger effect before the film uses up the actor's saturation and part of the food bar. The hoglin is put in place 4.8 blocks in front of the actor as the last prelude step, moves at almost no speed, takes no knockback and deals no damage, so it stays on the flat ground while the actor walks up to it.",
     "pre": [
-      "effect give {actor} minecraft:hunger 2 255 true",
+      "effect give {actor} minecraft:hunger 4 255 true",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:fire_aspect\":1}]",
       "item replace entity {actor} hotbar.1 with minecraft:crimson_fungus 4",
       "item replace entity {actor} hotbar.2 with minecraft:netherrack 22",
       "item replace entity {actor} hotbar.3 with minecraft:torch 12",
       "adaptqa demo luck {actor} adapt:nether/blaze_leech",
-      "adaptqa demo walkin leechH 0.5 0 -2.6 minecraft:hoglin",
+      "execute at {actor} run summon minecraft:hoglin ~ ~ ~-4.8 {Tags:[\"leechH\"],IsImmuneToZombification:1b,PersistenceRequired:1b}",
       "attribute @e[tag=leechH,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=leechH,limit=1] minecraft:attack_knockback base set 0"
+      "attribute @e[tag=leechH,limit=1] minecraft:attack_knockback base set 0",
+      "attribute @e[tag=leechH,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=leechH,limit=1] minecraft:movement_speed base set 0.005"
     ],
     "subject": {
       "target": "tag:leechH"
@@ -158,42 +160,59 @@
         "yaw": 180,
         "pitch": 9,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=leechH,limit=1] ~ ~ ~-4.8 0 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 10
+        "yaw": 180,
+        "pitch": 17,
+        "ticks": 5
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:leechH",
-          "within": 5
-        },
-        "timeout": 60
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 10
       },
       {
-        "verb": "track",
-        "target": "tag:leechH",
-        "ticks": 8,
-        "lag": 2
+        "verb": "idle",
+        "ticks": 2,
+        "drift": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
       },
       {
         "verb": "spar",
         "target": "tag:leechH",
-        "swings": 2,
+        "swings": 1,
         "range": [
-          2.2,
-          3.0
+          2.4,
+          3.4
         ],
         "gap": [
-          14,
-          18
+          13,
+          15
         ],
-        "trigger": 2,
-        "timeout": 90
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 18,
+        "drift": 1
       },
       {
         "verb": "mark",
@@ -206,8 +225,8 @@
       },
       {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 22
+        "yaw": 188,
+        "pitch": 16
       },
       {
         "verb": "idle",
@@ -232,7 +251,7 @@
       }
     ],
     "expect": {
-      "visual": "At the edge of the crimson forest a hoglin trots out of the fungi; the hungry actor sets it alight with a fire sword, and on the second swing embers peel off the burning hoglin into their chest and the hunger bar fills back up."
+      "visual": "At the edge of the crimson forest a hoglin stands near the fungi; the hungry actor walks up and sets it alight with a fire sword, and on the second swing embers peel off the burning hoglin toward the actor's sword hand and the partly empty hunger bar jumps up by one and a half drumsticks."
     }
   },
   "adapt:nether/crimson_feast": {
@@ -352,9 +371,9 @@
     "set": "nether-fire",
     "level": 3,
     "start": [
-      0.5,
+      0.7,
       0,
-      1.6,
+      2.6,
       180,
       12
     ],
@@ -362,7 +381,17 @@
       "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:netherrack 41",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:flint_and_steel"
+      "item replace entity {actor} hotbar.3 with minecraft:flint_and_steel",
+      "item replace entity {actor} armor.head with minecraft:diamond_helmet",
+      "item replace entity {actor} armor.chest with minecraft:diamond_chestplate",
+      "item replace entity {actor} armor.legs with minecraft:diamond_leggings",
+      "item replace entity {actor} armor.feet with minecraft:diamond_boots",
+      "execute at {actor} run fill ~ ~-1 ~-8 ~ ~-1 ~ minecraft:netherrack",
+      "execute at {actor} run fill ~ ~-1 ~-8 ~ ~-1 ~-7 minecraft:smooth_quartz",
+      "execute at {actor} run fill ~ ~ ~-8 ~ ~1 ~ minecraft:air",
+      "execute at {actor} run fill ~-2 ~ ~-11 ~-2 ~2 ~-6 minecraft:smooth_quartz",
+      "execute at {actor} run fill ~-1 ~ ~-10 ~-1 ~ ~-7 minecraft:smooth_quartz_slab",
+      "execute at {actor} run fill ~ ~ ~-6 ~ ~ ~-2 minecraft:fire"
     ],
     "subject": {
       "target": "actor"
@@ -373,35 +402,48 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
+      "panFrom": [
+        4.4,
+        1.6,
+        -7.8
+      ],
+      "fit": 2.1
     },
     "control": {
       "expect": "absent"
     },
-    "hurt": "the actor walks through a fire on purpose and the burn is the test; the ability cancels most of it",
+    "hurt": "the actor walks through a long strip of fire on purpose and the burn is the test; the ability cancels most of it",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 12,
+        "yaw": 170,
+        "pitch": 10,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 15
+        "yaw": 180,
+        "pitch": 12
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -3.0
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
         ],
-        "stop": 0.2
+        "ticks": 32
+      },
+      {
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 18,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -409,13 +451,13 @@
       },
       {
         "verb": "look",
-        "yaw": 166,
-        "pitch": 10
+        "yaw": 182,
+        "pitch": 12,
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 6,
-        "drift": 1
+        "ticks": 9
       },
       {
         "verb": "mark",
@@ -423,13 +465,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 10,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 12
+        "yaw": 190,
+        "pitch": 15
       },
       {
         "verb": "mark",
@@ -450,13 +492,13 @@
       }
     ],
     "expect": {
-      "visual": "The actor walks straight through a patch of fire on the netherrack and keeps going; they catch alight, but the flames keep fizzing out in small puffs of steam and the hearts barely move."
+      "visual": "The actor runs straight through a long patch of fire on the netherrack, catches alight and comes out the other side still burning. Small puffs of dark smoke and water droplets fizz up around their feet as burns are shrugged off, and where the health bar is shown it drops by only about a heart."
     },
     "povSubject": {
       "point": [
         0.5,
-        0.1,
-        -6.5
+        1.3,
+        -9.5
       ]
     }
   },
@@ -470,12 +512,12 @@
       0.5,
       0,
       2.5,
-      180,
-      6
+      176,
+      -8
     ],
     "pre": [
       "advancement grant {actor} only minecraft:story/obtain_armor",
-      "gamerule mob_griefing false",
+      "execute in minecraft:the_nether run gamerule mob_griefing false",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:netherrack 33",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 7",
@@ -485,10 +527,14 @@
       "item replace entity {actor} armor.legs with minecraft:iron_leggings",
       "item replace entity {actor} armor.feet with minecraft:iron_boots",
       "execute at {actor} run setblock ~ ~ ~-5 minecraft:air",
-      "execute at {actor} run summon minecraft:ghast ~2 ~5 ~-17 {Tags:[\"wardG\"],PersistenceRequired:1b}"
+      "execute at {actor} run summon minecraft:armor_stand ~-1 ~5 ~-16 {Tags:[\"wardSeat\"],Marker:1b,Invisible:1b,NoGravity:1b,Silent:1b,Passengers:[{id:\"minecraft:ghast\",Tags:[\"wardG\"],PersistenceRequired:1b}]}"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        1,
+        1.2
+      ]
     },
     "interest": [
       "subject",
@@ -499,8 +545,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -75
+      "panFrom": [
+        5.1,
+        2.3,
+        -2.5
+      ],
+      "fit": 2.4
     },
     "control": {
       "expect": "absent"
@@ -510,47 +560,33 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
+        "yaw": 176,
+        "pitch": -8,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:wardG",
-        "ticks": 10,
-        "lag": 3
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} wardG actor"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          0.5
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": [
-          2.5,
-          5.0,
-          -15.0
-        ]
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": -17,
+        "ticks": 8
       },
       {
         "verb": "waitFor",
-        "sound": "minecraft:entity.ghast.shoot",
-        "timeout": 50
-      },
-      {
-        "verb": "track",
-        "target": "projectile",
-        "ticks": 14,
-        "lag": 4
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.generic.explode",
-        "timeout": 30
+        "sound": "entity.generic.explode",
+        "timeout": 60
       },
       {
         "verb": "mark",
@@ -558,7 +594,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -12,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -566,17 +612,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 10,
+        "ticks": 15,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8
+        "yaw": 170,
+        "pitch": -14,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -595,29 +642,34 @@
         "text": "the fireball lands on the actor"
       },
       {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": -7,
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} health",
+        "pattern": "\"health\":(17\\.[2-9]|1[89]\\.)",
+        "op": "became",
+        "at": "result",
         "control": true,
-        "text": "the ghast fireball takes under four hearts; unwarded, the hit and its blast take six or more through iron armour"
+        "text": "the warded ghast fireball hurts the actor but leaves 17.2 health or more through iron armour; unwarded, the same hit leaves 16.88"
       }
     ],
     "expect": {
-      "visual": "A ghast drifts over the wastes; the actor steps out and faces it, the fireball comes in and bursts on them, and a soul-blue dome flares around the actor as the blast washes off with only a sliver of health gone."
+      "visual": "A ghast hangs over the wastes; the actor steps out and faces it, the fireball comes in and bursts on them, and a brief soul-blue ward mark flashes at the actor on the side the fireball came from as the blast throws them back with only a sliver of health gone."
     },
     "povSubject": {
       "target": "tag:wardG"
     }
   },
   "adapt:nether/lava_walker": {
+    "shot": "observer",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "From the netherrack shore the actor strides straight out over the lava sea to a dark rock standing in it, throwing bursts of small glowing orange embers out behind them. They stay up just above the lava beside the rock, without sinking in or catching fire."
+    },
     "site": "nether-lava",
     "view": "home",
-    "shot": "observer",
     "set": "nether-lava",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -627,6 +679,7 @@
     ],
     "pre": [
       "effect clear {actor} minecraft:fire_resistance",
+      "execute at {actor} run fill ~-1 ~ ~-8 ~ ~ ~-8 minecraft:blackstone_wall",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:netherrack 28",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 11",
@@ -636,22 +689,16 @@
       "target": "actor"
     },
     "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          0,
-          -4.5
-        ]
-      }
+      "subject"
     ],
     "camera": {
-      "mode": "follow",
-      "fit": 4,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "pan",
+      "panFrom": [
+        5.4,
+        2.4,
+        -4.2
+      ],
+      "fit": 2.5
     },
     "prelude": [
       {
@@ -676,7 +723,7 @@
           0,
           0.45
         ],
-        "stop": 0.45,
+        "stop": 0.25,
         "face": false
       },
       {
@@ -687,6 +734,10 @@
         "style": "pursuit"
       },
       {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
@@ -695,18 +746,18 @@
         "hold": [
           "forward"
         ],
-        "ticks": 21
+        "ticks": 17
       },
       {
         "verb": "look",
-        "yaw": 183,
-        "pitch": 33,
+        "yaw": 180,
+        "pitch": 29,
         "ticks": 10,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -714,18 +765,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 177,
-        "pitch": 25,
+        "yaw": 180,
+        "pitch": 17,
         "ticks": 8,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -736,7 +787,7 @@
     "assert": [
       {
         "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~ minecraft:air if block ~ ~-0.5 ~ minecraft:lava",
+        "command": "execute at {actor} if block ~ ~ ~ minecraft:air if block ~ ~-1 ~ minecraft:lava",
         "op": "became",
         "pattern": "Test passed",
         "at": "settled",
@@ -744,19 +795,15 @@
         "text": "the actor stands on top of the lava, where a plain player sinks into it"
       },
       {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": -0.5,
+        "probe": "command",
+        "command": "execute as {actor} at @s if block ~ ~-0.8 ~ minecraft:lava if entity @s[nbt={Health:20.0f}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
         "control": true,
-        "text": "walking on the lava costs no health"
+        "text": "the actor is out over the lava with full health, where a plain player is burnt"
       }
-    ],
-    "expect": {
-      "visual": "From the netherrack shore the actor walks straight out onto the lava sea; each step lays a basalt footprint that cools and sinks behind them, and when they stop a dark crust plate holds them up."
-    }
+    ]
   },
   "adapt:nether/magma_skin": {
     "site": "nether-wastes",
@@ -766,7 +813,7 @@
     "start": [
       0.5,
       0,
-      1.6,
+      2.6,
       180,
       10
     ],
@@ -775,9 +822,13 @@
       "item replace entity {actor} hotbar.1 with minecraft:netherrack 26",
       "item replace entity {actor} hotbar.2 with minecraft:bread 8",
       "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
-      "adaptqa demo walkin magmaP 2.4 0 -5.6 minecraft:piglin",
+      "execute at {actor} run fill ~ ~-1 ~-7 ~ ~-1 ~ minecraft:netherrack",
+      "execute at {actor} run fill ~ ~ ~-7 ~ ~1 ~ minecraft:air",
+      "execute at {actor} run fill ~ ~ ~-5 ~ ~ ~-1 minecraft:fire",
+      "adaptqa demo walkin magmaP 0.5 0 -8.0 minecraft:piglin",
       "item replace entity @e[tag=magmaP,limit=1] weapon.mainhand with minecraft:golden_sword",
-      "attribute @e[tag=magmaP,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=magmaP,limit=1] minecraft:attack_damage base set -3",
+      "attribute @e[tag=magmaP,limit=1] minecraft:movement_speed base set 0.18"
     ],
     "subject": {
       "target": "tag:magmaP"
@@ -789,7 +840,7 @@
     "control": {
       "expect": "absent"
     },
-    "hurt": "the actor walks through the fire to set themselves burning, which Magma Skin needs; the piglin does no damage",
+    "hurt": "the actor walks through the fire to set themselves burning, which Magma Skin needs; only the fire hurts, the piglin does no damage",
     "prelude": [
       {
         "verb": "look",
@@ -800,42 +851,46 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -3.2
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2
+        "ticks": 31
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:magmaP",
-          "within": 4.5
-        },
-        "timeout": 50
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 17,
+        "ticks": 10
       },
       {
-        "verb": "track",
-        "target": "tag:magmaP",
-        "ticks": 8,
-        "lag": 2
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 10,
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "spar",
         "target": "tag:magmaP",
         "swings": 1,
         "range": [
-          2.2,
+          2.4,
           3.0
         ],
         "trigger": 1,
-        "timeout": 60
+        "timeout": 40
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -849,12 +904,8 @@
       {
         "verb": "track",
         "target": "tag:magmaP",
-        "ticks": 10,
-        "lag": 3
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "ticks": 12,
+        "lag": 2
       },
       {
         "verb": "mark",
@@ -884,18 +935,19 @@
     "start": [
       0.5,
       0,
-      3.5,
+      2.9,
       180,
       10
     ],
     "rig": "a bonus drop comes on 40% of blocks at level 4 and is a gold, quartz, iron or brick one a quarter of the time; luck makes the one block the clip mines drop that bonus",
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
       "item replace entity {actor} hotbar.1 with minecraft:torch 18",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 6",
       "item replace entity {actor} hotbar.3 with minecraft:netherrack 52",
       "adaptqa demo luck {actor} adapt:nether/netherrack_mason",
-      "execute as {actor} at @s run setblock ~ ~1 ~-4 minecraft:netherrack",
+      "execute as {actor} at @s run setblock ~ ~1 ~-4 minecraft:obsidian",
+      "execute as {actor} at @s run setblock ~ ~1 ~-3 minecraft:netherrack",
       "execute at {actor} run kill @e[type=minecraft:item,distance=..10]"
     ],
     "subject": {
@@ -922,42 +974,38 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          1.9
-        ],
-        "stop": 0.2
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 12,
+        "ticks": 7,
+        "style": "pursuit"
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
           1.5,
-          -0.45
+          -0.5
         ],
-        "aimError": 2
+        "ticks": 11,
+        "aimError": 0,
+        "style": "pursuit"
       },
       {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.netherrack.break",
-        "timeout": 20
+        "verb": "idle",
+        "ticks": 9
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -965,19 +1013,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 7
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.3,
-          0.2
-        ]
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 13,
+        "ticks": 9
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -988,9 +1034,9 @@
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo entity @e[type=minecraft:item,distance=..5] pos",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5]",
         "op": "became",
-        "pattern": "\"uuid\".*\"uuid\"",
+        "pattern": "ount: ([2-9]|[1-9]\\d)",
         "at": "result",
         "control": true,
         "text": "the one netherrack block drops a second item beside its own block; plain mining drops only the netherrack"
@@ -1001,10 +1047,18 @@
     }
   },
   "adapt:nether/piglin_broker": {
+    "level": 5,
+    "longWait": "a piglin admires gold for six seconds before it barters; that pause is vanilla and the actor keeps looking around through it",
+    "length": "the barter itself takes six seconds after the gold is thrown",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Wearing a gold helmet, the actor tosses a gold ingot to a piglin on the blackstone; it admires the gold, then throws back a small pile of quartz with a bonus item in the same pile, marked by a gold glint and a gold ring that opens on the ground where it lands."
+    },
     "site": "nether-wastes",
     "view": "home",
     "set": "nether-barter",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -1012,10 +1066,11 @@
       180,
       8
     ],
-    "rig": "the extra and rare barter rolls come on 55% and 23% of barters at level 5; luck makes the one barter the clip shows get both, and the barter hook fixes the piglin's own pick to quartz so the bonus reads apart from it",
-    "longWait": "a piglin admires gold for six seconds before it barters; that pause is vanilla and the actor keeps looking around through it",
-    "length": "the barter itself takes six seconds after the gold is thrown",
+    "rig": "the extra and rare barter rolls come on 55% and 23% of barters at level 5; luck makes the one barter the clip shows get both, and the barter hook fixes the piglin's own pick to quartz; all stacks of a barter fly along one path, so the bonus lands in the quartz pile and the gold glint and ring mark it",
     "pre": [
+      "execute at {actor} run tp @e[type=minecraft:piglin,distance=..24] ~18 ~ ~18",
+      "execute at {actor} run fill ~-1 ~-1 ~-4 ~1 ~-1 ~-2 minecraft:smooth_basalt",
+      "execute at {actor} run setblock ~1 ~2 ~-3 minecraft:light[level=15]",
       "advancement grant {actor} only minecraft:nether/distract_piglin",
       "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 6",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
@@ -1023,26 +1078,16 @@
       "item replace entity {actor} hotbar.3 with minecraft:netherrack 19",
       "item replace entity {actor} armor.head with minecraft:golden_helmet",
       "adaptqa demo luck {actor} adapt:nether/piglin_broker",
-      "adaptqa demo barter quartz 8",
+      "adaptqa demo barter quartz 5",
       "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
-      "adaptqa demo walkin brokerP 0.5 0 -2.2 minecraft:piglin"
+      "adaptqa demo walkin brokerP 0.5 0 -3.5 minecraft:piglin {CanPickUpLoot:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.1d}]}"
     ],
     "subject": {
       "target": "tag:brokerP"
     },
     "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          0.2,
-          -1.2
-        ]
-      }
+      "subject"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -1055,20 +1100,22 @@
       {
         "verb": "look",
         "yaw": 186,
-        "pitch": 9
+        "pitch": 9,
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:brokerP",
-          "within": 5
-        },
-        "timeout": 50
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          0.3
+        ],
+        "stop": 0.3
       },
       {
         "verb": "track",
         "target": "tag:brokerP",
-        "ticks": 8,
+        "ticks": 4,
         "lag": 2
       },
       {
@@ -1082,28 +1129,36 @@
       {
         "verb": "track",
         "target": "tag:brokerP",
-        "ticks": 30,
-        "lag": 6
-      },
-      {
-        "verb": "look",
-        "yaw": 150,
-        "pitch": 5
-      },
-      {
-        "verb": "idle",
         "ticks": 12,
-        "drift": 2
+        "lag": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 7
       },
       {
         "verb": "track",
         "target": "tag:brokerP",
-        "ticks": 28,
+        "ticks": 8,
+        "lag": 5
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.item.pickup",
+        "timeout": 60
+      },
+      {
+        "verb": "track",
+        "target": "tag:brokerP",
+        "ticks": 10,
         "lag": 5
       },
       {
         "verb": "look",
-        "yaw": 208,
+        "yaw": 165,
         "pitch": 6
       },
       {
@@ -1112,17 +1167,39 @@
         "drift": 2
       },
       {
+        "verb": "track",
+        "target": "tag:brokerP",
+        "ticks": 20,
+        "lag": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 7
+      },
+      {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.3,
-          -1.4
+          0.65,
+          -0.55
         ]
       },
       {
-        "verb": "idle",
-        "ticks": 18,
-        "drift": 1
+        "verb": "track",
+        "point": [
+          0.5,
+          0.65,
+          -0.55
+        ],
+        "ticks": 52,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.piglin.celebrate",
+        "timeout": 60
       },
       {
         "verb": "mark",
@@ -1130,14 +1207,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 18,
         "drift": 1
       },
       {
-        "verb": "track",
-        "target": "tag:brokerP",
-        "ticks": 10,
-        "lag": 3
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -2.0
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -1152,77 +1232,47 @@
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo entity @e[type=minecraft:item,distance=..6] pos",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6]",
         "op": "became",
-        "pattern": "\"uuid\".*\"uuid\"",
+        "pattern": "ount: ([2-9]|[1-9]\\d)",
         "control": true,
         "text": "the piglin throws back more than one stack for one ingot; a plain barter gives exactly one"
       }
-    ],
-    "expect": {
-      "visual": "Wearing a gold helmet, the actor tosses a gold ingot to a piglin on the blackstone; it admires the gold, then throws back a pile of quartz plus a bonus item that catches a gold glint where it lands."
-    }
+    ]
   },
   "adapt:nether/skull_toss": {
-    "site": "nether-wastes",
-    "view": "home",
-    "set": "nether-skull",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      7
-    ],
-    "pre": [
-      "advancement grant {actor} only minecraft:nether/get_wither_skull",
-      "gamerule mob_griefing false",
-      "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 3",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 5",
-      "item replace entity {actor} hotbar.3 with minecraft:netherrack 24",
-      "adaptqa demo walkin skullP 0.5 0 -5.5 minecraft:piglin",
-      "item replace entity @e[tag=skullP,limit=1] weapon.mainhand with minecraft:golden_sword",
-      "attribute @e[tag=skullP,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:skullP"
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 7,
-        "style": "instant"
+        "command": "adaptqa demo entity @e[tag=skullP,limit=1] effects",
+        "control": true,
+        "op": "became",
+        "pattern": "wither",
+        "probe": "command",
+        "text": "the thrown skull hits the piglin and withers it; a skull in a plain hand cannot be thrown"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 172,
+        "yaw": 188,
         "pitch": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:skullP",
-          "within": 9
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 3,
+        "ticks": 8
       },
       {
         "verb": "track",
         "target": "tag:skullP",
-        "ticks": 8,
-        "lag": 1
+        "offset": [
+          -0.45,
+          0.4,
+          0
+        ],
+        "lag": 1,
+        "ticks": 10
       },
       {
         "verb": "click",
@@ -1235,54 +1285,90 @@
       {
         "verb": "track",
         "target": "tag:skullP",
-        "ticks": 12,
-        "lag": 3
+        "lag": 3,
+        "ticks": 16
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
-        "target": "tag:skullP",
-        "ticks": 10,
-        "lag": 4
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 9
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 172,
+        "pitch": 11
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A piglin comes at the actor across the wastes; the actor right-clicks a wither skeleton skull and hurls it, the black skull flies straight into the piglin trailing souls and flames and bursts, and dark wither particles rise from the piglin."
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 3,
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "advancement grant {actor} only minecraft:nether/get_wither_skull",
+      "execute in minecraft:the_nether run gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 3",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 5",
+      "item replace entity {actor} hotbar.3 with minecraft:netherrack 24",
+      "adaptqa demo walkin skullP 0.5 0 -5.5 minecraft:piglin",
+      "item replace entity @e[tag=skullP,limit=1] weapon.mainhand with minecraft:golden_sword",
+      "attribute @e[tag=skullP,limit=1] minecraft:attack_damage base set -3",
+      "attribute @e[tag=skullP,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=skullP,limit=1] {Health:40f}"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=skullP,limit=1] effects",
-        "op": "became",
-        "pattern": "wither",
-        "control": true,
-        "text": "the thrown skull hits the piglin and withers it; a skull in a plain hand cannot be thrown"
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=skullP,limit=1] minecraft:movement_speed base set 0.19"
       }
     ],
-    "expect": {
-      "visual": "A piglin charges across the wastes; the actor right-clicks a wither skeleton skull and hurls it, the black skull flies straight into the piglin and bursts, and the piglin turns dark with wither."
-    }
+    "set": "nether-skull",
+    "site": "nether-wastes",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      7
+    ],
+    "subject": {
+      "target": "tag:skullP"
+    },
+    "view": "home"
   },
   "adapt:nether/soul_strider": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the soul sand valley the actor strides quickly along the lantern-lit soul sand without being slowed, covering about nine blocks in just over a second. Seen from outside, a brief flare of blue soul flames bursts around their feet as they set off."
+    },
+    "level": 5,
+    "shot": "both",
     "site": "soul-valley",
     "view": "valley",
-    "shot": "both",
     "set": "nether-soul",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -1292,35 +1378,32 @@
     ],
     "pre": [
       "execute at {actor} run fill ~-3 ~-1 ~-27 ~3 ~-1 ~1 minecraft:soul_sand replace minecraft:soul_soil",
+      "execute at {actor} run setblock ~-2 ~0.5 ~-2 minecraft:lantern",
+      "execute at {actor} run setblock ~-2 ~0.5 ~-8 minecraft:lantern",
+      "execute at {actor} run setblock ~ ~0.5 ~-12 minecraft:lantern",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bow",
       "item replace entity {actor} hotbar.2 with minecraft:arrow 23",
       "item replace entity {actor} hotbar.3 with minecraft:cooked_porkchop 8"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        1.0,
+        -2.8
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          0,
-          -8.5
-        ]
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
       "panFrom": [
-        7.8,
-        2.8,
-        -16
-      ]
-    },
-    "control": {
-      "expect": "absent"
+        5.2,
+        2.3,
+        -4.4
+      ],
+      "fit": 1.8
     },
     "prelude": [
       {
@@ -1337,21 +1420,26 @@
         "pitch": 12
       },
       {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 44
-      },
-      {
         "verb": "look",
         "yaw": 176,
         "pitch": 10
       },
       {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 11
+        "yaw": 182,
+        "pitch": 13
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 25
       },
       {
         "verb": "mark",
@@ -1360,11 +1448,11 @@
       {
         "verb": "look",
         "yaw": 178,
-        "pitch": 9
+        "pitch": 16
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 14,
         "drift": 1
       },
       {
@@ -1373,17 +1461,19 @@
       },
       {
         "verb": "idle",
-        "ticks": 10,
+        "ticks": 8,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 168,
-        "pitch": 13
+        "yaw": 170,
+        "pitch": 23,
+        "style": "pursuit",
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1405,70 +1495,88 @@
         "text": "under two seconds of walking cover over six blocks of soul sand; soul sand drags a plain player to about three"
       }
     ],
-    "expect": {
-      "visual": "In the soul sand valley the actor walks off across the soul sand at full stride with blue soul wisps at their heels, where soul sand would drag anyone else to a crawl."
-    },
     "povSubject": {
       "point": [
         0.5,
-        0.04,
-        -22.5
+        0.3,
+        -10.5
       ]
     }
   },
   "adapt:nether/strider_bond": {
+    "shot": "both",
+    "level": 4,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor climbs onto a saddled strider at the netherrack shore and rides it out over open lava with a fungus on a stick; far out on the lava they get off, and instead of dropping in they are set straight back on the netherrack shore, with the riderless strider still out on the lava, where a pale, open ring of light spreads around their feet and a few embers fly up."
+    },
     "site": "nether-lava",
     "view": "spit",
-    "shot": "both",
     "set": "nether-strider",
-    "level": 4,
     "start": [
-      0.5,
-      0,
-      0.8,
-      180,
-      10
+      -1.5,
+      1,
+      -13.5,
+      240,
+      32
     ],
     "pre": [
+      "execute at {actor} run setblock ~ ~-1 ~ minecraft:blackstone",
+      "execute at {actor} run kill @e[type=minecraft:strider,distance=..32]",
       "advancement grant {actor} only minecraft:nether/ride_strider",
       "effect clear {actor} minecraft:fire_resistance",
       "item replace entity {actor} weapon.mainhand with minecraft:warped_fungus_on_a_stick",
       "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
-      "item replace entity {actor} hotbar.2 with minecraft:netherrack 20",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cooked_porkchop 6",
-      "execute at {actor} run summon minecraft:strider ~ ~-1 ~-3.5 {Tags:[\"bondS\"],PersistenceRequired:1b}",
-      "item replace entity @e[tag=bondS,limit=1] saddle with minecraft:saddle"
+      "execute at {actor} run fill ~-7 ~-1 ~ ~-1 ~-1 ~4 minecraft:netherrack",
+      "execute at {actor} run fill ~1 ~-1 ~ ~8 ~-1 ~4 minecraft:netherrack",
+      "execute at {actor} run fill ~ ~-1 ~1 ~ ~-1 ~4 minecraft:netherrack",
+      "execute at {actor} run summon minecraft:strider ~2.29 ~-1.5 ~-1.32 {Tags:[\"bondS\"],PersistenceRequired:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}}}",
+      "item replace entity @e[tag=bondS,limit=1] saddle with minecraft:saddle",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        2.5,
+        1,
+        -2.0
+      ]
     },
     "interest": [
-      "subject",
       {
         "target": "tag:bondS"
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 6,
-      "angle": -80
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        6.5,
+        2.5,
+        11.0
+      ],
+      "fit": 3.5
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 10,
+        "yaw": 240,
+        "pitch": 32,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=bondS,limit=1] ~2.29 ~-1.5 ~-1.32"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "target": "tag:bondS",
-        "stop": 2.2
+        "verb": "look",
+        "yaw": 240,
+        "pitch": 40,
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -1476,22 +1584,31 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 9
+        "yaw": 240,
+        "pitch": 46,
+        "ticks": 6
       },
       {
-        "verb": "watch",
-        "at": [
-          0.5,
-          0.5,
-          -8.5
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            9.1,
+            0.6,
+            -19.6
+          ],
+          "within": 2.6
+        },
+        "timeout": 40
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
         ],
-        "ticks": 16,
-        "drift": 1
+        "ticks": 4
       },
       {
-        "verb": "tap",
-        "key": "sneak",
+        "verb": "idle",
         "ticks": 4
       },
       {
@@ -1499,9 +1616,8 @@
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 20
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "mark",
@@ -1509,18 +1625,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
-        "drift": 1
+        "ticks": 9
       },
       {
-        "verb": "track",
-        "target": "tag:bondS",
-        "ticks": 10,
-        "lag": 3
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "look",
+        "yaw": 240,
+        "pitch": 25,
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -1530,21 +1641,21 @@
     "maxTicks": 220,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": -1,
+        "probe": "command",
+        "command": "execute at {actor} unless block ~ ~ ~ minecraft:lava if block ~ ~-1 ~ minecraft:netherrack if entity @a[name={actor},nbt={Health:20.0f}]",
+        "pattern": "Test passed",
+        "op": "became",
+        "at": "result",
         "control": true,
-        "text": "getting off the strider out on the lava hops the actor back to the shore unburnt; a plain rider drops into the lava"
+        "text": "moments after getting off the strider out on the lava the actor stands on the netherrack shore at full health; a plain rider is in the lava and burnt by then"
       }
     ],
-    "expect": {
-      "visual": "The actor climbs onto a saddled strider at the lava shore and steers it out with a fungus on a stick; out on the lava they get off, and instead of dropping in they are flung back in an arc to the netherrack shore."
-    },
     "povSubject": {
-      "target": "tag:bondS"
+      "point": [
+        5.2,
+        0.0,
+        -15.0
+      ]
     }
   },
   "adapt:nether/wither_harvest": {
@@ -1553,21 +1664,36 @@
     "set": "nether-harvest",
     "level": 4,
     "start": [
-      0.5,
+      -0.5,
       0,
-      0.5,
-      180,
-      8
+      -0.5,
+      208,
+      7
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bow",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 15",
+      "execute at {actor} run tag @e[type=#minecraft:skeletons,distance=..48] add harvestStray",
+      "execute at {actor} run tag @e[type=minecraft:blaze,distance=..48] add harvestStray",
+      "execute at {actor} run tp @e[tag=harvestStray] ~ -200 ~",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~4 ~4 minecraft:air replace minecraft:lava",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~4 ~4 minecraft:air replace minecraft:fire",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~-1 ~4 minecraft:nether_bricks keep",
+      "execute at {actor} run fill ~-4 ~ ~-7 ~-4 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~9 ~ ~-7 ~9 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~ ~-7 ~9 ~4 ~-7 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~ ~4 ~9 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~4 ~-7 ~9 ~4 ~4 minecraft:barrier keep",
       "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
-      "adaptqa demo walkin harvestW 0.5 0 -6.5 minecraft:wither_skeleton",
+      "adaptqa demo walkin harvestW 0.5 0 -2.5 minecraft:wither_skeleton",
+      "item replace entity @e[tag=harvestW,limit=1] weapon.mainhand with minecraft:air",
       "attribute @e[tag=harvestW,limit=1] minecraft:max_health base set 5",
-      "attribute @e[tag=harvestW,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=harvestW,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=harvestW,limit=1] minecraft:movement_speed base set 0.13",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~8 ~3 ~3 minecraft:air replace minecraft:fire",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~8 ~ ~3 minecraft:light[level=12] keep"
     ],
     "subject": {
       "target": "tag:harvestW"
@@ -1576,9 +1702,9 @@
       "subject",
       {
         "point": [
-          0.5,
+          -0.3,
           0.2,
-          -2.6
+          -4.2
         ]
       }
     ],
@@ -1588,7 +1714,7 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 190,
+        "yaw": 208,
         "pitch": 7,
         "style": "instant"
       }
@@ -1596,33 +1722,32 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 10,
+        "yaw": 198,
+        "pitch": 9,
         "ticks": 7,
         "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:harvestW",
-          "within": 5
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 8,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "spar",
         "target": "tag:harvestW",
         "swings": 1,
         "range": [
-          2.37,
-          3.07
+          2.5,
+          3.3
         ],
         "trigger": 1,
-        "timeout": 60
+        "timeout": 45
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -1630,18 +1755,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 25,
-        "ticks": 8,
+        "yaw": 194,
+        "pitch": 18,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1654,7 +1779,7 @@
         "probe": "command",
         "command": "execute at {actor} if items entity @e[type=minecraft:item,distance=..8] contents minecraft:bone",
         "op": "became",
-        "pattern": "count: ([3-9]|[1-9][0-9])",
+        "pattern": "Count: ([3-9]|[1-9][0-9])",
         "control": true,
         "text": "the wither skeleton drops three or more bones; vanilla drops two at most"
       }
@@ -1665,18 +1790,29 @@
   },
   "adapt:nether/wither_resist": {
     "site": "fortress",
-    "view": "cross",
     "set": "nether-harvest",
     "level": 3,
     "start": [
-      0.5,
+      -0.5,
       0,
-      0.5,
-      180,
+      -0.5,
+      200,
       8
     ],
     "settle": 70,
     "pre": [
+      "execute at {actor} run kill @e[type=minecraft:wither_skeleton,distance=..24]",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~4 ~4 minecraft:air replace minecraft:lava",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~4 ~4 minecraft:air replace minecraft:fire",
+      "execute at {actor} run fill ~-4 ~-1 ~-7 ~9 ~-1 ~4 minecraft:nether_bricks keep",
+      "execute at {actor} run fill ~-4 ~ ~-7 ~-4 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~9 ~ ~-7 ~9 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~ ~-7 ~9 ~4 ~-7 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~ ~4 ~9 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run fill ~-4 ~4 ~-7 ~9 ~4 ~4 minecraft:barrier keep",
+      "execute at {actor} run tag @e[type=#minecraft:skeletons,distance=..48] add harvestStray",
+      "execute at {actor} run tag @e[type=minecraft:blaze,distance=..48] add harvestStray",
+      "execute at {actor} run tp @e[tag=harvestStray] ~ -200 ~",
       "advancement grant {actor} only minecraft:nether/netherite_armor",
       "effect give {actor} minecraft:hunger 3 255 true",
       "item replace entity {actor} armor.head with minecraft:netherite_helmet",
@@ -1686,13 +1822,16 @@
       "item replace entity {actor} weapon.mainhand with minecraft:suspicious_stew[minecraft:suspicious_stew_effects=[{id:\"minecraft:wither\",duration:160}]]",
       "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bow",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 20"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 20",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~8 ~3 ~3 minecraft:air replace minecraft:fire",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~8 ~ ~3 minecraft:light[level=12] keep",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
       "point": [
-        0.5,
+        0.9,
         0.0,
-        -3.8
+        -4.4
       ]
     },
     "interest": [
@@ -1705,7 +1844,7 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 200,
         "pitch": 8,
         "style": "instant"
       }
@@ -1713,8 +1852,8 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 196,
-        "pitch": 10
+        "yaw": 209,
+        "pitch": 9
       },
       {
         "verb": "press",
@@ -1725,12 +1864,12 @@
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 12
+        "yaw": 197,
+        "pitch": 11
       },
       {
         "verb": "wait",
-        "ticks": 18
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -1738,7 +1877,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 12,
         "drift": 1
       },
       {
@@ -1747,17 +1886,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 14,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 9
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 207,
+        "pitch": 9,
+        "ticks": 8
       },
       {
         "verb": "mark",

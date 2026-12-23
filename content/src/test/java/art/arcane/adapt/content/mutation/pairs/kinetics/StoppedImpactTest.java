@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.kinetics;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -66,6 +67,19 @@ class StoppedImpactTest {
     assertThat(near.hasAi()).isFalse();
     assertThat(near.hasGravity()).isFalse();
     assertThat(far.hasAi()).isTrue();
+  }
+
+  @Test
+  void aLitCreeperInTheCraterDoesNotExplodeWhileFrozen() {
+    k.learn(AbilitySlot.FIRST, 3, StoppedImpact.class);
+    BurningCreeper creeper = BurningCreeper.at(k.bench.world, 3.5D, SignatureBench.Y, 0.5D, 10);
+
+    k.smash(struck, 4F);
+    creeper.burn(() -> k.bench.advance(1), 35);
+
+    assertThat(creeper.exploded()).isFalse();
+    creeper.burn(() -> k.bench.advance(1), 30);
+    assertThat(creeper.exploded()).isTrue();
   }
 
   @Test

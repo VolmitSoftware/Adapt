@@ -13,7 +13,6 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -96,12 +95,8 @@ public class KineticsPhalanxReach extends SimpleAdaptation<KineticsPhalanxReach.
     if (level <= 0) {
       return;
     }
-    double range = p.attributeValue(Attributes.ENTITY_INTERACTION_RANGE);
-    FxArgs.Builder args = FxArgs.builder().number("reach", getReach(level));
-    if (Double.isFinite(range)) {
-      args.number("range", range);
-    }
-    cue(p, new FxCue(KineticsMotionIds.CUE_REACH_ARC, args.build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+    FxArgs args = FxArgs.builder().number("reach", getReach(level)).number("range", SpearReach.range(p)).build();
+    cue(p, new FxCue(KineticsMotionIds.CUE_REACH_ARC, args), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> {
         });
   }

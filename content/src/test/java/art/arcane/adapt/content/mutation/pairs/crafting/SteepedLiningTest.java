@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -173,6 +174,29 @@ class SteepedLiningTest {
     craft.craft(CraftingBench.item("leather_chestplate"), SteepedLining.RECIPE, chestplate(), Potions.of("speed", 1800));
 
     assertThat(cues).hasSize(1);
+  }
+
+  @Test
+  void theCraftWorksWhenTheTableMatchedInfusedGearsRecipe() {
+    learn(1);
+    Id other = Id.adapt("brewing-infused-gear-one");
+    ItemRef shown = CraftingBench.item("chainmail_chestplate");
+
+    assertThat(store(craft.prepare(shown, other, chestplate(), Potions.of("speed", 1800)).result())).isEqualTo(3600);
+    CraftItemEvent taken = craft.craft(shown, other, chestplate(), Potions.of("speed", 1800));
+
+    assertThat(taken.isCancelled()).isFalse();
+    assertThat(store(taken.currentItem())).isEqualTo(3600);
+  }
+
+  @Test
+  void anotherAbilitysRecipeStaysRefusedWithoutThisOne() {
+    craft.mutateOnly();
+    Id other = Id.adapt("brewing-infused-gear-one");
+    ItemRef shown = CraftingBench.item("chainmail_chestplate");
+
+    assertThat(craft.prepare(shown, other, chestplate(), Potions.of("speed", 1800)).result().isEmpty()).isTrue();
+    assertThat(craft.craft(shown, other, chestplate(), Potions.of("speed", 1800)).isCancelled()).isTrue();
   }
 
   private void learn(int level) {

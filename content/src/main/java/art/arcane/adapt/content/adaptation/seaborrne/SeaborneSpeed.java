@@ -261,7 +261,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
       AdaptApi.scheduler().runEntity(player, entry::end, 10L);
       return;
     }
-    Looks.gatherRig(this, player.location(), 0.8D, 1.2D, 10, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
+    Looks.gatherUncued(this, player.location(), 0.8D, 1.2D, 10, new Rgb(92, 190, 230), FxKind.AESTHETIC, player);
     fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.45F, 1.2F, Sounds.BLOCK_CONDUIT_AMBIENT_SHORT, 0.3F, 1.4F);
   }

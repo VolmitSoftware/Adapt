@@ -86,6 +86,7 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
       return;
     }
 
+    keptFalls.remove(p.uuid());
     Skyfall.smash(this, p, bouncing(p));
     coil(p, level);
     addStat(p, "kinetics.rebound.windows", 1);
@@ -97,20 +98,32 @@ public class KineticsReboundAnvil extends SimpleAdaptation<KineticsReboundAnvil.
     if (coiledUntil.isEmpty()) {
       return;
     }
-    Float kept = keptFalls.isEmpty() ? null : keptFalls.remove(e.player().uuid());
-    if (kept != null && !e.player().isOnGround() && e.player().fallDistance() < kept) {
-      e.player().setFallDistance(kept);
-    }
+    restoreFall(e);
     Long until = coiledUntil.get(e.player().uuid());
     if (until == null) {
       return;
     }
     if (System.currentTimeMillis() >= until) {
       coiledUntil.remove(e.player().uuid());
+      keptFalls.remove(e.player().uuid());
       landings.forget(e.player().uuid());
       return;
     }
     landings.observe(this, e, this::recoil);
+  }
+
+  /** Every smash nudges its player up, and any step up resets the fall, so the kept height returns on each step down. */
+  private void restoreFall(PlayerMoveEvent e) {
+    PlayerRef p = e.player();
+    Float kept = keptFalls.isEmpty() ? null : keptFalls.get(p.uuid());
+    if (kept == null) {
+      return;
+    }
+    if (p.isOnGround() || p.isInWater()) {
+      keptFalls.remove(p.uuid());
+    } else if (e.to().y() < e.from().y() && p.fallDistance() < kept) {
+      p.setFallDistance(kept);
+    }
   }
 
   private void recoil(PlayerRef p, PlayerMoveEvent e) {

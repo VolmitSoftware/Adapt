@@ -1,11 +1,12 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.ItemFlight;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** Architect's small cues: scaffold warnings, refusals, lift departures and calls. */
+/** Architect's small cues: scaffold warnings, refusals, lift departures, calls and wall impacts. */
 final class ArchitectHitCues {
     static final int HOD_TICKS = 40;
     static final int HOD_STAGGER = 2;
@@ -21,6 +22,7 @@ final class ArchitectHitCues {
         cues.cue("remote_fizzle", 10, ArchitectHitCues::remoteFizzle);
         cues.cue("hod_call", HOD_TICKS, ArchitectHitCues::hodCall);
         cues.cue("high_build", 16, ArchitectHitCues::highBuild);
+        cues.cue("wall_slam", 14, ArchitectHitCues::wallSlam);
     }
 
     /** Every placement is remembered for Demolition; nothing marks it. */
@@ -102,5 +104,33 @@ final class ArchitectHitCues {
 
     /** Building high is only counted; nothing plays. */
     private static void highBuild(CueKit k) {
+    }
+
+    /**
+     * A creature is driven into a block: cracks run out over the struck face and chips of the block fly off it, wider and
+     * more of them for a {@code heavy} block. A block its owner placed shows its chalk frame on that face.
+     */
+    static void wallSlam(CueKit k) {
+        Vec3 at = k.vector("at", k.anchor());
+        Vec3 normal = ArchitectStateCues.unit(k.vector("normal", Vec3.UP));
+        Id block = k.id("block", Id.minecraft("stone"));
+        boolean heavy = k.flag("heavy");
+        double strength = GolemArt.envelope(k.age(), k.lifetime(), 2.0D, 6.0D);
+        TradeArt.fracture(k, 0, at, normal, (heavy ? 1.1D : 0.7D) * Shells.ease((k.age() + 1.0D) / 3.0D), strength);
+        if (k.flag("owned")) {
+            TradeArt.blueprint(k, 1, struckFace(at, normal), normal, 0.48D, strength, SkillMaterial.ARCHITECT_CHALK.packed());
+        }
+        TradeArt.chipsOut(k, 2, at, normal, block, TradeArt.Chips.thrown(heavy ? 10 : 6, 0.12D), k.age(), k.lifetime());
+        if (k.at(0)) {
+            k.cone(k.block(block), at, normal, 70.0D, heavy ? 24 : 12, 0.12D, 0.32D);
+            k.sound(k.id("sound", Id.minecraft("block.stone.break")), at, 0.9D, heavy ? 0.6D : 0.9D);
+        }
+    }
+
+    /** The middle of the block face that {@code at} lies on, just off its surface. */
+    static Vec3 struckFace(Vec3 at, Vec3 normal) {
+        Vec3 inside = at.subtract(normal.multiply(0.5D));
+        return new Vec3(Math.floor(inside.x()) + 0.5D, Math.floor(inside.y()) + 0.5D, Math.floor(inside.z()) + 0.5D)
+                .add(normal.multiply(0.52D));
     }
 }

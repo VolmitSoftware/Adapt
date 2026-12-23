@@ -15,6 +15,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -26,6 +27,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -37,6 +39,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -49,6 +52,7 @@ import java.util.UUID;
 public final class StoopingStrike extends PairAbility<StoopingStrike.Config> {
   private static final Id WIND_CHARGE = Id.minecraft("wind_charge");
   private static final Id ARMOR_STAND = Id.minecraft("armor_stand");
+  private static final Id MACE_SMASH = Id.minecraft("mace_smash");
   /** Ticks after the smash event in which the damage event still belongs to it. */
   private static final long SMASH_TICKS = 2L;
   /** Tallest column the plain tier draws, in blocks. */
@@ -89,18 +93,29 @@ public final class StoopingStrike extends PairAbility<StoopingStrike.Config> {
     super.unregister();
   }
 
-  /** A mace smash connected: remembers the height fallen until its damage lands. */
+  /** The mod loaders post the smash before its damage: remembers the height fallen until that lands. */
   private void smashed(PlayerRef player, LivingRef target) {
-    if (getActiveLevel(player) > 0 && requirementsMet(player)) {
+    if (AdaptApi.platform().host().family() != PlatformFamily.BUKKIT && getActiveLevel(player) > 0 && requirementsMet(player)) {
       smashes.put(player.uuid(), new Smash(target.uuid(), player.fallDistance(), AdaptApi.clock().tick()));
     }
   }
 
+  /** The smash {@code e} is the hit of, else null. Bukkit posts the smash attempt after the damage, so there the hit itself tells. */
+  private @Nullable Smash smash(PlayerRef player, EntityDamageByEntityEvent e) {
+    if (AdaptApi.platform().host().family() == PlatformFamily.BUKKIT) {
+      return MACE_SMASH.equals(e.damageType()) && ItemKinds.isMace(player.inventory().mainHand())
+          && getActiveLevel(player) > 0 && requirementsMet(player)
+          ? new Smash(e.entity().uuid(), player.fallDistance(), AdaptApi.clock().tick()) : null;
+    }
+    Smash smash = smashes.get(player.uuid());
+    return belongs(smash, e) ? smash : null;
+  }
+
   /** The most ramp stacks the smash's own hit uses: half the cap, and no more than the player limit against players. */
   private int smashLimit(PlayerRef player, EntityDamageByEntityEvent e) {
-    Smash smash = smashes.get(player.uuid());
+    Smash smash = smash(player, e);
     ApexPredator apex = HunterKit.apex(player);
-    if (apex == null || !belongs(smash, e)) {
+    if (apex == null || smash == null) {
       return Integer.MAX_VALUE;
     }
     int cap = apex.getRampCap(apex.getActiveLevel(player));
@@ -108,7 +123,7 @@ public final class StoopingStrike extends PairAbility<StoopingStrike.Config> {
     return e.entity() instanceof PlayerRef ? Math.min(half, getConfig().playerSmashStacks) : half;
   }
 
-  private static boolean belongs(Smash smash, EntityDamageByEntityEvent e) {
+  private static boolean belongs(@Nullable Smash smash, EntityDamageByEntityEvent e) {
     return smash != null && smash.target().equals(e.entity().uuid())
         && AdaptApi.clock().tick() - smash.tick() <= SMASH_TICKS;
   }
@@ -125,27 +140,26 @@ public final class StoopingStrike extends PairAbility<StoopingStrike.Config> {
   /** After the smash's damage resolves, so Apex Predator has used the ramp as it stood. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef player) || smashes.isEmpty()) {
+    if (!(e.damager() instanceof PlayerRef player)) {
       return;
     }
-    Smash smash = smashes.get(player.uuid());
-    if (smash == null || !smash.target().equals(e.entity().uuid())) {
+    Smash smash = smash(player, e);
+    if (smash == null) {
       return;
     }
-    if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !belongs(smash, e)
-        || !(e.entity() instanceof LivingRef target) || ARMOR_STAND.equals(target.type())) {
-      smashes.remove(player.uuid(), smash);
+    smashes.remove(player.uuid());
+    if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.entity() instanceof LivingRef target)
+        || ARMOR_STAND.equals(target.type())) {
       return;
     }
-    fire(player, target, null, false, e);
-    smashes.remove(player.uuid(), smash);
+    fire(player, target, null, false, smash);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     LivingRef target = use.target();
-    Smash smash = smashes.get(player.uuid());
+    Smash smash = context(Smash.class);
     if (smash == null || target == null || !canDamageTarget(player, target)) {
       return Outcome.MISSED;
     }

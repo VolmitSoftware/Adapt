@@ -32,6 +32,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -67,8 +68,8 @@ public final class WallSlam extends PairAbility<WallSlam.Config> {
     }
   }
 
-  /** One impact, handed to {@link #run}. */
-  record Impact(LivingRef target, BlockRef block, Vec3 at, double speed, double heft, boolean owned) {
+  /** One impact, handed to {@link #run}; {@code normal} points out of the struck face. */
+  record Impact(LivingRef target, BlockRef block, Vec3 at, Vec3 normal, double speed, double heft, boolean owned) {
   }
 
   public WallSlam(MutationSlot slot) {
@@ -162,7 +163,9 @@ public final class WallSlam extends PairAbility<WallSlam.Config> {
     OwnedPlacements.Mark mark = OwnedPlacements.at(block);
     boolean owned = mark != null && mark.owner().equals(owner.uuid());
     double heft = ArchitectBrickbat.heft(block.type()) * (owned ? getConfig().ownedHeftMultiplier : 1D);
-    return new Impact(target, block, hit.position(), motion.length() * TICKS_PER_SECOND, heft, owned);
+    BlockFace face = hit.face();
+    Vec3 normal = face == null ? motion.normalize().multiply(-1D) : new Vec3(face.dx(), face.dy(), face.dz());
+    return new Impact(target, block, hit.position(), normal, motion.length() * TICKS_PER_SECOND, heft, owned);
   }
 
   @Override
@@ -195,7 +198,7 @@ public final class WallSlam extends PairAbility<WallSlam.Config> {
     addStat(player, "architect.wall-slam.slams", 1);
     BlockStateRef look = impact.block().state();
     boolean heavy = impact.heft() >= getConfig().heavyHeft;
-    FxArgs args = FxArgs.builder().id("block", impact.block().type()).vector("at", impact.at())
+    FxArgs args = FxArgs.builder().id("block", impact.block().type()).vector("at", impact.at()).vector("normal", impact.normal())
         .flag("heavy", heavy).flag("owned", impact.owned()).id("sound", look.breakSound()).build();
     cue(new Loc(target.world(), impact.at().x(), impact.at().y(), impact.at().z()),
         new FxCue(ArchitectDeclarations.Cues.WALL_SLAM, args), FxPriority.COMBAT, FxKind.AESTHETIC, player,

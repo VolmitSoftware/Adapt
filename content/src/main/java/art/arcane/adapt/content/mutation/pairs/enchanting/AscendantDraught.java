@@ -57,6 +57,7 @@ import java.util.UUID;
  */
 public final class AscendantDraught extends PairAbility<AscendantDraught.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
+  private static final Id RECIPE = Id.adapt("enchanting-ascendant-draught");
   private static final Id AWKWARD = Id.minecraft("awkward");
   private static final int INGREDIENT_SLOT = 3;
   private static final long MINUTE = 60_000L;
@@ -67,15 +68,14 @@ public final class AscendantDraught extends PairAbility<AscendantDraught.Config>
   private static final EquipmentSlot[] WORN = {EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
       EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
   private final MutationStore.PlayerSlot<String> active = MutationStore.player(this, "draught", DataCodecs.STRING, 128);
-  private final BrewingRecipe recipe;
+  private final ItemRef brewed = Potions.vanilla(Potions.Type.REGULAR, AWKWARD);
 
   public AscendantDraught(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
     setInterval(getConfig().pulseMillis);
-    ItemRef awkward = Potions.vanilla(Potions.Type.REGULAR, AWKWARD);
-    recipe = new BrewingRecipe(Id.adapt("enchanting-ascendant-draught"), BOOK, awkward, awkward.copy(),
-        getConfig().brewingTicks, getConfig().fuelCost);
-    registerBrewingRecipe(recipe);
+    ItemRef awkward = brewed.copy();
+    registerBrewingRecipe(() -> new BrewingRecipe(RECIPE, BOOK, awkward, brewed,
+        Math.max(1, getConfig().brewingTicks), Math.max(0, getConfig().fuelCost)));
   }
 
   @Override
@@ -105,7 +105,7 @@ public final class AscendantDraught extends PairAbility<AscendantDraught.Config>
 
   @Handle(priority = EventPriority.HIGH)
   public void on(AdaptBrewCompleteEvent e) {
-    if (!recipe.id().equals(Id.tryParseAdapt(e.recipeId()))) {
+    if (!RECIPE.equals(Id.tryParseAdapt(e.recipeId()))) {
       return;
     }
     ItemRef book = e.ingredient();
@@ -166,7 +166,7 @@ public final class AscendantDraught extends PairAbility<AscendantDraught.Config>
     int bottles = 0;
     for (int slot = 0; slot < BrewingStandRef.BOTTLE_SLOTS; slot++) {
       ItemRef bottle = stand.bottle(slot);
-      if (!bottle.isEmpty() && recipe.result().isSimilar(bottle)) {
+      if (!bottle.isEmpty() && brewed.isSimilar(bottle)) {
         stand.setBottle(slot, draught(bottle, enchantment, use.player().uuid()));
         bottles++;
       }

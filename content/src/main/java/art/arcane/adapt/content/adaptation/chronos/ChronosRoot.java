@@ -12,6 +12,12 @@ public final class ChronosRoot {
   private ChronosRoot() {
   }
 
+  /** A root for abilities that promise a freeze: a creeper's fuse stops with it. */
+  public static void freeze(LivingRef target, int durationTicks, int amplifier) {
+    root(target, durationTicks, amplifier);
+    FrozenFuse.hold(target, durationTicks);
+  }
+
   /** Where entities tick for real the root stops the target's ticks outright; elsewhere heavy Slowness and a stop. */
   public static void root(LivingRef target, int durationTicks, int amplifier) {
     if (ChronosTime.freeze(target, durationTicks)) {

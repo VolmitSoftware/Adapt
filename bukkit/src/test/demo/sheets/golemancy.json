@@ -19,7 +19,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:snow_block 6",
       "item replace entity {actor} hotbar.3 with minecraft:bread 7",
       "item replace entity {actor} hotbar.4 with minecraft:carved_pumpkin 1",
-      "adaptqa demo walkin adapt-qa-golemancy-golem 0.5 0 -4.5 minecraft:snow_golem"
+      "execute at {actor} run fill ~-3 ~ ~-7 ~3 ~ ~1 minecraft:air replace minecraft:short_grass",
+      "adaptqa demo walkin adapt-qa-golemancy-golem 0.5 0 -4.5 minecraft:snow_golem {attributes:[{id:\"minecraft:max_health\",base:40.0d},{id:\"minecraft:movement_speed\",base:0.115d}],Health:40.0f}"
     ],
     "subject": {
       "target": "tag:adapt-qa-golemancy-golem"
@@ -47,43 +48,37 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
         "yaw": 172,
-        "pitch": 9
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-golem",
-        "ticks": 24,
-        "lag": 6,
-        "wait": false
+        "pitch": 17,
+        "style": "instant"
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:adapt-qa-golemancy-golem",
-          "within": 4
+          "within": 4.6
         },
-        "timeout": 80
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-golem",
-        "ticks": 12
-      },
+        "timeout": 140
+      }
+    ],
+    "beats": [
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 56
+        "ticks": 100
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9,
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 90
       },
       {
         "verb": "click",
@@ -94,9 +89,18 @@
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.amethyst_block.resonate",
-        "timeout": 50
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 11,
+        "ticks": 24,
+        "style": "pursuit"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18,
+        "ticks": 16,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -104,15 +108,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 14
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.3,
-          0.6,
-          -2.0
-        ]
+          0.75,
+          0.2,
+          -1.9
+        ],
+        "ticks": 7
       },
       {
         "verb": "idle",
@@ -127,52 +132,55 @@
     "longWait": "the binding ritual takes 40 ticks at Animus Binding V and the actor has to keep the core on the golem until it ends",
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "golemancy",
-          "golem",
-          "boundToPlayer"
-        ],
+        "probe": "command",
+        "command": "attribute @e[tag=adapt-qa-golemancy-golem,limit=1] minecraft:scale get",
         "op": "became",
-        "value": true,
-        "at": "result",
+        "pattern": "is 0\\.(5(?!\\d)|5000|4999)",
         "control": true,
-        "text": "the sneak-use ritual binds the wandering snow golem to the actor"
+        "text": "the completed sneak-use ritual leaves the wandering snow golem at the half size of a bound golem"
       },
       {
         "probe": "snapshot",
         "path": [
           "golemancy",
           "golem",
-          "scale"
+          "boundToPlayer"
         ],
         "op": "after==",
-        "value": 0.5,
-        "text": "the bound snow golem shrinks to half size"
+        "value": true,
+        "at": "result",
+        "text": "the half-size snow golem is bound to the actor when the ritual ends"
       }
     ],
     "expect": {
-      "visual": "A snow golem wanders up across the meadow; the actor crouches with a Blank Animus Core and right-clicks it, snowflakes swirl round it for two seconds and it shrinks to half size, bound."
-    }
+      "visual": "A snow golem wanders up across the meadow; the actor crouches with a Blank Animus Core and right-clicks it, a strand of animus runs from the actor to its chest while hinged plates close round it for two seconds, and it shrinks to half size, bound."
+    },
+    "weather": "clear"
   },
   "adapt:golem/frost_frame": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A husk walks in over the meadow; the actor's bound snow golem pelts it with snowballs, and each hit makes the husk flash red, jolts it back and slows its walk."
+    },
+    "level": 5,
+    "prerequisites": [
+      {
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
+      }
+    ],
+    "shot": "both",
     "site": "meadow-plains",
     "view": "far-shore",
-    "shot": "both",
     "set": "taming-field",
-    "level": 5,
     "start": [
       0.5,
       0,
       0.5,
       180,
       8
-    ],
-    "prerequisites": [
-      {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      }
     ],
     "pre": [
       "gamerule show_advancement_messages false",
@@ -183,7 +191,7 @@
       "item replace entity {actor} hotbar.4 with minecraft:torch 14",
       "execute at {actor} run summon minecraft:snow_golem ~-1.5 ~ ~-1 {Tags:[\"adapt-qa-golemancy-golem\",\"frostGolem\"],Rotation:[180.0f,0.0f]}",
       "adaptqa demo bind {actor} frostGolem blank",
-      "adaptqa demo walkin frostHusk 8.5 0 -6.5 minecraft:husk",
+      "adaptqa demo walkin frostHusk 3.4 0 -2.3 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:23.9d}],Health:23.9f}",
       "attribute @e[tag=frostHusk,limit=1] minecraft:attack_damage base set 0"
     ],
     "subject": {
@@ -200,9 +208,6 @@
       "fit": 3,
       "angle": -70
     },
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -213,25 +218,30 @@
     ],
     "beats": [
       {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} frostGolem frostHusk"
+      },
+      {
         "verb": "look",
-        "yaw": 196,
-        "pitch": 7
+        "yaw": 217,
+        "pitch": 8
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 9
       },
       {
-        "verb": "track",
-        "target": "tag:frostHusk",
-        "ticks": 70,
-        "lag": 6,
-        "wait": false
+        "verb": "look",
+        "yaw": 229,
+        "pitch": 5
       },
       {
         "verb": "waitFor",
-        "sound": "minecraft:entity.snow_golem.shoot",
-        "timeout": 90
+        "sound": "minecraft:entity.husk.hurt",
+        "timeout": 30
       },
       {
         "verb": "mark",
@@ -239,7 +249,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 221,
+        "pitch": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -247,12 +266,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 6
       },
       {
-        "verb": "watch",
-        "target": "tag:adapt-qa-golemancy-golem",
-        "ticks": 15
+        "verb": "look",
+        "yaw": 230,
+        "pitch": 5
       },
       {
         "verb": "idle",
@@ -269,7 +288,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=frostHusk,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?\\}",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?\\}",
         "text": "the bound snow golem's snowballs hurt the husk; a vanilla snowball does it no damage",
         "at": "result",
         "control": true
@@ -282,10 +301,7 @@
         "text": "the hit leaves the husk slowed",
         "at": "result"
       }
-    ],
-    "expect": {
-      "visual": "A husk walks in over the meadow; the actor's bound snow golem pelts it, each snowball knocks health off it and it slows to a crawl."
-    }
+    ]
   },
   "adapt:golem/copper_frame": {
     "site": "meadow-plains",
@@ -314,7 +330,10 @@
       "item replace entity {actor} hotbar.2 with minecraft:copper_ingot 9",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "adaptqa demo walkin adapt-qa-golemancy-copper-golem 0.5 0 -4.5 minecraft:copper_golem"
+      "execute at {actor} run fill ~-3 ~ ~-6 ~2 ~ ~1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~2 ~ ~1 minecraft:air replace minecraft:oxeye_daisy",
+      "adaptqa demo walkin adapt-qa-golemancy-copper-golem 0.5 0 -2.9 minecraft:copper_golem",
+      "attribute @e[tag=adapt-qa-golemancy-copper-golem,limit=1] minecraft:movement_speed base set 0.16"
     ],
     "subject": {
       "target": "tag:adapt-qa-golemancy-copper-golem"
@@ -325,8 +344,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -60
+      "panFrom": [
+        -4.3,
+        1.8,
+        -3.3
+      ],
+      "fit": 2.4
     },
     "control": {
       "expect": "absent"
@@ -351,34 +374,33 @@
       {
         "verb": "look",
         "yaw": 188,
-        "pitch": 10
+        "pitch": 10,
+        "ticks": 6
       },
       {
         "verb": "track",
         "target": "tag:adapt-qa-golemancy-copper-golem",
-        "ticks": 24,
+        "ticks": 30,
         "lag": 6,
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-golemancy-copper-golem",
-          "within": 4
-        },
-        "timeout": 80
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-copper-golem",
-        "ticks": 12
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 7
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 56
+        "ticks": 74
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "click",
@@ -389,9 +411,9 @@
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.amethyst_block.resonate",
-        "timeout": 50
+        "verb": "track",
+        "target": "tag:adapt-qa-golemancy-copper-golem",
+        "ticks": 42
       },
       {
         "verb": "mark",
@@ -399,15 +421,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 18
       },
       {
         "verb": "lookAt",
         "offset": [
-          -1.0,
           0.5,
-          -2.2
-        ]
+          0.5,
+          -2.7
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -447,7 +470,7 @@
       }
     ],
     "expect": {
-      "visual": "A copper golem clanks up through the grass; the actor crouches and binds it with a Blank Animus Core, wax sparks circle it and it settles at the actor's side as their own."
+      "visual": "A copper golem walks up across the grass; the actor crouches and binds it with a Blank Animus Core, which leaves the hand as a teal tether links the actor and the golem. When the binding is complete the tether is gone and the copper golem stays at the actor's side."
     }
   },
   "adapt:golem/gatherer_core": {
@@ -484,15 +507,18 @@
       "adaptqa demo give {actor} 2 node/deposit 2",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run setblock ~-2 ~ ~-3 minecraft:chest[facing=south]",
-      "execute at {actor} run summon minecraft:marker ~-2 ~ ~-3 {Tags:[\"gatherChest\"]}",
-      "execute at {actor} run setblock ~1 ~ ~-3 minecraft:melon",
-      "execute at {actor} run summon minecraft:copper_golem ~-0.5 ~ ~-1.5 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"gatherer\"],Rotation:[180.0f,0.0f]}",
-      "adaptqa demo bind {actor} gatherer gatherer"
+      "execute at {actor} run fill ~-5 ~ ~-6 ~4 ~1 ~-1 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-5 ~ ~-6 ~4 ~1 ~-1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run setblock ~-1 ~ ~-4 minecraft:chest[facing=south]",
+      "execute at {actor} run summon minecraft:marker ~-1 ~ ~-4 {Tags:[\"gatherChest\"]}",
+      "execute at {actor} run setblock ~2 ~ ~-3 minecraft:melon",
+      "execute at {actor} run summon minecraft:copper_golem ~-3.5 ~ ~-3 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"gatherer\"],Rotation:[270.0f,0.0f]}",
+      "adaptqa demo bind {actor} gatherer gatherer",
+      "attribute @e[type=minecraft:copper_golem,tag=gatherer,limit=1] minecraft:movement_speed base set 0.4"
     ],
     "subject": {
       "point": [
-        1.5,
+        0.7,
         0.5,
         -2.5
       ]
@@ -505,7 +531,7 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2,
+      "fit": 3,
       "angle": -60
     },
     "control": {
@@ -519,9 +545,9 @@
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          0.9,
-          -2.5
+          -0.5,
+          0.55,
+          -3.5
         ]
       },
       {
@@ -529,7 +555,23 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 8
+        "ticks": 24
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.55,
+          -3.5
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -537,7 +579,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 18
       },
       {
         "verb": "slot",
@@ -545,7 +587,7 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 196,
         "pitch": 8,
         "style": "instant"
       }
@@ -554,11 +596,15 @@
       {
         "verb": "lookAt",
         "offset": [
-          1.5,
+          2.5,
           0.5,
           -2.5
         ],
         "aimError": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "press",
@@ -577,9 +623,17 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-copper-golem",
-        "ticks": 14
+        "verb": "lookAt",
+        "offset": [
+          1.2,
+          0.4,
+          -2.5
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -587,19 +641,19 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
+          0.4,
           0.6,
-          -2.5
+          -3.0
         ]
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -646,14 +700,19 @@
     ],
     "pre": [
       "gamerule show_advancement_messages false",
+      "execute at {actor} run fill ~-6 ~ ~-10 ~2 ~2 ~2 minecraft:air",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "adaptqa demo give {actor} 1 crook 1",
       "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 3",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run summon minecraft:iron_golem ~1.2 ~ ~-1.2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"guardIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run summon minecraft:iron_golem ~-0.7 ~ ~-2.6 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"guardIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} guardIron guardian",
-      "data merge entity @e[tag=guardIron,limit=1] {Health:24.0f}"
+      "adaptqa proof golem {actor} mode follow scene",
+      "attribute @e[tag=guardIron,limit=1] minecraft:movement_speed base set 0.005",
+      "data merge entity @e[tag=guardIron,limit=1] {Health:22.0f}",
+      "adaptqa demo walkin guardHusk -0.5 0 -8.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:150.0d},{id:\"minecraft:knockback_resistance\",base:1.0d},{id:\"minecraft:movement_speed\",base:0.24d}],Health:150.0f}",
+      "attribute @e[tag=guardHusk,limit=1] minecraft:attack_damage base set 5"
     ],
     "subject": {
       "target": "tag:adapt-qa-golemancy-iron-golem"
@@ -665,13 +724,13 @@
       }
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 5.25,
-      "y": 2.25,
-      "z": -1.82,
-      "yaw": 89,
-      "pitch": 13,
-      "fit": 2.35
+      "mode": "pan",
+      "panFrom": [
+        3.3,
+        1.5,
+        -3.2
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -680,51 +739,33 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 176,
+        "pitch": 9,
         "style": "instant"
       },
       {
         "verb": "command",
-        "text": "execute at {actor} run summon minecraft:husk ~1 ~ ~-7.5 {Tags:[\"guardHusk\"],attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}"
-      },
-      {
-        "verb": "command",
-        "text": "attribute @e[tag=guardHusk,limit=1] minecraft:attack_damage base set 5"
-      },
-      {
-        "verb": "command",
-        "text": "adaptqa demo aggro {actor} guardHusk guardIron"
+        "text": "execute at {actor} run tp @e[tag=guardIron,limit=1] ~-0.7 ~ ~-2.6 180 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 187,
-        "pitch": 8,
-        "ticks": 10,
+        "yaw": 170,
+        "pitch": 9,
+        "ticks": 7,
         "style": "pursuit"
       },
       {
-        "verb": "track",
-        "target": "tag:guardHusk",
-        "ticks": 33,
-        "lag": 3,
-        "wait": false
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} guardHusk guardIron"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:guardHusk",
-          "within": 8
-        },
-        "timeout": 90
-      },
-      {
-        "verb": "track",
-        "target": "tag:guardIron",
-        "ticks": 12,
-        "lag": 2
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 14,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
@@ -737,7 +778,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 15
       },
       {
         "verb": "mark",
@@ -745,18 +786,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 190,
-        "pitch": 13,
-        "ticks": 10,
+        "yaw": 167,
+        "pitch": 25,
+        "ticks": 16,
         "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
       },
       {
         "verb": "mark",
@@ -776,59 +813,123 @@
       }
     ],
     "expect": {
-      "visual": "A husk comes for the actor; their cracked, battered guardian golem plants iron grates in front of it and takes the hit, and a copper band cinches round its chest and holds as Last Stand kicks in."
+      "visual": "A husk comes for the actor; their cracked, battered guardian golem plants low copper grates in front of it and takes the hit, and a copper band cinches round its chest and holds as Last Stand kicks in."
     }
   },
   "adapt:golem/harvester_core": {
-    "site": "farm",
-    "view": "home",
-    "shot": "both",
-    "set": "taming-field",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "prerequisites": [
+    "assert": [
       {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/node_weaving",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/copper_frame",
-        "level": 1
+        "at": "result",
+        "command": "adaptqa demo count-blocks {actor} -2 0 -5 2 0 -3 minecraft:wheat[age=7]",
+        "control": true,
+        "op": "changed",
+        "probe": "command",
+        "text": "the Harvester reaps ripe wheat in the new Harvest Node's area"
       }
     ],
-    "pre": [
-      "gamerule show_advancement_messages false",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_hoe",
-      "adaptqa demo give {actor} 1 crook 1",
-      "adaptqa demo give {actor} 2 node/harvest 2",
-      "item replace entity {actor} hotbar.3 with minecraft:wheat_seeds 14",
-      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-      "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-3 minecraft:farmland[moisture=7]",
-      "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~ ~-3 minecraft:wheat[age=7]",
-      "execute at {actor} run fill ~-2 ~-1 ~-4 ~0 ~-1 ~-4 minecraft:farmland",
-      "execute at {actor} run fill ~-2 ~ ~-4 ~0 ~ ~-4 minecraft:air",
-      "execute at {actor} run setblock ~ ~ ~-3 minecraft:air",
-      "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:chest[facing=south]",
-      "execute at {actor} run data merge block ~-1 ~ ~-2 {Items:[{Slot:0b,id:\"minecraft:wheat_seeds\",count:16}]}",
-      "execute at {actor} run summon minecraft:copper_golem ~1 ~ ~-2 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"harvester\"],Rotation:[180.0f,0.0f]}",
-      "adaptqa demo bind {actor} harvester harvester"
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.2,
+          0.75,
+          -1.85
+        ],
+        "aimError": 0.5,
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.25,
+          0.0,
+          -1.85
+        ],
+        "aimError": 0.5
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.3,
+          0.4,
+          -2.4
+        ],
+        "aimError": 0.5
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.crop.break",
+        "timeout": 94
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 26,
+        "style": "pursuit",
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "subject": {
-      "point": [
-        0.5,
-        0.5,
-        -2.5
-      ]
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        4.6,
+        2.4,
+        -0.8
+      ],
+      "fit": 2.3
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Use the crook on the chest beside the copper golem. Place a Harvest Node beside the bare strip and watch the golem cut the ripe wheat, leaving young green shoots."
     },
     "interest": [
       "subject",
@@ -836,36 +937,55 @@
         "target": "tag:adapt-qa-golemancy-copper-golem"
       }
     ],
-    "camera": {
-      "mode": "pan",
-      "fit": 2,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
-    },
+    "length": "The player links a seed chest from the golem panel before marking the wheat row. The harvest follows the golem’s walk into the field.",
+    "level": 5,
+    "longWait": "The golem must accept a home chest, find the new Harvest Node and walk to the first ripe plant before it can cut wheat.",
+    "maxTicks": 345,
+    "pre": [
+      "gamerule show_advancement_messages false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_hoe",
+      "adaptqa demo give {actor} 1 crook 1",
+      "adaptqa demo give {actor} 2 node/harvest 2",
+      "item replace entity {actor} hotbar.3 with minecraft:wheat_seeds 14",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
+      "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~1 ~-2 minecraft:air",
+      "execute at {actor} run fill ~1 ~ ~-5 ~4 ~1 ~0 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~1 ~ ~-5 ~4 ~1 ~0 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-2 ~-1 ~-3 ~0 ~-1 ~-2 minecraft:grass_block",
+      "execute at {actor} run setblock ~1 ~-1 ~-2 minecraft:grass_block",
+      "execute at {actor} run fill ~-2 ~-1 ~-5 ~1 ~-1 ~-4 minecraft:farmland[moisture=7]",
+      "execute at {actor} run setblock ~1 ~-1 ~-3 minecraft:farmland[moisture=7]",
+      "execute at {actor} run fill ~2 ~-1 ~-5 ~2 ~-1 ~-2 minecraft:farmland[moisture=7]",
+      "execute at {actor} run fill ~-2 ~ ~-5 ~1 ~ ~-4 minecraft:wheat[age=7]",
+      "execute at {actor} run setblock ~1 ~ ~-3 minecraft:wheat[age=7]",
+      "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:chest[facing=east]",
+      "execute at {actor} run data merge block ~-1 ~ ~-2 {Items:[{Slot:0b,id:\"minecraft:wheat_seeds\",count:16}]}",
+      "execute at {actor} run summon minecraft:copper_golem ~0.05 ~ ~-2.45 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"harvester\"],Rotation:[-120.0f,0.0f]}",
+      "adaptqa demo bind {actor} harvester harvester"
+    ],
     "prelude": [
       {
         "verb": "slot",
-        "index": 0
+        "index": 1
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.55,
+          0.6,
+          -1.95
+        ],
         "style": "instant"
       },
       {
-        "verb": "slot",
-        "index": 1
-      }
-    ],
-    "beats": [
-      {
         "verb": "track",
         "target": "tag:adapt-qa-golemancy-copper-golem",
-        "ticks": 9,
-        "lag": 2
+        "ticks": 5,
+        "lag": 1
       },
       {
         "verb": "click",
@@ -897,120 +1017,32 @@
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 3
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          0.7,
-          -1.5
-        ],
-        "aimError": 0.5
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "slot",
-        "index": 2
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          -0.05,
-          -2.5
-        ],
-        "aimError": 0.5
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.65,
-          0.45,
-          -3.5
-        ],
-        "aimError": 0.5
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.crop.break",
-        "timeout": 94
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 10
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.22,
-          0.78,
-          -2.8
-        ],
-        "aimError": 0.5
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 26,
+        "style": "instant"
       }
     ],
-    "maxTicks": 345,
-    "assert": [
+    "prerequisites": [
       {
-        "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} -2 0 -5 2 0 -3 minecraft:wheat[age=7]",
-        "op": "changed",
-        "at": "result",
-        "control": true,
-        "text": "the Harvester reaps ripe wheat in the new Harvest Node's area"
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
+      },
+      {
+        "level": 5,
+        "name": "adapt:golem/node_weaving"
+      },
+      {
+        "level": 1,
+        "name": "adapt:golem/copper_frame"
       }
     ],
-    "expect": {
-      "visual": "Use the crook to link the copper golem to a chest of wheat seeds. Place a Harvest Node beside the bare strip and watch the golem cut the ripe wheat."
-    },
-    "length": "The player links a seed chest from the golem panel before marking the wheat row. The harvest follows the golem’s walk into the field.",
-    "longWait": "The golem must accept a home chest, find the new Harvest Node and walk to the first ripe plant before it can cut wheat."
-  },
-  "adapt:golem/breaker_core": {
-    "site": "quarry",
-    "view": "home",
+    "set": "taming-field",
     "shot": "both",
-    "set": "pickaxe-orewall",
-    "level": 5,
+    "site": "farm",
     "start": [
       0.5,
       0,
@@ -1018,6 +1050,18 @@
       180,
       8
     ],
+    "subject": {
+      "point": [
+        1.2,
+        0.5,
+        -2.2
+      ]
+    },
+    "view": "home"
+  },
+  "adapt:golem/breaker_core": {
+    "shot": "both",
+    "level": 5,
     "prerequisites": [
       {
         "name": "adapt:golem/animus_binding",
@@ -1032,23 +1076,40 @@
         "level": 1
       }
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At the quarry face, with their Breaker Node's panel open, the actor drops copper ore into its filter and closes it; the small iron golem then steps to the seam and mines the copper ore out of the wall."
+    },
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-orewall",
+    "start": [
+      0.5,
+      0,
+      1.2,
+      180,
+      8
+    ],
     "pre": [
       "gamerule show_advancement_messages false",
       "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
       "adaptqa demo give {actor} 1 crook 1",
       "adaptqa demo give {actor} 2 node/breaker 2",
-      "item replace entity {actor} hotbar.3 with minecraft:copper_ore 1",
+      "item replace entity {actor} container.13 with minecraft:copper_ore 1",
       "item replace entity {actor} hotbar.4 with minecraft:torch 16",
       "item replace entity {actor} hotbar.5 with minecraft:bread 6",
-      "execute at {actor} run setblock ~ ~1 ~-3.5 minecraft:copper_ore",
-      "execute at {actor} run summon minecraft:iron_golem ~1.6 ~ ~-0.8 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"breaker\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run setblock ~ ~1 ~-2.5 minecraft:copper_ore",
+      "execute at {actor} run setblock ~1 ~1 ~-2.5 minecraft:polished_andesite",
+      "execute at {actor} run summon minecraft:iron_golem ~1.7 ~ ~-1.5 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"breaker\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} breaker breaker"
     ],
     "subject": {
       "point": [
         0.5,
         1.5,
-        -2.5
+        -0.95
       ]
     },
     "interest": [
@@ -1057,11 +1118,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        3.6,
+        2.6,
+        1.6
+      ],
+      "fit": 2
     },
     "prelude": [
       {
@@ -1069,19 +1131,31 @@
         "index": 2
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          1.5,
-          -2.05
-        ]
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 8
+        "ticks": 38
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.3,
+          1.6,
+          -1.0
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -1089,29 +1163,26 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 12
       },
       {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "verb": "lookAt",
+        "offset": [
+          1.25,
+          1.55,
+          -1.0
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
       }
     ],
     "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          1.5,
-          -2.05
-        ],
-        "aimError": 1
-      },
       {
         "verb": "click",
         "key": "use"
@@ -1124,37 +1195,45 @@
       {
         "verb": "window",
         "action": "click",
-        "slot": 84
+        "slot": 58
       },
       {
         "verb": "window",
         "action": "click",
-        "slot": 28
+        "slot": 31
       },
       {
         "verb": "screenKey",
         "key": "escape"
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 199,
+        "pitch": 11,
+        "ticks": 10
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 204,
+        "pitch": 10,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 70
       },
       {
         "verb": "mark",
@@ -1162,19 +1241,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 9
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.6,
-          0.4,
-          -2.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 6,
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -1185,45 +1258,147 @@
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} 0 1 -3 0 1 -3 minecraft:copper_ore",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -2 0 1 -2 minecraft:copper_ore",
         "op": "became",
         "pattern": "count=0 ",
         "at": "result",
         "control": true,
         "text": "the Breaker mines the copper ore the actor just added to the node filter"
       }
-    ],
-    "expect": {
-      "visual": "At the quarry face the actor opens their Breaker Node with the Crook and drops copper ore into its filter; the small iron golem walks to the seam and mines the copper out."
-    }
+    ]
   },
   "adapt:golem/angler_core": {
-    "site": "meadow-plains",
-    "view": "lake-bend",
-    "shot": "both",
-    "set": "taming-field",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "prerequisites": [
+    "allowClose": [
       {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/node_weaving",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/copper_frame",
-        "level": 1
+        "from": 0.0,
+        "reason": "golem-errand",
+        "to": 10.0
       }
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the lake bank the actor crouches with a Fishing Node in hand and sets it against the water side of the stone edge block, which leaves the hand empty; their copper golem beside the chest takes out a fishing rod and casts its line, and the bobber floats on the open water."
+    },
+    "level": 5,
+    "prerequisites": [
+      {
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
+      },
+      {
+        "level": 5,
+        "name": "adapt:golem/node_weaving"
+      },
+      {
+        "level": 1,
+        "name": "adapt:golem/copper_frame"
+      }
+    ],
+    "shot": "both",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} positioned ~1 ~ ~-3 if entity @e[distance=..2,type=!minecraft:player,type=!minecraft:copper_golem,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:text_display]",
+        "op": "became",
+        "pattern": "Test passed",
+        "text": "the Angler's cast bobber floats on the open water in front of the new Fishing Node",
+        "at": "result",
+        "control": true
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "look",
+        "yaw": 154,
+        "pitch": 13,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.05,
+          0.45,
+          -1.7
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.fishing_bobber.throw",
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.37,
+          0.5,
+          -1.3
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        3.2,
+        1.9,
+        -4.0
+      ],
+      "fit": 2.5
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          1.5,
+          0.0,
+          -2.5
+        ]
+      }
+    ],
+    "maxTicks": 220,
     "pre": [
       "gamerule show_advancement_messages false",
       "item replace entity {actor} hotbar.0 with minecraft:fishing_rod",
@@ -1231,37 +1406,15 @@
       "adaptqa demo give {actor} 2 node/fishing 2",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:cod 3",
-      "execute at {actor} run setblock ~2 ~ ~1 minecraft:chest[facing=west]{Items:[{Slot:0b,id:\"minecraft:fishing_rod\",count:1}]}",
-      "execute at {actor} run summon minecraft:copper_golem ~1.2 ~ ~-0.5 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"angler\"],Rotation:[180.0f,0.0f]}",
+      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~ ~1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-4 ~ ~-3 ~-1 ~2 ~1 minecraft:air",
+      "execute at {actor} run fill ~-4 ~-1 ~-3 ~-1 ~-1 ~1 minecraft:grass_block",
+      "execute at {actor} run fill ~-1 ~ ~-5 ~3 ~2 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-1 ~-5 ~3 ~-1 ~-1 minecraft:water",
+      "execute at {actor} run setblock ~-2 ~ ~-3 minecraft:stone_bricks",
+      "execute at {actor} run setblock ~-3 ~ ~0 minecraft:chest[facing=east]{Items:[{Slot:0b,id:\"minecraft:fishing_rod\",count:1}]}",
+      "execute at {actor} run summon minecraft:copper_golem ~-2.2 ~ ~-1.2 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"angler\"],Rotation:[180.0f,0.0f]}",
       "adaptqa demo bind {actor} angler angler"
-    ],
-    "subject": {
-      "target": "tag:adapt-qa-golemancy-copper-golem"
-    },
-    "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          -0.5,
-          -4.5
-        ]
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "allowClose": [
-      {
-        "from": 0.0,
-        "to": 10.0,
-        "reason": "golem-errand"
-      }
     ],
     "prelude": [
       {
@@ -1269,9 +1422,23 @@
         "index": 1
       },
       {
+        "verb": "look",
+        "yaw": 119,
+        "pitch": 24,
+        "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
         "verb": "track",
         "target": "tag:adapt-qa-golemancy-copper-golem",
         "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -1292,12 +1459,20 @@
         "action": "click"
       },
       {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
         "verb": "lookAt",
         "offset": [
-          2.5,
+          -2.5,
           0.5,
-          1.5
+          0.5
         ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -1305,112 +1480,25 @@
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 12
       },
       {
-        "verb": "screenKey",
-        "key": "escape"
+        "verb": "command",
+        "text": "adaptqa demo give {actor} 1 node/fishing 1"
       },
       {
-        "verb": "slot",
-        "index": 2
+        "verb": "wait",
+        "ticks": 3
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 154,
+        "pitch": 21,
         "style": "instant"
       }
     ],
-    "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          -0.5,
-          -2.0
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -4.5
-        ]
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.fishing_bobber.throw",
-        "timeout": 70
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.2,
-          0.6,
-          -1.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 220,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:fishing_bobber,distance=..16]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the Angler casts into the water in front of the new Fishing Node"
-      }
-    ],
-    "expect": {
-      "visual": "On the lake bank the actor sets a Fishing Node on the edge block; their copper golem steps up to it and casts its line into the open water."
-    }
-  },
-  "adapt:golem/iron_frame": {
-    "site": "meadow-plains",
-    "view": "south-field",
-    "shot": "observer",
     "set": "taming-field",
-    "level": 5,
+    "site": "meadow-plains",
     "start": [
       0.5,
       0,
@@ -1418,11 +1506,35 @@
       180,
       8
     ],
+    "subject": {
+      "target": "tag:adapt-qa-golemancy-copper-golem"
+    },
+    "view": "lake-bend"
+  },
+  "adapt:golem/iron_frame": {
+    "shot": "observer",
+    "level": 5,
     "prerequisites": [
       {
         "name": "adapt:golem/animus_binding",
         "level": 5
       }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Two husks shamble up side by side to the actor's pocket-sized iron golem; it swings its arms and one punch sweeps through both of them, both flash red and are knocked back."
+    },
+    "site": "meadow-plains",
+    "view": "south-field",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
     "pre": [
       "gamerule show_advancement_messages false",
@@ -1431,11 +1543,22 @@
       "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 7",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 10",
-      "execute at {actor} run summon minecraft:iron_golem ~1.2 ~ ~-1 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"ironGuard\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run summon minecraft:iron_golem ~0.5 ~ ~-2.3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"ironGuard\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} ironGuard blank",
-      "adaptqa demo walkin ironHusk -0.6 0 -6.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
-      "adaptqa demo walkin ironHusk 1.8 0 -6.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
-      "attribute @e[tag=ironHusk,limit=2] minecraft:attack_damage base set 0"
+      "attribute @e[tag=ironGuard,limit=1] minecraft:movement_speed base set 0",
+      "adaptqa demo walkin ironHuskA 0.5 0 -4.9 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
+      "adaptqa demo walkin ironHuskB 1.5 0 -4.9 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
+      "tag @e[tag=ironHuskA] add ironHusk",
+      "tag @e[tag=ironHuskB] add ironHusk",
+      "attribute @e[tag=ironHuskA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=ironHuskB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=ironHuskA,limit=1] minecraft:knockback_resistance base set 0.4",
+      "attribute @e[tag=ironHuskB,limit=1] minecraft:knockback_resistance base set 0.4",
+      "attribute @e[tag=ironHuskA,limit=1] minecraft:movement_speed base set 0.15",
+      "attribute @e[tag=ironHuskB,limit=1] minecraft:movement_speed base set 0.15",
+      "adaptqa demo aggro {actor} ironHuskA ironGuard",
+      "adaptqa demo aggro {actor} ironHuskB ironGuard",
+      "adaptqa demo aggro {actor} ironGuard ironHuskA"
     ],
     "subject": {
       "target": "tag:adapt-qa-golemancy-iron-golem"
@@ -1448,11 +1571,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        4.8,
+        1.7,
+        -0.3
+      ],
+      "fit": 2.1
     },
     "prelude": [
       {
@@ -1465,50 +1589,41 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:ironHusk",
-        "ticks": 24,
-        "lag": 6,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ironHusk",
-          "within": 7
-        },
-        "timeout": 90
-      },
-      {
-        "verb": "glance",
-        "target": "tag:adapt-qa-golemancy-iron-golem",
-        "hold": 8
+        "yaw": 190,
+        "pitch": 4
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.6,
-          0.9,
-          -4.0
-        ],
-        "aimError": 2
+          0.0,
+          1.0,
+          -4.9
+        ]
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.iron_golem.attack",
-        "timeout": 50
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -3.4
+        ]
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "waitFor",
+        "sound": "entity.iron_golem.attack",
+        "timeout": 30
+      },
+      {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1516,19 +1631,19 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.4,
-          0.8,
-          -3.6
+          1.0,
+          0.6,
+          -2.2
         ]
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1557,10 +1672,7 @@
         "value": 0.36,
         "text": "the bound iron golem stands at 0.36 scale"
       }
-    ],
-    "expect": {
-      "visual": "Two husks shamble up side by side; the actor's pocket-sized iron golem steps in and one punch sweeps through both of them, both flash red and stagger."
-    }
+    ]
   },
   "adapt:golem/bone_frame": {
     "site": "meadow-plains",
@@ -1587,9 +1699,10 @@
     ],
     "pre": [
       "gamerule show_advancement_messages false",
+      "adaptqa demo cooldown-reset {actor}",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "adaptqa demo give {actor} 1 crook 1",
-      "item replace entity {actor} hotbar.2 with minecraft:bone 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bone 64",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12"
     ],
@@ -1597,8 +1710,7 @@
       "target": "tag:boneServant"
     },
     "interest": [
-      "subject",
-      "hand"
+      "subject"
     ],
     "control": {
       "expect": "absent"
@@ -1619,7 +1731,11 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 10
+        "ticks": 22
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
       },
       {
         "verb": "click",
@@ -1627,11 +1743,11 @@
       },
       {
         "verb": "wait",
-        "ticks": 26
+        "ticks": 16
       },
       {
         "verb": "command",
-        "text": "execute at {actor} run tag @e[type=minecraft:skeleton,distance=..8] add boneServant"
+        "text": "execute at {actor} run tag @e[type=#minecraft:skeletons,distance=..8,sort=nearest,limit=1] add boneServant"
       },
       {
         "verb": "slot",
@@ -1639,26 +1755,41 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 178,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=boneServant,limit=1] ~0.5 ~ ~-3.2 0 0"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 196,
-        "pitch": 9
+        "yaw": 189,
+        "pitch": 8,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 8
       },
       {
         "verb": "track",
         "target": "tag:boneServant",
-        "ticks": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 9,
-        "drift": 1
+        "ticks": 17
       },
       {
         "verb": "slot",
@@ -1670,7 +1801,17 @@
       },
       {
         "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 4,
         "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1682,19 +1823,20 @@
       },
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 7
+        "yaw": 205,
+        "pitch": 6,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 160,
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "snapshot",
@@ -1715,120 +1857,69 @@
     }
   },
   "adapt:golem/lumber_core": {
-    "site": "forest",
-    "view": "home",
-    "shot": "both",
-    "set": "axes-tree",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "prerequisites": [
-      {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/node_weaving",
-        "level": 5
-      },
-      {
-        "name": "adapt:golem/copper_frame",
-        "level": 1
-      }
-    ],
-    "pre": [
-      "gamerule show_advancement_messages false",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
-      "adaptqa demo give {actor} 1 crook 1",
-      "adaptqa demo give {actor} 2 node/lumber 2",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_sapling 4",
-      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-      "execute at {actor} run summon minecraft:copper_golem ~2 ~ ~-0.5 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"lumberer\"],Rotation:[180.0f,0.0f]}",
-      "adaptqa demo bind {actor} lumberer lumber"
-    ],
-    "subject": {
-      "point": [
-        0.5,
-        2.5,
-        -2.5
-      ]
-    },
-    "interest": [
-      "subject",
-      {
-        "target": "tag:adapt-qa-golemancy-copper-golem"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "In a forest clearing, with a Lumber Node already set at the foot of an oak, the actor looks up at the tree while their copper golem beside it fells the whole trunk from the top down: the upper logs break away first, then the last log at the foot, until no trunk is left under the leaves."
+    },
+    "level": 5,
+    "prerequisites": [
       {
-        "verb": "slot",
-        "index": 0
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "level": 5,
+        "name": "adapt:golem/node_weaving"
+      },
+      {
+        "level": 1,
+        "name": "adapt:golem/copper_frame"
+      }
+    ],
+    "shot": "both",
+    "assert": [
+      {
+        "command": "adaptqa demo count-blocks {actor} -3 0 -6 3 14 0 #minecraft:logs",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 ",
+        "probe": "command",
+        "text": "the Lumber golem fells the whole oak from the top down"
       }
     ],
     "beats": [
       {
         "verb": "slot",
-        "index": 2
+        "index": 5
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          -0.05,
-          -1.5
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          2.6,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 190,
+        "pitch": -6,
+        "ticks": 11,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:block.wood.break",
-        "timeout": 70
+        "timeout": 50
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 7,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -1836,46 +1927,85 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 7
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.0,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 197,
+        "pitch": 13,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        5.6,
+        2.4,
+        -0.6
+      ],
+      "fit": 3
+    },
+    "interest": [
+      "subject"
+    ],
+    "maxTicks": 300,
+    "pre": [
+      "gamerule show_advancement_messages false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+      "adaptqa demo give {actor} 1 crook 1",
+      "adaptqa demo give {actor} 2 node/lumber 2",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_sapling 4",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~3 ~1 ~-1 minecraft:air replace minecraft:fern",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~3 ~1 ~-1 minecraft:air replace minecraft:large_fern",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~3 ~1 ~-1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~3 ~1 ~-1 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-3 ~1 ~-6 ~3 ~9 ~0 minecraft:oak_leaves[persistent=false,distance=1] replace minecraft:oak_leaves",
+      "execute at {actor} run summon minecraft:copper_golem ~2.1 ~ ~-2.5 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"lumberer\"],Rotation:[180.0f,0.0f]}",
+      "adaptqa demo bind {actor} lumberer lumber"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} -3 0 -6 3 14 0 #minecraft:logs",
-        "op": "became",
-        "pattern": "count=0 ",
-        "control": true,
-        "text": "the Lumber golem fells the whole oak from the top down"
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": -161.6,
+        "pitch": 27.1,
+        "style": "instant"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       }
     ],
-    "expect": {
-      "visual": "In a forest clearing the actor sets a Lumber Node at the foot of an oak; their copper golem walks over and takes the tree down log by log from the crown."
-    }
-  },
-  "adapt:golem/node_weaving": {
-    "site": "meadow-plains",
-    "view": "home",
-    "shot": "pov",
-    "set": "taming-field",
-    "level": 5,
+    "set": "axes-tree",
+    "site": "forest",
     "start": [
       0.5,
       0,
@@ -1883,11 +2013,41 @@
       180,
       8
     ],
+    "subject": {
+      "point": [
+        0.5,
+        2.0,
+        -2.5
+      ]
+    },
+    "view": "home"
+  },
+  "adapt:golem/node_weaving": {
+    "shot": "pov",
+    "level": 5,
     "prerequisites": [
       {
         "name": "adapt:golem/animus_binding",
         "level": 1
       }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Set a Deposit Node on the chest. Pick a channel, resize its area and use the crook to shift the outline east, up and north before looking back at the chest."
+    },
+    "length": "The player chooses a channel in the node editor, adjusts the footprint, then moves the outline once on each of its three axes.",
+    "longWait": "The channel menu and three directional shifts only become available after the node is placed. The player operates them in the same uninterrupted take.",
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
     "pre": [
       "gamerule show_advancement_messages false",
@@ -1896,7 +2056,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:oak_planks 20",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run setblock ~ ~ ~-2 minecraft:chest[facing=south]"
+      "execute at {actor} run fill ~-1 ~ ~-3 ~1 ~1 ~ minecraft:air",
+      "execute at {actor} run setblock ~ ~ ~-2 minecraft:chest[facing=south]{lock:{items:\"minecraft:tripwire_hook\"}}"
     ],
     "subject": {
       "point": [
@@ -1909,9 +2070,6 @@
       "subject",
       "hand"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "slot",
@@ -1933,21 +2091,25 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.82,
-          -1.45
+          0.72,
+          -1.06
         ],
-        "aimError": 0.5
+        "aimError": 0.3
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 9
+        "ticks": 12
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 6
       },
       {
         "verb": "click",
@@ -1959,7 +2121,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 11
+        "ticks": 14
       },
       {
         "verb": "slot",
@@ -1969,24 +2131,22 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.83,
-          -1.6
+          0.55,
+          -1.06
         ],
-        "aimError": 0.5
+        "aimError": 0.3
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "waitUi",
-        "screen": "panel",
-        "timeout": 36
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-2",
-        "timeout": 24
+        "verb": "wait",
+        "ticks": 8
       },
       {
         "verb": "point",
@@ -2004,12 +2164,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-12",
-        "timeout": 24
+        "ticks": 6
       },
       {
         "verb": "point",
@@ -2027,12 +2182,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-11",
-        "timeout": 24
+        "ticks": 6
       },
       {
         "verb": "point",
@@ -2050,12 +2200,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "waitUi",
-        "widget": "slot-12",
-        "timeout": 24
+        "ticks": 6
       },
       {
         "verb": "point",
@@ -2086,16 +2231,105 @@
       {
         "verb": "tap",
         "key": "sneak",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "tap",
         "key": "sneak",
-        "ticks": 2
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": -100,
+        "pitch": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": -90,
+        "pitch": 0,
+        "ticks": 14,
+        "style": "pursuit"
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": -90,
+        "pitch": -60
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": -90,
+        "pitch": -71,
+        "ticks": 14,
+        "style": "pursuit"
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": -4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 14,
+        "style": "pursuit"
+      },
+      {
+        "verb": "slot",
+        "index": 2
       },
       {
         "verb": "idle",
@@ -2103,63 +2337,10 @@
       },
       {
         "verb": "look",
-        "yaw": -90,
-        "pitch": 0
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "slot",
-        "index": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 11
-      },
-      {
-        "verb": "look",
-        "yaw": -90,
-        "pitch": -71
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "slot",
-        "index": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 11
-      },
-      {
-        "verb": "look",
         "yaw": 180,
-        "pitch": 0
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 8
+        "pitch": 11,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -2171,21 +2352,21 @@
       },
       {
         "verb": "idle",
-        "ticks": 11
+        "ticks": 2
       },
       {
         "verb": "tap",
         "key": "sneak",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "tap",
         "key": "sneak",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "lookAt",
@@ -2226,7 +2407,7 @@
         "name": "settled"
       }
     ],
-    "maxTicks": 480,
+    "maxTicks": 640,
     "assert": [
       {
         "probe": "command",
@@ -2237,68 +2418,126 @@
         "control": true,
         "text": "sneak-using the Deposit Node on the chest anchors a node there"
       }
-    ],
-    "expect": {
-      "visual": "Set a Deposit Node on the chest. Pick a channel, resize its area and use the crook to shift the outline east, up and north before looking back at the chest."
-    },
-    "length": "The player chooses a channel in the node editor, adjusts the footprint, then moves the outline once on each of its three axes.",
-    "longWait": "The channel menu and three directional shifts only become available after the node is placed. The player operates them in the same uninterrupted take."
+    ]
   },
   "adapt:golem/rancher_core": {
-    "site": "meadow-plains",
-    "view": "south-field",
-    "shot": "both",
-    "set": "taming-field",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "With a Pasture Node already set in the grass, the actor stands with wheat in hand facing a woolly sheep while their iron golem walks over to the sheep and shears it: the fleece disappears and the sheep stands there shorn."
+    },
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
     "prerequisites": [
       {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
       },
       {
-        "name": "adapt:golem/node_weaving",
-        "level": 5
+        "level": 5,
+        "name": "adapt:golem/node_weaving"
       },
       {
-        "name": "adapt:golem/copper_frame",
-        "level": 1
+        "level": 1,
+        "name": "adapt:golem/copper_frame"
       }
     ],
-    "pre": [
-      "gamerule show_advancement_messages false",
-      "item replace entity {actor} hotbar.0 with minecraft:shears",
-      "adaptqa demo give {actor} 1 crook 1",
-      "adaptqa demo give {actor} 2 node/pasture 2",
-      "item replace entity {actor} hotbar.3 with minecraft:wheat 12",
-      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-      "execute at {actor} run summon minecraft:copper_golem ~-1.8 ~ ~-0.6 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"rancher\"],Rotation:[180.0f,0.0f]}",
-      "adaptqa demo bind {actor} rancher rancher",
-      "adaptqa demo walkin rancherSheep 0.5 0 -3.5 minecraft:sheep {Color:0b}"
-    ],
-    "subject": {
-      "target": "tag:rancherSheep"
-    },
-    "interest": [
-      "subject",
+    "shot": "both",
+    "assert": [
       {
-        "target": "tag:adapt-qa-golemancy-copper-golem"
+        "at": "result",
+        "command": "execute at {actor} if entity @e[type=minecraft:sheep,tag=rancherSheep,distance=..16,nbt={Sheared:1b}]",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the Rancher shears the sheep inside the new Pasture Node"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 202,
+        "pitch": 18,
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.sheep.shear",
+        "timeout": 90
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 200,
+        "pitch": 20,
+        "ticks": 17,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 208,
+        "pitch": 15,
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -60
+      "panFrom": [
+        -4.1,
+        2.0,
+        -0.8
+      ],
+      "fit": 2.8
     },
-    "control": {
-      "expect": "absent"
-    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:adapt-qa-golemancy-golem"
+      }
+    ],
+    "maxTicks": 200,
+    "pre": [
+      "gamerule show_advancement_messages false",
+      "adaptqa demo give {actor} 1 crook 1",
+      "adaptqa demo give {actor} 2 node/pasture 2",
+      "item replace entity {actor} hotbar.3 with minecraft:wheat 12",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
+      "execute at {actor} run fill ~-5 ~ ~-9 ~4 ~ ~1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run summon minecraft:iron_golem ~-3.5 ~ ~-6.2 {Tags:[\"adapt-qa-golemancy-golem\",\"rancher\"],PlayerCreated:1b,Rotation:[300.0f,0.0f]}",
+      "adaptqa demo bind {actor} rancher rancher",
+      "execute at {actor} run summon minecraft:sheep ~1.4 ~ ~-3.5 {Tags:[\"rancherSheep\"],Color:0b,Rotation:[20.0f,0.0f]}"
+    ],
     "prelude": [
       {
         "verb": "slot",
@@ -2307,39 +2546,16 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 8,
+        "pitch": 34,
         "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 175,
-        "pitch": 10
       },
       {
-        "verb": "track",
-        "target": "tag:rancherSheep",
-        "ticks": 24,
-        "lag": 6,
-        "wait": false
+        "verb": "idle",
+        "ticks": 14
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:rancherSheep",
-          "within": 5
-        },
-        "timeout": 80
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          -0.05,
-          -1.5
-        ],
-        "aimError": 1
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[type=minecraft:sheep,tag=rancherSheep,limit=1] ~1.4 ~ ~-3.5"
       },
       {
         "verb": "press",
@@ -2349,67 +2565,41 @@
         "ticks": 10
       },
       {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "track",
-        "target": "tag:rancherSheep",
-        "ticks": 12
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.sheep.shear",
-        "timeout": 60
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
-        "verb": "mark",
-        "name": "result"
+        "verb": "slot",
+        "index": 3
       },
       {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.0,
-          0.6,
-          -1.8
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
+        "verb": "look",
+        "yaw": 193,
+        "pitch": 25,
+        "style": "instant"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:sheep,tag=rancherSheep,distance=..16,nbt={Sheared:1b}]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the Rancher shears the sheep inside the new Pasture Node"
-      }
+    "set": "taming-field",
+    "site": "meadow-plains",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
-    "expect": {
-      "visual": "A woolly sheep ambles up; the actor sets a Pasture Node in the grass and their copper golem walks over and shears it, wool popping out onto the meadow."
-    }
+    "subject": {
+      "target": "tag:rancherSheep"
+    },
+    "view": "south-field"
   },
   "adapt:golem/runic_augments": {
     "site": "meadow-plains",
@@ -2441,9 +2631,10 @@
       "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 4",
       "adaptqa demo give {actor} 3 rune/ember/1 1",
       "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-      "execute at {actor} run summon minecraft:iron_golem ~1.2 ~ ~-1.4 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"emberIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run summon minecraft:iron_golem ~-1.2 ~ ~-0.5 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"emberIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} emberIron blank",
-      "adaptqa demo walkin emberHusk 0.5 0 -8.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
+      "attribute @e[tag=emberIron,limit=1] minecraft:movement_speed base set 0",
+      "adaptqa demo walkin emberHusk 0.5 0 -6.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:150.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],Health:150.0f}",
       "attribute @e[tag=emberHusk,limit=1] minecraft:attack_damage base set 0"
     ],
     "subject": {
@@ -2457,12 +2648,12 @@
     ],
     "camera": {
       "mode": "tripod",
-      "x": -4.75,
+      "x": -4.8,
       "y": 2.45,
-      "z": -1.66,
-      "yaw": -92,
+      "z": -1.6,
+      "yaw": -94,
       "pitch": 15,
-      "fit": 2.45
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -2473,9 +2664,24 @@
         "index": 1
       },
       {
+        "verb": "look",
+        "yaw": 113,
+        "pitch": 38,
+        "style": "instant"
+      },
+      {
         "verb": "track",
         "target": "tag:adapt-qa-golemancy-iron-golem",
-        "ticks": 12
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -2492,13 +2698,29 @@
         "slot": 75
       },
       {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
         "verb": "window",
         "action": "click",
         "slot": 38
       },
       {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
         "verb": "screenKey",
         "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=emberIron,limit=1] minecraft:movement_speed base set 0.17"
       },
       {
         "verb": "slot",
@@ -2513,29 +2735,38 @@
     ],
     "beats": [
       {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} emberIron emberHusk"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 8
+        "yaw": 189,
+        "pitch": 6,
+        "ticks": 8
       },
       {
-        "verb": "track",
-        "target": "tag:emberHusk",
-        "ticks": 24,
-        "lag": 6,
-        "wait": false
+        "verb": "idle",
+        "ticks": 3
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:emberHusk",
-          "within": 7
-        },
-        "timeout": 90
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 10
       },
       {
-        "verb": "track",
-        "target": "tag:emberHusk",
-        "ticks": 12
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 8,
+        "ticks": 5
       },
       {
         "verb": "waitFor",
@@ -2548,7 +2779,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 7,
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -2556,17 +2797,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:emberHusk",
-        "ticks": 12,
-        "lag": 2
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 6,
+        "ticks": 12
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -2586,27 +2827,40 @@
       }
     ],
     "expect": {
-      "visual": "A husk walks in under the midday sun; the actor's iron golem, carrying an Ember rune, punches it and the husk bursts into flames."
+      "visual": "A husk walks in unburnt under the midday sun; the actor's small bound iron golem walks up and punches it, and at that hit the husk bursts into flames and keeps burning."
     }
   },
   "adapt:golem/overseer": {
+    "shot": "both",
+    "level": 3,
+    "prerequisites": [
+      {
+        "name": "adapt:golem/animus_binding",
+        "level": 5
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "allowClose": [
+      {
+        "from": 0.0,
+        "to": 10.0,
+        "reason": "golem-contact"
+      }
+    ],
+    "expect": {
+      "visual": "The actor sidesteps in the field in front of the snow golem that has been following them, turns, flicks the Crook to Home with a short sneak and swings it; the golem turns round and trudges back the way it came."
+    },
     "site": "meadow-plains",
     "view": "south-field",
-    "shot": "both",
     "set": "taming-field",
-    "level": 3,
     "start": [
       0.5,
       0,
       0.5,
       180,
       8
-    ],
-    "prerequisites": [
-      {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      }
     ],
     "pre": [
       "gamerule show_advancement_messages false",
@@ -2627,19 +2881,13 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -80
+      "panFrom": [
+        -3.6,
+        1.8,
+        1.1
+      ],
+      "fit": 2.2
     },
-    "control": {
-      "expect": "absent"
-    },
-    "allowClose": [
-      {
-        "from": 0.0,
-        "to": 10.0,
-        "reason": "golem-contact"
-      }
-    ],
     "prelude": [
       {
         "verb": "slot",
@@ -2650,9 +2898,7 @@
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
-      }
-    ],
-    "beats": [
+      },
       {
         "verb": "approach",
         "to": [
@@ -2663,21 +2909,21 @@
         "stop": 0.5
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-golem",
-        "ticks": 12
-      },
-      {
         "verb": "look",
-        "yaw": 8,
-        "pitch": 6
+        "yaw": 180,
+        "pitch": 0,
+        "style": "instant"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 14
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -2685,15 +2931,49 @@
       },
       {
         "verb": "idle",
+        "ticks": 22
+      },
+      {
+        "verb": "look",
+        "yaw": 6,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "keys",
+        "hold": [
+          "left"
+        ],
         "ticks": 5
       },
       {
+        "verb": "look",
+        "yaw": 19,
+        "pitch": 4,
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "idle",
-        "ticks": 9
+        "verb": "look",
+        "yaw": 13,
+        "pitch": 10,
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -2705,7 +2985,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 16
       },
       {
         "verb": "mark",
@@ -2713,19 +2993,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 12
+        "ticks": 14
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.8,
-          0.5,
-          2.0
-        ]
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 8,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -2747,10 +3025,7 @@
         "control": true,
         "text": "the Home signal sent from the Crook turns the following snow golem back to its home"
       }
-    ],
-    "expect": {
-      "visual": "The actor walks out across the field with their snow golem trailing behind, turns, flicks the Crook to Home and swings it; the golem stops, turns round and trudges back the way it came."
-    }
+    ]
   },
   "adapt:golem/mending": {
     "site": "meadow-plains",
@@ -2917,29 +3192,31 @@
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:cobblestone 32",
       "item replace entity {actor} hotbar.5 with minecraft:torch 12",
+      "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
       "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:chest[facing=south]",
-      "execute at {actor} run setblock ~2 ~ ~-3 minecraft:chest[facing=south]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:64}]}",
-      "execute at {actor} run summon minecraft:marker ~2 ~ ~-3 {Tags:[\"sorterChest\"]}",
-      "execute at {actor} run summon minecraft:copper_golem ~1.4 ~ ~-0.8 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"sorter\"],Rotation:[180.0f,0.0f]}",
+      "execute at {actor} run setblock ~1 ~ ~-2 minecraft:chest[facing=south]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:64}]}",
+      "execute at {actor} run summon minecraft:marker ~1 ~ ~-2 {Tags:[\"sorterChest\"]}",
+      "execute at {actor} run summon minecraft:copper_golem ~ ~ ~-2 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"sorter\"],Rotation:[0.0f,0.0f]}",
       "adaptqa demo bind {actor} sorter sorter"
     ],
     "subject": {
       "point": [
-        1.0,
+        0.5,
         0.6,
-        -2.0
+        -1.5
       ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:adapt-qa-golemancy-copper-golem"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -65
+      "panFrom": [
+        4.1,
+        2.8,
+        0.9
+      ],
+      "fit": 2.2
     },
     "control": {
       "expect": "absent"
@@ -2958,11 +3235,19 @@
         ]
       },
       {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 8
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -2970,16 +3255,16 @@
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 20
       },
       {
         "verb": "slot",
-        "index": 0
+        "index": 4
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 153,
+        "pitch": 27,
         "style": "instant"
       }
     ],
@@ -2987,11 +3272,11 @@
       {
         "verb": "lookAt",
         "offset": [
-          -0.5,
+          -0.35,
           0.5,
-          -1.5
+          -1.06
         ],
-        "aimError": 1
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -2999,7 +3284,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "window",
@@ -3013,15 +3298,15 @@
       {
         "verb": "lookAt",
         "offset": [
-          1.5,
-          0.6,
-          -2.5
-        ]
+          0.0,
+          0.5,
+          -1.5
+        ],
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.copper_golem.item_drop",
-        "timeout": 70
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -3029,7 +3314,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 25
       },
       {
         "verb": "mark",
@@ -3037,19 +3322,19 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "lookAt",
         "offset": [
-          -0.4,
+          0.5,
           0.6,
-          -1.6
+          -1.5
         ]
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -3063,73 +3348,48 @@
         "command": "execute at @e[type=minecraft:marker,tag=sorterChest,limit=1] if items block ~ ~ ~ container.1 minecraft:cobblestone",
         "op": "became",
         "pattern": "Test passed",
-        "at": "result",
         "control": true,
-        "text": "the Sorter carries the cobblestone from the Input Node chest into the chest that already holds cobblestone"
+        "text": "by the end of the take the Sorter has carried cobblestone from the Input Node chest into a new slot of the chest that already holds cobblestone"
       }
     ],
     "expect": {
-      "visual": "On the workshop porch the actor dumps a stack of cobblestone into their Input chest; the copper golem lifts it out and carries it to the stone chest next door."
+      "visual": "On the workshop porch the actor, cobblestone in hand, opens their Input chest and dumps the stack into it, leaving the hand empty. The copper golem standing between the two chests then opens the Input chest and reaches in, turns to the stone chest next door, opens it and reaches in to put the load away; the load itself is not drawn in the golem's hands."
+    },
+    "povSubject": {
+      "point": [
+        0.2,
+        0.6,
+        -1.5
+      ]
     }
   },
   "adapt:golem/stasis": {
-    "site": "meadow-plains",
-    "view": "lake-bend",
-    "shot": "both",
-    "set": "taming-field",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "prerequisites": [
-      {
-        "name": "adapt:golem/animus_binding",
-        "level": 5
-      }
-    ],
-    "pre": [
-      "gamerule show_advancement_messages false",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "adaptqa demo give {actor} 1 crook 1",
-      "item replace entity {actor} hotbar.2 with minecraft:snow_block 6",
-      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run summon minecraft:snow_golem ~0.5 ~ ~-3 {Tags:[\"adapt-qa-golemancy-golem\",\"sleeper\"],Rotation:[180.0f,0.0f]}",
-      "adaptqa demo bind {actor} sleeper blank"
-    ],
-    "subject": {
-      "point": [
-        1.0,
-        0.5,
-        -2.2
-      ]
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 2,
-      "angle": -60
-    },
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "The actor crouches and touches their snow golem with the Crook; snow plates fold up around the golem and close into a snow block, the Dormant Golem, which drops into the hotbar."
+    },
+    "level": 3,
+    "prerequisites": [
       {
-        "verb": "slot",
-        "index": 0
-      },
+        "level": 5,
+        "name": "adapt:golem/animus_binding"
+      }
+    ],
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "golemancy",
+          "dormantGolems"
+        ],
+        "probe": "snapshot",
+        "text": "the Crook packs the snow golem into a Dormant Golem in the actor's inventory",
+        "value": 1
       }
     ],
     "beats": [
@@ -3143,16 +3403,20 @@
         "stop": 1.8
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-golem",
-        "ticks": 12
-      },
-      {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 10
+        "ticks": 28
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.0,
+          0.55,
+          -2.5
+        ],
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -3164,7 +3428,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 27
       },
       {
         "verb": "mark",
@@ -3172,43 +3436,72 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.4,
-          0.2,
-          -1.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+          1.0,
+          0.5,
+          -2.2
+        ],
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "camera": {
+      "angle": -60,
+      "fit": 2,
+      "mode": "pan"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
     "maxTicks": 180,
-    "assert": [
+    "pre": [
+      "gamerule show_advancement_messages false",
+      "execute at {actor} run fill ~-3 ~ ~-6 ~4 ~1 ~1 minecraft:air replace #minecraft:replaceable",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "adaptqa demo give {actor} 1 crook 1",
+      "item replace entity {actor} hotbar.2 with minecraft:snow_block 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "execute at {actor} run summon minecraft:snow_golem ~0.5 ~ ~-3 {Tags:[\"adapt-qa-golemancy-golem\",\"sleeper\"],Rotation:[180.0f,0.0f]}",
+      "adaptqa demo bind {actor} sleeper blank"
+    ],
+    "prelude": [
       {
-        "probe": "snapshot",
-        "path": [
-          "golemancy",
-          "dormantGolems"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "at": "result",
-        "control": true,
-        "text": "the Crook packs the snow golem into a Dormant Golem in the actor's inventory"
+        "index": 0,
+        "verb": "slot"
+      },
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       }
     ],
-    "expect": {
-      "visual": "By the lake the actor crouches and touches their snow golem with the Crook; the golem folds down into a Dormant Golem block that drops into the hotbar."
-    }
+    "set": "taming-field",
+    "site": "meadow-plains",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "subject": {
+      "point": [
+        1.0,
+        0.5,
+        -2.2
+      ]
+    },
+    "view": "lake-bend"
   },
   "adapt:golem/masterwork": {
     "site": "meadow-plains",

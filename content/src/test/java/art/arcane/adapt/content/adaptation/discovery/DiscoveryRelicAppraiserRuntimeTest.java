@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.declare.ItemComponent;
 import art.arcane.adapt.api.internal.DeclaredContent;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.data.DataKey;
@@ -14,6 +15,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -68,6 +70,20 @@ class DiscoveryRelicAppraiserRuntimeTest {
 
     assertThat(first).isPositive();
     assertThat(XpPaid.by(profile, appraiser)).isEqualTo(first);
+  }
+
+  @Test
+  void whereTheAppraisalCueIsNotAttachedAClientWithTheModSeesTheGather() {
+    learn();
+    player.holding(FakeItem.of("music_disc_cat"));
+    player.setSneaking(true);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+
+    click();
+    adapt.core().getFxDirector().onTick();
+
+    assertThat(clients.cues(player)).containsOnlyOnce(Looks.GATHER);
   }
 
   private void click() {

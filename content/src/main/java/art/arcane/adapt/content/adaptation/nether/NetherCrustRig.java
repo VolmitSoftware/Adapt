@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.nether;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.DisplayRef;
 import art.arcane.adapt.platform.value.Id;
@@ -12,7 +13,9 @@ import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** A slab of smooth basalt laid on lava for players whose client draws no crust cue. */
+import java.util.function.Predicate;
+
+/** A slab of smooth basalt laid on lava for players who are sent no crust cue. */
 final class NetherCrustRig {
   static final Id BASALT = Id.minecraft("smooth_basalt");
   static final double THICK = 0.06D;
@@ -32,19 +35,23 @@ final class NetherCrustRig {
 
   /** A footprint {@code size} wide at the feet, turned to their yaw, held {@code crustTicks} and then sunk. */
   static void step(ContentComponent owner, PlayerRef p, double size, int crustTicks) {
-    NetherCrustRig crust = open(owner, p, p.location(), size, crustTicks + SINK_TICKS + 2);
+    NetherCrustRig crust = open(owner, p, p.location(), size, crustTicks + SINK_TICKS + 2, GearRigs.FALLBACK);
     if (crust != null) {
       crust.rig.later(crustTicks, crust::sink);
     }
   }
 
-  /** A plate {@code size} wide at {@code at} that holds until {@link #sink()}; null when it cannot be shown. */
+  /**
+   * A plate {@code size} wide at {@code at} that holds until {@link #sink()}, for a footing whose cue is not attached;
+   * null when it cannot be shown.
+   */
   static @Nullable NetherCrustRig plate(ContentComponent owner, PlayerRef p, Loc at, double size) {
-    return open(owner, p, at, size, HELD_TICKS);
+    return open(owner, p, at, size, HELD_TICKS, GearRigs.audience(false));
   }
 
-  private static @Nullable NetherCrustRig open(ContentComponent owner, PlayerRef p, Loc at, double size, int lifetime) {
-    DisplayRig rig = DisplayRig.open(owner, at, 32D, lifetime, FxKind.AESTHETIC, p, DisplayRig::fallbackViewer);
+  private static @Nullable NetherCrustRig open(ContentComponent owner, PlayerRef p, Loc at, double size, int lifetime,
+                                               Predicate<PlayerRef> audience) {
+    DisplayRig rig = DisplayRig.open(owner, at, 32D, lifetime, FxKind.AESTHETIC, p, audience);
     if (rig == null) {
       return null;
     }

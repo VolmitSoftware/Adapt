@@ -534,50 +534,66 @@
     }
   },
   "adapt:enchanting/echo_of_knowledge": {
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the plains the actor switches from the sword to a Sharpness I enchanted book, walks up to three glowing XP orbs on a dark floor and collects them with the book in hand. The collected XP raises the book's Sharpness by one level, from I to II: at that moment a short foamy band flares open in a ring around the actor at book height, and the held book dips out of view and comes back up as the upgraded book."
+    },
     "site": "meadow-plains",
     "view": "south-field",
     "set": "arena",
-    "level": 5,
     "start": [
-      0.5,
+      -3.5,
       0,
-      2.5,
-      180,
+      0.5,
+      290,
       10
     ],
     "pre": [
+      "execute at {actor} run fill ~-4 ~ ~-6 ~11 ~1 ~7 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-4 ~ ~-6 ~11 ~1 ~7 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-4 ~ ~-6 ~11 ~1 ~7 minecraft:air replace minecraft:oxeye_daisy",
+      "execute at {actor} run fill ~-4 ~-1 ~-6 ~11 ~-1 ~7 minecraft:black_concrete",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
       "item replace entity {actor} hotbar.2 with minecraft:bread 5",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
-      "execute at {actor} run summon minecraft:experience_orb ~-0.4 ~0.2 ~-8.2 {Value:14s}",
-      "execute at {actor} run summon minecraft:experience_orb ~0.5 ~0.2 ~-8.55 {Value:14s}",
-      "execute at {actor} run summon minecraft:experience_orb ~0.1 ~0.2 ~-8.84 {Value:14s}"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
     ],
     "subject": {
       "point": [
-        0.5,
-        0.3,
-        -6.0
+        1.2,
+        0.2,
+        2.2
       ]
     },
     "interest": [
       "subject",
       "hand"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 304,
         "pitch": 10,
         "style": "instant"
       },
       {
         "verb": "slot",
         "index": 0
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~5.2 ~0.2 ~1.5 {Value:14s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~5.2 ~0.2 ~2.4 {Value:14s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~5.8 ~0.2 ~2.2 {Value:30s}"
       }
     ],
     "beats": [
@@ -587,9 +603,9 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 15,
-        "ticks": 9,
+        "yaw": 290,
+        "pitch": 28,
+        "ticks": 15,
         "style": "pursuit"
       },
       {
@@ -597,12 +613,12 @@
         "hold": [
           "forward"
         ],
-        "ticks": 18
+        "ticks": 12
       },
       {
         "verb": "waitFor",
-        "sound": "minecraft:entity.experience_orb.pickup",
-        "timeout": 40
+        "sound": "minecraft:entity.player.levelup",
+        "timeout": 70
       },
       {
         "verb": "mark",
@@ -613,34 +629,27 @@
         "ticks": 5
       },
       {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 25,
-        "style": "pursuit",
-        "ticks": 9
-      },
-      {
         "verb": "mark",
         "name": "result"
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 14
       },
       {
         "verb": "look",
-        "yaw": 173,
-        "pitch": 13,
-        "style": "pursuit",
-        "ticks": 9
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": 298,
+        "pitch": 22,
+        "ticks": 11,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       }
     ],
     "maxTicks": 200,
@@ -654,10 +663,7 @@
         "control": true,
         "text": "the held Sharpness I book turns into Sharpness II from the XP it soaked up"
       }
-    ],
-    "expect": {
-      "visual": "In the plains the actor switches to a Sharpness I book and walks over the XP orbs left in the grass; the orbs stream into the book, it flares, and the book now reads Sharpness II."
-    }
+    ]
   },
   "adapt:enchanting/grindstone_recovery": {
     "site": "workshop",
@@ -1535,32 +1541,44 @@
     "adaptHud": true
   },
   "adapt:enchanting/soul_link": {
-    "site": "workshop",
-    "view": "home",
     "shot": "both",
-    "set": "enchanting-anvil",
     "level": 5,
     "hitReason": "the clip tests what survives a death, and nothing at the workshop kills a player on cue",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor crouches and right-clicks the anvil holding an Efficiency pickaxe to soul-link it, then dies; on respawn the bread, torches and cobblestone lie scattered in the grass but the pickaxe is back in hand."
+    },
+    "site": "workshop",
+    "view": "home",
+    "set": "enchanting-anvil",
     "hurt": "the actor dies on purpose to show the linked pickaxe come back",
     "start": [
       0.5,
       0,
-      2.2,
+      4.2,
       180,
       12
     ],
     "pre": [
+      "execute at {actor} run fill ~-2 ~ ~-4 ~3 ~2 ~1 minecraft:air",
+      "execute at {actor} run setblock ~2 ~ ~-1 minecraft:red_bed[facing=west,part=foot]",
+      "execute at {actor} run setblock ~1 ~ ~-1 minecraft:red_bed[facing=west,part=head]",
       "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':3}]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 22",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 30",
       "xp set {actor} 15 levels",
-      "execute at {actor} run spawnpoint {actor} ~ ~ ~1 180",
       "gamerule keep_inventory false",
       "gamerule immediate_respawn true"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.9,
+        0.9,
+        2.5
+      ]
     },
     "interest": [
       "subject",
@@ -1568,45 +1586,23 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -5.4,
+        2.6,
+        -3.4
+      ],
+      "fit": 2.8
     },
     "prelude": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 10,
-        "style": "instant"
-      },
-      {
         "verb": "slot",
         "index": 0
-      }
-    ],
-    "beats": [
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -0.5
-        ],
-        "stop": 2.0,
-        "face": [
-          0.5,
-          0.9,
-          -0.5
-        ]
       },
       {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 14
+        "verb": "look",
+        "yaw": 235,
+        "pitch": 42,
+        "style": "instant"
       },
       {
         "verb": "idle",
@@ -1618,7 +1614,75 @@
       },
       {
         "verb": "idle",
-        "ticks": 16
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 3.4
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      }
+    ],
+    "beats": [
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 22
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.8,
+          -0.47
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 8
       },
       {
         "verb": "hit",
@@ -1629,13 +1693,16 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 11
+        "verb": "wait",
+        "ticks": 10
       },
       {
-        "verb": "look",
-        "yaw": 184,
-        "pitch": 17
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1643,16 +1710,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 175,
-        "pitch": 26
+        "yaw": 171,
+        "pitch": 9
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -1679,16 +1746,14 @@
         "text": "the actor really died: the rest of the hotbar is scattered on the ground"
       }
     ],
-    "expect": {
-      "visual": "The actor crouches and right-clicks the anvil holding an Efficiency pickaxe to soul-link it, then dies; on respawn the bread, torches and cobblestone lie scattered in the grass but the pickaxe is back in hand."
-    },
     "povSubject": {
       "point": [
         0.5,
         0.9,
         -0.47
       ]
-    }
+    },
+    "rig": "A bed beside the path is the actor's respawn point, set by right-clicking it before filming."
   },
   "adapt:enchanting/tome_rebinding": {
     "site": "workshop",

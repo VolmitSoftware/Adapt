@@ -40,12 +40,15 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
 
 /**
  * Hunter leading Brewing, first ability: a harmful splash or lingering potion you throw puts every creature it doses
@@ -141,16 +144,10 @@ public final class MarkedDose extends PairAbility<MarkedDose.Config> {
         reached.add(target);
       }
     });
-    Loc center = e.potion().location();
-    Rgb color = colorOf(e);
-    AdaptApi.scheduler().runEntity(thrower, () -> {
-      for (Map.Entry<LivingRef, Map<Id, Integer>> entry : carried.entrySet()) {
-        if (!reached.contains(entry.getKey()) && refreshed(entry.getKey(), types, entry.getValue())) {
-          reached.add(entry.getKey());
-        }
-      }
-      fire(thrower, null, center, false, new Splash(new ArrayList<>(reached), types, color));
-    });
+    Set<LivingRef> candidates = new LinkedHashSet<>(reached);
+    candidates.addAll(carried.keySet());
+    dose(thrower, candidates, types, e.potion().location(), colorOf(e), (LivingRef target, Map<Id, Integer> now) ->
+        reached.contains(target) || refreshed(now, carried.get(target)));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -166,10 +163,41 @@ public final class MarkedDose extends PairAbility<MarkedDose.Config> {
     if (types.isEmpty()) {
       return;
     }
-    List<LivingRef> reached = new ArrayList<>(e.affected());
-    Loc center = e.cloud().location();
-    AdaptApi.scheduler().runEntity(thrower, () ->
-        fire(thrower, null, center, false, new Splash(reached, types, SkillMaterial.BREWING_VAPOUR)));
+    dose(thrower, new LinkedHashSet<>(e.affected()), types, e.cloud().location(), SkillMaterial.BREWING_VAPOUR,
+        (LivingRef target, Map<Id, Integer> now) -> true);
+  }
+
+  /**
+   * Both events come before the game applies the potion, so each creature is read a tick later, on its own thread, and
+   * the thrower's thread takes over once the last one has answered.
+   */
+  private void dose(PlayerRef thrower, Set<LivingRef> candidates, List<Id> types, Loc center, Rgb color,
+                    BiPredicate<LivingRef, Map<Id, Integer>> hit) {
+    Map<LivingRef, Map<Id, Integer>> active = new ConcurrentHashMap<>();
+    AtomicInteger unread = new AtomicInteger(candidates.size());
+    Runnable answered = () -> {
+      if (unread.decrementAndGet() > 0) {
+        return;
+      }
+      Map<LivingRef, Map<Id, Integer>> dosed = new LinkedHashMap<>();
+      for (LivingRef target : candidates) {
+        Map<Id, Integer> now = active.get(target);
+        if (now != null) {
+          dosed.put(target, now);
+        }
+      }
+      AdaptApi.scheduler().runEntity(thrower, () ->
+          fire(thrower, null, center, false, new Splash(dosed, types, color)));
+    };
+    for (LivingRef target : candidates) {
+      AdaptApi.scheduler().runEntity(target, () -> {
+        Map<Id, Integer> now = running(target, types);
+        if (!now.isEmpty() && hit.test(target, now)) {
+          active.put(target, now);
+        }
+        answered.run();
+      }, 1L, answered);
+    }
   }
 
   @Override
@@ -184,11 +212,12 @@ public final class MarkedDose extends PairAbility<MarkedDose.Config> {
     StalkersTrail stalkers = HunterKit.stalkers(player);
     long now = AdaptApi.clock().millis();
     int dosed = 0;
-    for (LivingRef target : splash.targets()) {
+    for (Map.Entry<LivingRef, Map<Id, Integer>> entry : splash.active().entrySet()) {
+      LivingRef target = entry.getKey();
       if (target.uuid().equals(player.uuid()) || !target.isValid() || target.isDead() || !canDamageTarget(player, target)) {
         continue;
       }
-      Map<Id, Integer> active = running(target, splash.types());
+      Map<Id, Integer> active = entry.getValue();
       boolean human = target instanceof PlayerRef;
       int stacks = (int) Math.floor(Math.min(active.size() * getConfig().perEffectStacks, cap)
           * (human ? getConfig().playerShare : 1D));
@@ -226,20 +255,26 @@ public final class MarkedDose extends PairAbility<MarkedDose.Config> {
   }
 
   private void prune(PlayerRef player, Map<UUID, Dose> mine, long now) {
-    mine.entrySet().removeIf((Map.Entry<UUID, Dose> entry) -> {
-      Dose dose = entry.getValue();
-      boolean live = dose.target().isValid() && !dose.target().isDead() && now < dose.until()
-          && !running(dose.target(), dose.types()).isEmpty();
-      if (!live) {
-        HunterRamp.floor(player, entry.getKey(), 0, 0L);
+    mine.forEach((UUID id, Dose dose) -> {
+      Runnable over = () -> {
+        if (mine.remove(id, dose)) {
+          HunterRamp.floor(player, id, 0, 0L);
+        }
+      };
+      if (now >= dose.until()) {
+        over.run();
+        return;
       }
-      return !live;
+      AdaptApi.scheduler().runEntity(dose.target(), () -> {
+        if (dose.target().isDead() || running(dose.target(), dose.types()).isEmpty()) {
+          over.run();
+        }
+      }, over);
     });
   }
 
   /** Whether a creature outside vanilla's reach now carries a type from the splash that it did not before, or longer. */
-  private static boolean refreshed(LivingRef target, List<Id> types, Map<Id, Integer> was) {
-    Map<Id, Integer> now = running(target, types);
+  private static boolean refreshed(Map<Id, Integer> now, Map<Id, Integer> was) {
     for (Map.Entry<Id, Integer> entry : now.entrySet()) {
       Integer old = was.get(entry.getKey());
       if (old == null || entry.getValue() > old) {
@@ -283,7 +318,8 @@ public final class MarkedDose extends PairAbility<MarkedDose.Config> {
     return color == null ? SkillMaterial.BREWING_VAPOUR : color;
   }
 
-  private record Splash(List<LivingRef> targets, List<Id> types, Rgb color) {
+  /** What a potion did: each creature it reached with the harmful effects it now carries and their ticks left. */
+  private record Splash(Map<LivingRef, Map<Id, Integer>> active, List<Id> types, Rgb color) {
   }
 
   private record Dose(LivingRef target, List<Id> types, long until) {

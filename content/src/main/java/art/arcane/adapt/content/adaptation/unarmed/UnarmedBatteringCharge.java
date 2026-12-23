@@ -48,6 +48,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
@@ -357,7 +358,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
       AdaptApi.scheduler().runEntity(p, prime::end, 6L);
       return;
     }
-    MotionRigs.gust(this, p.location(), 1.4D, 0.45D, 8, Rgb.of(0xFFE680), FxKind.FUNCTIONAL, p);
+    MotionRigs.gust(this, p.location(), 1.4D, 0.45D, 8, Rgb.of(0xFFE680), FxKind.FUNCTIONAL, p, GearRigs.audience(false));
     timeline(p, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)

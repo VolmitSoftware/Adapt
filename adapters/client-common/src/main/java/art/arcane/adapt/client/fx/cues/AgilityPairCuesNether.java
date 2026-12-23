@@ -5,6 +5,8 @@ import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.List;
+
 /** Agility pair cues with Nether: Hellbounce's returned shot, Ember Wake's cooling crust and Blast Off's ring. */
 final class AgilityPairCuesNether {
     static final int BOUNCE_TICKS = 12;
@@ -53,7 +55,7 @@ final class AgilityPairCuesNether {
     static void emberWake(CueKit k) {
         int life = Math.max(1, Math.min(WAKE_TICKS - NetherFootCues.CRUST_SINK, k.integer("life", 40)));
         double yaw = Math.abs(k.seed()) % 360L;
-        NetherFootCues.crust(k, "ember_wake", k.ground(), yaw, 0.55D, life, k.age());
+        NetherFootCues.crust(k, List.of("ember_wake", k.seed()), k.ground(), yaw, 0.55D, life, k.age());
         if (k.at(0)) {
             k.scatter(k.brush("small_flame"), k.ground().add(0.0D, 0.1D, 0.0D), k.count(2), 0.15D, 0.01D);
             if (Math.abs(k.seed()) % 3L == 0L) {

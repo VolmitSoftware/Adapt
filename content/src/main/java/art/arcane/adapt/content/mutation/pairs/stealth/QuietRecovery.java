@@ -17,7 +17,6 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
-import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -54,15 +53,16 @@ public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
         || !killer.inventory().mainHand().isEmpty()) {
       return;
     }
-    fire(killer, e.entity(), e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()));
+    fire(killer, e.entity(), e.entity().location().add(0, 0.8D, 0), Mutations.farmed(killer, e.entity()),
+        e);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    LivingRef victim = use.target();
+    EntityDeathEvent death = context(EntityDeathEvent.class);
     boolean paid = false;
-    if (victim != null && UnarmedSecondWind.claim(victim)) {
+    if (death != null && UnarmedSecondWind.claim(death.entity())) {
       UnarmedSecondWind.restore(player, getConfig().secondWindFood, getConfig().secondWindSaturation,
           getConfig().secondWindRegenTicks, 0);
       paid = true;

@@ -342,7 +342,8 @@ public final class StranglingIvy extends PairAbility<StranglingIvy.Config> {
         if (dragged % c.dragStepTicks == 0 || dragged == c.dragTicks) {
           double share = (double) dragged / c.dragTicks;
           Loc step = from.withY(from.y() + (rest.y() - from.y()) * share);
-          if (!SafeTeleport.moveEntity(StranglingIvy.this, player, creature, step)) {
+          // A low roof can refuse a step on the way down, so only the last one ends the grip.
+          if (!SafeTeleport.moveEntity(StranglingIvy.this, player, creature, step) && dragged == c.dragTicks) {
             end();
           }
         }

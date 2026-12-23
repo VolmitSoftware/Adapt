@@ -27,6 +27,30 @@ class FireLedgerTest {
         assertThat(readyAt.get(player)).isSameAs(ledger);
     }
 
+    /** One event can run an ability once per mob it hits, all in one tick. */
+    @Test
+    void anAbilityTracedWithAOneMillisecondCooldownIsReadyAgainInTheSameTick() {
+        FireLedger ledger = FireLedger.install(readyAt, player, tick::get);
+
+        for (int run = 1; run <= 1_000; run++) {
+            ledger.put(DASH, System.currentTimeMillis() + 1L);
+
+            assertThat(ledger.get(DASH)).as("ready after run %s", run).isLessThanOrEqualTo(System.currentTimeMillis());
+        }
+        assertThat(ledger.fires(DASH)).isEqualTo(new FireLedger.Fires(1_000, 40L));
+        assertThat(ledger.get(DASH)).as("0 reads as never fired").isPositive();
+    }
+
+    @Test
+    void aRealCooldownKeepsItsStamp() {
+        FireLedger ledger = FireLedger.install(readyAt, player, tick::get);
+        long ready = System.currentTimeMillis() + 5_000L;
+
+        ledger.put(DASH, ready);
+
+        assertThat(ledger.get(DASH)).isEqualTo(ready);
+    }
+
     @Test
     void anAdaptationThatNeverFiredHasNoFires() {
         FireLedger ledger = FireLedger.install(readyAt, player, tick::get);

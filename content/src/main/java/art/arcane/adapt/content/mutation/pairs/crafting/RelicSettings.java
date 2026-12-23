@@ -53,6 +53,8 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -61,6 +63,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -75,6 +78,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * gear you crafted, and the piece carries that relic's power while you wear it.
  */
 public final class RelicSettings extends PairAbility<RelicSettings.Config> {
+  static final Id RECIPE = Id.adapt("crafting-relic-settings");
   static final DataKey<String> RELIC = DataKey.adapt("relic_setting", DataCodecs.STRING);
   static final DataKey<Boolean> FOUND = DataKey.adapt("found_template", DataCodecs.BOOLEAN);
   private static final DataKey<String> LORE = DataKey.adapt("relic_setting_lore", DataCodecs.STRING);
@@ -148,6 +152,26 @@ public final class RelicSettings extends PairAbility<RelicSettings.Config> {
     requires(GrandArtisan.ID);
     setInterval(1000L);
     GrandArtisan.addTemplate(getId(), this::setting);
+    registerRecipe(RecipeSpec.smithing(RECIPE, new Ingredient.AnyOf(tableRelics()), new Ingredient.AnyOf(armor()),
+        new Ingredient.AnyOf(EtchedReforge.materials()),
+        AdaptApi.platform().host().items().create(Id.minecraft("heart_of_the_sea"), 1)));
+  }
+
+  /** The relics that are no smithing template: the table takes them as one only because a recipe names them. */
+  private static Set<Id> tableRelics() {
+    Set<Id> relics = new LinkedHashSet<>();
+    for (Relic relic : Relic.values()) {
+      if (!relic.template && EtchedReforge.known(relic.item)) {
+        relics.add(relic.item);
+      }
+    }
+    return relics;
+  }
+
+  private static Set<Id> armor() {
+    Set<Id> armor = EtchedReforge.gear();
+    armor.removeIf((Id id) -> !id.path().matches(".*_(helmet|chestplate|leggings|boots)"));
+    return armor;
   }
 
   @Override
@@ -210,11 +234,19 @@ public final class RelicSettings extends PairAbility<RelicSettings.Config> {
     return set;
   }
 
-  /** A new smithing preview forgets the last one, so a later plain reforge does not play the setting. */
+  /**
+   * A new smithing preview forgets the last one, so a later plain reforge does not play the setting, and drops what the
+   * recipe alone would make before Grand Artisan offers the set piece.
+   */
   @Handle(priority = EventPriority.LOW)
   public void on(PrepareResultEvent e) {
-    if (e.kind() == InventoryKind.SMITHING) {
-      previewed.remove(e.player().uuid());
+    if (e.kind() != InventoryKind.SMITHING) {
+      return;
+    }
+    previewed.remove(e.player().uuid());
+    Relic relic = e.inputs().isEmpty() ? null : Relic.of(e.inputs().getFirst());
+    if (relic != null && !relic.template && e.result() != null) {
+      e.setResult(AdaptApi.platform().host().items().empty());
     }
   }
 

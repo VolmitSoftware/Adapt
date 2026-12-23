@@ -10,6 +10,9 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.content.fx.GearRigs;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,28 @@ class LandingGuardTest {
           && sent.args().integer("ticks", -1) == 20);
       assertThat(spy.named("landing_guard")).anyMatch((KineticsCueSpy.Sent sent) -> sent.args().integer("phase", -1) == 1);
     }
+  }
+
+  @Test
+  void glassPanesStandBeforeTheSmasherForTheWholeWindow() {
+    k.learn(AbilitySlot.FIRST, 1, LandingGuard.class);
+    k.smash(k.zombie(1.5D, 0.5D), 4F);
+    assertThat(panes()).isZero();
+
+    shield();
+    k.smash(k.zombie(1.5D, 0.5D), 4F);
+
+    assertThat(panes()).isEqualTo(3L);
+    int live = DisplayRig.live();
+    k.bench.advance(18);
+    assertThat(DisplayRig.live()).isEqualTo(live);
+    k.bench.advance(20);
+    assertThat(DisplayRig.live()).isLessThan(live);
+  }
+
+  private long panes() {
+    return k.bench.world.blockDisplays().stream()
+        .filter((FakeWorld.DisplayRequest part) -> part.block().type().equals(GearRigs.WARD)).count();
   }
 
   @Test

@@ -195,7 +195,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
     if (haul.active()) {
       AdaptApi.scheduler().runEntity(p, haul::end, 8);
     } else {
-      Looks.gatherRig(this, p.location(), 0.6D, 1.6D, 8, Rgb.of(0x8FE6F0), FxKind.AESTHETIC, p);
+      Looks.gatherUncued(this, p.location(), 0.6D, 1.6D, 8, Rgb.of(0x8FE6F0), FxKind.AESTHETIC, p);
       fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6F, 1.05F);
     }
 

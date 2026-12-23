@@ -149,11 +149,11 @@ final class BlockingEnchantingCues {
             }
         }
         if (k.flag("cut")) {
-            double snap = GearMeshes.window(k, 1, 6);
+            double snap = GearMeshes.window(k, 1, 14);
             if (snap >= 0.0D) {
                 double radius = 0.6D * (1.0D - 0.6D * Shells.ease(snap));
-                k.mesh(1, WorldMeshes.disc(BlockingCues.EDGE_RING, k.at(0.0D, height + 0.2D, 0.0D), radius * 0.8D, radius)
-                        .segments(24).tint(DARK_INK).alpha(0.8D * (1.0D - snap)));
+                k.mesh(1, WorldMeshes.disc(BlockingCues.EDGE_RING, k.at(0.0D, height + 0.2D, 0.0D), radius * 0.7D, radius)
+                        .segments(24).tint(DARK_INK).alpha(0.9D * Math.min(1.0D, 2.0D * (1.0D - snap))));
             }
         }
         if (!unmade && k.lifetime() > DRAIN_TICKS) {

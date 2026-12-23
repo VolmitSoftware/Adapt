@@ -20,6 +20,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWater;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -41,6 +43,12 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
   private static final Id CUE_WAKE = Id.adapt("kinetics/water_skim");
   private static final Id WATER = Id.minecraft("water");
   private static final int STRIDE_TICKS = 5;
+  /** How far over the water the feet ride: clear of it, so the game does not turn the sprint into a swim. */
+  private static final double RIDE = 0.05D;
+  private static final double LIFT = 0.02D;
+  private static final double SETTLE = 0.05D;
+  /** Share of the missing height made up each step: positions arrive late, and a full correction would bob. */
+  private static final double EASE = 0.15D;
   private final Map<UUID, Skim> skimming = playerState();
 
   /** One running skim: when it ends, the attached wake and, without one, the plain splash timeline. */
@@ -68,7 +76,7 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
         end(p.uuid(), skim);
         return;
       }
-      hold(p);
+      hold(p, e.to());
       return;
     }
     if (overWater && p.isSprinting() && p.vehicle() == null && !p.isInWater() && getActiveLevel(p) > 0
@@ -101,7 +109,7 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
     }
     AdaptApi.scheduler().runEntity(p, () -> end(p.uuid(), skim), ticks);
     SurfacePort.current().grant(p, new SurfaceSpec(getId(), SurfaceSpec.Medium.WATER, 1.5D, ticks));
-    hold(p);
+    hold(p, p.location());
     return Outcome.lasting(p, ticks);
   }
 
@@ -132,11 +140,21 @@ public final class WaterSkim extends PairAbility<WaterSkim.Config> {
   }
 
   /** Carries the sprinter's own stride: the server-side velocity of a player never includes walking, so it would stall them. */
-  private void hold(PlayerRef p) {
+  private void hold(PlayerRef p, Loc feet) {
     Vec3 stride = p.movement();
     if (SurfacePort.current().of(p, getId()).isEmpty()) {
-      MotionPush.velocity(p, new Vec3(stride.x() * getConfig().glide, Math.max(0.02D, stride.y()), stride.z() * getConfig().glide));
+      MotionPush.velocity(p, new Vec3(stride.x() * getConfig().glide, rise(feet, stride.y()), stride.z() * getConfig().glide));
     }
+  }
+
+  /** The vertical speed that brings the feet to {@link #RIDE} over the water; a leap of the player's own passes through. */
+  private static double rise(Loc feet, double own) {
+    if (own > LIFT * 2D) {
+      return own;
+    }
+    BlockRef at = feet.world().blockAt(feet);
+    BlockRef water = WATER.equals(at.type()) ? at : at.relative(BlockFace.DOWN);
+    return Math.max(-SETTLE, Math.min(LIFT, (SeaborneWater.surface(water) + RIDE - feet.y()) * EASE));
   }
 
   @ConfigDescription("Sprinting onto water with Surface Skate carries you across the surface for a short distance before you sink.")

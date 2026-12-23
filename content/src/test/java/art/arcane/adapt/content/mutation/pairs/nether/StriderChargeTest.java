@@ -5,7 +5,9 @@ import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.testkit.FakeItem;
@@ -61,6 +63,21 @@ class StriderChargeTest {
     nether.learn(AbilitySlot.THIRD, 3, StriderCharge.class);
 
     assertThat(stab(nether.riding(nether.mob("strider", 0.5D, 0.5D)), nether.zombie(1.5D, 1.5D)).damage()).isEqualTo(7D);
+  }
+
+  @Test
+  void theGroundTheStriderCoversAddsItsSpeed() {
+    nether.learn(AbilitySlot.THIRD, 3, StriderCharge.class);
+    FakeLiving strider = nether.mob("strider", 0.5D, 0.5D);
+    FakePlayer rider = nether.riding(strider);
+    for (int tick = 0; tick < 4; tick++) {
+      Loc from = strider.location();
+      strider.moveTo(from.add(0.3D, 0D, 0D));
+      nether.bench.adapt.post(new PlayerMoveEvent(rider, from, strider.location()));
+      nether.bench.advance(1);
+    }
+
+    assertThat(stab(rider, nether.zombie(1.5D, 1.5D)).damage()).isGreaterThan(8D);
   }
 
   @Test

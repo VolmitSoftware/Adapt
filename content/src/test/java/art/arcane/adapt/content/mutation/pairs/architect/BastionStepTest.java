@@ -77,7 +77,10 @@ class BastionStepTest {
 
   /** The ticks until the block sets, with the player carried up by the lift onto the column's top, as the jump does. */
   private void settle() {
-    rig.bench.advance(3);
+    int before = height();
+    rig.bench.advance(4);
+    assertThat(height()).as("the player is still inside the block's space").isEqualTo(before);
+    rig.bench.advance(1);
     standOn(height());
     rig.bench.advance(1);
   }
@@ -158,7 +161,7 @@ class BastionStepTest {
 
     rig.bench.adapt.post(new EntityDamageByEntityEvent(rig.bench.player, zombie, zombie, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 6D, false, FinalDamage.IDENTITY));
-    rig.bench.advance(4);
+    rig.bench.advance(6);
 
     assertThat(height()).isZero();
   }

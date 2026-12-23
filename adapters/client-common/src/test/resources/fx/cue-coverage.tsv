@@ -6,13 +6,10 @@
 
 sound	adapt:agility/blur_lost	ability:agility-stealth:1 (owner-only step, no visual by design)
 sound	adapt:agility/footfall	AgilityFeatherfoot.java:338; Wind Up no longer sends it
-unreached	adapt:agility/quarry_mark	draws at the target entity, absent headless
 unreached	adapt:architect/hod_call	ability:architect-taming:1; item flights need a live world
 sound	adapt:axes/chop	AxeChop.java:156 sends it; no spec row flags it (Axe Riposte now draws riposte_glint)
 unreached	adapt:blocking/curve	HunkeredDown.java:170; the strand needs the shot's motion; no spec row flags it
 sound	adapt:blocking/harness_craft
-unreached	adapt:blocking/read_arc
-unreached	adapt:blocking/read_focus	ability:blocking-ranged:3; draws for the blocker only, and the headless sink is nobody's self
 sound	adapt:blocking/shield_craft
 sound	adapt:chronos/debt
 unreached	adapt:chronos/frozen_edge
@@ -49,43 +46,26 @@ sound	adapt:tragoul/skull_crown	ability:tragoul-crafting:3
 unreached	adapt:unarmed/banked
 unreached	adapt:unarmed/stolen_tonic
 
-sound	adapt:agility/arrow_piton
-sound	adapt:agility/breaching_dash
-sound	adapt:agility/familiar_volley
 sound	adapt:agility/grapple_release
-sound	adapt:agility/harvest_sprout
 sound	adapt:agility/ladder_slide
 sound	adapt:agility/light_plating
-sound	adapt:agility/quarry_legs
 sound	adapt:agility/run_it_down
-sound	adapt:agility/runners_ration
-sound	adapt:agility/running_dose
-sound	adapt:agility/shield_roll
-sound	adapt:agility/stone_stride
-sound	adapt:agility/tailored_stride
 sound	adapt:agility/wall_latch
 sound	adapt:agility/wind_down
-sound	adapt:architect/bark_thicken
 sound	adapt:architect/bubble_shaft
 sound	adapt:architect/crumble
 sound	adapt:architect/cutting_on_the_fly
 sound	adapt:architect/demolish_tag
-sound	adapt:architect/erase_scrape
 sound	adapt:architect/face_carve
-sound	adapt:architect/field_notes
 sound	adapt:architect/foundation_fade
 sound	adapt:architect/foundation_form
 sound	adapt:architect/foundation_ready
 sound	adapt:architect/foundation_spent
 sound	adapt:architect/glass_lift
-sound	adapt:architect/glyph_stream
-sound	adapt:architect/grip_notch
-sound	adapt:architect/ground_pluck
 sound	adapt:architect/high_build
 sound	adapt:architect/kennel_rest
 sound	adapt:architect/kiln_glow
 sound	adapt:architect/knuckle_pop
-sound	adapt:architect/lapis_feed
 sound	adapt:architect/lift_arrive
 sound	adapt:architect/lift_depart
 sound	adapt:architect/marrow_knit
@@ -96,91 +76,57 @@ sound	adapt:architect/rotate
 sound	adapt:architect/savant_blade
 sound	adapt:architect/scaffold_denied
 sound	adapt:architect/scaffold_set
-sound	adapt:architect/seam_close
 sound	adapt:architect/shape_tween
 sound	adapt:architect/sight_cut
 sound	adapt:architect/slab_ripple
 sound	adapt:architect/supply_flick
 sound	adapt:architect/thorn_prick
-sound	adapt:axes/book_flutter
 sound	adapt:axes/drop_fly
-sound	adapt:axes/forest_shimmer
 sound	adapt:axes/iris_pop
 sound	adapt:axes/leaf_fall
 sound	adapt:axes/log_swap
-sound	adapt:axes/plate_to_shield
-sound	adapt:axes/sap_full
 sound	adapt:axes/vein_bite
-sound	adapt:blocking/bark_shed
 sound	adapt:blocking/chain_craft
-sound	adapt:blocking/draught_share
 sound	adapt:blocking/hunker
 sound	adapt:blocking/plant_ready
-sound	adapt:blocking/splash_drain
-sound	adapt:blocking/stone_flecks
-sound	adapt:blocking/tidal_ward
-sound	adapt:blocking/tonic_swirl
 sound	adapt:brewing/absorption_ring
-sound	adapt:brewing/batch_loop
 sound	adapt:brewing/blindness_brew
 sound	adapt:brewing/blood_fill
-sound	adapt:brewing/campfire_climb
 sound	adapt:brewing/darkness_souls
 sound	adapt:brewing/decay_brew
 sound	adapt:brewing/decoy_smoke
-sound	adapt:brewing/diggers_drill
 sound	adapt:brewing/distill_extend
-sound	adapt:brewing/dust_film
 sound	adapt:brewing/elixir_swirl
 sound	adapt:brewing/ender_drop
 sound	adapt:brewing/frost_steep
-sound	adapt:brewing/fuel_fill
 sound	adapt:brewing/fungal_spores
-sound	adapt:brewing/growth_pulse
 sound	adapt:brewing/haste_chime
 sound	adapt:brewing/health_hearts
-sound	adapt:brewing/heat_shimmer
 sound	adapt:brewing/hunger_gnaw
-sound	adapt:brewing/ingredient_bounce
-sound	adapt:brewing/last_heartbeat
 sound	adapt:brewing/lingering_curl
 sound	adapt:brewing/mineral_crackle
 sound	adapt:brewing/mix_pour
-sound	adapt:brewing/mud_seal
 sound	adapt:brewing/oil_sheen
-sound	adapt:brewing/patina_front
-sound	adapt:brewing/petal_burst
 sound	adapt:brewing/quench_steam
-sound	adapt:brewing/quick_drink
 sound	adapt:brewing/red_wisp
 sound	adapt:brewing/resistance_plate
 sound	adapt:brewing/saturation_steam
 sound	adapt:brewing/shade_smoke
 sound	adapt:brewing/shared_pool
 sound	adapt:brewing/soulfire_distillery
-sound	adapt:brewing/stand_preview
-sound	adapt:brewing/steady_stance
 sound	adapt:brewing/superheat_finish
 sound	adapt:brewing/timer_drain
-sound	adapt:brewing/vial_glint
-sound	adapt:brewing/xp_distill
 sound	adapt:chronos/bottle_empty
 sound	adapt:chronos/bottle_full
-sound	adapt:chronos/long_undo
 sound	adapt:chronos/overtime_stretch
 sound	adapt:chronos/pocket_drift
-sound	adapt:chronos/rewound_throw
 sound	adapt:chronos/sleep_dawn
 sound	adapt:chronos/tree_flourish
-sound	adapt:chronos/unworn_gear
-sound	adapt:chronos/unworn_shield
 sound	adapt:crafting/air_rations
 sound	adapt:crafting/backpack_cinch
 sound	adapt:crafting/bulk_sparks
-sound	adapt:crafting/clay_thrift
 sound	adapt:crafting/craft_spark
 sound	adapt:crafting/deep_masterwork
-sound	adapt:crafting/familiar_rewind
 sound	adapt:crafting/furnace_puff
 sound	adapt:crafting/grid_smelter
 sound	adapt:crafting/homegrown
@@ -189,17 +135,14 @@ sound	adapt:crafting/ossuary_mend
 sound	adapt:crafting/provisioner_crumbs
 sound	adapt:crafting/rewrap
 sound	adapt:crafting/rift_artisan
-sound	adapt:crafting/running_bench
 sound	adapt:crafting/shears_worn
 sound	adapt:crafting/station
 sound	adapt:crafting/station_hungry
 sound	adapt:crafting/thrifty_pop
 sound	adapt:crafting/tinker_glyphs
-sound	adapt:crafting/unpicked_rune
 sound	adapt:crafting/xp_motes
 sound	adapt:discovery/field_notes
 sound	adapt:discovery/sense_pulse
-sound	adapt:enchanting/aged_tick
 sound	adapt:enchanting/echo_charge
 sound	adapt:enchanting/enchant_spark
 sound	adapt:enchanting/glyph_stream
@@ -208,19 +151,14 @@ sound	adapt:enchanting/hand_work
 sound	adapt:enchanting/hex_lift
 sound	adapt:enchanting/infusion
 sound	adapt:enchanting/lapis_pop
-sound	adapt:enchanting/mace_weight
 sound	adapt:enchanting/omni_bind
 sound	adapt:enchanting/page_settle
-sound	adapt:enchanting/pearl_ink
 sound	adapt:enchanting/quick_enchant
 sound	adapt:enchanting/rune_pulse
 sound	adapt:enchanting/seed_fortune
 sound	adapt:enchanting/seek_bind
 sound	adapt:enchanting/seek_pulse
-sound	adapt:enchanting/shield_runes
 sound	adapt:enchanting/soulforged_shed
-sound	adapt:enchanting/spring_bank
-sound	adapt:enchanting/ward_inscribe
 sound	adapt:enchanting/xp_swirl
 sound	adapt:excavation/ashen_cushion	base:excavation/soft_fall keeps it sound only
 sound	adapt:excavation/drop_catch
@@ -233,8 +171,6 @@ sound	adapt:golemancy/brew_rune
 sound	adapt:golemancy/core_crumble
 sound	adapt:golemancy/kennel_freeze
 sound	adapt:golemancy/page_fold
-sound	adapt:golemancy/scrap
-sound	adapt:golemancy/sidestep
 sound	adapt:golemancy/squash
 sound	adapt:golemancy/temper
 sound	adapt:golemancy/whet
@@ -242,19 +178,10 @@ sound	adapt:herbalism/blood_absorb
 sound	adapt:herbalism/breath_refill
 sound	adapt:herbalism/catch_pluck
 sound	adapt:herbalism/cave_ripen
-sound	adapt:herbalism/forager_rush
-sound	adapt:herbalism/leaf_trail
-sound	adapt:herbalism/moss_creep
 sound	adapt:herbalism/shepherds_field
-sound	adapt:herbalism/spore_cloud
-sound	adapt:herbalism/till_scrape
-sound	adapt:herbalism/vine_drape
-sound	adapt:herbalism/xp_fold
 sound	adapt:hunter/adrenaline
 sound	adapt:hunter/ambush
 sound	adapt:hunter/apex_kill
-sound	adapt:hunter/bark_mend
-sound	adapt:hunter/cornered_quarry
 sound	adapt:hunter/drop_catch
 sound	adapt:hunter/field_dressing
 sound	adapt:hunter/focus_lock
@@ -265,31 +192,16 @@ sound	adapt:hunter/luck
 sound	adapt:hunter/lucky_craft
 sound	adapt:hunter/pearl_tag
 sound	adapt:hunter/precise_mark
-sound	adapt:hunter/reflex_swig
-sound	adapt:hunter/rooted_stand
 sound	adapt:hunter/shadow_mend
 sound	adapt:hunter/snare_alarm
 sound	adapt:hunter/snare_break
 sound	adapt:hunter/speed_burst	base:adapt:hunter/speed keeps the owner-predicted push-off sound only
 sound	adapt:hunter/strength
 sound	adapt:hunter/veil
-sound	adapt:kinetics/bramble_grow
-sound	adapt:kinetics/bramble_wither
-sound	adapt:kinetics/burning_lance
 sound	adapt:kinetics/cushion
-sound	adapt:kinetics/debt_tick
 sound	adapt:kinetics/depth_dive
-sound	adapt:kinetics/guard_stack
-sound	adapt:kinetics/makers_mark
-sound	adapt:kinetics/quake_shell
-sound	adapt:kinetics/seeding_sprout
 sound	adapt:kinetics/skate
 sound	adapt:kinetics/small_fists
-sound	adapt:kinetics/stepping_hop
-sound	adapt:kinetics/stone_frame
-sound	adapt:kinetics/timber_quake
-sound	adapt:nether/adrenaline
-sound	adapt:nether/blaze_heels
 sound	adapt:nether/brimstone_harden
 sound	adapt:nether/ember_bank
 sound	adapt:nether/fire_fizzle
@@ -298,13 +210,9 @@ sound	adapt:nether/hot_spring
 sound	adapt:nether/idle_glint
 sound	adapt:nether/siphon_drink
 sound	adapt:nether/smelt_wound
-sound	adapt:nether/soul_road
 sound	adapt:nether/steam_walker
 sound	adapt:nether/stride_ward
-sound	adapt:nether/strider_pave
 sound	adapt:nether/wither_ward
-sound	adapt:pickaxe/backfill
-sound	adapt:pickaxe/blaze_drip
 sound	adapt:pickaxe/block_merge
 sound	adapt:pickaxe/bore_bubbles
 sound	adapt:pickaxe/bore_heave
@@ -321,16 +229,11 @@ sound	adapt:pickaxe/ingot_patch
 sound	adapt:pickaxe/llama_pack
 sound	adapt:pickaxe/mend_arc
 sound	adapt:pickaxe/mend_spark
-sound	adapt:pickaxe/mote
 sound	adapt:pickaxe/muffle
-sound	adapt:pickaxe/piglin_nod
-sound	adapt:pickaxe/potion_run
 sound	adapt:pickaxe/regrow
-sound	adapt:pickaxe/relic_appraise
 sound	adapt:pickaxe/rockslide
 sound	adapt:pickaxe/sense_draw
 sound	adapt:pickaxe/sense_empty
-sound	adapt:pickaxe/shield_dust
 sound	adapt:pickaxe/shroom_motes
 sound	adapt:pickaxe/sieve_puff
 sound	adapt:pickaxe/skin_stack
@@ -347,22 +250,16 @@ sound	adapt:pickaxe/vein_crown
 sound	adapt:pickaxe/vein_crumb
 sound	adapt:pickaxe/whetstone
 sound	adapt:ranged/bare_draw
-sound	adapt:ranged/bash_lift
-sound	adapt:ranged/bash_shot
 sound	adapt:ranged/bundled_volley
 sound	adapt:ranged/heavy_release
 sound	adapt:ranged/horse_archer
 sound	adapt:ranged/kept_tips
 sound	adapt:ranged/marking_shot
 sound	adapt:ranged/marrow_loose
-sound	adapt:ranged/pavise_brace
 sound	adapt:ranged/pierce_streak
 sound	adapt:ranged/pin_drag
 sound	adapt:ranged/quiver_craft
-sound	adapt:ranged/replayed_shot
 sound	adapt:ranged/rift_side
-sound	adapt:ranged/running_release
-sound	adapt:ranged/scarecrow_stance
 sound	adapt:ranged/seeker_lock
 sound	adapt:ranged/seeker_snuff
 sound	adapt:ranged/sight_draw
@@ -370,12 +267,10 @@ sound	adapt:ranged/sight_kill
 sound	adapt:ranged/sight_lock
 sound	adapt:ranged/sight_loose
 sound	adapt:ranged/silent_shot
-sound	adapt:ranged/soft_landing_recovery
 sound	adapt:ranged/steady_aim
 sound	adapt:ranged/stone_recovery
 sound	adapt:ranged/trajectory_sight
 sound	adapt:ranged/trip_disarm
-sound	adapt:ranged/unspent_quiver
 sound	adapt:ranged/vial_nock
 sound	adapt:ranged/web_bind
 sound	adapt:ranged/web_rot
@@ -383,18 +278,13 @@ sound	adapt:ranged/wet_fletching
 sound	adapt:rift/access_open
 sound	adapt:rift/access_tear
 sound	adapt:rift/conduit_crafter
-sound	adapt:rift/conduit_supply
 sound	adapt:rift/descent_wake
 sound	adapt:rift/lapis_rift
 sound	adapt:rift/orb_rift
-sound	adapt:rift/panic_room
-sound	adapt:rift/petrified_escape
 sound	adapt:rift/pocket
 sound	adapt:rift/remote_cargo
 sound	adapt:rift/void_rations
 sound	adapt:rift/void_shell
-sound	adapt:seaborne/breath_bank
-sound	adapt:seaborne/chart_unfurl
 sound	adapt:seaborne/fortune_shimmer
 sound	adapt:seaborne/grace_entry
 sound	adapt:seaborne/jet_decoy
@@ -402,7 +292,6 @@ sound	adapt:seaborne/lucky_bite
 sound	adapt:seaborne/potion_coat
 sound	adapt:seaborne/turtle_counter
 sound	adapt:seaborne/ward_raise
-sound	adapt:seaborne/wet_splash
 sound	adapt:stealth/owner_trail
 sound	adapt:swords/blood_scent
 sound	adapt:swords/challenge
@@ -412,12 +301,9 @@ sound	adapt:swords/duel_notes
 sound	adapt:swords/flower_oil
 sound	adapt:swords/focus
 sound	adapt:swords/focus_guard
-sound	adapt:swords/focused_plating
 sound	adapt:swords/killing_step
 sound	adapt:swords/marrow_flow
 sound	adapt:swords/reaping_machete
-sound	adapt:swords/sky_refill
-sound	adapt:swords/storied_blade
 sound	adapt:swords/strip_the_fallen
 sound	adapt:swords/trench_machete
 sound	adapt:swords/trophy_edge
@@ -427,8 +313,6 @@ sound	adapt:taming/flank_mark
 sound	adapt:taming/lava_fetch
 sound	adapt:taming/pack_bounce
 sound	adapt:taming/pedigree
-sound	adapt:taming/reap
-sound	adapt:taming/shield_mend
 sound	adapt:taming/stillness
 sound	adapt:taming/stone_flecks
 sound	adapt:tragoul/armed
@@ -437,11 +321,8 @@ sound	adapt:tragoul/blood_lance
 sound	adapt:tragoul/blood_pickup
 sound	adapt:tragoul/bone_boon
 sound	adapt:tragoul/bone_dig
-sound	adapt:tragoul/bone_regather
 sound	adapt:tragoul/bone_treat
-sound	adapt:tragoul/bottling
 sound	adapt:tragoul/field_pluck
-sound	adapt:tragoul/fossil
 sound	adapt:tragoul/frailty_drips
 sound	adapt:tragoul/globe_crowd
 sound	adapt:tragoul/globe_fade
@@ -453,17 +334,14 @@ sound	adapt:tragoul/marrow_empty
 sound	adapt:tragoul/marrow_lapis
 sound	adapt:tragoul/owner_trail
 sound	adapt:tragoul/pact_boon
-sound	adapt:tragoul/pain_plating
 sound	adapt:tragoul/pearl_grave
 sound	adapt:tragoul/plague_spent
 sound	adapt:tragoul/second_wind
 sound	adapt:tragoul/sense_pulse
-sound	adapt:tragoul/sentinel_post
 sound	adapt:tragoul/servant_threat
 sound	adapt:tragoul/skull_ember
 sound	adapt:tragoul/soul_arrow
 sound	adapt:tragoul/spirit_exit
-sound	adapt:tragoul/stolen_seconds
 sound	adapt:tragoul/tide_ward
 sound	adapt:tragoul/tracking_lance
 sound	adapt:tragoul/whiff
@@ -482,25 +360,18 @@ sound	adapt:unarmed/quarry_dust
 
 unreached	adapt:architect/gravity_home
 unreached	adapt:architect/gravity_turn
-unreached	adapt:axes/board_catch
 unreached	adapt:axes/hatchet_rope
 unreached	adapt:axes/void_trail
 unreached	adapt:chronos/echo
 unreached	adapt:chronos/escape_hour_trail
 unreached	adapt:chronos/fast_hours_bank
 unreached	adapt:chronos/field_lattice
-unreached	adapt:chronos/long_undo_block
 unreached	adapt:chronos/rewind_trace
 unreached	adapt:chronos/rewind_trail
-unreached	adapt:chronos/shield_bubble
 unreached	adapt:discovery/banner
-unreached	adapt:discovery/bottle_pour
 unreached	adapt:discovery/compass
 unreached	adapt:discovery/fold_out
 unreached	adapt:discovery/map_fizzle
-unreached	adapt:discovery/map_pin
-unreached	adapt:discovery/novel_craft
-unreached	adapt:discovery/rubble_pay
 unreached	adapt:discovery/trade_pact
 unreached	adapt:discovery/waypoint
 unreached	adapt:enchanting/rune_stage
@@ -511,7 +382,6 @@ unreached	adapt:excavation/burning_clod
 unreached	adapt:excavation/dirt_smear
 unreached	adapt:excavation/drop_overflow
 unreached	adapt:excavation/ender_ripple
-unreached	adapt:excavation/foundation_pour
 unreached	adapt:excavation/furrow
 unreached	adapt:excavation/grave_soul
 unreached	adapt:excavation/ground_listener
@@ -519,11 +389,8 @@ unreached	adapt:excavation/mixed_face
 unreached	adapt:excavation/mud_coat
 unreached	adapt:excavation/mud_fleck
 unreached	adapt:excavation/shaft_dig
-unreached	adapt:excavation/spoil_merge
-unreached	adapt:excavation/unbroken_chime
 unreached	adapt:golemancy/frost_shard
 unreached	adapt:golemancy/spark_trail
-unreached	adapt:kinetics/long_arm
 unreached	adapt:nether/ember_return
 unreached	adapt:nether/skull_sight
 unreached	adapt:nether/skull_siphon
@@ -536,7 +403,6 @@ unreached	adapt:rift/blink_bulwark_trail
 unreached	adapt:rift/conduit
 unreached	adapt:rift/magnet
 unreached	adapt:rift/slingshot_blink
-unreached	adapt:rift/tree_taglock
 unreached	adapt:seaborne/arrow_return
 unreached	adapt:seaborne/blood_return
 unreached	adapt:seaborne/lava_catch
@@ -544,15 +410,12 @@ unreached	adapt:seaborne/seek_line
 unreached	adapt:stealth/crouched_ember
 unreached	adapt:stealth/decoy_flinch
 unreached	adapt:stealth/decoy_lure
-unreached	adapt:stealth/decoy_reflect
 unreached	adapt:stealth/enchant_lift
 unreached	adapt:stealth/ghost_charged
 unreached	adapt:stealth/ghost_gather
 unreached	adapt:stealth/growth
-unreached	adapt:stealth/guard_discharge
 unreached	adapt:stealth/held_breath
 unreached	adapt:stealth/pin_pick
-unreached	adapt:stealth/running_snatch
 unreached	adapt:stealth/sight_close
 unreached	adapt:stealth/sight_open
 unreached	adapt:stealth/silent_five
@@ -568,18 +431,13 @@ unreached	adapt:taming/command
 unreached	adapt:tragoul/blood_wave
 sound	adapt:unarmed/strain
 unreached	adapt:architect/brace_set	ability:architect-kinetics:3; indexed keys b0..b7 the samples cannot build
-unreached	adapt:architect/gate_guard	ability:architect-blocking:2; indexed keys b0..b11 the samples cannot build
 unreached	adapt:axes/felling_mark
 unreached	adapt:blocking/ghost_fill
-unreached	adapt:blocking/turned_enchant
-unreached	adapt:brewing/snare_soak
 unreached	adapt:chronos/frozen_cast
 unreached	adapt:chronos/pack_in_stasis_free
 sound	adapt:crafting/bowstring_forged
-sound	adapt:crafting/dissected_gear
 sound	adapt:crafting/hellforged_take
 sound	adapt:crafting/skull_forge
-unreached	adapt:discovery/escort_trail
 unreached	adapt:enchanting/knuckle_ink_held
 unreached	adapt:enchanting/siphon_notch
 unreached	adapt:excavation/seismic_ping
@@ -588,18 +446,13 @@ unreached	adapt:excavation/hanging_glint
 unreached	adapt:golemancy/sentry_hide
 unreached	adapt:hunter/speed_burst_run	base:adapt:hunter/speed needs the ground and block under the runner
 unreached	adapt:hunter/spooked_shot	ability:hunter-ranged:2 trails the arrow by its live motion
-unreached	adapt:kinetics/golem_anchor_chain
 unreached	adapt:kinetics/lance_drain
 unreached	adapt:nether/brick_mason_drop	ability:nether-crafting:1 draws at the drop entity
-sound	adapt:pickaxe/bulwark_block	ability:pickaxe-blocking:2
 unreached	adapt:ranged/spotter_sight	ability:ranged-golemancy:1 (needs the golem and foe entities)
 unreached	adapt:seaborne/harpoon_trail
-unreached	adapt:seaborne/bell_hose
 unreached	adapt:seaborne/brine_film
 unreached	adapt:stealth/death_mark_sigil
-unreached	adapt:stealth/hushed
 unreached	adapt:stealth/still_hold
-unreached	adapt:stealth/overflow_send
 unreached	adapt:swords/blindside_mark
 unreached	adapt:swords/broken_blade
 unreached	adapt:swords/flowing_script
@@ -607,3 +460,23 @@ unreached	adapt:swords/pack_duel
 unreached	adapt:swords/witherblade_edge
 unreached	adapt:taming/orb_deliver
 unreached	adapt:tragoul/rift_tie	ability:tragoul-rift:3 (needs the marked mob)
+sound	adapt:tragoul/omen	Omen.java; the click is the whole cue, Death Sense's glow outlines the mob
+unreached	adapt:agility/next_quarry	NextQuarry.java; the pips and the line need charges and to, which the samples cannot build
+unreached	adapt:axes/momentum_streak	the streak needs the axe's live motion
+unreached	adapt:blocking/instinct_pulse	GuardedInstinct.java; needs direction, which the samples cannot build
+unreached	adapt:blocking/quarry_mark	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:brewing/rending_mist	RendingMist.java; indexed keys t0.. the samples cannot build
+unreached	adapt:chronos/slow_wake_mark	draws for the owner only, and the headless sink is nobody's self
+unreached	adapt:discovery/borrowed_plans	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:discovery/far_travelled	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:discovery/known_prey	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:discovery/pattern_book	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:discovery/remembered_stores	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:herbalism/whispering_grass	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:hunter/reprise	the thread draws for the viewer only; the ring needs phase 1, the samples send 4
+unreached	adapt:hunter/slow_blood	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:hunter/wound_clock	draws for the viewer only, and the headless sink is nobody's self
+unreached	adapt:kinetics/pounce	Pounce.java; needs phase and to, which the samples cannot build
+unreached	adapt:kinetics/tether_shot	TetherShot.java; needs phase and to, which the samples cannot build
+unreached	adapt:pickaxe/cut_to_plan	the samples give min and max the same corner, so the rectangle has no size
+unreached	adapt:ranged/running_release_stride	needs the archer's live motion and the ground

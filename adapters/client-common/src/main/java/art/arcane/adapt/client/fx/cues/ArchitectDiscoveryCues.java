@@ -19,6 +19,7 @@ final class ArchitectDiscoveryCues {
     private static final int EDGE_SLOT = 10;
     private static final int CORNER_SLOT = 30;
     private static final double EDGE = 0.04D;
+    private static final double SKETCH_EDGE = 0.1D;
     private static final double MAX_SIDE = 160.0D;
     private static final int CHALK = SkillMaterial.ARCHITECT_CHALK.packed();
     private static final int BRASS = SkillMaterial.DISCOVERY_BRASS.packed();
@@ -99,12 +100,12 @@ final class ArchitectDiscoveryCues {
         }
         Vec3 from = k.anchor().add(0.0D, size.y(), 0.0D);
         double drawn = Math.min(1.0D, k.age() / (double) (SKETCH_TICKS / 2));
-        double alpha = 0.5D * k.envelope(2, 8);
+        double alpha = 0.85D * k.envelope(2, 8);
         Vec3 bend = from.add(size.x() * Math.min(1.0D, drawn * 2.0D), 0.0D, 0.0D);
         Vec3 tip = bend.add(0.0D, 0.0D, size.z() * Math.max(0.0D, drawn * 2.0D - 1.0D));
-        bar(k, EDGE_SLOT, from, bend, alpha);
-        bar(k, EDGE_SLOT + 1, bend, tip, alpha);
-        DiscoveryArt.piece(k, CORNER_SLOT, tip, FxPiece.SHARD, 0.2D, 0.0D, BRASS, alpha);
+        bar(k, EDGE_SLOT, from, bend, SKETCH_EDGE, alpha);
+        bar(k, EDGE_SLOT + 1, bend, tip, SKETCH_EDGE, alpha);
+        DiscoveryArt.piece(k, CORNER_SLOT, tip, FxPiece.SHARD, 0.3D, 0.0D, BRASS, alpha);
         if (k.at(0)) {
             k.sound("minecraft:item.book.page_turn", k.flag("first") ? 0.7D : 0.4D, 1.0D);
         }
@@ -141,20 +142,20 @@ final class ArchitectDiscoveryCues {
             Vec3 from = corner(min, max, bits);
             for (int axis = 0; axis < 3; axis++) {
                 if ((bits & (1 << axis)) == 0) {
-                    bar(k, slot++, from, corner(min, max, bits | (1 << axis)), alpha);
+                    bar(k, slot++, from, corner(min, max, bits | (1 << axis)), EDGE, alpha);
                 }
             }
         }
     }
 
-    /** A thin chalk bar between two points that differ along one axis. */
-    private static void bar(CueKit k, int slot, Vec3 from, Vec3 to, double alpha) {
+    /** A chalk bar {@code thickness} wide between two points that differ along one axis. */
+    private static void bar(CueKit k, int slot, Vec3 from, Vec3 to, double thickness, double alpha) {
         Vec3 span = to.subtract(from);
         if (alpha <= 0.01D || span.lengthSquared() < 1.0E-6D) {
             return;
         }
-        Vec3 scale = new Vec3(Math.max(EDGE, Math.abs(span.x())), Math.max(EDGE, Math.abs(span.y())),
-                Math.max(EDGE, Math.abs(span.z())));
+        Vec3 scale = new Vec3(Math.max(thickness, Math.abs(span.x())), Math.max(thickness, Math.abs(span.y())),
+                Math.max(thickness, Math.abs(span.z())));
         k.mesh(slot, WorldMeshes.box(from.add(span.multiply(0.5D)), new Transform(Vec3.ZERO, Quat.IDENTITY, scale,
                 Quat.IDENTITY)).tint(CHALK).alpha(alpha));
     }

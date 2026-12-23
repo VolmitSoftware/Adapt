@@ -46,9 +46,9 @@ public final class PhilterSkin extends PairAbility<PhilterSkin.Config> {
   private static final Set<EntityPotionEffectEvent.Cause> REFUSABLE = EnumSet.of(EntityPotionEffectEvent.Cause.ATTACK,
       EntityPotionEffectEvent.Cause.AREA_EFFECT_CLOUD, EntityPotionEffectEvent.Cause.POTION_SPLASH,
       EntityPotionEffectEvent.Cause.WITHER_ROSE, EntityPotionEffectEvent.Cause.UNKNOWN);
-  /** Causes whose source the platform may leave unset for a world source: the rose and the warden's pulse. */
-  private static final Set<EntityPotionEffectEvent.Cause> SOURCELESS = EnumSet.of(EntityPotionEffectEvent.Cause.WITHER_ROSE,
-      EntityPotionEffectEvent.Cause.UNKNOWN);
+  /** Causes that need no known source: the rose, the warden's pulse, and a bite, as {@link #playerHits} knows players. */
+  private static final Set<EntityPotionEffectEvent.Cause> SOURCELESS = EnumSet.of(EntityPotionEffectEvent.Cause.ATTACK,
+      EntityPotionEffectEvent.Cause.WITHER_ROSE, EntityPotionEffectEvent.Cause.UNKNOWN);
   /** The tick each player was last hurt by a player, so an effect riding that hit is never refused. */
   private final Map<UUID, Long> playerHits = playerState();
 
@@ -122,8 +122,8 @@ public final class PhilterSkin extends PairAbility<PhilterSkin.Config> {
 
   /**
    * Whether a player stands anywhere behind the effect: the source itself, a projectile's shooter, a player's pet, the
-   * brewer of a cloud, or a player hit on this tick. An unknown source counts as a player except for a rose or an
-   * unknown cause.
+   * brewer of a cloud, or a player hit on this tick. An unknown source counts as a player except for an attack, a
+   * rose or an unknown cause.
    */
   private boolean byPlayer(EntityPotionEffectEvent e, PlayerRef player) {
     Long hit = playerHits.get(player.uuid());

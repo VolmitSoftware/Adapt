@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -102,6 +103,29 @@ class SmashVolleyTest {
     k.bench.adapt.post(new EntityDamageByEntityEvent(struck, shot, k.bench.player, DamageCause.PROJECTILE,
         Id.minecraft("arrow"), 4D, false, FinalDamage.IDENTITY));
     assertThat(struck.velocity().withY(0D).length()).isGreaterThan(1D);
+  }
+
+  @Test
+  void everyArrowStillFliesAtItsTargetOnceItHasLeftTheSmash() {
+    k.learn(AbilitySlot.FIRST, 1, SmashVolley.class);
+    FakeLiving smashed = setUp(10, 6);
+
+    k.smash(smashed, 4F);
+    k.bench.advance(3);
+
+    assertThat(k.bench.player.launched()).hasSize(3)
+        .allMatch((FakeProjectile shot) -> shot.velocity().length() > 1D);
+  }
+
+  @Test
+  void theArrowsPassTheSmashedCreatureAndStopAtAnyOther() {
+    k.learn(AbilitySlot.FIRST, 1, SmashVolley.class);
+    FakeLiving smashed = setUp(10, 4);
+    k.smash(smashed, 4F);
+    FakeProjectile shot = k.bench.player.launched().get(0);
+
+    assertThat(k.bench.adapt.post(new ProjectileHitEvent(shot, smashed, null, null)).isCancelled()).isTrue();
+    assertThat(k.bench.adapt.post(new ProjectileHitEvent(shot, k.zombie(3.5D, 0.5D), null, null)).isCancelled()).isFalse();
   }
 
   @Test

@@ -9,7 +9,11 @@ import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -23,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -73,6 +78,21 @@ class RampartTest {
     bench.advance(2);
   }
 
+  /** A creature whose teleport has not landed yet, as on Paper. */
+  private static final class LateZombie extends FakeLiving {
+    private CompletableFuture<Boolean> arrival;
+
+    private LateZombie(Loc at) {
+      super(Id.minecraft("zombie"), at);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause) {
+      arrival = new CompletableFuture<>();
+      return arrival;
+    }
+  }
+
   private BlockRef cell(int x, int y, int z) {
     return bench.world.blockAt(x, y, z);
   }
@@ -99,6 +119,27 @@ class RampartTest {
     assertThat(cell(3, Y, 2).isAir()).isTrue();
     assertThat(cell(0, Y + 2, 2).isAir()).isTrue();
     assertThat(wall.span(bench.player.uuid()).blocks()).hasSize(10);
+  }
+
+  @Test
+  void theHeldKeyThatRaisedTheWallNeverTakesItDownButANewPressDoes() {
+    learn(1);
+    plant();
+    for (int repeat = 0; repeat < 6; repeat++) {
+      press();
+      bench.advance(4);
+    }
+    assertThat(standing(DIRT)).as("held").isEqualTo(10);
+
+    bench.advance(11);
+    press();
+
+    assertThat(standing(DIRT)).as("pressed again").isZero();
+  }
+
+  private void press() {
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, null,
+        bench.player.inventory().mainHand(), cell(0, Y, 2), BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }
 
   @Test
@@ -172,6 +213,18 @@ class RampartTest {
     assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isTrue();
     assertThat(zombie.effect(Id.minecraft("slowness")).amplifier()).isEqualTo(1);
     assertThat(cell(0, Y, 2).type()).as("the cell rises once it is clear").isEqualTo(DIRT);
+  }
+
+  @Test
+  void theWallHasNoGapWhenTheTeleportLandsLater() {
+    learn(1);
+    LateZombie zombie = bench.world.add(new LateZombie(new Loc(bench.world, 0.5D, Y, 2.5D)));
+
+    plant();
+
+    assertThat(zombie.arrival).as("sent to the far side").isNotNull();
+    assertThat(cell(0, Y, 2).type()).isEqualTo(DIRT);
+    assertThat(cell(0, Y + 1, 2).type()).isEqualTo(DIRT);
   }
 
   @Test

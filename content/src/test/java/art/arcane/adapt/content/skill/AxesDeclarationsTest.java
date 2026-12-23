@@ -38,7 +38,7 @@ class AxesDeclarationsTest {
     assertTrue(recorder.cues.size() > 40);
     StringBuilder source = new StringBuilder(Files.readString(CODED)).append(Files.readString(CODED.resolveSibling("AxesHitCues.java")));
     try (Stream<Path> pairs = Files.list(CODED.getParent())) {
-      for (Path file : pairs.filter((Path path) -> path.getFileName().toString().startsWith("AxesPairCues")).toList()) {
+      for (Path file : pairs.filter((Path path) -> path.getFileName().toString().startsWith("Axes")).toList()) {
         source.append(Files.readString(file));
       }
     }

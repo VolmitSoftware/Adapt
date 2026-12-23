@@ -110,7 +110,7 @@ final class HunterHerbalismCues {
         if (k.at(0)) {
             int hearts = Math.max(1, Math.min(3, (int) Math.ceil(k.number("heal", 2.0D) / 2.0D)));
             for (int heart = 0; heart < hearts; heart++) {
-                k.point(k.brush("adapt:bark", "minecraft:heart"), k.at(0.18D * (heart - (hearts - 1) / 2.0D), 0.1D, 0.0D), new Vec3(0.0D, 0.06D, 0.0D));
+                k.point(k.brush("minecraft:heart"), k.at(0.22D * (heart - (hearts - 1) / 2.0D), 0.9D, 0.0D), new Vec3(0.0D, 0.06D, 0.0D));
             }
             k.sound("minecraft:entity.generic.eat", 0.5D, 1.0D);
         }

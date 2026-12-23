@@ -1,9 +1,6 @@
 {
   "skyfall": {
-    "site": "meadow-flower",
-    "view": "hill-foot",
     "shot": "both",
-    "set": "kinetics-rebound",
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
@@ -12,24 +9,54 @@
       "adaptqa proof masterwork {actor} kinetics on mw",
       "adaptqa proof mastery {actor} kinetics/skyfall grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mobs at its foot",
+    "expect": {
+      "visual": "The actor drops off a stone tower, smashes one husk on a ledge, smashes the next husk on the way down and, in the same fall, smashes the third husk beside it just as hard, laying it flat, then springs off the grass as he lands."
+    },
+    "length": "two smashes, the second on the rebound off the first, need the drop, the bounce and the second fall",
+    "site": "meadow-flower",
+    "view": "hill-foot",
+    "set": "kinetics-rebound",
     "start": [
       0.5,
       10,
-      1.5,
+      0.5,
       180,
-      40
+      48
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+      "execute at {actor} run fill ~-4 ~-10 ~-8 ~4 ~3 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-10 ~ ~1 ~-1 ~2 minecraft:stone_bricks",
+      "execute at {actor} run fill ~-1 ~-10 ~-6 ~1 ~-5 ~-6 minecraft:stone_bricks",
+      "execute at {actor} run fill ~-1 ~-5 ~-5 ~1 ~-5 ~-4 minecraft:stone_bricks",
+      "execute at {actor} run fill ~-1 ~-10 ~-5 ~1 ~-9 ~-5 minecraft:stone_bricks",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin sfA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin sfB 2.58 0 -9.3 minecraft:husk {IsBaby:0b}"
+      "execute at {actor} run summon minecraft:husk ~ ~-4 ~-3.9 {Tags:[\"sfA\"],IsBaby:0b,PersistenceRequired:1b}",
+      "execute at {actor} run summon minecraft:husk ~ ~-8 ~-4.5 {Tags:[\"sfB\"],IsBaby:0b,PersistenceRequired:1b}",
+      "execute at {actor} run summon minecraft:husk ~ ~-10 ~-4.15 {Tags:[\"sfC\"],IsBaby:0b,PersistenceRequired:1b}",
+      "attribute @e[tag=sfA,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=sfB,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=sfC,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=sfA,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=sfB,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=sfC,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=sfA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=sfB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=sfC,limit=1] minecraft:attack_damage base set 0",
+      "data merge entity @e[tag=sfA,limit=1] {Health:14f}",
+      "data merge entity @e[tag=sfB,limit=1] {Health:8f}",
+      "data merge entity @e[tag=sfC,limit=1] {Health:10f}",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
-      "target": "tag:sfB"
+      "target": "tag:sfC"
     },
     "interest": [
       "subject",
@@ -38,103 +65,94 @@
       }
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "mode": "pan",
+      "panFrom": [
+        8.7,
+        -5.7,
+        -2.5
+      ],
+      "fit": 2.5
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mobs at its foot",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 40,
+        "yaw": 195,
+        "pitch": 47,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=sfA,limit=1] ~ ~-4 ~-3.9 0 0"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=sfB,limit=1] ~ ~-8 ~-4.5 0 0"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=sfC,limit=1] ~ ~-10 ~-4.15 0 0"
+      },
+      {
+        "verb": "look",
+        "yaw": 195,
+        "pitch": 47,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:sfA",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 47,
+        "ticks": 5,
+        "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:sfA",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:sfA",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:sfA",
-          "within": 3.6
+          "point": [
+            0.5,
+            6.0,
+            -1.6
+          ],
+          "within": 2.1
         },
-        "timeout": 24
+        "timeout": 30
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "track",
-        "target": "tag:sfB",
-        "ticks": 40,
-        "lag": 2,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 10
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
         "verb": "waitFor",
         "near": {
-          "target": "tag:sfB",
-          "within": 3.6
+          "point": [
+            0.5,
+            2.2,
+            -2.2
+          ],
+          "within": 2.1
         },
-        "timeout": 40
+        "timeout": 30
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -145,8 +163,18 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 28,
+        "ticks": 9,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -154,21 +182,15 @@
       },
       {
         "verb": "idle",
+        "ticks": 11,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18,
         "ticks": 8,
-        "drift": 1
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.4,
-          0.6,
-          -3.6
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6,
-        "drift": 1
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -179,24 +201,17 @@
     "assert": [
       {
         "probe": "command",
-        "command": "execute if entity @e[tag=sfB]",
+        "command": "execute if entity @e[tag=sfC]",
         "op": "became",
         "pattern": "Test failed",
         "at": "result",
         "control": true,
-        "text": "the second smash on the bounce keeps the tower drop height and kills the second husk outright; a plain bounce smash leaves it standing"
+        "text": "the swing right after the second smash, in the same fall, is a full smash again and kills the third husk; without the mastery it is a weak tap"
       }
-    ],
-    "expect": {
-      "visual": "The actor drops off a stone tower onto one husk, springs off the grass and smashes the next husk on the way down just as hard, laying it flat."
-    },
-    "length": "two smashes, the second on the rebound off the first, need the drop, the bounce and the second fall"
+    ]
   },
   "pikeman": {
-    "site": "meadow-flower",
-    "view": "lakeside",
     "shot": "both",
-    "set": "arena",
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
@@ -206,10 +221,19 @@
       "adaptqa proof masterwork {actor} kinetics on mw",
       "adaptqa proof mastery {actor} kinetics/pikeman grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor pins an oncoming zombie with a spear jab, steps in on it, and the spear thrusts it back out across the grass with a puff of dust."
+    },
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "set": "arena",
     "start": [
       0.5,
       0,
-      2.5,
+      1.7,
       180,
       8
     ],
@@ -218,8 +242,12 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin pkFoe 0.5 0 -3.6 minecraft:zombie {IsBaby:0b}",
-      "attribute @e[tag=pkFoe,limit=1] minecraft:attack_damage base set 0"
+      "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-3 minecraft:slime_block",
+      "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~ ~-3 minecraft:moss_carpet",
+      "adaptqa demo walkin pkFoe 0.5 0 -5.1 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=pkFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=pkFoe,limit=1] minecraft:knockback_resistance base set 1",
+      "item replace entity @e[tag=pkFoe,limit=1] weapon.mainhand with minecraft:air"
     ],
     "subject": {
       "target": "tag:pkFoe"
@@ -229,11 +257,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -90
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -5.5,
+        2.8,
+        -1.7
+      ],
+      "fit": 3.6
     },
     "prelude": [
       {
@@ -245,72 +274,89 @@
     ],
     "beats": [
       {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
         "verb": "track",
         "target": "tag:pkFoe",
-        "ticks": 60,
-        "lag": 3,
+        "ticks": 40,
+        "lag": 2,
         "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:pkFoe",
-          "within": 4.6
+          "within": 3.5
         },
-        "timeout": 70
+        "timeout": 50
       },
       {
         "verb": "waitFor",
         "crosshair": "entity",
-        "timeout": 10
+        "timeout": 20
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "approach",
-        "target": "tag:pkFoe",
-        "stop": 0.8
-      },
-      {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.player.attack.knockback",
-        "timeout": 16
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
       },
       {
-        "verb": "idle",
-        "ticks": 1
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.attack.knockback",
+        "timeout": 28
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "watch",
-        "target": "tag:pkFoe",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -3.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 12,
+        "ticks": 8,
+        "style": "saccade"
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       }
     ],
     "maxTicks": 200,
@@ -324,16 +370,10 @@
         "control": true,
         "text": "the pinned zombie is shoved back out to spear length when the actor steps in on it"
       }
-    ],
-    "expect": {
-      "visual": "The actor pins an oncoming zombie with a spear jab, steps in on it, and the spear thrusts it back out across the grass with a puff of dust."
-    }
+    ]
   },
   "charger": {
-    "site": "meadow-flower",
-    "view": "south-rise",
     "shot": "both",
-    "set": "arena",
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
@@ -343,6 +383,15 @@
       "adaptqa proof masterwork {actor} kinetics on mw",
       "adaptqa proof mastery {actor} kinetics/charger grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor lunges at a zombie with the spear and jabs again the moment they arrive; the second hit lands with the full weight of the dash and throws it back."
+    },
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "set": "arena",
     "start": [
       0.5,
       0,
@@ -355,64 +404,54 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin adapt-qa-kinetic-charge 0.5 0 -6.0 minecraft:zombie {IsBaby:0b}"
+      "execute at {actor} run fill ~-2 ~ ~-7 ~0 ~ ~-7 minecraft:hay_block",
+      "adaptqa demo walkin adapt-qa-kinetic-charge 0.5 0 -8.2 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=adapt-qa-kinetic-charge,limit=1] minecraft:movement_speed base set 0.13",
+      "attribute @e[tag=adapt-qa-kinetic-charge,limit=1] minecraft:attack_damage base set 0",
+      "adaptqa demo config {actor} adapt:kinetics/charge_lance chargerDashMillis 2500"
     ],
     "subject": {
-      "target": "tag:adapt-qa-kinetic-charge"
+      "point": [
+        0.5,
+        1.0,
+        -5.3
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "actor"
-      }
+      "subject"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 5,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 6.6,
+      "y": 2.2,
+      "z": -4.2,
+      "yaw": 88,
+      "pitch": 9,
+      "fit": 3.4
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 191,
         "pitch": 8,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-charge",
-        "ticks": 50,
-        "lag": 3,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-kinetic-charge",
-          "within": 7.5
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "ticks": 10,
+        "style": "saccade"
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-charge",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 16
+        "verb": "wait",
+        "ticks": 21
       },
       {
         "verb": "click",
@@ -423,37 +462,27 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-charge",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "idle",
+        "ticks": 22
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:adapt-qa-kinetic-charge",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -6.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 12,
+        "ticks": 24,
+        "style": "saccade"
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       }
     ],
     "maxTicks": 200,
@@ -462,14 +491,12 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-charge,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the jab right out of the lunge scores at the full dash speed and takes six or more health"
       }
     ],
-    "expect": {
-      "visual": "The actor lunges at a zombie with the spear and jabs again the moment they arrive; the second hit lands with the full weight of the dash and throws it back."
-    }
+    "rig": "the time after a lunge in which the Mastery scores a jab at the dash speed is set to 2.5 seconds (1.2 is normal), so that a short standstill of the recording machine cannot let it run out; the zombie's speed is 0.13 and its attack damage 0 by attribute"
   }
 }

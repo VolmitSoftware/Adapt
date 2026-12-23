@@ -44,17 +44,17 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.5,
+          1.14,
           -1.1
         ],
-        "aimError": 2
+        "aimError": 1
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 6
+        "ticks": 22
       },
       {
         "verb": "idle",
@@ -65,8 +65,8 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "wait",
+        "ticks": 16
       },
       {
         "verb": "mark",
@@ -74,16 +74,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": -10
+        "yaw": 174,
+        "pitch": 5
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -124,7 +124,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor walks up to a podzol mound on the riverbank and digs one block out of its side; that dig crosses into excavation rank 15 and the level-up plays round them while they look up from the hole."
+      "visual": "The actor walks up to a podzol mound on the riverbank and digs a few blocks out of its side with a shovel; that digging crosses into excavation rank 15 and the level-up plays round them while they look up from the hole."
     }
   },
   "masterwork": {

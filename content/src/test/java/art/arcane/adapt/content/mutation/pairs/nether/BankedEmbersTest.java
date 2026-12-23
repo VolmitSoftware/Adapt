@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.content.fx.ElementLooks;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -61,6 +63,16 @@ class BankedEmbersTest {
     FakeLiving zombie = nether.zombie(1.5D, 1.5D);
 
     assertThat(nether.bench.kit.hit(nether.bench.player, zombie, 4D, false).damage()).isEqualTo(4D);
+  }
+
+  @Test
+  void whereNoLayerIsWornAClientWithTheModSeesTheChargeAsFlamesAtTheFeet() {
+    nether.learn(AbilitySlot.FIRST, 1, BankedEmbers.class);
+    CueClients clients = CueClients.install(nether.bench.adapt, nether.bench.player);
+
+    heat();
+
+    assertThat(clients.cues(nether.bench.player)).containsOnlyOnce(ElementLooks.FLAMES);
   }
 
   private void heat() {

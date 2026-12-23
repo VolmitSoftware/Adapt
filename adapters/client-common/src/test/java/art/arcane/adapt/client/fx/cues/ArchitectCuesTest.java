@@ -333,4 +333,75 @@ class ArchitectCuesTest {
         assertFalse(done.meshes.isEmpty());
         assertEquals(List.of(Id.minecraft("block.amethyst_block.chime")), done.sounds);
     }
+
+    @Test
+    void theWallSlamCracksTheStruckFaceAndFramesOnlyAnOwnedBlock() {
+        FxArgs wall = FxArgs.builder().vector("at", new Vec3(11.0D, 64.7D, 10.3D)).vector("normal", new Vec3(-1.0D, 0.0D, 0.0D))
+                .id("block", Id.minecraft("stone")).flag("heavy", true).build();
+        draw(ArchitectHitCues::wallSlam, 3, 14, nextEntity++, wall);
+        List<Vec3> cracks = vertices(Shells.texture("fracture"));
+
+        assertFalse(cracks.isEmpty());
+        for (Vec3 point : cracks) {
+            assertEquals(10.97D, point.x(), 1.0E-3D);
+        }
+        assertTrue(vertices(Shells.texture("blueprint")).isEmpty());
+
+        draw(ArchitectHitCues::wallSlam, 3, 14, nextEntity++, FxArgs.builder(wall).flag("owned", true).build());
+        List<Vec3> frame = vertices(Shells.texture("blueprint"));
+        Vec3 face = new Vec3(10.98D, 64.5D, 10.5D);
+
+        assertFalse(frame.isEmpty());
+        for (Vec3 point : frame) {
+            assertEquals(face.x(), point.x(), 1.0E-3D);
+            assertTrue(point.distance(face) < 0.7D, "the frame stays on the struck block");
+        }
+    }
+
+    @Test
+    void theWallSlamBreaksTheBlockOnce() {
+        FxArgs args = FxArgs.builder().id("block", Id.minecraft("oak_planks")).id("sound", Id.minecraft("block.wood.break")).build();
+        List<Id> heard = new ArrayList<>();
+        int crumbs = 0;
+        for (int age = 0; age < 14; age++) {
+            Recorder drawn = draw(ArchitectHitCues::wallSlam, age, 14, nextEntity++, args);
+            heard.addAll(drawn.sounds);
+            crumbs += drawn.particles.size();
+        }
+
+        assertEquals(List.of(Id.minecraft("block.wood.break")), heard);
+        assertEquals(12, crumbs);
+    }
+
+    @Test
+    void sketchedEdgesAreThickerThanTheSalvageOutline() {
+        FxArgs args = FxArgs.builder().vector("size", new Vec3(5.0D, 4.0D, 5.0D)).build();
+
+        draw(ArchitectDiscoveryCues::fieldSketches, 20, ArchitectDiscoveryCues.SKETCH_TICKS, -1, args);
+        assertEquals(0.1D, barHeight(ANCHOR.add(0.0D, 4.0D, 0.0D)), 1.0E-3D);
+        int strongest = 0;
+        for (WorldMeshes.Batch batch : batches()) {
+            for (int color : batch.colors()) {
+                strongest = Math.max(strongest, color >>> 24);
+            }
+        }
+        assertEquals(0.85D * 255.0D, strongest, 1.0D);
+
+        draw(ArchitectDiscoveryCues::salvageRights, 10, ArchitectDiscoveryCues.SALVAGE_TICKS, -1, args);
+        assertEquals(0.04D, barHeight(ANCHOR), 1.0E-3D);
+    }
+
+    /** Height of the end face of the bar along x that starts at {@code corner}. */
+    private static double barHeight(Vec3 corner) {
+        double low = Double.MAX_VALUE;
+        double high = -Double.MAX_VALUE;
+        for (Vec3 point : vertices(null)) {
+            if (Math.abs(point.x() - corner.x()) < 1.0E-3D && Math.abs(point.y() - corner.y()) < 0.06D
+                    && Math.abs(Math.abs(point.z() - corner.z()) - Math.abs(point.y() - corner.y())) < 1.0E-3D) {
+                low = Math.min(low, point.y());
+                high = Math.max(high, point.y());
+            }
+        }
+        return high - low;
+    }
 }

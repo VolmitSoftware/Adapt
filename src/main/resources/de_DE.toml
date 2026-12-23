@@ -4070,6 +4070,7 @@ bonus = "Meisterwerk +{bonus}"
 attribute_tag = "Meisterwerk-Schliff"
 lore = ["Chance, ein Meisterwerk zu erschaffen", "Maximale Bonus-Haltbarkeit", "Chance auf eine passende Verzauberung der Stufe I", "Auf höchster Stufe: Chance auf einen kleinen Attributbonus"]
 masterwork = "Jedes fünfte Werkzeug oder Rüstungsteil in Folge, das seinen Wurf verfehlt, wird als Meisterwerk geschmiedet."
+reserve = "Reserve {amount}"
 
 [adapt.crafting.compactor]
 usage = "Schleichen + Hände tauschen, während du auf eine Werkbank zielst"
@@ -4163,7 +4164,7 @@ usage = "Schleichen + Rechtsklick mit einem Kompass"
 name = "Kartografen-Puls"
 not_found = "Kompassimpuls: Kein Bauwerk innerhalb von {range} Blöcken gefunden."
 target = "Kompassimpuls: {x}, {z}"
-description = "Richte einen Kompass auf ein nahes Bauwerk aus und sieh eine private leuchtende Richtungslinie. Jeder Impuls kostet Hunger."
+description = "Richte einen Kompass auf ein nahes Bauwerk aus und sieh eine private leuchtende Richtungslinie. Mit dem Adapt-Client steht außerdem ein Lichtstrahl über dem Bauwerk, und oben im Bild stehen Richtung und Entfernung. Jeder Impuls kostet Hunger."
 lore1 = "Suchreichweite für Bauwerke"
 lore2 = "Puls-Abklingzeit"
 lore = ["Suchreichweite für Bauwerke", "Puls-Abklingzeit"]
@@ -4195,6 +4196,7 @@ lore1 = "XP-Schub beim ersten Besuch"
 lore2 = "Dauer des Temposchubs"
 lore = ["XP-Schub beim ersten Besuch", "Dauer des Temposchubs"]
 masterwork = "Der erste Besuch eines Bioms oder einer Struktur setzt die Abklingzeit des Kartografen-Pulses zurück."
+long_road_logged = "{structure} verzeichnet. Sechster Sinn überspringt es jetzt."
 
 [adapt.discovery.field_notes]
 name = "Feldnotizen"
@@ -4203,6 +4205,7 @@ lore1 = "Max. Schadensbonus pro Art"
 lore2 = "XP-Belohnung für den ersten Kill"
 lore = ["Max. Schadensbonus pro Art", "XP-Belohnung für den ersten Kill"]
 masterwork = "Dein gesammelter Bonus gegen eine Art senkt auch den Schaden, den diese Art dir zufügt, um denselben Wert."
+guided = "Feldführer {factor}x: Notizen zu {species} +{bonus} Schaden von {cap}"
 
 [adapt.discovery.polymath]
 name = "Universalgelehrter"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Dieser Golem kämpft nie und arbeitet weiter. Klicken, damit 
 combat_locked_lore = "Ein Wächter-Golem verteidigt immer, daher lässt sich sein Kampf nicht ausschalten"
 pack = "Verpacken"
 pack_lore = "Verdichtet diesen Golem zu einem Ruhender-Golem-Block, den du platzieren kannst, um ihn zu erwecken"
+
+[adapt.golemancy.rune_lattice]
+title = "Runengitter"
+slot_locked = "Gesperrter Runenplatz"
+slot_empty = "Leerer Runenplatz"
 
 [adapt.golemancy.tools]
 needs_rod = "Braucht eine Angel in seiner Heimtruhe"
@@ -5540,6 +5548,7 @@ lore4 = "x Hunger-Dauer"
 lore5 = "x Glücksdauer"
 lore = ["Erhalte passives Glück bei Treffern", "x Glück bei Treffer", "x Stapelbarer Hunger", "x Hunger-Dauer", "x Glücksdauer"]
 masterwork = "Jeder neue Treffer erneuert die volle Dauer des Glücks."
+lucky_catch = "Jägers Glück brachte {item}."
 
 [adapt.hunter.regen]
 name = "Jägers Regeneration"
@@ -7163,6 +7172,10 @@ locked = "Der Server legt das Papier für alle fest."
 [adapt.snippets.xp]
 inspired = "Inspiriert! Bonus für neue Aktivität"
 
+[adapt.snippets.hud]
+shown = "{line}: an."
+hidden = "{line}: aus."
+
 [adapt.stealth.ghost_armor]
 name = "Geisterrüstung"
 description = "Baut langsam eine zusätzliche Rüstungsschicht auf, solange du Schaden vermeidest. Sie stapelt sich auf getragene Rüstung und wird vom nächsten Treffer verbraucht, der Rüstung berücksichtigt."
@@ -7714,6 +7727,8 @@ lore2 = "Schaden pro Stapel"
 lore3 = "Kombofenster"
 lore = ["Max. Kombo-Stapel", "Schaden pro Stapel", "Kombofenster"]
 masterwork = "Ein erlittener Treffer erneuert dein Kombofenster."
+hud = "Kombo {stacks}/{max}"
+hud_lost = "Kombo {stacks}/{max}, Schlag verfehlt"
 
 [adapt.unarmed.disarm]
 name = "Entwaffnung"
@@ -7869,6 +7884,8 @@ config_reset_target = "Eine Fähigkeits-ID, eine Anpassungs-ID oder all"
 debug_adaptation_permissions = "Die Nutzungsberechtigung jeder Anpassung in der Konsole ausgeben"
 debug_skill_permissions = "Die Nutzungsberechtigung jeder Fähigkeit in der Konsole ausgeben"
 masterwork_preview = "Die Meisterwerk-Zeremonie einer Fertigkeit abspielen, ohne das Meisterwerk zu vollenden"
+hud = "Eigene Fähigkeits-XP-Gewinne, Hinweise bei Stufenaufstieg oder HUD-Anzeigen des Pakets ein- oder ausblenden"
+hud_line = "xp, level oder widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} und {partner} sind jetzt {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Ästhetische Effekte"
 dark_mode = "Dunkelmodus"
 light = "Hell"
 dark = "Dunkel"
+xp_line = "Fähigkeits-XP-Gewinne"
+level_line = "Hinweise bei Stufenaufstieg"
+pack_hud = "HUD-Anzeigen"
 
 [adapt.ranged.preferences]
 all = "Alle erlaubten"
@@ -9528,7 +9548,6 @@ description = ["Obergrenze für den Abschnitt core.maxRecipeListPrecaution."]
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "XP in der Aktionsleiste anzeigen"
-description = ["Zeigt zusammengefasste Fähigkeits-XP-Gewinne in der Aktionsleiste.", "Auswirkung: Deaktiviere es, um nur die XP-Laufanzeige zu unterdrücken; XP-Vergabe und Fortschritt laufen normal weiter."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "XP-Anzeigedauer in der Aktionsleiste (ms)"
@@ -9536,7 +9555,6 @@ description = ["Millisekunden, die ein zusammengefasster Fähigkeits-XP-Gewinn i
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Stufe in der Aktionsleiste anzeigen"
-description = ["Zeigt Fähigkeitsstufen-Benachrichtigungen in der Aktionsleiste.", "Auswirkung: Deaktiviere es, um den Fähigkeitsstufen-Text zu unterdrücken; Fortschritt und Stufenaufstiegs-Sounds werden unabhängig gesteuert."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Meisterstufe in der Aktionsleiste anzeigen"
@@ -34932,12 +34950,6 @@ lore1 = "Ausbreitungsradius"
 lore2 = "Höchstens verdorrte Feinde"
 lore3 = "Blut von einem Witherskelett"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Schwungkonto"
-description = "Lauftempo über einem normalen Sprint, das du in einen Streitkolben-Schmetterschlag auf eine Kreatur mitnimmst, wird gespeichert: Die Schockwelle von Komet wächst damit, bis zu 50% stärker, und du landest mit diesem Tempo."
-lore1 = "Höchster Schockwellenbonus"
-lore2 = "Dauer der behaltenen Geschwindigkeit"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Chorusgarten"
 lore1 = "Chorusfrucht-Reichweite in Blöcken"
@@ -35526,6 +35538,16 @@ restore_nothing = "Hier gibt es nichts wiederherzustellen"
 restore_no_time = "Nicht genug gespeicherte Zeit"
 restore_drops_missing = "Einige fallen gelassene Gegenstände fehlen"
 restore_protected = "Hier darfst du nicht bauen"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Zeitbombe verlängern"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Zeit aufsparen"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Schleichen + Rechtsklick mit einer Amethystscherbe."
@@ -36445,11 +36467,6 @@ lore1 = "Multiplikator der Garbeschleunigung"
 name = "Gezeitenbeschleunigung"
 description = "Die Aura von Zeitherr wirkt auch auf das Meer: Seetang, Seegras und Meeresgurken wachsen in deiner Nähe, und ab Stufe 2 schlüpfen Schildkröteneier früher."
 lore1 = "Wachstumschance pro Impuls"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Geduldiger Pinsel"
-description = "Ein seltsamer Block, den du in der Aura von Zeitherr fertig abpinselst, kann einen zweiten Fund hergeben. Auf Stufe 3 immer."
-lore1 = "Chance auf zweiten Fund"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Flaschenheilung"
@@ -37513,12 +37530,6 @@ name = "Rückfederungs-Riposte"
 description = "Nachdem dich ein Nahkampftreffer erwischt hat, bereitet ein Erholungssprung zum Angreifer einen Gegenstoß gegen ihn vor, ganz ohne Schild. Dein erster Schwerttreffer auf ihn vor der Landung ist der Gegenstoß."
 lore1 = "Riposte-Stärke"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Drachenschild"
-description = "Während du mit einem Schild in der Zweithand sprintest, treffen Schüsse von hinten den Schild, ohne dass du ihn hebst, und manche gehen an den Schützen zurück. Jeder so abgefangene Schuss nutzt den Schild ab wie ein normaler Block."
-lore1 = "Rückwärtiger Bogen in Grad"
-lore2 = "Chance auf Zurückschicken"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Schildrolle"
 description = "Eine Rolle mit einem Schild in der Zweithand endet direkt in Bastionshaltung, ganz ohne Stillstehen. Du behältst ihre Rückstoßresistenz und Projektilminderung einige Sekunden lang."
@@ -37614,11 +37625,6 @@ description = "Deine in einem Block steckenden Pfeile werden zu Haken, an denen 
 lore1 = "Pfeilhalte vor der Landung"
 usage = "Neben einem Pfeil in der Luft schleichen zum Festhalten, loslassen zum Abspringen"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Ziehende Rutsche"
-description = "Einen Bogen beim Rutschen zu spannen hält das Rutschtempo, und das Rutschen hält etwas länger an, solange der Bogen gespannt ist. Den Pfeil zu lösen beendet das Rutschen."
-lore1 = "Rutsche verlängert um"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Gegenfeuer"
 description = "Ein Schuss, dem du ausweichst, markiert den Schützen. Dein nächster Pfeil auf ihn binnen weniger Sekunden sucht ihn wie bei Herzsucher, ganz ohne Erfassung."
@@ -37675,11 +37681,6 @@ name = "Phasen-Dash"
 description = "Ein Luft-Dash in eine dünne Wand geht hindurch und kommt auf der anderen Seite heraus, wenn dort Platz zum Stehen ist. Einmal pro Luftphase."
 lore1 = "Dickste Wand in Blöcken"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Windschatten-Tasche"
-description = "Beim Rutschen fliegen Item-Drops, an denen du vorbeirutschst, in deine Endertruhe, wie Leerenmagnet sie ziehen würde. Du musst unterwegs nie anhalten, um Beute aufzuheben."
-lore1 = "Aufsammelradius in Blöcken"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Flugtritt"
 description = "Ein Faustschlag mit bloßer Hand direkt nach einem Wandsprung oder Luft-Dash zählt als sprintender Überraschungsschlag, und sein Rückstoß wächst mit deinem Tempo."
@@ -37694,7 +37695,6 @@ usage = "Einen Mob schlagen, während du an einer Wand hängst"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Leichte Panzerung"
-description = "Solange die Panzerung von Aufrüstung auf dir liegt, zählt Glaskanone von Titanenfäuste deine getragene Rüstung geringer, sodass du gepanzert hineinstürmen und fast wie ungerüstet zuschlagen kannst."
 lore1 = "Ignorierte getragene Rüstung"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Markierungsdauer"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Schleudern und Schnappen"
-description = "Kreaturen, die dein Axt-Bodenschlag hochschleudert, sind Freiwild: Haustiere in Reichweite springen sie in der Luft an und beißen zu, mit Zähm-Schaden auf dem Biss."
 lore1 = "Haustierreichweite in Blöcken"
 lore2 = "Bissfaktor"
 
@@ -39004,12 +39003,6 @@ lore1 = "Der Schildhaltbarkeit verbraucht"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Kettenpasser"
 lore1 = "Weniger Schildabnutzung pro Teil"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Geteilter Trank"
-lore1 = "Geteilt für"
-lore2 = "Wartezeit pro Spieler zwischen Teilungen"
-usage = "Schleichen und blocken in der Nähe eines Verbündeten unter 40% Gesundheit"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Geteilte Speisekammer"
@@ -39932,12 +39925,6 @@ name = "Atlas des Botanikers"
 description = "Dein erster Besuch eines Bioms gibt dir eine seiner heimischen Pflanzen: einen Setzling, Samen oder eine Blume. Scharfes Auge umreißt zudem seltene Pflanzen in der Nähe: Leuchtbeeren, Kakao, Kannenpflanzen und Sporenblüten."
 lore1 = "Reichweite seltener Pflanzen in Blöcken"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Samentresor"
-description = "Das Abpinseln von seltsamem Sand oder Kies kann einen alten Samen zutage fördern: Fackellilien-Samen, eine Kannenpflanzenkapsel oder selten ein Schnüffler-Ei."
-lore1 = "Samenchance"
-lore2 = "Chance auf Schnüffler-Ei"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Heimischer Boden"
 lore1 = "Suchreichweite in Blöcken"
@@ -40226,13 +40213,6 @@ lore3 = "Schärfe ab Stufe"
 name = "Gehaltenes Wissen"
 lore1 = "Pro geblocktem Treffer gezählte Erfahrung"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Schutzfoliant"
-description = "Halte ohne Schild ein verzaubertes Buch gegen einen Treffer. Im Buch gespeicherter Schutz macht den Block stärker."
-lore1 = "Anteil des geblockten Treffers"
-lore2 = "Zusätzlicher Anteil pro Stufe Schutz"
-usage = "Mit dem Buch in der Zweithand und ohne Schild schleichen"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Meisterwerk-Angebote"
 description = "Angebote des Zaubertischs für Meisterwerk-Ausrüstung erhalten zusätzliche Bücherregalstärke."
@@ -40320,11 +40300,6 @@ name = "Schicksalsblick"
 description = "Würfle neue Verzauberungsangebote für Zeit aus Zeit in einer Flasche."
 lore1 = "Flaschenzeit pro Neuwürfeln"
 usage = "Schleichen + Rechtsklick auf einen Zaubertisch mit Zeit in einer Flasche in der Zweithand"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Verbrauchte Zeit"
-description = "Jede ausgeführte Verzauberung füllt Zeit in deine getragene Zeit in einer Flasche."
-lore1 = "Zeit pro Verzauberung"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Schwarzsteinbibliothek"
@@ -40418,11 +40393,6 @@ usage = "Den Block unter deinen Füßen abbauen, ohne zu schleichen"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Steinbruchbeben"
-
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Aderstoß"
-description = "Passiv: Wenn Hauptader eine Ader abbaut (ein Erz abzubauen bricht jeden verbundenen Block davon), fährt eine Böe vom letzten Block der Ader aus und schleudert die feindlichen Mobs darum von dir weg, ohne ihnen Schaden zuzufügen."
-lore1 = "Stoßradius"
 
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Steinsplitter"
@@ -40896,8 +40866,6 @@ lore2 = "Tritte vor der Landung"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Laufender Schuss"
-description = "Ein Pfeil, gelöst beim Höchsttempo von Anlauf, nimmt etwas von deinem Lauftempo mit und fliegt schneller. Schießen unterbricht deinen Sprint nicht."
-lore1 = "Zusätzliche Pfeilgeschwindigkeit bei Höchstlaufgeschwindigkeit"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Grabschuss"
@@ -41631,7 +41599,6 @@ lore1 = "Glück verdoppelt für"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Schiffskatze"
-description = "Eine eigene Katze in deiner Nähe bringt dir beim Angeln ab und zu einen eigenen Fang."
 lore1 = "Katzenreichweite (Blöcke)"
 
 [adapt.mutated.signature.seaborne.taming.first]
@@ -42508,12 +42475,6 @@ lore1 = "Knochenmehl pro Ernter"
 name = "Heimische Köpfe"
 description = "Jeder selbst angebaute und geerntete Kürbis lässt einen Schneegolem, den du für Frostrahmen baust, mit mehr Gesundheit starten."
 lore1 = "Zusätzliche Golem-Gesundheit"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Verwundeter Schwung"
-description = "Während du verletzt bist, erreicht der Niedrig-Gesundheit-Schub von Blutrausch die Seitentreffer von Spaltender Hieb, und sein Kegel weitet sich, je weiter deine Gesundheit sinkt."
-lore1 = "Blutrausch-Schub bei Seitentreffern"
-lore2 = "Bogenbreite nahe null Gesundheit"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Rindenheilung"

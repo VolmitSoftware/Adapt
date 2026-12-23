@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.fx.ElementLooks;
@@ -138,10 +139,12 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     NetherKit.layer(player, NetherDeclarations.Layers.BANKED_EMBERS, bank.charges, 0);
     int charges = bank.charges;
     cue(player.location().add(0D, 0.2D, 0D), new FxCue(NetherDeclarations.Cues.EMBER_BANK, FxArgs.builder()
-            .integer("charges", charges).build()), FxPriority.TRAIL, FxKind.FUNCTIONAL, player,
-        (FxEmitter fallback) -> ElementLooks.flamesRig(this, player.location(), 0.45D, 0.2D + 0.05D * Math.min(6, charges), false, 8,
-            FxKind.FUNCTIONAL, player));
-
+            .integer("charges", charges).build()), FxPriority.TRAIL, FxKind.FUNCTIONAL, player, (FxEmitter ignored) -> {
+        });
+    if (!LayerPort.current().available()) {
+      ElementLooks.flames(this, player.location(), 0.45D, 0.2D + 0.05D * Math.min(6, charges), false, 8, FxKind.FUNCTIONAL,
+          player);
+    }
   }
 
   private static final class Bank {

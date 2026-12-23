@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectTemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.adaptation.taming.TameBonds;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
+import art.arcane.adapt.content.mutation.pairs.MountPace;
 import art.arcane.adapt.content.mutation.pairs.MutationStore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TemporaryTerrain;
@@ -62,6 +63,7 @@ public final class HoofedRoad extends PairAbility<HoofedRoad.Config> {
 
   private final MutationStore.PlayerSlot<Boolean> roadMode = MutationStore.player(this, "road", DataCodecs.BOOLEAN, 8);
   private final Map<UUID, Trail> trails = playerState();
+  private final MountPace pace = new MountPace(playerState());
   private final ArchitectTemporaryBlocks glass = new ArchitectTemporaryBlocks(this, "taming-hoofed-road",
       List.of(TINTED_GLASS), this::faded).breakable(true);
   private final TemporaryTerrain fluidRoad = new TemporaryTerrain(this, "taming-hoofed-road-fluid");
@@ -177,6 +179,7 @@ public final class HoofedRoad extends PairAbility<HoofedRoad.Config> {
     if (level <= 0 || !(player.vehicle() instanceof LivingRef mount) || !TameBonds.bondedTo(player, mount)) {
       return;
     }
+    pace.sample(player);
     long now = AdaptApi.clock().millis();
     double max = byLevel(getConfig().budgetByLevel, level);
     Trail trail = trails.computeIfAbsent(player.uuid(), (UUID id) -> new Trail(max, now, mount.location()));
@@ -203,7 +206,7 @@ public final class HoofedRoad extends PairAbility<HoofedRoad.Config> {
     if (mount == null || trail == null || pitch > getConfig().climbPitch) {
       return Outcome.MISSED;
     }
-    Vec3 flat = mount.velocity().withY(0D);
+    Vec3 flat = pace.velocity(player, mount).withY(0D);
     if (flat.length() < getConfig().minSpeed) {
       return Outcome.MISSED;
     }

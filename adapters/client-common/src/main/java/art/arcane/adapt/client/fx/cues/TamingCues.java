@@ -170,10 +170,11 @@ public final class TamingCues {
         cues.cue("rift_tear", 14, BlockingCues::riftTear);
         cues.cue("dig", 16, (CueKit k) -> {
             if (k.every(4) && k.age() <= 12) {
+                k.cone(k.brush("dirt_clod"), k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 30.0D, 3, 0.15D, 0.25D);
                 k.sound("minecraft:block.gravel.hit", 0.5D, 0.9D + k.age() * 0.03D);
             }
             if (k.at(14)) {
-                k.cone(k.brush("dirt_clod"), k.at(0.0D, -0.4D, 0.0D), Vec3.UP, 30.0D, 6, 0.15D, 0.25D);
+                k.cone(k.brush("dirt_clod"), k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 30.0D, 6, 0.15D, 0.25D);
                 k.sound("minecraft:item.brush.brushing.generic", 0.6D, 1.0D);
             }
         });

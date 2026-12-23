@@ -258,6 +258,32 @@ class KineticsMasteriesTest {
     player.setFallDistance(0F);
     Loc at = player.location();
     adapt.post(new PlayerMoveEvent(player, at, at.add(0D, -0.1D, 0D)));
+    adapt.post(new PlayerMoveEvent(player, at, at.add(0D, 0.01D, 0D)));
+    player.setFallDistance(0F);
+    adapt.post(new PlayerMoveEvent(player, at, at.add(0D, -0.1D, 0D)));
+  }
+
+  @Test
+  void theHeightSkyfallKeptEndsOnTheGround() {
+    learn(KineticsReboundAnvil.class, 1);
+    buy(Skyfall.ID);
+    FakeLiving target = creeper(1.5D, 0.5D);
+    player.setOnGround(false);
+    smash(target, 12F);
+    smash(target, 9F);
+
+    player.setOnGround(true);
+    fallStep();
+    player.setOnGround(false);
+    player.setFallDistance(0F);
+    fallStep();
+
+    assertThat(player.fallDistance()).isZero();
+  }
+
+  private void fallStep() {
+    Loc at = player.location();
+    adapt.post(new PlayerMoveEvent(player, at, at.add(0D, -0.1D, 0D)));
   }
 
   private void fall() {

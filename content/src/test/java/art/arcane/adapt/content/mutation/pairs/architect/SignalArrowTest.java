@@ -77,8 +77,9 @@ class SignalArrowTest {
     return shot;
   }
 
+  /** The arrow flies through the component and sticks in the floor below it. */
   private void hit(BlockRef block, FakeProjectile shot) {
-    rig.bench.adapt.post(new ProjectileHitEvent(shot, null, block, BlockFace.NORTH));
+    rig.bench.adapt.post(new ProjectileHitEvent(shot, null, block.relative(BlockFace.DOWN), BlockFace.UP));
     rig.bench.advance(2);
   }
 
@@ -105,6 +106,23 @@ class SignalArrowTest {
     arrow(button);
 
     assertThat(signals).extracting(BlockRef::pos).containsExactly(button.pos());
+  }
+
+  @Test
+  void anArrowOnAnotherFaceOfTheSupportSendsNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    rig.bench.world.set(new BlockPos(0, Y, 10), FakeBlockState.of("lever").with("powered", "false").with("face", "wall")
+        .with("facing", "north"));
+    BlockRef lever = rig.bench.world.blockAt(0, Y, 10);
+    XpProvenance.recordPlacement(lever, null);
+
+    rig.bench.adapt.post(new ProjectileHitEvent(shot("arrow", rig.bench.player), null, lever.relative(BlockFace.SOUTH), BlockFace.UP));
+    rig.bench.advance(2);
+    assertThat(signals).isEmpty();
+
+    rig.bench.adapt.post(new ProjectileHitEvent(shot("arrow", rig.bench.player), null, lever.relative(BlockFace.SOUTH), BlockFace.NORTH));
+    rig.bench.advance(2);
+    assertThat(signals).extracting(BlockRef::pos).containsExactly(lever.pos());
   }
 
   @Test

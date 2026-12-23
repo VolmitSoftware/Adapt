@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -30,6 +31,7 @@ class CraftingMutationCuesTest {
     private static final class Recorder implements CueKit.Sink {
         private final List<Drawn> drawn = new ArrayList<>();
         private final List<Integer> meshes = new ArrayList<>();
+        private final List<WorldMeshes.Mesh> shapes = new ArrayList<>();
         private final List<Integer> played = new ArrayList<>();
         private final List<Id> sounds = new ArrayList<>();
         private int tick;
@@ -38,6 +40,7 @@ class CraftingMutationCuesTest {
         @Override
         public void mesh(Object key, WorldMeshes.Mesh mesh) {
             meshes.add(tick);
+            shapes.add(mesh);
         }
 
         @Override
@@ -167,6 +170,49 @@ class CraftingMutationCuesTest {
         assertEquals(List.of(Id.minecraft("entity.player.attack.sweep")), third.sounds);
         assertTrue(third.meshes.stream().allMatch((Integer tick) -> tick >= 2));
         assertFalse(third.meshes.isEmpty());
+    }
+
+    @Test
+    void theWoundSpringRingOpensToABroadBand() {
+        Recorder sink = new Recorder();
+        CraftingMutationCues.woundSpring(new CueKit(sink, 3, 6, true, ANCHOR, FxArgs.builder().vector("direction", SOUTH).build(),
+                7, Id.adapt("crafting"), new Random(3)));
+        Vec3 behind = ANCHOR.add(0.0D, 0.9D, -0.5D);
+        double inner = Double.MAX_VALUE;
+        double outer = 0.0D;
+        WorldMeshes.show("ring", sink.shapes.getFirst());
+        for (WorldMeshes.Batch batch : WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F)) {
+            float[] v = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
+            for (int at = 0; at < v.length; at += WorldMeshes.STRIDE) {
+                double reach = new Vec3(v[at], v[at + 1], v[at + 2]).distance(behind);
+                inner = Math.min(inner, reach);
+                outer = Math.max(outer, reach);
+            }
+        }
+        assertEquals(0.42D, inner, 0.005D);
+        assertEquals(0.62D, outer, 0.005D);
+    }
+
+    @Test
+    void theWoundSpringRingStaysWhereItWasWoundWhileTheBodyDashesOn() {
+        Vec3 wound = ANCHOR.add(0.0D, 0.9D, -0.5D);
+        FxArgs args = FxArgs.builder().vector("direction", SOUTH).vector("contact", wound).build();
+        for (int age = 0; age < 6; age++) {
+            Recorder sink = new Recorder();
+            CraftingMutationCues.woundSpring(new CueKit(sink, age, 6, true, ANCHOR.add(0.0D, 0.0D, 0.8D * age), args,
+                    7, Id.adapt("crafting"), new Random(3)));
+            WorldMeshes.clear();
+            WorldMeshes.show("ring", sink.shapes.getFirst());
+            int corners = 0;
+            for (WorldMeshes.Batch batch : WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F)) {
+                float[] v = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
+                for (int at = 0; at < v.length; at += WorldMeshes.STRIDE) {
+                    assertEquals(wound.z(), v[at + 2], 0.001D, "age " + age);
+                    corners++;
+                }
+            }
+            assertTrue(corners > 0, "age " + age);
+        }
     }
 
     @Test

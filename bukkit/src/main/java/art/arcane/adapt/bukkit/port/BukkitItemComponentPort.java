@@ -3,6 +3,7 @@ package art.arcane.adapt.bukkit.port;
 import art.arcane.adapt.api.world.ItemComponentPort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.util.common.compat.PaperApi;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
@@ -15,7 +16,7 @@ import java.util.List;
 
 /** Crossbow loads through {@link CrossbowMeta} (Spigot and Paper); blocks_attacks through Paper's data components. */
 public final class BukkitItemComponentPort implements ItemComponentPort {
-  private static volatile boolean blocksAttacksSupported = true;
+  private static volatile boolean blocksAttacksSupported = PaperApi.isPaper();
 
   @Override
   public boolean available() {

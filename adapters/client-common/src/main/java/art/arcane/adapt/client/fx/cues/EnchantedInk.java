@@ -18,7 +18,7 @@ final class EnchantedInk {
     private static final int FEED_POINTS = 8;
     static final double AWAKEN_RADIUS = 0.3D;
     static final double AWAKEN_LIFT = 0.25D;
-    static final double AWAKEN_WIDTH = 0.04D;
+    static final double AWAKEN_WIDTH = 0.1D;
     private static final double AWAKEN_TIP = 0.8D;
     private static final int AWAKEN_POINTS = 16;
     private static final int AWAKEN_RISE = 9;

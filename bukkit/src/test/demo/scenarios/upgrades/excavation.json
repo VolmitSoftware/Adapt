@@ -25,7 +25,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
       "adaptqa demo walkin slamZ 0.5 0 -3.6 minecraft:zombie",
-      "attribute @e[tag=slamZ,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=slamZ,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=slamZ,limit=1] minecraft:movement_speed base set 0.18"
     ],
     "subject": {
       "target": "tag:slamZ"
@@ -36,14 +37,18 @@
         "point": [
           0.5,
           0.0,
-          -1.5
+          0.5
         ]
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -75
+      "panFrom": [
+        6.4,
+        1.8,
+        -2.4
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -61,13 +66,13 @@
       {
         "verb": "look",
         "yaw": 176,
-        "pitch": 12
+        "pitch": 16
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:slamZ",
-          "within": 5
+          "within": 5.4
         },
         "timeout": 60
       },
@@ -83,7 +88,7 @@
         "offset": [
           0.5,
           0.0,
-          -1.4
+          -1.0
         ]
       },
       {
@@ -95,9 +100,18 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:slamZ",
-        "ticks": 8
+        "verb": "lookAt",
+        "offset": [
+          0.2,
+          1.2,
+          -2.4
+        ],
+        "style": "pursuit",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -110,9 +124,9 @@
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          0.2,
-          -2.6
+          0.3,
+          0.1,
+          -2.2
         ]
       },
       {
@@ -130,7 +144,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=slamZ,limit=1] effects",
         "op": "became",
-        "pattern": "slowness",
+        "pattern": "slowness\":\\{\"amplifier\":1\\b",
         "at": "result",
         "control": true,
         "text": "the ridge of earth reaches the zombie four blocks off and leaves it slowed; a plain sneaking shovel use only flattens a path"
@@ -139,7 +153,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=slamZ,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "text": "the slam hurts the zombie the shovel never touched"
       }
@@ -276,17 +290,103 @@
     }
   },
   "adapt:excavation/upgrade/deep_sight": {
-    "site": "riverbank",
-    "view": "cutbank",
-    "set": "excavation-outcrop",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      20
+    "assert": [
+      {
+        "at": "result",
+        "control": true,
+        "moddedOutlines": {
+          "channel": "adapt:excavation/upgrade/deep_sight",
+          "count": 2
+        },
+        "op": "became",
+        "path": [
+          "marks"
+        ],
+        "probe": "client",
+        "text": "one shovel dig lights the diamond ore buried in the outcrop, with no glow berry or held ore",
+        "value": 2
+      }
     ],
+    "beats": [
+      {
+        "pitch": 30,
+        "scan": true,
+        "style": "pursuit",
+        "ticks": 8,
+        "verb": "look",
+        "yaw": 176
+      },
+      {
+        "ticks": 5,
+        "verb": "idle"
+      },
+      {
+        "aimError": 2,
+        "offset": [
+          0.5,
+          0.0,
+          -0.91
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "hold": [
+          "attack"
+        ],
+        "ticks": 8,
+        "verb": "press"
+      },
+      {
+        "ticks": 2,
+        "verb": "idle"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "offset": [
+          0.2,
+          1.2,
+          -4.5
+        ],
+        "style": "pursuit",
+        "ticks": 8,
+        "verb": "lookAt"
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 10,
+        "verb": "idle"
+      },
+      {
+        "pitch": 6,
+        "verb": "look",
+        "yaw": 169
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "the dig is into the ground at the actor's feet, then the view lifts to the outcrop where the ore shows",
+    "expect": {
+      "visual": "In front of a rock outcrop the actor digs one block of ground at their feet; a sonar ring spreads from the hole and, as they look up, diamond ores inside the rock light up through the stone."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill excavation 30 player={actor}",
@@ -294,20 +394,6 @@
       "adaptqa demo mutate {actor} excavation ranged",
       "adaptqa demo learn {actor} adapt:excavation/upgrade/deep_sight 3"
     ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 21",
-      "item replace entity {actor} hotbar.3 with minecraft:bread 7"
-    ],
-    "downward": "the dig is into the ground at the actor's feet, then the view lifts to the outcrop where the ore shows",
-    "subject": {
-      "point": [
-        0.5,
-        0.83,
-        -2.94
-      ]
-    },
     "interest": [
       "subject",
       {
@@ -318,104 +404,38 @@
         ]
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
+    "level": 3,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7"
+    ],
     "prelude": [
       {
-        "verb": "look",
-        "yaw": 180,
         "pitch": 20,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
+        "style": "instant",
         "verb": "look",
-        "yaw": 176,
-        "pitch": 30
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -0.6
-        ],
-        "aimError": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.2,
-          1.2,
-          -4.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          1.2,
-          -4.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
+        "yaw": 180
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "client",
-        "path": [
-          "marks"
-        ],
-        "op": "became",
-        "value": 2,
-        "moddedOutlines": {
-          "channel": "adapt:excavation/upgrade/deep_sight",
-          "count": 2
-        },
-        "at": "result",
-        "control": true,
-        "text": "one shovel dig lights the diamond ore buried in the outcrop, with no glow berry or held ore"
-      }
+    "set": "excavation-outcrop",
+    "site": "riverbank",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      20
     ],
-    "expect": {
-      "visual": "In front of a rock outcrop the actor digs one block of ground at their feet; a sonar ring spreads from the hole and, as they look up, diamond ores inside the rock light up through the stone."
-    }
+    "subject": {
+      "point": [
+        0.5,
+        0.83,
+        -2.94
+      ]
+    },
+    "view": "cutbank"
   }
 }

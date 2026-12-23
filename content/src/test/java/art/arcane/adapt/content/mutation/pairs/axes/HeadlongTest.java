@@ -66,6 +66,18 @@ class HeadlongTest {
   }
 
   @Test
+  void theArrivalHitsAtFullStrengthWhereTheServerCannotRefillTheSwing() {
+    rig.axes.bench.ability("axes", "agility", AbilitySlot.THIRD, 1);
+    rig.player.attackStrength(0.1F, false);
+    FakeLiving zombie = zombieAt(0.5D, 6.5D);
+
+    rig.dash();
+    closeIn();
+
+    assertThat(zombie.damageTaken()).isCloseTo(9D * 1.2D, within(1.0E-6D));
+  }
+
+  @Test
   void noHitWhenNoCreatureIsInTheCone() {
     rig.axes.bench.ability("axes", "agility", AbilitySlot.THIRD, 1);
     FakeLiving aside = zombieAt(2.5D, 5.5D);

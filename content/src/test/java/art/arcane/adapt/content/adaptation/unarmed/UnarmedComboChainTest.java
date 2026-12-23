@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -61,6 +62,12 @@ class UnarmedComboChainTest {
 
     assertThat(profile.getData().isGranted("challenge_unarmed_combo_10")).isTrue();
     assertThat(profile.getData().isGranted("challenge_unarmed_combo_25")).isTrue();
+  }
+
+  @Test
+  void theComboMarkFacesTheAttackerOnTheLevel() {
+    Vec3 toward = UnarmedComboChain.meterArgs(1, 10, new Vec3(0D, 1.4D, 2D)).vector("direction", Vec3.ZERO);
+    assertThat(toward).isEqualTo(new Vec3(0D, 0D, 2D));
   }
 
   private void learnMax(Class<? extends Adaptation<?>> type) {

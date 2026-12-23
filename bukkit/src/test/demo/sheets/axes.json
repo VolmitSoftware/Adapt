@@ -136,11 +136,17 @@
     }
   },
   "adapt:axe/chop": {
+    "shot": "both",
+    "level": 4,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the forest clearing the actor crouches at an oak, right-clicks the trunk once and the trunk drops away log by log from the top, leaving a stump."
+    },
     "site": "forest",
     "view": "home",
-    "shot": "both",
     "set": "axes-tree",
-    "level": 4,
     "start": [
       0.5,
       0,
@@ -169,9 +175,6 @@
       "fit": 3,
       "angle": 0
     },
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -182,81 +185,83 @@
     ],
     "beats": [
       {
-        "verb": "approach",
+        "face": [
+          0.5,
+          1.65,
+          -3
+        ],
+        "stop": 3.6,
         "to": [
           0.5,
           0,
           -3.5
         ],
-        "stop": 3.6,
-        "face": [
-          0.5,
-          1.65,
-          -3
-        ]
+        "verb": "approach"
       },
       {
-        "verb": "lookAt",
+        "aimError": 1,
         "offset": [
           0.5,
           1.65,
           -3.0
         ],
-        "aimError": 1,
         "style": "pursuit",
-        "ticks": 9
+        "ticks": 9,
+        "verb": "lookAt"
       },
       {
-        "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 24
+        "ticks": 28,
+        "verb": "press"
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "ticks": 8,
+        "verb": "idle"
       },
       {
-        "verb": "click",
-        "key": "use"
+        "key": "use",
+        "verb": "click"
       },
       {
-        "verb": "waitFor",
         "sound": "minecraft:item.axe.strip",
-        "timeout": 20
+        "timeout": 20,
+        "verb": "waitFor"
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "name": "trigger",
+        "verb": "mark"
       },
       {
-        "verb": "idle",
-        "ticks": 16
+        "ticks": 18,
+        "verb": "wait"
       },
       {
-        "verb": "mark",
-        "name": "result"
+        "name": "result",
+        "verb": "mark"
       },
       {
-        "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 12,
         "ticks": 7,
-        "style": "pursuit",
-        "scan": true
+        "verb": "idle"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "offset": [
+          0.5,
+          1.2,
+          -3.0
+        ],
+        "aimError": 1,
+        "ticks": 8,
+        "verb": "lookAt"
       },
       {
-        "verb": "mark",
-        "name": "settled"
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
       }
     ],
     "maxTicks": 200,
@@ -270,10 +275,7 @@
         "control": true,
         "text": "one right-click takes four logs off the trunk and leaves a one-log stump, where a plain axe only strips the bark"
       }
-    ],
-    "expect": {
-      "visual": "In the forest clearing the actor crouches at an oak, right-clicks the trunk once and the trunk drops away log by log from the top, leaving a stump."
-    }
+    ]
   },
   "adapt:axe/cleave": {
     "site": "forest",
@@ -526,96 +528,49 @@
     }
   },
   "adapt:axe/ground_smash": {
-    "site": "forest",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
-      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin smashA -1.6 0 -1.0 minecraft:husk",
-      "adaptqa demo walkin smashB 0.8 0 -1.8 minecraft:husk",
-      "adaptqa demo walkin smashC 2.8 0 -0.2 minecraft:husk",
-      "attribute @e[tag=smashA,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=smashB,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=smashC,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:smashB"
-    },
-    "interest": [
-      "subject",
-      {
-        "target": "tag:smashA"
-      },
-      {
-        "target": "tag:smashC"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 4,
-      "angle": -60
-    },
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "Three husks close in on the actor in the clearing; the actor hops and lands crouched, a dust ring bursts out of the ground and all three husks are thrown back."
+    },
+    "level": 3,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=smashB,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "landing a crouched jump wounds the husk in front without a swing"
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 172,
-        "pitch": 9
-      },
-      {
-        "verb": "track",
-        "target": "tag:smashA",
-        "ticks": 14
-      },
-      {
-        "verb": "glance",
-        "target": "tag:smashC",
-        "hold": 8
+        "verb": "tap",
+        "key": "back",
+        "ticks": 3
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:smashB",
-          "within": 3.6
+          "within": 5.2
         },
-        "timeout": 12
+        "timeout": 60
       },
       {
-        "verb": "track",
-        "target": "tag:smashB",
-        "ticks": 6
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 14,
+        "ticks": 4
       },
       {
         "verb": "tap",
-        "key": "jump"
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
+        "key": "jump",
+        "ticks": 2
       },
       {
         "verb": "press",
@@ -635,7 +590,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -643,44 +598,89 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 7
       },
       {
-        "verb": "track",
-        "target": "tag:smashA",
-        "ticks": 6
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 6,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        -7,
+        2.6,
+        -1.2
+      ],
+      "fit": 3.2
+    },
+    "interest": [
+      "subject",
       {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=smashB,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "landing a crouched jump wounds the husk in front without a swing"
+        "target": "tag:smashA"
+      },
+      {
+        "target": "tag:smashC"
       }
     ],
-    "expect": {
-      "visual": "Three husks close in on the actor in the clearing; the actor hops and lands crouched, a dust ring bursts out of the ground and all three husks are thrown back."
-    }
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
+      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+      "adaptqa demo walkin smashA -2.2 0 -3.8 minecraft:husk",
+      "adaptqa demo walkin smashB 0.8 0 -4.8 minecraft:husk",
+      "adaptqa demo walkin smashC 2.8 0 -3.4 minecraft:husk",
+      "attribute @e[tag=smashA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=smashB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=smashC,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "site": "forest",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "tag:smashB"
+    },
+    "view": "home"
   },
   "adapt:axe/iris_feller": {
+    "shot": "both",
+    "level": 3,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor crouches and breaks one log of a generated tree and the rest of the tree comes down log by log, the hunger bar dropping as it goes."
+    },
     "site": "forest",
     "view": "home",
-    "shot": "both",
     "set": "axes-tree",
-    "level": 3,
     "start": [
       0.5,
       0,
@@ -692,7 +692,8 @@
       "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
       "item replace entity {actor} hotbar.1 with minecraft:bread 8",
       "item replace entity {actor} hotbar.2 with minecraft:oak_sapling 3",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "execute at {actor} in iris:adaptfilm run tp {actor} ~ ~ ~ 180 8"
     ],
     "subject": {
       "point": [
@@ -706,12 +707,13 @@
       "hud"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 9.2,
+      "y": 2.2,
+      "z": -4.0,
+      "yaw": 87,
+      "pitch": -19,
+      "fit": 2.5
     },
     "prelude": [
       {
@@ -729,24 +731,30 @@
           0,
           -3.5
         ],
-        "stop": 2.2
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
+        "stop": 3.6,
+        "face": [
           0.5,
-          1.25,
+          1.65,
           -3.0
-        ],
-        "aimError": 1
+        ]
       },
       {
         "verb": "press",
         "hold": [
-          "sneak",
+          "sneak"
+        ],
+        "ticks": 90
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
           "attack"
         ],
-        "ticks": 14
+        "ticks": 16
       },
       {
         "verb": "waitFor",
@@ -759,7 +767,21 @@
       },
       {
         "verb": "idle",
-        "ticks": 16
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.4,
+          -3.5
+        ],
+        "ticks": 8,
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -767,19 +789,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -3.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        "ticks": 21
       },
       {
         "verb": "mark",
@@ -800,8 +810,13 @@
         "text": "the felling run charges hunger for each log it takes"
       }
     ],
-    "expect": {
-      "visual": "The actor crouches and breaks one log of a generated tree and the rest of the tree comes down log by log, the hunger bar dropping as it goes."
+    "settle": 42,
+    "povSubject": {
+      "point": [
+        0.5,
+        2.0,
+        -3.5
+      ]
     }
   },
   "adapt:axe/leaf_veinminer": {
@@ -815,7 +830,7 @@
       0,
       2.5,
       180,
-      8
+      -28
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
@@ -826,17 +841,21 @@
     "subject": {
       "point": [
         0.5,
-        4.0,
-        -3.5
+        3.4,
+        -0.9
       ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": 0
+      "mode": "tripod",
+      "x": -5.0,
+      "y": 2.4,
+      "z": 0.2,
+      "yaw": -105,
+      "pitch": -9,
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -845,28 +864,31 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 8,
+        "pitch": -28,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -1.5
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 2.2
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          3.0,
+          3.2,
           -1.5
         ],
-        "aimError": 1
+        "aimError": 1,
+        "ticks": 10
       },
       {
         "verb": "press",
@@ -886,8 +908,8 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 10
+        "verb": "wait",
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -901,13 +923,9 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.2,
+          2.8,
           -3.0
         ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
       },
       {
         "verb": "mark",
@@ -931,23 +949,186 @@
     }
   },
   "adapt:axe/logswap": {
-    "site": "forest",
-    "view": "home",
-    "set": "axes-woodpile",
-    "level": 1,
-    "start": [
-      1.5,
-      0,
-      0.5,
-      160,
-      20
+    "assert": [
+      {
+        "at": "result",
+        "command": "clear {actor} minecraft:oak_log 0",
+        "control": true,
+        "op": "became",
+        "pattern": "Found 8 matching",
+        "probe": "command",
+        "text": "eight birch logs and an oak sapling craft into eight oak logs, a recipe vanilla does not have"
+      }
     ],
+    "beats": [
+      {
+        "aimError": 1,
+        "offset": [
+          2.5,
+          0.9,
+          -1.5
+        ],
+        "style": "pursuit",
+        "ticks": 5,
+        "verb": "lookAt"
+      },
+      {
+        "key": "use",
+        "verb": "click"
+      },
+      {
+        "ticks": 2,
+        "verb": "wait"
+      },
+      {
+        "containerSlot": 37,
+        "ticks": 2,
+        "verb": "point"
+      },
+      {
+        "action": "click",
+        "button": 0,
+        "verb": "mouse"
+      },
+      {
+        "containerSlot": 1,
+        "ticks": 2,
+        "verb": "point"
+      },
+      {
+        "action": "down",
+        "button": 1,
+        "verb": "mouse"
+      },
+      {
+        "containerSlot": 2,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 3,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 6,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 5,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 4,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 7,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "containerSlot": 8,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "action": "up",
+        "button": 1,
+        "verb": "mouse"
+      },
+      {
+        "containerSlot": 9,
+        "ticks": 1,
+        "verb": "point"
+      },
+      {
+        "key": "2",
+        "verb": "screenKey"
+      },
+      {
+        "containerSlot": 0,
+        "ticks": 2,
+        "verb": "point"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "action": "click",
+        "button": 0,
+        "verb": "mouse"
+      },
+      {
+        "key": "escape",
+        "verb": "screenKey"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 5,
+        "verb": "idle"
+      },
+      {
+        "pitch": 14.45,
+        "style": "pursuit",
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 198.63
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At a crafting table by the woodpile the actor sets an oak sapling under eight birch logs, eight oak logs appear in the result slot and the actor takes them."
+    },
+    "interest": [
+      "subject"
+    ],
+    "level": 1,
+    "maxTicks": 200,
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:birch_log 8",
       "item replace entity {actor} hotbar.1 with minecraft:oak_sapling 1",
       "item replace entity {actor} hotbar.2 with minecraft:bread 5",
       "item replace entity {actor} hotbar.3 with minecraft:iron_axe",
       "execute as {actor} at @s run setblock ~1 ~ ~-2 minecraft:crafting_table"
+    ],
+    "prelude": [
+      {
+        "index": 3,
+        "verb": "slot"
+      },
+      {
+        "pitch": 17,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 197
+      }
+    ],
+    "set": "axes-woodpile",
+    "site": "forest",
+    "start": [
+      1.5,
+      0,
+      0.5,
+      160,
+      20
     ],
     "subject": {
       "point": [
@@ -956,190 +1137,7 @@
         -1.5
       ]
     },
-    "interest": [
-      "subject"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "slot",
-        "index": 3
-      },
-      {
-        "verb": "look",
-        "yaw": 197,
-        "pitch": 17,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          0.9,
-          -1.5
-        ],
-        "style": "pursuit",
-        "ticks": 9
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "point",
-        "containerSlot": 37,
-        "ticks": 3
-      },
-      {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "idle",
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 1,
-        "ticks": 3
-      },
-      {
-        "verb": "mouse",
-        "action": "down",
-        "button": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 2,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 3,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 6,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 5,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 4,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 7,
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 8,
-        "ticks": 1
-      },
-      {
-        "verb": "mouse",
-        "action": "up",
-        "button": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 9,
-        "ticks": 1
-      },
-      {
-        "verb": "screenKey",
-        "key": "2"
-      },
-      {
-        "verb": "idle",
-        "ticks": 1
-      },
-      {
-        "verb": "point",
-        "containerSlot": 0,
-        "ticks": 3
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "mouse",
-        "action": "click",
-        "button": 0
-      },
-      {
-        "verb": "idle",
-        "ticks": 1
-      },
-      {
-        "verb": "screenKey",
-        "key": "escape"
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "look",
-        "yaw": 194,
-        "pitch": 12,
-        "ticks": 7,
-        "style": "pursuit",
-        "scan": true
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:oak_log 0",
-        "op": "became",
-        "pattern": "Found 8 matching",
-        "at": "result",
-        "control": true,
-        "text": "eight birch logs and an oak sapling craft into eight oak logs, a recipe vanilla does not have"
-      }
-    ],
-    "expect": {
-      "visual": "At a crafting table by the woodpile the actor sets an oak sapling under eight birch logs, eight oak logs appear in the result slot and the actor takes them."
-    }
+    "view": "home"
   },
   "adapt:axe/shield_splitter": {
     "site": "forest",
@@ -1411,53 +1409,41 @@
     }
   },
   "adapt:axe/throwing_axe": {
-    "site": "forest",
-    "view": "home",
-    "set": "arena",
-    "level": 4,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      6
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
-      "adaptqa demo walkin throwA 0.5 0 -6.5 minecraft:husk",
-      "attribute @e[tag=throwA,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:throwA"
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "A husk walks toward the actor across the clearing; the actor swings at it from nine blocks, the axe spins through the air, strikes the husk and flies back into the hand."
+    },
+    "level": 4,
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=throwA,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "a swing at a husk nine blocks away wounds it, which a melee swing cannot reach"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 7
+        "yaw": 188,
+        "pitch": 8,
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 10
       },
       {
         "verb": "track",
         "target": "tag:throwA",
-        "ticks": 24
+        "ticks": 10
       },
       {
         "verb": "waitFor",
@@ -1468,17 +1454,18 @@
         "timeout": 10
       },
       {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
         "verb": "track",
         "target": "projectile",
-        "ticks": 8
+        "ticks": 6,
+        "wait": false
       },
       {
         "verb": "waitFor",
@@ -1486,42 +1473,62 @@
         "timeout": 12
       },
       {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
         "verb": "mark",
         "name": "result"
       },
       {
         "verb": "idle",
-        "ticks": 10
-      },
-      {
-        "verb": "track",
-        "target": "tag:throwA",
         "ticks": 6
       },
       {
-        "verb": "idle",
-        "ticks": 7
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 3,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "interest": [
+      "subject",
+      "hand"
+    ],
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
+      "adaptqa demo walkin throwA 0.5 0 -9.5 minecraft:husk",
+      "attribute @e[tag=throwA,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=throwA,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "a swing at a husk nine blocks away wounds it, which a melee swing cannot reach"
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       }
     ],
-    "expect": {
-      "visual": "A husk walks toward the actor across the clearing; the actor swings at it from nine blocks, the axe spins through the air, strikes the husk and flies back into the hand."
-    }
+    "set": "arena",
+    "site": "forest",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      6
+    ],
+    "subject": {
+      "target": "tag:throwA"
+    },
+    "view": "home"
   },
   "adapt:axe/wood_veinminer": {
     "site": "forest",

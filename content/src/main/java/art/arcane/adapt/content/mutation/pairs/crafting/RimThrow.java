@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxAnchors;
@@ -58,7 +59,7 @@ public final class RimThrow extends PairAbility<RimThrow.Config> {
   private static final int STEP_TICKS = 2;
 
   public RimThrow(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("heavy_core"));
+    super(slot, Config.class, ContentIds.itemOr(Id.minecraft("heavy_core"), Id.minecraft("obsidian")));
   }
 
   @Override

@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillNether;
@@ -109,6 +111,7 @@ class HeldFireballsTest {
     Loc outside = new Loc(bench.world, 13.5D, SignatureBench.Y + 1D, 0.5D);
     if (teleported) {
       fireball.teleport(outside, TeleportCause.PLUGIN);
+      bench.advance(1);
     } else {
       fireball.moveTo(outside);
     }
@@ -129,10 +132,64 @@ class HeldFireballsTest {
     FakeProjectile fireball = shot("fireball", ghast, 3.5D);
 
     bench.advance(StasisBench.FIELD_TICKS + 1);
+    endField();
 
     assertThat(fireball.velocity().x()).isGreaterThan(0D);
     assertThat(fireball.velocity().length()).isCloseTo(0.5D, within(1.0E-6D));
     assertThat(fireball.shooter()).isEqualTo(bench.player);
+  }
+
+  @Test
+  void theFieldLettingGoAfterwardsDoesNotStopTheThrownFireball() {
+    learn(1);
+    FakeLiving ghast = ghast();
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    pulseField();
+    FakeProjectile fireball = shot("fireball", ghast, 3.5D);
+    bench.advance(1);
+    assertThat(fireball.velocity()).as("stopped by the ability").isEqualTo(Vec3.ZERO);
+    // A field scans at once when it opens and then every 250 ms of real time, so a second one spares the test the wait.
+    long now = System.currentTimeMillis();
+    moment().stasis.open(bench.player, new Loc(bench.world, 2.5D, SignatureBench.Y, 0.5D), 8.5D, now, now + 10_000L);
+    pulseField();
+    assertThat(fireball.hasGravity()).as("held by the field too").isFalse();
+
+    bench.advance(StasisBench.FIELD_TICKS);
+    endField();
+
+    assertThat(TemporalFreezeRegistry.isFrozen(fireball)).isFalse();
+    assertThat(fireball.velocity().x()).isCloseTo(0.5D, within(0.01D));
+  }
+
+  @Test
+  void aFireballTheFieldStoppedFirstFliesBackAtAShareOfTheSpeedItCameInAt() {
+    learn(1);
+    FakeLiving ghast = ghast();
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile fireball = shot("fireball", ghast, 3.5D);
+    fireball.setVelocity(INCOMING.multiply(2D));
+    pulseField();
+    assertThat(fireball.velocity()).as("stopped before the ability sees it").isEqualTo(Vec3.ZERO);
+
+    bench.advance(StasisBench.FIELD_TICKS + 1);
+    endField();
+
+    assertThat(fireball.velocity().x()).isCloseTo(1D, within(0.01D));
+  }
+
+  @Test
+  void disablingTheAbilityLetsGoOfHeldFireballs() {
+    learn(1);
+    FakeLiving ghast = ghast();
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile fireball = shot("fireball", ghast, 3.5D);
+    bench.advance(3);
+
+    bench.handler("chronos", "nether", AbilitySlot.FIRST, HeldFireballs.class).unregister();
+    endField();
+
+    assertThat(TemporalFreezeRegistry.isFrozen(fireball)).isFalse();
+    assertThat(fireball.velocity().x()).isPositive();
   }
 
   @Test
@@ -164,6 +221,22 @@ class HeldFireballsTest {
   private void learn(int level) {
     bench.ability("chronos", "nether", AbilitySlot.FIRST, level);
     bench.handler("chronos", "nether", AbilitySlot.FIRST, HeldFireballs.class);
+  }
+
+  private FrozenMoment moment() {
+    return StasisBench.learnFrozenMoment(bench);
+  }
+
+  /** The base field's own scan, which stops projectiles inside it on platforms without real entity ticks. */
+  private void pulseField() {
+    moment().onTick();
+  }
+
+  /** Ends the base field, which then hands back every projectile it stopped. */
+  private void endField() {
+    moment().stasis.quit(bench.player);
+    moment().onTick();
+    bench.advance(1);
   }
 
   private FakeLiving ghast() {

@@ -1,69 +1,43 @@
 {
   "adapt:agility/upgrade/skyrunner": {
-    "site": "meadow-flower",
-    "view": "hill-foot",
-    "shot": "both",
-    "set": "arena",
-    "level": 3,
-    "claim": false,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill agility 30 player={actor}",
-      "adapt set skill brewing 30 player={actor}",
-      "adaptqa demo mutate {actor} agility brewing",
-      "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_log 10"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 4,
-      "angle": 40
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "location",
+          "y"
+        ],
+        "probe": "snapshot",
+        "text": "the crouch at the top of the jump kicks the actor off thin air and higher still; a vanilla jump is already falling back below 1.25 here",
+        "value": 2.2
+      },
+      {
+        "op": "delta>=",
+        "path": [
+          "stats",
+          "agility.skyrunner.air-jumps"
+        ],
+        "probe": "snapshot",
+        "text": "the crouch spent a mid-air charge",
+        "value": 1
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 4
+        "yaw": 180,
+        "pitch": 8,
+        "ticks": 6
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -4.5
+        "verb": "keys",
+        "hold": [
+          "forward",
+          "sprint"
         ],
-        "stop": 0.1,
-        "sprint": true,
-        "carry": true
+        "ticks": 22
       },
       {
         "verb": "press",
@@ -76,7 +50,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -95,8 +69,10 @@
         "ticks": 2
       },
       {
-        "verb": "idle",
-        "ticks": 8
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 5
       },
       {
         "verb": "mark",
@@ -104,56 +80,78 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 16
       },
       {
         "verb": "look",
-        "yaw": 196,
-        "pitch": 22
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        "yaw": 190,
+        "pitch": 12,
+        "ticks": 6
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "y"
-        ],
-        "op": "delta>=",
-        "value": 2.2,
-        "at": "result",
-        "control": true,
-        "text": "the crouch at the top of the jump kicks the actor off thin air and higher still; a vanilla jump is already falling back below 1.25 here"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "agility.skyrunner.air-jumps"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the crouch spent a mid-air charge"
-      }
-    ],
+    "camera": {
+      "fit": 4,
+      "mode": "tripod",
+      "pitch": 8.48,
+      "x": -9.8,
+      "y": 5.2,
+      "yaw": -90.0,
+      "z": -6.5
+    },
+    "claim": false,
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "At the foot of the hill the actor runs and jumps, crouches at the top of the jump and kicks off thin air to a second, much higher jump, then looks down at the meadow from above the flowers."
     },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} agility brewing",
+      "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
+    ],
+    "interest": [
+      "subject"
+    ],
+    "level": 3,
+    "maxTicks": 200,
     "povSubject": {
-      "point": [
-        0.5,
-        0.08,
-        -11.5
-      ]
-    }
+      "target": "tag:skyMark"
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 10",
+      "execute at {actor} run summon minecraft:armor_stand ~2 ~2 ~-15 {Tags:[\"skyMark\"]}"
+    ],
+    "prelude": [
+      {
+        "pitch": -3,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "view": "hill-foot"
   }
 }

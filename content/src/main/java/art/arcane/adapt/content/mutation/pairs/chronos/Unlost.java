@@ -181,7 +181,7 @@ public final class Unlost extends PairAbility<Unlost.Config> {
       window.set(MenuSheet.centeredPosition(index, shown), 0, MenuEntry.of(item.type())
           .name(TextFormat.WHITE + item.displayName())
           .lore(TextFormat.GRAY + message("recall").resolve(player))
-          .role(MenuRole.ACTION)
+          .role(MenuRole.ENTRY)
           .on(ClickKind.LEFT, (MenuClick click) -> {
             MenuSheet.close(click);
             recall(player, chosen);
@@ -224,12 +224,12 @@ public final class Unlost extends PairAbility<Unlost.Config> {
     }
     HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     addStat(player, "chronos.unlost.recalls", 1);
-    fx(player);
+    show(player);
     return Outcome.QUIET;
   }
 
   /** The recalled item forms in the hand out of amber motes spiralling in backward. */
-  private void fx(PlayerRef player) {
+  private void show(PlayerRef player) {
     Loc at = FxAnchors.hand(player, Hand.MAIN_HAND);
     cue(at, new FxCue(CUE, FxArgs.builder().number("radius", 0.6D).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
         player, (FxEmitter cueFx) -> cueFx

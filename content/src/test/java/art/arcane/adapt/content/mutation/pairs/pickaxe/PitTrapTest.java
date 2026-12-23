@@ -2,7 +2,6 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -172,10 +171,9 @@ class PitTrapTest {
   }
 
   @Test
-  void withStalkersTrailTheMobIsMarked() {
+  void withStalkersTrailTheMobLeavesItsBloodTrail() {
     bench.kit.learn("pickaxe", "hunter", AbilitySlot.THIRD, 1);
-    bench.upgrade("hunter", StalkersTrail.class, 1);
-    HunterBloodTrail trail = (HunterBloodTrail) bench.registry.getAdaptation(HunterBloodTrail.ID);
+    StalkersTrail trail = bench.upgrade("hunter", StalkersTrail.class, 1);
 
     bench.kit.hit(bench.player, zombie, 2D, false);
     bench.advance(1);

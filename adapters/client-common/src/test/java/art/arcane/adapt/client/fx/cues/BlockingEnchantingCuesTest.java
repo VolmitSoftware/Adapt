@@ -25,6 +25,7 @@ class BlockingEnchantingCuesTest {
 
     private static final class Recorder implements CueKit.Sink {
         private final Map<Integer, Integer> meshes = new HashMap<>();
+        private final Map<Integer, Integer> strongest = new HashMap<>();
         private final Map<Integer, List<Vec3>> points = new HashMap<>();
         private final List<Id> sounds = new ArrayList<>();
         private final List<Integer> soundTicks = new ArrayList<>();
@@ -34,6 +35,14 @@ class BlockingEnchantingCuesTest {
         @Override
         public void mesh(Object key, WorldMeshes.Mesh mesh) {
             meshes.merge(age, 1, Integer::sum);
+            WorldMeshes.clear();
+            WorldMeshes.show(key, mesh);
+            for (WorldMeshes.Batch batch : WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F)) {
+                for (int color : batch.colors()) {
+                    strongest.merge(age, color >>> 24, Math::max);
+                }
+            }
+            WorldMeshes.clear();
         }
 
         @Override
@@ -131,6 +140,17 @@ class BlockingEnchantingCuesTest {
         assertTrue(sink.meshes.getOrDefault(60, 0) >= 1, "ring at the feet while the armor stays dark");
         assertTrue(sink.particles > 0);
         assertEquals(List.of(Id.minecraft("block.beacon.deactivate")), sink.sounds);
+    }
+
+    @Test
+    void theInkRingOfACutDrinkIsStillSolidHalfwayThroughTheCue() {
+        FxArgs plain = FxArgs.builder().number("height", 1.95D).integer("ticks", 80).build();
+        Recorder uncut = play(BlockingEnchantingCues::unweavingBash, 80, plain);
+        Recorder cut = play(BlockingEnchantingCues::unweavingBash, 80, FxArgs.builder(plain).flag("cut", true).build());
+
+        assertEquals(uncut.meshes.get(7) + 1, cut.meshes.get(7));
+        assertEquals(0.9D * 255.0D, cut.strongest.get(7), 1.0D);
+        assertEquals(uncut.meshes.get(15), cut.meshes.get(15));
     }
 
     @Test

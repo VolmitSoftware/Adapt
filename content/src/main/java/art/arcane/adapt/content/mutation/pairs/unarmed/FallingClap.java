@@ -58,11 +58,7 @@ public final class FallingClap extends ClapAbility<FallingClap.Config> {
     double radius = byLevel(getConfig().radiusByLevel, use.level());
     cushions.put(player.uuid(), new Cushion(System.currentTimeMillis() + getConfig().cushionMillis,
         byLevel(getConfig().fallCutByLevel, use.level())));
-    if (MotionLedger.port().available()) {
-      land(player, radius, LANDING_TICKS);
-    } else {
-      push(player, radius);
-    }
+    land(player, radius, LANDING_TICKS);
     return Outcome.INSTANT;
   }
 

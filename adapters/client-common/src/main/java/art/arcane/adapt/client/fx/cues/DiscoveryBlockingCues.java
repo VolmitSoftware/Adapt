@@ -45,7 +45,7 @@ final class DiscoveryBlockingCues {
      */
     static void lessonLearned(CueKit k) {
         Vec3 shield = k.shieldPoint(false);
-        Vec3 look = k.heading();
+        Vec3 look = k.facing();
         Vec3 side = CueKit.side(look);
         Vec3 local = shield.subtract(k.anchor());
         double strength = Looks.strength(k, 3.0D, 6.0D);

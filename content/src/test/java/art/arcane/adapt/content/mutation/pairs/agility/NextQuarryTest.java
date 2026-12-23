@@ -1,9 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.mutation.pairs.herbalism.HerbalismCueSpy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillHunter;
@@ -12,6 +15,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,6 +70,50 @@ class NextQuarryTest {
     bench.kit.learn("agility", "hunter", AbilitySlot.THIRD, 3);
     kill(hostile(0.5D, 3.5D));
     assertThat(filledUntil() - System.currentTimeMillis()).isBetween(4_000L, 5_000L);
+  }
+
+  @Test
+  void aKillInASprintKeepsTheRunAtTopSpeed() {
+    learn(1);
+    bench.player.setSprinting(true);
+    bench.adapt.post(new PlayerMoveEvent(bench.player, bench.player.location(), bench.player.location()));
+
+    kill(hostile(0.5D, 3.5D));
+    bench.player.setSprinting(false);
+    bench.adapt.post(new PlayerMoveEvent(bench.player, bench.player.location(), bench.player.location()));
+
+    assertThat(stream.atFullSpeed(bench.player)).isTrue();
+  }
+
+  @Test
+  void theHornCueStaysLongEnoughToRead() {
+    learn(1);
+    AtomicBoolean ended = new AtomicBoolean();
+    try (HerbalismCueSpy cues = new HerbalismCueSpy()) {
+      cues.attachWith(new FxAttach() {
+        @Override
+        public void update(FxArgs args) {
+        }
+
+        @Override
+        public void end() {
+          ended.set(true);
+        }
+
+        @Override
+        public boolean active() {
+          return !ended.get();
+        }
+      });
+
+      kill(hostile(0.5D, 3.5D));
+
+      assertThat(cues.sent("agility/next_quarry")).isTrue();
+      bench.advance(12);
+      assertThat(ended).isFalse();
+      bench.advance(8);
+      assertThat(ended).isTrue();
+    }
   }
 
   @Test

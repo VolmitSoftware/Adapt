@@ -40,12 +40,6 @@ public final class UnarmedDeclarations {
       BindingOwners.pair("unarmed", "architect", AbilitySlot.FIRST));
   public static final Binding TEMPER = bind("temper", VanillaAction.SWAP_HANDS, Gesture.PRESS,
       BindingOwners.pair("unarmed", "crafting", AbilitySlot.FIRST));
-  public static final Binding INK = bind("ink", VanillaAction.USE, Gesture.PRESS,
-      BindingOwners.pair("unarmed", "enchanting", AbilitySlot.FIRST));
-  public static final Binding WAY_BACK = bind("way_back", VanillaAction.SWAP_HANDS, Gesture.PRESS,
-      BindingOwners.pair("unarmed", "rift", AbilitySlot.SECOND));
-  public static final Binding BOWSTRING = bind("bowstring", VanillaAction.SWAP_HANDS, Gesture.PRESS,
-      BindingOwners.pair("unarmed", "ranged", AbilitySlot.SECOND));
 
   public static final Id LUNGE = Id.adapt("unarmed/battering_lunge");
   public static final Id SLAM = Id.adapt("unarmed/falling_slam");
@@ -82,7 +76,7 @@ public final class UnarmedDeclarations {
   }
 
   public static void declare(Declarations declarations) {
-    for (Binding binding : List.of(BATTERING_ARM, CLAP, GRAPPLE, IRON_GUARD, BRICK_RING, TEMPER, INK, WAY_BACK, BOWSTRING)) {
+    for (Binding binding : List.of(BATTERING_ARM, CLAP, GRAPPLE, IRON_GUARD, BRICK_RING, TEMPER)) {
       declarations.binding(binding);
     }
     declarations.motion(LUNGE, UnarmedKernels.lunge());

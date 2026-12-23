@@ -186,8 +186,9 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 166,
-        "pitch": 9
+        "yaw": 176,
+        "pitch": 17,
+        "ticks": 6
       },
       {
         "verb": "lookAt",
@@ -196,6 +197,7 @@
           0.11,
           -0.5
         ],
+        "ticks": 8,
         "aimError": 0.2
       },
       {
@@ -229,9 +231,9 @@
       },
       {
         "verb": "point",
-        "x": 288,
-        "y": 147,
-        "ticks": 10
+        "x": 296,
+        "y": 156,
+        "ticks": 8
       },
       {
         "verb": "wait",
@@ -255,11 +257,19 @@
       },
       {
         "probe": "command",
-        "command": "execute at @e[type=minecraft:marker,tag=brewStand,limit=1] run data get block ~ ~ ~ Items[{Slot:0b}].components.\"minecraft:potion_contents\".custom_effects",
+        "command": "execute at @e[type=minecraft:marker,tag=brewStand,limit=1] run data get block ~ ~ ~ Items[{Slot:0b}].components.\"minecraft:potion_contents\".custom_effects[{id:\"minecraft:regeneration\"}].id",
         "op": "became",
-        "pattern": "regeneration.*speed|speed.*regeneration",
+        "pattern": "block data: \"minecraft:regeneration\"",
         "at": "result",
-        "text": "the one bottle left carries both Regeneration and Speed"
+        "text": "the one bottle left carries Regeneration"
+      },
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=brewStand,limit=1] run data get block ~ ~ ~ Items[{Slot:0b}].components.\"minecraft:potion_contents\".custom_effects[{id:\"minecraft:speed\"}].id",
+        "op": "became",
+        "pattern": "block data: \"minecraft:speed\"",
+        "at": "result",
+        "text": "the one bottle left carries Speed"
       }
     ],
     "expect": {
@@ -287,30 +297,35 @@
       "adaptqa demo learn {actor} adapt:brewing/upgrade/witchs_shelf 3"
     ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={custom_color:3484199,custom_effects:[{id:\"minecraft:wither\",duration:800,amplifier:1}]},minecraft:item_name=\"Splash Potion of Decay\"] 2",
+      "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={custom_color:3484199,custom_effects:[{id:\"minecraft:wither\",duration:800,amplifier:1}]},minecraft:item_name=\"Splash Potion of Decay\"] 1",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
       "adaptqa demo walkin shelfNear 0.5 0 -16 minecraft:husk",
-      "adaptqa demo walkin shelfFar 2.5 0 -16 minecraft:husk",
+      "execute at {actor} run summon minecraft:husk ~-2 ~ ~-11.6 {Tags:[\"shelfFar\"],PersistenceRequired:1b}",
       "attribute @e[tag=shelfNear,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=shelfFar,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=shelfFar,limit=1] minecraft:movement_speed base set 0.14"
+      "attribute @e[tag=shelfNear,limit=1] minecraft:movement_speed base set 0.17",
+      "attribute @e[tag=shelfFar,limit=1] minecraft:movement_speed base set 0.07"
     ],
     "subject": {
-      "target": "tag:shelfNear"
+      "target": "tag:shelfFar"
     },
     "interest": [
       "subject",
       {
-        "target": "tag:shelfFar"
+        "target": "tag:shelfNear"
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -65
+      "panFrom": [
+        7.3,
+        2.6,
+        -3.9
+      ],
+      "fit": 3.5
     },
     "control": {
       "expect": "absent"
@@ -330,31 +345,22 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8
+        "yaw": 174,
+        "pitch": 6
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:shelfNear",
-          "within": 6.5
+          "within": 7.1
         },
         "timeout": 70
       },
       {
-        "verb": "glance",
-        "target": "tag:shelfFar",
-        "hold": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:shelfNear",
-        "ticks": 4,
-        "offset": [
-          0,
-          -0.4,
-          0
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -6,
+        "ticks": 4
       },
       {
         "verb": "click",
@@ -367,7 +373,7 @@
       {
         "verb": "track",
         "target": "tag:shelfNear",
-        "ticks": 10
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -375,16 +381,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 4
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 10
+        "yaw": 171,
+        "pitch": 4,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -412,7 +419,10 @@
       }
     ],
     "expect": {
-      "visual": "Two husks come across the plains, one well behind the other; the actor throws a Splash Potion of Decay at the first, a dark ring spreads wide over the grass and both husks blacken with Wither."
+      "visual": "Two husks come across the plains, one well behind the other; the actor throws a Splash Potion of Decay at the first, a dark ring spreads wide over the grass and both husks, the far one too, flash red again and again as Wither hurts them."
+    },
+    "povSubject": {
+      "target": "tag:shelfNear"
     }
   }
 }

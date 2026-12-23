@@ -19,11 +19,15 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.DragonFireball;
 import org.bukkit.entity.Egg;
 import org.bukkit.entity.EnderPearl;
+import org.bukkit.entity.Fireball;
+import org.bukkit.entity.LargeFireball;
 import org.bukkit.entity.LingeringPotion;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.SmallFireball;
 import org.bukkit.entity.Snowball;
 import org.bukkit.entity.SpectralArrow;
 import org.bukkit.entity.SplashPotion;
@@ -31,9 +35,11 @@ import org.bukkit.entity.ThrowableProjectile;
 import org.bukkit.entity.ThrownExpBottle;
 import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Trident;
+import org.bukkit.entity.WitherSkull;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.Set;
@@ -95,6 +101,7 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
       case ThrowablePayload throwable -> throwable.item();
       case ArrowPayload arrow -> arrow.arrow().item();
       case SpectralPayload spectral -> spectral.arrow().item();
+      case FireballPayload fireball -> null;
     };
     return item == null ? BukkitRefs.emptyItem() : BukkitRefs.item(item);
   }
@@ -123,17 +130,17 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
   }
 
   private <T extends Projectile> T spawnHydrated(World world, Location location, Class<T> type, Player owner,
-                                                 org.bukkit.util.Vector velocity, Consumer<ProjectileRef> beforeAdd) {
+                                                 Vector velocity, Consumer<ProjectileRef> beforeAdd) {
     return PaperCompat.spawnHydrated(world, location, type, (T created) -> {
       applyCommonState(created, owner, velocity);
-      applyPayload(created);
+      applyPayload(created, velocity);
       if (beforeAdd != null) {
         beforeAdd.accept(BukkitRefs.projectile(created));
       }
     });
   }
 
-  private void applyCommonState(Projectile target, Player shooter, org.bukkit.util.Vector velocity) {
+  private void applyCommonState(Projectile target, Player shooter, Vector velocity) {
     if (target instanceof AbstractArrow arrow) {
       PaperCompat.setArrowShooter(arrow, shooter);
     } else {
@@ -164,7 +171,7 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     target.setVelocity(velocity);
   }
 
-  private void applyPayload(Projectile target) {
+  private void applyPayload(Projectile target, Vector velocity) {
     if (payload instanceof ArrowPayload arrowPayload && target instanceof Arrow arrow) {
       applyArrowState(arrow, arrowPayload.arrow());
       BukkitProjectileVersion.setBasePotion(arrow, arrowPayload.basePotion());
@@ -189,6 +196,20 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     }
     if (payload instanceof ThrowablePayload throwablePayload && target instanceof ThrowableProjectile throwable) {
       throwable.setItem(throwablePayload.item());
+      return;
+    }
+    if (payload instanceof FireballPayload fireballPayload && target instanceof Fireball fireball) {
+      fireball.setYield(fireballPayload.yield());
+      fireball.setIsIncendiary(fireballPayload.incendiary());
+      if (fireball instanceof WitherSkull skull) {
+        skull.setCharged(fireballPayload.charged());
+      }
+      if (velocity.lengthSquared() > 0D) {
+        // Newer servers store the acceleration as the velocity, so the velocity is set again after it.
+        BukkitProjectileRef.setAcceleration(fireball,
+            velocity.clone().normalize().multiply(fireballPayload.power()));
+        fireball.setVelocity(velocity);
+      }
     }
   }
 
@@ -230,6 +251,10 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     if (source instanceof ThrowableProjectile throwable) {
       return new ThrowablePayload(throwable.getItem());
     }
+    if (source instanceof Fireball fireball) {
+      return new FireballPayload(BukkitProjectileRef.acceleration(fireball).length(), fireball.getYield(),
+          fireball.isIncendiary(), fireball instanceof WitherSkull skull && skull.isCharged());
+    }
     return null;
   }
 
@@ -257,7 +282,11 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     LINGERING_POTION(LingeringPotion.class, "lingering_potion"),
     SPLASH_POTION(SplashPotion.class, "splash_potion"),
     THROWN_POTION(ThrownPotion.class, "potion"),
-    EXPERIENCE_BOTTLE(ThrownExpBottle.class, "experience_bottle");
+    EXPERIENCE_BOTTLE(ThrownExpBottle.class, "experience_bottle"),
+    FIREBALL(LargeFireball.class, "fireball"),
+    SMALL_FIREBALL(SmallFireball.class, "small_fireball"),
+    WITHER_SKULL(WitherSkull.class, "wither_skull"),
+    DRAGON_FIREBALL(DragonFireball.class, "dragon_fireball");
 
     private final Class<? extends Projectile> projectileClass;
     private final Id type;
@@ -301,6 +330,18 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
       }
       if (projectile instanceof ThrownExpBottle) {
         return EXPERIENCE_BOTTLE;
+      }
+      if (projectile instanceof LargeFireball) {
+        return FIREBALL;
+      }
+      if (projectile instanceof SmallFireball) {
+        return SMALL_FIREBALL;
+      }
+      if (projectile instanceof WitherSkull) {
+        return WITHER_SKULL;
+      }
+      if (projectile instanceof DragonFireball) {
+        return DRAGON_FIREBALL;
       }
       return null;
     }
@@ -383,7 +424,7 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     }
   }
 
-  sealed interface Payload permits ArrowPayload, SpectralPayload, TridentPayload, ThrowablePayload {
+  sealed interface Payload permits ArrowPayload, SpectralPayload, TridentPayload, ThrowablePayload, FireballPayload {
   }
 
   record ArrowPayload(ArrowState arrow, Id basePotion, Color color, List<PotionEffect> customEffects)
@@ -405,6 +446,10 @@ final class BukkitProjectileSnapshot implements ProjectileSnapshot {
     public ItemStack item() {
       return item.clone();
     }
+  }
+
+  /** {@code power} is the speed the fireball gains each tick, along its velocity. */
+  record FireballPayload(double power, float yield, boolean incendiary, boolean charged) implements Payload {
   }
 
   record ThrowablePayload(ItemStack item) implements Payload {

@@ -175,7 +175,7 @@ public final class Footwork extends PairAbility<Footwork.Config> {
     if (level >= getConfig().knockbackLevel) {
       shoves.put(player.uuid(), new Shove(hit.target().uuid(), AdaptApi.clock().tick()));
     }
-    fx(player, hit.run(), added > 0D);
+    show(player, hit.run(), added > 0D);
     return Outcome.QUIET;
   }
 
@@ -229,7 +229,7 @@ public final class Footwork extends PairAbility<Footwork.Config> {
     return armorUp == null || !armorUp.isEnabled() ? null : armorUp;
   }
 
-  private void fx(PlayerRef player, Vec3 run, boolean plating) {
+  private void show(PlayerRef player, Vec3 run, boolean plating) {
     Loc feet = player.location();
     Vec3 direction = run.lengthSquared() > 1.0E-6D ? run.normalize() : player.location().direction().withY(0D);
     cue(feet, new FxCue(SwordsDeclarations.CUE_FOOTWORK, FxArgs.builder().vector("direction", direction)

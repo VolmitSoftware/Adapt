@@ -41,6 +41,8 @@ import java.util.UUID;
  * your next sword hit is a critical without it).
  */
 public final class ReadTheDuel extends PairAbility<ReadTheDuel.Config> {
+  private static final double CLOCK_STANDOFF = 0.6D;
+
   private final Map<UUID, Long> critUntil = playerState();
 
   public ReadTheDuel(MutationSlot slot) {
@@ -137,7 +139,12 @@ public final class ReadTheDuel extends PairAbility<ReadTheDuel.Config> {
   }
 
   private void readFx(PlayerRef player, LivingRef foe, boolean riposte) {
-    Vec3 weapon = foe.location().add(0D, 1D, 0D).position();
+    Vec3 chest = foe.location().add(0D, 1D, 0D).position();
+    Vec3 line = player.location().position().subtract(foe.location().position());
+    Vec3 flat = new Vec3(line.x(), 0D, line.z());
+    // The clock face stands off the foe's body, or the body hides it.
+    Vec3 weapon = flat.lengthSquared() < 1.0E-4D ? chest
+        : chest.add(flat.normalize().multiply(Math.min(CLOCK_STANDOFF, flat.length() / 2D)));
     cue(foe.location().add(0D, 1D, 0D), new FxCue(SwordsDeclarations.CUE_READ_THE_DUEL, FxArgs.builder()
             .vector("foe", weapon).flag("riposte", riposte).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx

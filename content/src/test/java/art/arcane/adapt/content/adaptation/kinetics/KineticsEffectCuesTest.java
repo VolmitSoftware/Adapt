@@ -32,7 +32,7 @@ class KineticsEffectCuesTest {
   Path data;
 
   @Test
-  void aDiveOpensOneMeteorAttachAndEndsItOnLanding() {
+  void aDiveOpensOneMeteorAttachAndEndsItOnceOnlookersSawTheLanding() {
     TestPlatform platform = TestPlatform.builder(data).build();
     FakePlayer player = platform.player("Diver", 0.5D, 80D, 0.5D);
     TestAdapt adapt = TestAdapt.start(platform, List.of(SkillKinetics.class));
@@ -54,6 +54,11 @@ class KineticsEffectCuesTest {
 
       player.setOnGround(true);
       adapt.post(new PlayerMoveEvent(player, from, from.add(0D, -0.1D, 0D)));
+      platform.scheduler().advance(KineticsDive.ONLOOKER_LAG_TICKS - 1);
+
+      assertThat(meteors.get(0).attach().ended()).as("onlookers still see the fall").isFalse();
+
+      platform.scheduler().advance(1);
 
       assertThat(meteors.get(0).attach().ended()).isTrue();
     } finally {

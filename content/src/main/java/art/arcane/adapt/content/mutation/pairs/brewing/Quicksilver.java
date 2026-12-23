@@ -220,7 +220,7 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
     }
     plainTrail(player);
     AdaptApi.scheduler().runEntity(player, () -> Fx.sound(this, player, player.location(), Sounds.BLOCK_AMETHYST_BLOCK_CHIME,
-        getConfig().chimeVolume, getConfig().chimePitch), Math.max(1L, getConfig().chimeDelayTicks));
+        getConfig().chimeVolume, getConfig().chimePitch, FxKind.AESTHETIC), Math.max(1L, getConfig().chimeDelayTicks));
   }
 
   private void plainTrail(PlayerRef player) {

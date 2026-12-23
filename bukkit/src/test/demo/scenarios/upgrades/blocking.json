@@ -27,7 +27,7 @@
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
       "item replace entity {opponent} weapon.mainhand with minecraft:iron_sword",
-      "execute as {actor} at @s run tp {opponent} ~0.3 ~ ~-4.2 0 8"
+      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-3.6 0 8"
     ],
     "subject": {
       "target": "opponent"
@@ -89,6 +89,13 @@
           -0.9
         ],
         "stop": 0.3,
+        "actor": "opponent"
+      },
+      {
+        "verb": "look",
+        "yaw": 2,
+        "pitch": 12,
+        "ticks": 3,
         "actor": "opponent"
       },
       {
@@ -162,18 +169,8 @@
     }
   },
   "adapt:blocking/upgrade/living_wall": {
-    "site": "meadow-birch",
-    "view": "valley",
     "shot": "both",
-    "set": "arena",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      1.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill blocking 30 player={actor}",
@@ -181,20 +178,39 @@
       "adaptqa demo mutate {actor} blocking herbalism",
       "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the valley a skeleton starts shooting; the actor crouches behind the raised shield for a moment, stands up, and the shield plants itself as a short wall of tinted glass that the next arrow thuds into."
+    },
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "adaptqa demo walkin wallSkel 0.4 0 -9.5 minecraft:skeleton",
+      "execute at {actor} run summon minecraft:skeleton ~-0.4 ~ ~-11.4 {Tags:[\"wallSkel\"],Rotation:[-2f,0f],PersistenceRequired:1b}",
+      "attribute @e[tag=wallSkel,limit=1] minecraft:follow_range base set 4",
+      "attribute @e[tag=wallSkel,limit=1] minecraft:movement_speed base set 0.01",
+      "item replace entity @e[tag=wallSkel,limit=1] armor.head with minecraft:iron_helmet",
       "item replace entity @e[tag=wallSkel,limit=1] weapon.mainhand with minecraft:bow"
     ],
     "subject": {
       "point": [
-        0.5,
-        1.0,
-        -0.8
+        0.8,
+        1.1,
+        -0.9
       ]
     },
     "interest": [
@@ -205,11 +221,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -65
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.7,
+        2.4,
+        -1.1
+      ],
+      "fit": 2.6
     },
     "prelude": [
       {
@@ -221,30 +238,17 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 177,
-        "pitch": 8
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:wallSkel",
-          "within": 12
-        },
-        "timeout": 100
-      },
-      {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 65
+        "ticks": 60
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 5,
-        "ticks": 7,
+        "yaw": 174,
+        "pitch": 6,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
@@ -253,18 +257,23 @@
           "use",
           "sneak"
         ],
-        "ticks": 38
+        "ticks": 50
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} wallSkel actor"
       },
       {
         "verb": "look",
-        "yaw": 179,
+        "yaw": 180,
         "pitch": 4,
-        "ticks": 12,
+        "ticks": 8,
         "style": "pursuit"
       },
       {
-        "verb": "idle",
-        "ticks": 10
+        "verb": "waitFor",
+        "sound": "minecraft:entity.skeleton.shoot",
+        "timeout": 40
       },
       {
         "verb": "press",
@@ -274,7 +283,7 @@
         "off": [
           "sneak"
         ],
-        "ticks": 50
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -282,7 +291,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -290,11 +299,11 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "look",
-        "yaw": 169,
+        "yaw": 171,
         "pitch": 11,
         "ticks": 14,
         "style": "pursuit"
@@ -312,7 +321,7 @@
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} -3 0 -3 3 2 -1 minecraft:tinted_glass",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -1 3 2 1 minecraft:tinted_glass",
         "op": "became",
         "pattern": "count=([1-9]\\d*) ",
         "at": "result",
@@ -331,8 +340,12 @@
         "text": "the wall counts as planted"
       }
     ],
-    "expect": {
-      "visual": "In the valley a skeleton starts shooting; the actor crouches behind the raised shield for a moment, stands up, and the shield plants itself as a short wall of tinted glass that the next arrow thuds into."
+    "povSubject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.8
+      ]
     }
   },
   "adapt:blocking/upgrade/tempered_aegis": {
@@ -362,7 +375,8 @@
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
       "adaptqa demo walkin aegisZ 0.4 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=aegisZ,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=aegisZ,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=aegisZ,limit=1] minecraft:movement_speed base set 0.17"
     ],
     "subject": {
       "target": "tag:aegisZ"
@@ -372,9 +386,13 @@
       "hand"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 4,
-      "angle": -70
+      "mode": "tripod",
+      "x": 6.8,
+      "y": 2.1,
+      "z": -0.8,
+      "yaw": 104,
+      "pitch": 10,
+      "fit": 4
     },
     "control": {
       "expect": "absent"
@@ -397,16 +415,15 @@
         "verb": "waitFor",
         "near": {
           "target": "tag:aegisZ",
-          "within": 4.5
+          "within": 5.2
         },
         "timeout": 100
       },
       {
-        "verb": "track",
-        "target": "tag:aegisZ",
-        "ticks": 30,
-        "lag": 2,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 16,
+        "ticks": 7
       },
       {
         "verb": "press",
@@ -440,7 +457,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 9
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -448,16 +472,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 187,
+        "pitch": 6
       },
       {
         "verb": "mark",

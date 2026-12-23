@@ -98,6 +98,13 @@ public final class ItemVariants {
   private ItemVariants() {
   }
 
+  /** The {@code types} the running server has items for; a recipe that names any other is refused. */
+  public static Set<Id> present(Set<Id> types) {
+    Set<Id> present = new LinkedHashSet<>(types);
+    present.removeIf((Id type) -> !AdaptApi.platform().host().items().isItem(type));
+    return present;
+  }
+
   /** Every variant, in declaration order. */
   public static List<Variant> all() {
     return List.copyOf(ALL);

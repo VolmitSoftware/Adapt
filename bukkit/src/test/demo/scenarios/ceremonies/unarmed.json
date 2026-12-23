@@ -16,7 +16,7 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
-      "adaptqa demo walkin luZ 0.5 0 -8.8 minecraft:zombie {Health:1f,attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin luZ 0.5 0 -9.8 minecraft:zombie {Health:0.5f,attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:armor\",base:0d}]}"
     ],
     "prelude": [
       {
@@ -29,8 +29,8 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 183,
-        "pitch": 10,
+        "yaw": 188,
+        "pitch": 5,
         "ticks": 7,
         "style": "pursuit"
       },
@@ -40,7 +40,7 @@
           "target": "tag:luZ",
           "within": 5.25
         },
-        "timeout": 50
+        "timeout": 70
       },
       {
         "verb": "spar",
@@ -58,8 +58,15 @@
         "timeout": 90
       },
       {
-        "verb": "idle",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -2,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -71,13 +78,13 @@
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 15,
+        "yaw": 174,
+        "pitch": 9,
         "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -90,8 +97,12 @@
     },
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -60
+      "panFrom": [
+        5.0,
+        2.2,
+        -1.7
+      ],
+      "fit": 2.4
     },
     "levelUp": {
       "skill": "adapt:unarmed",

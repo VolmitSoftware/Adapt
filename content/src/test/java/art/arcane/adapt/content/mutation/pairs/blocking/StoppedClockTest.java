@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.mutation.pairs.BridgedPost;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -62,6 +64,19 @@ class StoppedClockTest {
     shield.bench.advance(2);
 
     assertThat(attacker.damageTaken()).isCloseTo(6D * 1.25D, within(0.5D));
+  }
+
+  @Test
+  void aLitCreeperDoesNotExplodeWhileItsClockIsStopped() {
+    shield.ability(AbilitySlot.SECOND, 1, StoppedClock.class);
+    BurningCreeper creeper = BurningCreeper.at(shield.bench.world, 0.5D, SignatureBench.Y, 2.5D, 15);
+
+    shield.parry(creeper.mob());
+    creeper.burn(() -> shield.bench.advance(1), 30);
+
+    assertThat(creeper.exploded()).isFalse();
+    creeper.burn(() -> shield.bench.advance(1), 20);
+    assertThat(creeper.exploded()).isTrue();
   }
 
   @Test

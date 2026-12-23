@@ -4,10 +4,16 @@ import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosBottle;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -175,6 +182,42 @@ class SpentYearsTest {
   }
 
   @Test
+  void levelsPayOffASecondChanceThatIsStillRecharging() {
+    learn(3);
+    List<SecondChance.Return> rewinds = rewinds(1);
+    bench.player.setLevel(20);
+
+    rewind();
+    assertThat(rewinds).as("the charge itself").isNotEmpty();
+    assertThat(bench.player.level()).isEqualTo(20);
+    rewinds.clear();
+    rewind();
+
+    assertThat(rewinds).as("the bought one").isNotEmpty();
+    assertThat(bench.player.level()).as("200 seconds at 30 a level").isEqualTo(13);
+  }
+
+  @Test
+  void aRechargingSecondChanceStaysShutWithoutTheAbilityOrTheLevels() {
+    List<SecondChance.Return> rewinds = rewinds(1);
+    bench.player.setLevel(20);
+    bench.player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(300D));
+    rewind();
+    rewinds.clear();
+    rewind();
+    assertThat(rewinds).as("no ability").isEmpty();
+    assertThat(ChronosRestoration.storedSeconds(bench.player.inventory())).isEqualTo(300D);
+
+    bench.player.inventory().setItem(5, null);
+    learn(3);
+    bench.player.setLevel(6);
+    rewind();
+
+    assertThat(rewinds).as("too few levels").isEmpty();
+    assertThat(bench.player.level()).isEqualTo(6);
+  }
+
+  @Test
   void levelsNeverComeBack() {
     learn(1);
     bench.player.setLevel(20);
@@ -184,6 +227,24 @@ class SpentYearsTest {
     ChronosBottle.pay(bench.player, ChronosBottle.CostKind.RECALL, 0D);
 
     assertThat(bench.player.level()).isLessThanOrEqualTo(after);
+  }
+
+  private List<SecondChance.Return> rewinds(int level) {
+    List<SecondChance.Return> paths = new CopyOnWriteArrayList<>();
+    bench.upgrade("chronos", SecondChance.class, level).observe((PlayerRef who, SecondChance.Return path, boolean landed) -> paths.add(path));
+    return paths;
+  }
+
+  /** Walks away from a remembered place, then sneaks and swaps hands. */
+  private void rewind() {
+    Loc mark = bench.player.location();
+    bench.adapt.post(new PlayerMoveEvent(bench.player, mark, mark));
+    bench.player.teleport(mark.add(6D, 0D, 0D), TeleportCause.PLUGIN);
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerSwapHandItemsEvent(bench.player, bench.player.inventory().offHand(),
+        bench.player.inventory().mainHand()));
+    bench.advance(20);
+    bench.player.setSneaking(false);
   }
 
   private SpentYears learn(int level) {

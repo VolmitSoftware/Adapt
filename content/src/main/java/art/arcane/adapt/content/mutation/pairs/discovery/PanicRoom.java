@@ -155,7 +155,7 @@ public final class PanicRoom extends PairAbility<PanicRoom.Config> {
 
   /** The roof is on: the chime, the top level's heal, and the crack when the shell ends. */
   private void roofed(PlayerRef player, BlockRef feet, int level, BlockStateRef glass) {
-    sfx(feet.location().add(0.5D, 1D, 0.5D), Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+    sfx(feet.location().add(0.5D, 1D, 0.5D), Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F, FxKind.AESTHETIC, player);
     if (level >= getConfig().healLevel && player.isOnline() && !player.isDead()) {
       player.heal(getConfig().healAtLevel3);
     }

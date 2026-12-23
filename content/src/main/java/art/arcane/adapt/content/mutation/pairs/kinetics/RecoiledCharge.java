@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation.MeleeContext;
@@ -56,7 +57,7 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
   private final Map<UUID, Long> lastSneak = playerState();
 
   public RecoiledCharge(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("recovery_compass"));
+    super(slot, Config.class, Id.minecraft("compass"));
     requires(KineticsChargeLance.ID);
   }
 
@@ -162,10 +163,13 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
             .number("dz", offset.z()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> fx.line(Particles.END_ROD, offset.x(), offset.y() + 1D, offset.z(),
             Math.max(2, (int) Math.ceil(offset.length() * 2D))).sound(CHORUS, 0.6F, 0.6F));
-    if (!MotionPush.blink(p, offset)) {
-      p.teleport(arrival, TeleportCause.PLUGIN);
+    if (MotionPush.blink(p, offset)) {
+      p.setVelocity(speed);
+    } else {
+      // A teleport clears the player's speed on arrival.
+      p.teleport(arrival, TeleportCause.PLUGIN)
+          .thenAccept((Boolean moved) -> AdaptApi.scheduler().runEntity(p, () -> p.setVelocity(speed)));
     }
-    p.setVelocity(speed);
     KineticsChargeLance.overrideSpeed(p, null, c.grantedSpeed, System.currentTimeMillis() + c.followUpMillis);
     HudStatus.cooldown(p, this, cooldownMillis(use.level()));
     addStat(p, "kinetics.recoiled-charge.rewinds", 1);

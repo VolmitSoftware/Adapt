@@ -187,6 +187,11 @@ public final class BukkitMobRef extends BukkitLivingRef implements MobRef {
   }
 
   @Override
+  public int fuse() {
+    return mob() instanceof Creeper creeper ? creeper.getFuseTicks() : 0;
+  }
+
+  @Override
   public boolean resetFuse() {
     if (mob() instanceof Creeper creeper) {
       creeper.setFuseTicks(0);

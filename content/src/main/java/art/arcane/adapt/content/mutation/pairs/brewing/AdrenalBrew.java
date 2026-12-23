@@ -143,7 +143,7 @@ public final class AdrenalBrew extends PairAbility<AdrenalBrew.Config> {
     }
     Rgb color = BrewFx.color(raised);
     cue(player.location(), new FxCue(BrewingDeclarations.Cues.ADRENAL_BREW, FxArgs.builder().color("color", color)
-        .integer("count", raised.size()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .ring(BrewFx.swirl(color), 0.9D, 16, 1D).sound(SURGE_HIT, 0.5F, 0.6F));
     return Outcome.QUIET;
   }

@@ -5,7 +5,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -27,6 +26,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordPreferences;
 import art.arcane.adapt.content.adaptation.sword.SwordStrikes;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -48,6 +48,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Poisoned Blade and Bloody Blade fused: sword hits wither and bleed the target, which cannot heal meanwhile. */
@@ -273,7 +274,7 @@ public class Witherblade extends SkillUpgrade<Witherblade.Config> {
 
   /**
    * The wound and the edge for the wither's length: the withered cut on the target in its own body frame, the ash band
-   * on the wielder's blade (a fresh hit restarts it), and for viewers without cues ash flakes shed once a second.
+   * on the wielder's blade (a fresh hit restarts it), and for viewers the cut is not sent to ash flakes shed once a second.
    */
   private void wither(PlayerRef player, LivingRef target, int durationTicks) {
     Loc feet = target.location();
@@ -304,31 +305,32 @@ public class Witherblade extends SkillUpgrade<Witherblade.Config> {
       }, durationTicks);
     }
     Loc at = feet.add(0D, chest, 0D);
-    if (PackScene.viewerNear(at, PACK_REACH)) {
-      PackScene scene = PackScene.open(this, at, PACK_REACH, PACK_TICKS + 12, FxKind.AESTHETIC, player, 1D);
+    Predicate<PlayerRef> audience = GearRigs.audience(cut.active());
+    if (PackScene.viewerNear(at, PACK_REACH, audience)) {
+      PackScene scene = PackScene.open(this, at, PACK_REACH, PACK_TICKS + 12, FxKind.AESTHETIC, player, 1D, audience);
       if (scene != null) {
         scene.part(PackLook.VEIL_SMALL, ASH, Vec3.ZERO, new Vec3(0.25D, 0.25D, 0.25D), Quat.IDENTITY, 0D);
         scene.show();
         scene.later(PACK_TICKS, () -> scene.end(4, 1D));
       }
     }
-    flakes(player, target, chest, durationTicks);
+    flakes(player, target, chest, durationTicks, audience);
   }
 
-  /** Three ash flakes at the target's chest each second, sent only to viewers who draw no cues. */
-  private void flakes(PlayerRef cause, LivingRef target, double chest, int ticksLeft) {
+  /** Three ash flakes at the target's chest each second, sent only to {@code audience}. */
+  private void flakes(PlayerRef cause, LivingRef target, double chest, int ticksLeft, Predicate<PlayerRef> audience) {
     if (ticksLeft <= 0 || !target.isValid() || target.isDead()) {
       return;
     }
     Loc at = target.location().add(0D, chest, 0D);
     for (PlayerRef viewer : target.world().players()) {
       if (viewer.location().sameWorld(at) && viewer.location().distanceSquared(at) <= FLAKE_REACH * FLAKE_REACH
-          && DisplayRig.fallbackViewer(viewer)) {
+          && audience.test(viewer)) {
         Fx.now(this, at, FxPriority.AMBIENT, FxKind.AESTHETIC, cause).only(viewer)
             .particle(Particles.ASH, 3, 0D, 0D, 0D, 0.15D, 0D);
       }
     }
-    AdaptApi.scheduler().runEntity(target, () -> flakes(cause, target, chest, ticksLeft - FLAKE_TICKS), FLAKE_TICKS);
+    AdaptApi.scheduler().runEntity(target, () -> flakes(cause, target, chest, ticksLeft - FLAKE_TICKS, audience), FLAKE_TICKS);
   }
 
   /** {@code target} cannot heal for {@code durationMillis}; a longer wound already running is kept. */

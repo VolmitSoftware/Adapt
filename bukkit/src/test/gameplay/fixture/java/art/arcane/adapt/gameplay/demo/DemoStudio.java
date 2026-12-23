@@ -45,15 +45,12 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 public final class DemoStudio implements Listener {
     /** count-blocks reads at most this many blocks. */
     private static final int MAX_COUNT_VOLUME = 200_000;
-    private static final String TEAM = "adaptdemo";
 
     private final Plugin plugin;
     private final Set<UUID> sparringIds = new HashSet<>();
@@ -80,6 +77,7 @@ public final class DemoStudio implements Listener {
     private int originY;
     private int originZ;
     private DemoSet current;
+    private String sceneKey;
     private final SiteStage siteStage;
     private SiteBuild siteBuild;
     private SiteAudit siteAudit;
@@ -140,6 +138,7 @@ public final class DemoStudio implements Listener {
         siteStage.sweep(Set.of());
         next.build(world, originX, originY, originZ);
         current = next;
+        sceneKey = entryKey;
         String camera = next.followCamera() ? followJson(next.camera()) : json(absolute(next.camera()));
         return "ADAPT_QA DEMO SET " + name + " {\"site\":\"" + activation.site().id() + "\",\"viewpoint\":\""
                 + assignment.viewpoint().id() + "\",\"by\":\"" + assignment.by() + "\",\"switched\":" + activation.switched()
@@ -261,7 +260,7 @@ public final class DemoStudio implements Listener {
         player.setHealth(Objects.requireNonNull(player.getAttribute(FixtureVersion.MAX_HEALTH)).getValue());
         player.setAbsorptionAmount(0D);
         player.setFallDistance(0f);
-        hideNameTag(player);
+        SceneTeams.join(player, opponent, sceneKey);
         player.teleport(absolute(opponent ? current.opponentStart() : current.actorStart()));
         incomingShot = null;
         bowActor = null;
@@ -745,16 +744,6 @@ public final class DemoStudio implements Listener {
     private static String json(Location location) {
         return "{\"x\":" + location.getX() + ",\"y\":" + location.getY() + ",\"z\":" + location.getZ()
                 + ",\"yaw\":" + location.getYaw() + ",\"pitch\":" + location.getPitch() + "}";
-    }
-
-    private static void hideNameTag(Player player) {
-        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-        Team team = scoreboard.getTeam(TEAM);
-        if (team == null) {
-            team = scoreboard.registerNewTeam(TEAM);
-        }
-        team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-        team.addEntry(player.getName());
     }
 
     private void requireSite() {

@@ -157,14 +157,14 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
       spawner.data().set(WARDED_SPAWNER, mob.toString());
       spawner.setLore(List.of(TextFormat.GRAY + Text.key("adapt.upgrade.pickaxe.motherlode.spawner_mob").withMarkup("mob", Format.capitalizeWords(mob.path().replace('_', ' '))).resolve()));
     }
-    pendingSpawners.put(player.uuid(), new PendingSpawner(e, PickaxeSilkSpawner.dropSpawner(e, player, spawner)));
+    pendingSpawners.put(player.uuid(), new PendingSpawner(e.dispatchId(), PickaxeSilkSpawner.dropSpawner(e, player, spawner)));
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void onSpawnerKept(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     PendingSpawner pending = pendingSpawners.remove(player.uuid());
-    if (pending == null || pending.event() != e || !e.items().contains(pending.item())) {
+    if (pending == null || pending.dispatch() != e.dispatchId() || !e.items().contains(pending.item())) {
       return;
     }
     int cost = getConfig().spawnerDurability;
@@ -183,7 +183,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void onSpawnerSettled(BlockDropItemEvent e) {
     PendingSpawner pending = pendingSpawners.get(e.player().uuid());
-    if (pending == null || pending.event() != e) {
+    if (pending == null || pending.dispatch() != e.dispatchId()) {
       return;
     }
     pendingSpawners.remove(e.player().uuid(), pending);
@@ -396,7 +396,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     return getConfig().veinRadiusBase + level;
   }
 
-  private record PendingSpawner(BlockDropItemEvent event, ItemEntityRef item) {
+  private record PendingSpawner(long dispatch, ItemEntityRef item) {
   }
 
   @ConfigDescription("Mining an ore breaks its whole vein, smelts the drops and adds a bonus ore; mined spawners drop from level 2.")

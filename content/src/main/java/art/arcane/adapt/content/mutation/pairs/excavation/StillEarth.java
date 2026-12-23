@@ -101,7 +101,7 @@ public final class StillEarth extends PairAbility<StillEarth.Config> {
       return true;
     }
     if (TargetRules.isBoss(target)) {
-      ChronosRoot.root(target, (int) Math.max(1L, (long) (millis * getConfig().bossShare / 50D)),
+      ChronosRoot.freeze(target, (int) Math.max(1L, (long) (millis * getConfig().bossShare / 50D)),
           getConfig().slownessAmplifier);
       return true;
     }
@@ -109,7 +109,7 @@ public final class StillEarth extends PairAbility<StillEarth.Config> {
       return true;
     }
     if (moment == null) {
-      ChronosRoot.root(target, (int) Math.max(1L, millis / 50L), getConfig().slownessAmplifier);
+      ChronosRoot.freeze(target, (int) Math.max(1L, millis / 50L), getConfig().slownessAmplifier);
       return true;
     }
     return false;

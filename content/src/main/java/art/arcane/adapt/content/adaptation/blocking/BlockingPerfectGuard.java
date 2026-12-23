@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -117,6 +118,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     statLore(v, Format.f(getStaggerAmplifier(level) + 1, 0), 3);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     parry.raise(e);

@@ -90,7 +90,8 @@ public final class IronExchange extends PairAbility<IronExchange.Config> {
     if (!SafeTeleport.admits(this, player, player, golemAt) || !SafeTeleport.admits(this, player, golem, runnerAt)) {
       return Outcome.MISSED;
     }
-    if (!SafeTeleport.moveEntity(this, player, golem, runnerAt) || !SafeTeleport.moveEntity(this, player, player, golemAt)) {
+    if (!SafeTeleport.moveEntity(this, player, golem, runnerAt) || !SafeTeleport.moveEntity(this, player, player,
+        golemAt.withRotation(runnerAt.yaw(), runnerAt.pitch()))) {
       return Outcome.MISSED;
     }
     taunt(player, golem, runnerAt);

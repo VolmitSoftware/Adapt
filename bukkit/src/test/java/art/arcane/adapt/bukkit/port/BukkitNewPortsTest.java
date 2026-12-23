@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.port;
 
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.world.EntitySnapshotPort;
 import art.arcane.adapt.bukkit.platform.entity.BukkitAnimalOps;
 import art.arcane.adapt.bukkit.platform.entity.BukkitLivingRef;
@@ -23,7 +24,10 @@ import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.WanderingTrader;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.CrossbowMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -120,6 +124,36 @@ class BukkitNewPortsTest {
   }
 
   @Test
+  void openingAVillagersTradesRunsThePriceHooks() {
+    BukkitMerchantPort merchants = new BukkitMerchantPort();
+    ItemStack price = mock(ItemStack.class);
+    when(price.getAmount()).thenReturn(22);
+    MerchantRecipe recipe = mock(MerchantRecipe.class);
+    when(recipe.getIngredients()).thenReturn(List.of(price));
+    when(recipe.getSpecialPrice()).thenReturn(-1);
+    when(recipe.getResult()).thenReturn(mock(ItemStack.class));
+    Villager villager = mock(Villager.class);
+    when(villager.getUniqueId()).thenReturn(UUID.randomUUID());
+    when(villager.getRecipes()).thenReturn(List.of(recipe));
+    MerchantInventory window = mock(MerchantInventory.class);
+    when(window.getMerchant()).thenReturn(villager);
+    Player player = mock(Player.class);
+    when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+    InventoryView view = mock(InventoryView.class);
+    when(view.getPlayer()).thenReturn(player);
+    when(view.getTopInventory()).thenReturn(window);
+
+    Subscription hook = merchants.onPrices((PlayerRef trader, EntityRef merchant, ItemRef result, int cost, int special) ->
+        special - (cost / 2));
+    merchants.on(new InventoryOpenEvent(view));
+    hook.cancel();
+    merchants.on(new InventoryOpenEvent(view));
+
+    assertThat(merchants.available()).isTrue();
+    verify(recipe).setSpecialPrice(-12);
+  }
+
+  @Test
   void forgettingGossipReplacesTheReputation() {
     BukkitMerchantPort merchants = new BukkitMerchantPort();
     Villager villager = mock(Villager.class);
@@ -194,6 +228,7 @@ class BukkitNewPortsTest {
     when(creeper.getFuseTicks()).thenReturn(20);
     BukkitMobRef mob = new BukkitMobRef(creeper);
 
+    assertThat(mob.fuse()).isEqualTo(20);
     assertThat(mob.resetFuse()).isTrue();
     assertThat(mob.setMaxFuse(0)).isTrue();
     assertThat(mob.delayAttack(25)).isTrue();

@@ -18,6 +18,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.MountImpulse;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -104,7 +105,7 @@ public final class SaddleDrop extends PairAbility<SaddleDrop.Config> {
     }
     e.setCancelled(true);
     reserves.put(rider.uuid(), new Reserve(spent + 1, spent == 0 ? now + refill : previous.next() + gained * refill));
-    mount.setVelocity(direction.multiply(speed).withY(Math.max(mount.velocity().y(), getConfig().dashLift)));
+    MountImpulse.apply(rider, mount, (Vec3 motion) -> direction.multiply(speed).withY(Math.max(motion.y(), getConfig().dashLift)));
     mount.addEffect(EffectInstance.of(SPEED, (int) byLevel(getConfig().speedTicksByLevel, level),
         byLevel(getConfig().speedAmplifierByLevel, level)));
     cue(mount.location(), AgilityMoves.cue(CUE_SADDLE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, rider,

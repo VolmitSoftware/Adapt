@@ -64,6 +64,11 @@ public final class PackScene {
     return DisplayRig.anyViewer(at, reach, PackLook::viewer);
   }
 
+  /** As {@link #viewerNear(Loc, double)}, for the pack holders among {@code audience}. */
+  public static boolean viewerNear(@Nullable Loc at, double reach, Predicate<PlayerRef> audience) {
+    return DisplayRig.anyViewer(at, reach, (PlayerRef viewer) -> PackLook.loaded(viewer) && audience.test(viewer));
+  }
+
   /** Whether a player the block rig is for stands within {@code reach} of {@code at}. */
   public static boolean plainViewerNear(@Nullable Loc at, double reach) {
     return DisplayRig.anyViewer(at, reach, PackLook::plainViewer);

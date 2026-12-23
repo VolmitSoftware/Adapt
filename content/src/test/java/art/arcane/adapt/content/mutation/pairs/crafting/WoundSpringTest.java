@@ -70,6 +70,8 @@ class WoundSpringTest {
     assertThat(dash()).isZero();
     assertThat(craft.bench.count(NUGGET)).isEqualTo(4);
     assertThat(cues).hasSize(1);
+    Vec3 behind = new Vec3(0.5D, Y + 1.9D, 0D);
+    assertThat(cues.getFirst().args().vector("contact", Vec3.ZERO).distance(behind)).isLessThan(1.0E-6D);
   }
 
   @Test

@@ -113,12 +113,32 @@ public final class TradeLooks {
         pick(color, fx), kind, cause));
   }
 
+  /** {@link #rose} as {@link Looks#gatherUncued} plays {@link Looks#gather}. */
+  public static void roseUncued(ContentComponent owner, Loc center, double radius, double yaw, int ticks, Rgb color,
+                                FxKind kind, @Nullable PlayerRef cause) {
+    if (Looks.uncued(kind)) {
+      rose(owner, center, radius, yaw, ticks, color, kind, cause);
+    } else {
+      roseRig(owner, center, radius, yaw, ticks, color, kind, cause);
+    }
+  }
+
   /** A compass bezel running over the ground from {@code from} to {@code to}. */
   public static void ping(ContentComponent owner, Loc center, double from, double to, int ticks, @Nullable Rgb color,
                           FxKind kind, @Nullable PlayerRef cause) {
     FxArgs args = args(ticks, color).number("from", from).number("radius", to).build();
     play(owner, center, PING, args, kind, cause, (FxEmitter fx) -> pingRig(owner, center, from, to, ticks,
         pick(color, fx), kind, cause));
+  }
+
+  /** {@link #ping} as {@link Looks#gatherUncued} plays {@link Looks#gather}. */
+  public static void pingUncued(ContentComponent owner, Loc center, double from, double to, int ticks, Rgb color,
+                                FxKind kind, @Nullable PlayerRef cause) {
+    if (Looks.uncued(kind)) {
+      ping(owner, center, from, to, ticks, color, kind, cause);
+    } else {
+      pingRig(owner, center, from, to, ticks, color, kind, cause);
+    }
   }
 
   /**
@@ -131,6 +151,16 @@ public final class TradeLooks {
         .vector("normal", normal).text("style", frame.style).build();
     play(owner, center, FRAME, args, kind, cause, (FxEmitter fx) -> frameRig(owner, center, normal, frame, from, to, rise,
         ticks, pick(color, fx), kind, cause));
+  }
+
+  /** {@link #frame} as {@link Looks#gatherUncued} plays {@link Looks#gather}. */
+  public static void frameUncued(ContentComponent owner, Loc center, Vec3 normal, Frame frame, double from, double to,
+                                 double rise, int ticks, @Nullable Rgb color, FxKind kind, @Nullable PlayerRef cause) {
+    if (Looks.uncued(kind)) {
+      frame(owner, center, normal, frame, from, to, rise, ticks, color, kind, cause);
+    } else {
+      frameRig(owner, center, normal, frame, from, to, rise, ticks, color, kind, cause);
+    }
   }
 
   /** The block under {@code at}, or null over air. */

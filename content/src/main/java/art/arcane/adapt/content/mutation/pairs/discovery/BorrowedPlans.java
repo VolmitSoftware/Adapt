@@ -74,7 +74,8 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
   private static final int BUFFER = 4096;
 
   private final MutationStore.PlayerSlot<List<String>> plans;
-  private final Map<UUID, PlayerInteractEvent> armed = playerState();
+  /** Dispatch id of the click that may copy; on Bukkit each priority gets its own event object for one click. */
+  private final Map<UUID, Long> armed = playerState();
   private final Subscription atlas;
 
   public BorrowedPlans(MutationSlot slot) {
@@ -99,9 +100,10 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
 
   /** Before the template runs: a right click with an empty template, or into the air, may copy the piece instead. */
   @Handle(priority = EventPriority.LOW)
+  @ReceiveCancelledEvents
   public void arm(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || player.isSneaking()
+    if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND || !e.startsItemUse() || player.isSneaking()
         || getActiveLevel(player) <= 0) {
       return;
     }
@@ -111,7 +113,7 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
       return;
     }
     if (e.clickedBlock() == null || (!data.hasPattern() && data.corner == null)) {
-      armed.put(player.uuid(), e);
+      armed.put(player.uuid(), e.dispatchId());
     }
   }
 
@@ -120,11 +122,9 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
   @ReceiveCancelledEvents
   public void capture(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (armed.get(player.uuid()) != e) {
-      return;
+    if (armed.remove(player.uuid(), e.dispatchId())) {
+      fire(player, null, player.location(), false, e);
     }
-    armed.remove(player.uuid());
-    fire(player, null, player.location(), false, e);
   }
 
   @Override
@@ -205,7 +205,7 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
             }
           });
     }
-    sfx(player.location(), Sounds.ITEM_BOOK_PAGE_TURN, 0.6F, 1.0F);
+    sfx(player.location(), Sounds.ITEM_BOOK_PAGE_TURN, 0.6F, 1.0F, FxKind.AESTHETIC, player);
   }
 
   /** {@code piece} cut down to at most {@code side} blocks a side, centred on the player where the piece is larger. */
@@ -363,7 +363,7 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
                 .name(TextFormat.WHITE + saved.get(index)[0])
                 .lore(TextFormat.GRAY + message("plan_load").resolve(player))
                 .lore(TextFormat.GRAY + message("plan_drop").resolve(player))
-                .role(MenuRole.ACTION)
+                .role(MenuRole.ENTRY)
                 .on(ClickKind.LEFT, (MenuClick click) -> {
                   MenuSheet.close(click);
                   load(player, chosen);

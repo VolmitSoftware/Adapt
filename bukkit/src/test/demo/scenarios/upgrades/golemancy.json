@@ -1,23 +1,30 @@
 {
   "adapt:golemancy/upgrade/forgemaster": {
-    "site": "meadow-plains",
-    "view": "home",
     "shot": "both",
-    "set": "taming-field",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill golemancy 30 player={actor}",
       "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "longWait": "the lent Animus Binding runs its 40 tick ritual and the actor keeps the core on the golem until it ends",
+    "expect": {
+      "visual": "An iron golem lumbers up; the actor, who never learned Animus Binding or Iron Frame, crouches with a Blank Animus Core, ash swirls round the golem and it shrinks to a pocket-sized companion."
+    },
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
     "pre": [
       "gamerule show_advancement_messages false",
@@ -27,7 +34,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 6",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "adaptqa demo walkin adapt-qa-golemancy-iron-golem 0.5 0 -4.5 minecraft:iron_golem {PlayerCreated:1b}"
+      "execute at {actor} run fill ~-1 ~ ~-7 ~2 ~ ~-1 minecraft:air replace minecraft:short_grass",
+      "adaptqa demo walkin adapt-qa-golemancy-iron-golem 0.5 0 -7.3 minecraft:iron_golem {PlayerCreated:1b}"
     ],
     "subject": {
       "target": "tag:adapt-qa-golemancy-iron-golem"
@@ -40,9 +48,6 @@
       "mode": "pan",
       "fit": 2,
       "angle": -60
-    },
-    "control": {
-      "expect": "absent"
     },
     "prelude": [
       {
@@ -60,34 +65,27 @@
       {
         "verb": "look",
         "yaw": 172,
-        "pitch": 6
+        "pitch": 6,
+        "ticks": 8
       },
       {
         "verb": "track",
         "target": "tag:adapt-qa-golemancy-iron-golem",
-        "ticks": 24,
-        "lag": 6,
+        "ticks": 44,
+        "lag": 3,
         "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-golemancy-iron-golem",
-          "within": 4
-        },
-        "timeout": 80
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-golemancy-iron-golem",
-        "ticks": 12
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 56
+        "ticks": 70
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 80
       },
       {
         "verb": "click",
@@ -98,9 +96,27 @@
         "name": "trigger"
       },
       {
+        "verb": "track",
+        "target": "tag:adapt-qa-golemancy-iron-golem",
+        "ticks": 64,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 18
+      },
+      {
         "verb": "waitFor",
         "sound": "minecraft:block.amethyst_block.resonate",
-        "timeout": 50
+        "timeout": 60
       },
       {
         "verb": "mark",
@@ -108,15 +124,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 18
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.2,
-          0.5,
-          -2.0
-        ]
+          1.0,
+          0.6,
+          -2.6
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -128,7 +145,6 @@
       }
     ],
     "maxTicks": 220,
-    "longWait": "the lent Animus Binding runs its 40 tick ritual and the actor keeps the core on the golem until it ends",
     "assert": [
       {
         "probe": "snapshot",
@@ -154,10 +170,7 @@
         "value": 0.36,
         "text": "the bound iron golem shrinks to 0.36 scale"
       }
-    ],
-    "expect": {
-      "visual": "An iron golem lumbers up; the actor, who never learned Animus Binding or Iron Frame, crouches with a Blank Animus Core, ash swirls round the golem and it shrinks to a pocket-sized companion."
-    }
+    ]
   },
   "adapt:golemancy/upgrade/runeforged": {
     "site": "meadow-plains",
@@ -290,18 +303,8 @@
     }
   },
   "adapt:golemancy/upgrade/grand_overseer": {
-    "site": "meadow-plains",
-    "view": "far-shore",
     "shot": "both",
-    "set": "taming-field",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill golemancy 30 player={actor}",
@@ -310,6 +313,22 @@
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 1",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A husk is still a long way off across the meadow; the actor points the Crook at it and swings, the husk lights up and their iron golem charges off across the grass after it."
+    },
+    "site": "meadow-plains",
+    "view": "far-shore",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "pre": [
       "gamerule show_advancement_messages false",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
@@ -317,28 +336,33 @@
       "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 4",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} hotbar.4 with minecraft:torch 12",
-      "execute at {actor} run summon minecraft:iron_golem ~1.4 ~ ~0.2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"sicIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "execute at {actor} run fill ~-2 ~ ~-17 ~4 ~1 ~1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-2 ~ ~-17 ~4 ~1 ~1 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run summon minecraft:iron_golem ~3.0 ~ ~-0.3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"sicIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
       "adaptqa demo bind {actor} sicIron blank",
-      "adaptqa demo walkin sicHusk 0.5 0 -15.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
-      "attribute @e[tag=sicHusk,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin sicHusk 0.5 0 -15.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:140.0d}],Health:140.0f}",
+      "attribute @e[tag=sicHusk,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=sicHusk,limit=1] minecraft:movement_speed base set 0.17",
+      "attribute @e[tag=sicHusk,limit=1] minecraft:knockback_resistance base set 1"
     ],
     "subject": {
-      "target": "tag:sicHusk"
+      "target": "tag:adapt-qa-golemancy-iron-golem"
     },
     "interest": [
       "subject",
       {
-        "target": "tag:adapt-qa-golemancy-iron-golem"
+        "target": "tag:sicHusk"
       },
       "hud"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.8,
+        2.0,
+        2.4
+      ],
+      "fit": 2.5
     },
     "prelude": [
       {
@@ -346,11 +370,19 @@
         "index": 1
       },
       {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 28
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
       },
       {
         "verb": "click",
@@ -382,40 +414,43 @@
       },
       {
         "verb": "wait",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 200,
+        "pitch": 11,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=sicIron,limit=1] ~3.0 ~ ~-0.3 180 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 4
+        "yaw": 192,
+        "pitch": 8,
+        "ticks": 8
       },
       {
-        "verb": "track",
-        "target": "tag:sicHusk",
-        "ticks": 24,
-        "lag": 6,
-        "wait": false
+        "verb": "idle",
+        "ticks": 5
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:sicHusk",
-          "within": 30
-        },
-        "timeout": 80
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -13.4
+        ],
+        "ticks": 10,
+        "aimError": 0
       },
       {
-        "verb": "track",
-        "target": "tag:sicHusk",
-        "ticks": 12
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "click",
@@ -426,8 +461,9 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 10
+        "verb": "track",
+        "target": "tag:sicHusk",
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -435,19 +471,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 8
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.0,
-          0.8,
-          -6.0
-        ]
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 8,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -466,8 +500,12 @@
         "text": "Sic sends the iron golem after a husk far past the vanilla golem's notice"
       }
     ],
-    "expect": {
-      "visual": "A husk is still a long way off across the meadow; the actor points the Crook at it and swings, the husk lights up and their iron golem charges off across the grass after it."
+    "povSubject": {
+      "point": [
+        1.0,
+        0.8,
+        -3.0
+      ]
     }
   }
 }

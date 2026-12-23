@@ -415,6 +415,20 @@ class SwordsPairCuesTest {
         assertFalse(plain.sounds.contains("minecraft:entity.experience_orb.pickup"));
     }
 
+    @Test
+    void flowingScriptRunsBesideTheWieldersBladeClearOfTheCentreThird() {
+        for (int[] screen : new int[][]{{1920, 1080}, {1024, 768}}) {
+            Recorder sink = firstPerson(70.0D, screen[0], screen[1]);
+            draw(sink, 8, 30, FxArgs.builder().integer("stacks", 5).build(), SwordsPairCues::flowingScript);
+            CueKit kit = new CueKit(sink, 8, 30, true, FEET, FxArgs.EMPTY, ENTITY, Id.adapt("swords"), new Random(3));
+            List<Vec3> corners = points(textured(sink, SwordsPairCues.RUNE_BAND).get(0));
+            assertTrue(span(corners) > 0.4D, "long enough to read");
+            for (Vec3 corner : corners) {
+                assertFalse(kit.inCentreThird(corner), corner.toString());
+            }
+        }
+    }
+
     private static double scriptLength(int stacks, boolean raised) {
         Recorder sink = new Recorder(false);
         sink.blade = THIRD_PERSON_BLADE;

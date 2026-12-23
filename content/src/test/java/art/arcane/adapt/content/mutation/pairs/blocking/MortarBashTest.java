@@ -10,6 +10,7 @@ import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -29,6 +30,7 @@ import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -76,6 +78,18 @@ class MortarBashTest {
     assertThat(bricks()).isEqualTo(5);
     assertThat(carried()).isEqualTo(59);
     assertThat(shield.bench.ready(bash)).isTrue();
+  }
+
+  @Test
+  void aMobHitAtTheEdgeOfItsBlockIsStillBrickedInWhole() {
+    learn(1);
+    carry(64);
+    FakeLiving target = shield.bench.world.add(new LateMover(new Loc(shield.bench.world, 0.9D, Y, 2.1D)));
+
+    shield.bash(target, 4D);
+    shield.bench.advance(5);
+
+    assertThat(bricks()).isEqualTo(5);
   }
 
   @Test
@@ -236,6 +250,23 @@ class MortarBashTest {
       total += stack.type().equals(STONE) ? stack.amount() : 0;
     }
     return total;
+  }
+
+  /** A mob whose teleport is carried out two ticks later, as Paper does it. */
+  private static final class LateMover extends FakeLiving {
+    private LateMover(Loc at) {
+      super(Id.minecraft("zombie"), at);
+    }
+
+    @Override
+    public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause) {
+      CompletableFuture<Boolean> done = new CompletableFuture<>();
+      AdaptApi.scheduler().runGlobal(() -> {
+        moveTo(destination);
+        done.complete(true);
+      }, 2);
+      return done;
+    }
   }
 
   private boolean stone(int x, int z) {

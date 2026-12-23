@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -126,15 +127,18 @@ public final class KelpTincture extends PairAbility<KelpTincture.Config> {
       previous.cancel();
     }
     AtomicInteger pulses = new AtomicInteger(Math.max(1, ticks / PULSE_TICKS));
+    AtomicBoolean healing = new AtomicBoolean();
     TaskHandle soak = AdaptApi.scheduler().repeatEntity(player, () -> {
-      if (pulses.decrementAndGet() < 0 || !player.isOnline()) {
+      // Each pulse outlasts the gap to the next, so a missing effect was cleared by milk, death or a command.
+      if (pulses.decrementAndGet() < 0 || !player.isOnline() || (healing.get() && !player.hasEffect(REGENERATION))) {
         TaskHandle done = soaks.remove(player.uuid());
         if (done != null) {
           done.cancel();
         }
         return;
       }
-      if (player.isInWater()) {
+      healing.set(player.isInWater());
+      if (healing.get()) {
         Brews.give(player, EffectInstance.of(REGENERATION, PULSE_TICKS + 10, amplifier));
       }
     }, 0L, PULSE_TICKS, () -> soaks.remove(player.uuid()));

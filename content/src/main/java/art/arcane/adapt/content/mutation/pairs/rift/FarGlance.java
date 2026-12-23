@@ -68,7 +68,7 @@ public final class FarGlance extends PairAbility<FarGlance.Config> {
   private final Map<UUID, Mark> marks = playerState();
 
   public FarGlance(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("spyglass"));
+    super(slot, Config.class, Id.minecraft("ender_pearl"));
   }
 
   @Override

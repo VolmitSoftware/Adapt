@@ -63,11 +63,12 @@ class UnworkedIronTest {
     AuraBench.bottle(bench, 100D);
 
     AuraBench.clickCalf(bench);
-    double afterCalf = AuraBench.stored(bench);
     bench.advance(1);
+    // The bottle refills by the real clock, so a slow run gains time between the two clicks.
+    double beforeUse = AuraBench.stored(bench);
     AuraBench.use(bench, anvil());
 
-    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+    assertThat(AuraBench.stored(bench)).isEqualTo(beforeUse);
   }
 
   @Test

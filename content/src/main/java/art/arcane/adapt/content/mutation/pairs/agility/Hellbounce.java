@@ -102,18 +102,15 @@ public final class Hellbounce extends PairAbility<Hellbounce.Config> {
     } else {
       factor = byLevel(getConfig().damageMultiplierByLevel, use.level());
     }
-    double power = shot.acceleration().length();
-    if (!ProjectileReturn.reverse(this, shot, player, shooter, factor)) {
+    long now = AgilityMoves.now();
+    long until = now + getConfig().returnTicks;
+    if (!ProjectileReturn.reverse(this, shot, player, shooter, factor, null,
+        (ProjectileRef copy) -> returned.put(copy.uuid(), until))) {
       return Outcome.MISSED;
     }
-    if (power > 0D && shot.velocity().lengthSquared() > 1.0E-9D) {
-      // Fireballs steer by their acceleration; turn it with the shot or it curves back.
-      shot.setAcceleration(shot.velocity().normalize().multiply(power));
-    }
-    long now = AgilityMoves.now();
-    returned.put(shot.uuid(), now + getConfig().returnTicks);
+    returned.put(shot.uuid(), until);
     if (returned.size() > PRUNE_AT) {
-      returned.values().removeIf((Long until) -> until < now);
+      returned.values().removeIf((Long end) -> end < now);
     }
     addStat(player, "agility.hellbounce.returns", 1);
     Vec3 to = shooter.location().position().add(0D, shooter.height() * 0.6D, 0D)

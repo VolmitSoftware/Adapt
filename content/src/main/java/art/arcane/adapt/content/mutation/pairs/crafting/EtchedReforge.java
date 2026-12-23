@@ -95,7 +95,8 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
     return gear;
   }
 
-  private static Set<Id> materials() {
+  /** Every material a reforge takes. */
+  static Set<Id> materials() {
     Set<Id> materials = new LinkedHashSet<>();
     for (String material : MATERIALS) {
       Id id = Id.minecraft(material);
@@ -106,7 +107,8 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
     return materials;
   }
 
-  private static boolean known(Id item) {
+  /** Whether this Minecraft version has {@code item}. */
+  static boolean known(Id item) {
     return AdaptApi.platform().host().registries().exists(RegistryKind.ITEM, item);
   }
 

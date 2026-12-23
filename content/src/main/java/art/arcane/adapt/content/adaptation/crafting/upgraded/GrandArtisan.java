@@ -302,6 +302,11 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
       HudStatus.show(p, TextFormat.RED + levelsText(reforge.cost()));
       return;
     }
+    ItemRef taken = reforge.offered().get(choice).copy();
+    // Emptying the slots makes the table prepare again, which drops the preview a listener still needs.
+    for (BiConsumer<PlayerRef, ItemRef> listener : REFORGE_LISTENERS) {
+      listener.accept(p, taken);
+    }
     ItemRef material = top.item(MATERIAL_SLOT);
     ItemRef template = top.item(TEMPLATE_SLOT);
     ItemRef nothing = AdaptApi.platform().host().items().empty();
@@ -312,15 +317,11 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     top.setItem(MATERIAL_SLOT, material.amount() > 1 ? material.copyWithAmount(material.amount() - 1) : nothing);
     top.setItem(RESULT_SLOT, nothing);
     previews.remove(p.uuid());
-    ItemRef taken = reforge.offered().get(choice).copy();
     for (ItemRef leftover : p.inventory().addItem(taken.copy())) {
       p.world().dropItemNaturally(p.location().position(), leftover);
     }
     for (ReforgeBias bias : reforge.leaning()) {
       bias.reforged(p, reforge.extra());
-    }
-    for (BiConsumer<PlayerRef, ItemRef> listener : REFORGE_LISTENERS) {
-      listener.accept(p, taken);
     }
     addStat(p, "crafting.grand-artisan.reforges", 1);
     cue(p, MutationCue.WORK);

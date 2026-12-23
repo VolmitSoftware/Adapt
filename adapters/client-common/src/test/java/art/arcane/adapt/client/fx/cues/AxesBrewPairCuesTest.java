@@ -2,6 +2,8 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.ui.UiCamera;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -29,6 +31,12 @@ class AxesBrewPairCuesTest {
     private static final class Recorder implements CueKit.Sink {
         private final List<String> sounds = new ArrayList<>();
         private int particles;
+        private CueKit.Camera camera;
+
+        @Override
+        public CueKit.Camera camera() {
+            return camera;
+        }
 
         @Override
         public void particle(ParticleSpec spec, boolean forced, double x, double y, double z, double vx, double vy, double vz) {
@@ -67,7 +75,7 @@ class AxesBrewPairCuesTest {
 
         @Override
         public boolean firstPersonActor(int entityId, Vec3 anchor) {
-            return false;
+            return camera != null;
         }
 
         @Override
@@ -118,6 +126,20 @@ class AxesBrewPairCuesTest {
     }
 
     @Test
+    void aSteepedHitRingClearsTheStruckBody() {
+        FxArgs args = FxArgs.builder().color("potion", POISON).number("height", 1.4D).number("width", 0.9D).build();
+        for (int age = 0; age < 6; age++) {
+            meshes(new Recorder(), age, 18, args, AxesPairCuesE::steepedEdge);
+            for (WorldMeshes.Batch batch : WorldMeshes.frame(0.0D, 0.0D, 0.0D, 1.0F)) {
+                float[] v = BatchPoints.fromCamera(batch, 0.0D, 0.0D, 0.0D);
+                for (int at = 0; at < v.length; at += WorldMeshes.STRIDE) {
+                    assertTrue(Math.hypot(v[at] - FEET.x(), v[at + 2] - FEET.z()) > 0.45D, "ring inside the body on tick " + age);
+                }
+            }
+        }
+    }
+
+    @Test
     void theDrawLiftsOffTheBodyThenWindsOnTheAxe() {
         FxArgs args = FxArgs.builder().color("potion", POISON).build();
         Recorder sink = new Recorder();
@@ -129,6 +151,19 @@ class AxesBrewPairCuesTest {
         assertTrue(end > 0);
         assertTrue(sink.particles > 0);
         assertEquals(List.of("minecraft:item.bottle.fill"), sink.sounds);
+    }
+
+    @Test
+    void theDrawerSeesTheVenomWindUpAtTheHandAndNothingRoundTheirOwnBody() {
+        FxArgs args = FxArgs.builder().color("potion", POISON).build();
+        Recorder sink = new Recorder();
+        sink.camera = new CueKit.Camera(new UiCamera(FEET.x(), FEET.y() + 1.62D, FEET.z(), 0.0F, 0.0F, 70.0D), 1920, 1080, true);
+
+        int start = meshes(sink, 0, 16, args, AxesPairCuesE::drawnVenom);
+        int end = meshes(sink, 12, 16, args, AxesPairCuesE::drawnVenom);
+
+        assertEquals(0, start);
+        assertTrue(end > 0);
     }
 
     @Test

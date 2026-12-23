@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,6 +12,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.nether.NetherLavaStride;
+import art.arcane.adapt.content.adaptation.nether.NetherLavaSwim;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.adaptation.seaborrne.PredictedMotion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -18,7 +21,7 @@ import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -35,7 +38,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LavaSkater extends PairAbility<LavaSkater.Config> {
   private static final double SPRINT_SPEED = 0.28D;
   private static final int SKATE_TICKS = 20;
+  /** A bounce is still under way this long after the jump, however the player bobs on the lava. */
+  private static final long BOUNCE_START_TICKS = 5L;
   private final Map<UUID, Skate> skating = new ConcurrentHashMap<>();
+  private final Map<UUID, Boolean> jumpHeld = new ConcurrentHashMap<>();
+  /** Player, then the server tick of a bounce whose landing has not been seen. */
+  private final Map<UUID, Long> bounced = new ConcurrentHashMap<>();
 
   public LavaSkater(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
@@ -69,26 +77,56 @@ public final class LavaSkater extends PairAbility<LavaSkater.Config> {
     fire(player, null, player.location(), false, e);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerQuitEvent e) {
-    skating.remove(e.player().uuid());
+  /**
+   * The server keeps the upward speed of a bounce long after the player fell again, and the next stride on the lava
+   * would add it once more, so it ends as they land.
+   */
+  @Handle(priority = EventPriority.LOWEST)
+  public void land(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    Long since = bounced.get(player.uuid());
+    if (since == null || AdaptApi.clock().tick() - since < BOUNCE_START_TICKS || e.to().y() >= e.from().y()
+        || !NetherLavaStride.onLava(player)) {
+      return;
+    }
+    bounced.remove(player.uuid());
+    player.setVelocity(player.velocity().withY(0D));
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerJumpEvent e) {
+  public void on(PlayerQuitEvent e) {
+    skating.remove(e.player().uuid());
+    jumpHeld.remove(e.player().uuid());
+    bounced.remove(e.player().uuid());
+  }
+
+  /** The jump key, since a player on lava is never on the ground and the game reports no jump there. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInputEvent e) {
     PlayerRef player = e.player();
-    if (!PredictedMotion.available() && getActiveLevel(player) > 0 && NetherKit.striding(player)) {
+    boolean jump = e.input().jump();
+    Boolean was = jumpHeld.put(player.uuid(), jump);
+    if (jump && !Boolean.TRUE.equals(was) && !PredictedMotion.available() && getActiveLevel(player) > 0
+        && NetherKit.striding(player) && !NetherLavaSwim.eyesInLava(player)) {
       fire(player, null, player.location(), false, e);
     }
+  }
+
+  /** Only a bounce waits: the skate renews itself, and must not hold back the jump out of it. */
+  @Override
+  public long cooldownMillis(int level) {
+    return context(PlayerMoveEvent.class) != null ? 0L : super.cooldownMillis(level);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    if (context(PlayerJumpEvent.class) != null) {
+    if (context(PlayerInputEvent.class) != null) {
       double blocks = byLevel(getConfig().bounceBlocksByLevel, use.level());
       player.setVelocity(player.velocity().withY(bounce(blocks)));
       player.setFallDistance(0F);
+      skating.remove(player.uuid());
+      bounced.put(player.uuid(), AdaptApi.clock().tick());
       fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.LAVA, 4, 0.4D);
       return Outcome.INSTANT;
     }

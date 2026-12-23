@@ -1,39 +1,54 @@
 {
   "adapt:excavation/burrow": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "length": "one sneaking use and a six block drop is the whole ability; padding it would only add dead time",
+    "downward": "Burrow digs straight down under the player, so the actor looks at the turf at their feet to aim it and then up the shaft they sank into.",
+    "expect": {
+      "visual": "In the cave the actor stands on a turf-topped bank of dirt, looks down and sneak-uses the shovel; the ground drops out block by block and they sink four blocks down a fresh shaft, open on one side, to the stone at the foot of the bank, then lift their eyes towards the shaft wall."
+    },
     "site": "cave",
     "view": "home",
-    "shot": "both",
     "set": "excavation-shaft",
-    "level": 5,
     "start": [
       5.5,
-      0,
-      6.5,
+      5,
+      6.6,
       180,
       52
     ],
     "pre": [
+      "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~ ~-5 ~-1 ~2 ~-5 ~1 minecraft:stone",
+      "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~ ~-4 ~-1 ~2 ~-2 ~1 minecraft:dirt",
+      "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~ ~-1 ~-1 ~2 ~-1 ~1 minecraft:grass_block",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
       "item replace entity {actor} hotbar.1 with minecraft:torch 21",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:ladder 12"
+      "item replace entity {actor} hotbar.3 with minecraft:ladder 12",
+      "execute at {actor} run summon minecraft:armor_stand ~ ~ ~-0.4 {Tags:[\"shaftGold\"],Small:1b,NoBasePlate:1b,Invulnerable:1b,attributes:[{id:\"minecraft:scale\",base:0.7d}],equipment:{head:{id:\"minecraft:gold_block\",count:1}}}"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        4.9,
+        3.8,
+        6.5
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -50
+      "panFrom": [
+        -7.2,
+        0.8,
+        -0.8
+      ],
+      "fit": 2.6
     },
-    "control": {
-      "expect": "absent"
-    },
-    "length": "one sneaking use and a six block drop is the whole ability; padding it would only add dead time",
-    "downward": "Burrow digs straight down under the player, so the actor looks at the turf at their feet to aim it and then up the shaft they sank into.",
     "hurt": "the actor drops down the shaft Burrow opens and lands at the bottom like any player would; the small fall is part of using it",
     "prelude": [
       {
@@ -46,8 +61,15 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 70
+        "yaw": 186,
+        "pitch": 60,
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 72,
+        "ticks": 7
       },
       {
         "verb": "press",
@@ -58,7 +80,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 84,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
@@ -75,7 +107,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -83,16 +115,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 42
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
+        "yaw": 180,
+        "pitch": 72,
+        "ticks": 9
       },
       {
         "verb": "mark",
@@ -114,34 +143,149 @@
         "text": "one sneaking shovel use sinks the actor four or more blocks down a shaft, where a plain shovel only flattens the turf to a path"
       }
     ],
-    "expect": {
-      "visual": "In the cave the actor steps onto a patch of turf, looks down and sneak-uses the shovel; the ground drops out block by block and they sink six blocks down a fresh shaft, then lift their eyes to the shaft wall."
-    },
     "povSubject": {
-      "point": [
-        5.5,
-        -3.7,
-        6.08
-      ]
-    }
+      "target": "tag:shaftGold"
+    },
+    "rig": "A bank of four soil layers (three dirt, turf on top) on a one block stone plinth is built above the cave floor before the take; nothing below the floor is changed. The actor stands on the middle block of its west edge, so the shaft Burrow digs is open to the west, where the observer camera stands. The stone plinth stops the dig after four blocks. A small armor stand with a gold block on its head stands at the actor's feet and drops down the shaft with them, as a fixed point for the first person view."
   },
   "adapt:excavation/drop_to_inventory": {
-    "site": "riverbank",
-    "view": "cutbank",
-    "set": "excavation-bank",
+    "assert": [
+      {
+        "at": "result",
+        "command": "clear {actor} minecraft:clay_ball 0",
+        "control": true,
+        "op": "became",
+        "pattern": "Found [5-9] |Found [1-9][0-9] ",
+        "probe": "command",
+        "text": "the clay balls of two dug clay blocks are already in the hotbar, where a plain shovel leaves them lying in the cut two blocks away"
+      }
+    ],
+    "beats": [
+      {
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "aimError": 0.45,
+        "offset": [
+          1.48,
+          1.5,
+          -0.05
+        ],
+        "scan": true,
+        "style": "pursuit",
+        "ticks": 4,
+        "verb": "lookAt"
+      },
+      {
+        "hold": [
+          "attack"
+        ],
+        "ticks": 12,
+        "verb": "press"
+      },
+      {
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20,
+        "verb": "waitFor"
+      },
+      {
+        "aimError": 0.35,
+        "offset": [
+          0.46,
+          1.5,
+          -0.05
+        ],
+        "scan": true,
+        "style": "pursuit",
+        "ticks": 4,
+        "verb": "lookAt"
+      },
+      {
+        "hold": [
+          "attack"
+        ],
+        "ticks": 9,
+        "verb": "press"
+      },
+      {
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20,
+        "verb": "waitFor"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 8,
+        "verb": "idle"
+      },
+      {
+        "index": 4,
+        "verb": "slot"
+      },
+      {
+        "ticks": 10,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 9,
+        "verb": "idle"
+      },
+      {
+        "pitch": 7.48,
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 186.73
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At the river cutbank the actor digs two clay blocks out of the bank from arm's length; nothing drops into the cut, and a stack of eight clay balls appears in the hotbar."
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
     "level": 1,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
+    ],
+    "prelude": [
+      {
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 185
+      }
+    ],
+    "set": "excavation-bank",
+    "site": "riverbank",
     "start": [
       0.5,
       0,
       3.08,
       194,
       3
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
     ],
     "subject": {
       "point": [
@@ -150,198 +294,60 @@
         0.025
       ]
     },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 185,
-        "pitch": 6,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.48,
-          1.5,
-          -0.05
-        ],
-        "aimError": 0.45,
-        "ticks": 4,
-        "style": "pursuit"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.gravel.break",
-        "timeout": 20
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.46,
-          1.5,
-          -0.05
-        ],
-        "aimError": 0.35,
-        "ticks": 6,
-        "style": "pursuit"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.gravel.break",
-        "timeout": 20
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 14
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "look",
-        "yaw": 191,
-        "pitch": 12,
-        "ticks": 9,
-        "style": "pursuit",
-        "scan": true
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:clay_ball 0",
-        "op": "became",
-        "pattern": "Found [5-9] |Found [1-9][0-9] ",
-        "at": "result",
-        "control": true,
-        "text": "the clay balls of two dug clay blocks are already in the hotbar, where a plain shovel leaves them lying in the cut two blocks away"
-      }
-    ],
-    "expect": {
-      "visual": "At the river cutbank the actor digs two clay blocks out of the bank from arm's length; nothing drops into the cut, and a stack of eight clay balls appears in the hotbar."
-    }
+    "view": "cutbank"
   },
   "adapt:excavation/earth_mover": {
-    "site": "riverbank",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
-      "adaptqa demo walkin moverA -1.4 0 -2.8 minecraft:zombie",
-      "adaptqa demo walkin moverB 2.4 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=moverA,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=moverB,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:moverA"
-    },
-    "interest": [
-      "subject",
+    "assert": [
       {
-        "target": "tag:moverB"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 5,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=moverA,limit=1] effects",
+        "control": true,
+        "op": "became",
+        "pattern": "slowness",
+        "probe": "command",
+        "text": "the wave leaves the zombie slowed, which nothing in a plain shovel use can do"
+      },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=moverB,limit=1] health",
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the second zombie, never touched by the shovel, is hurt by the same wave"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 9
+        "yaw": 172,
+        "pitch": 9,
+        "style": "pursuit",
+        "ticks": 7
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:moverA",
-          "within": 4.5
+          "within": 4.8
         },
         "timeout": 60
-      },
-      {
-        "verb": "glance",
-        "target": "tag:moverB",
-        "hold": 8
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 70
+        "ticks": 32
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.6,
+          0.2,
           1.0,
           -3.6
-        ]
+        ],
+        "style": "pursuit",
+        "ticks": 6
       },
       {
         "verb": "click",
@@ -353,7 +359,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -361,45 +367,74 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 11
       },
       {
-        "verb": "track",
-        "target": "tag:moverB",
-        "ticks": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "lookAt",
+        "offset": [
+          -1.0,
+          1.1,
+          -6.0
+        ],
+        "style": "pursuit",
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=moverA,limit=1] effects",
-        "op": "became",
-        "pattern": "slowness",
-        "at": "result",
-        "control": true,
-        "text": "the wave leaves the zombie slowed, which nothing in a plain shovel use can do"
-      },
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=moverB,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
-        "at": "result",
-        "text": "the second zombie, never touched by the shovel, is hurt by the same wave"
-      }
-    ],
+    "camera": {
+      "angle": -70,
+      "fit": 5,
+      "mode": "pan"
+    },
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "Two zombies shamble up the riverbank; the actor crouches and swings the shovel through the air, a ring of earth rolls out from their feet and both zombies are thrown back and stagger, slowed."
-    }
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:moverB"
+      }
+    ],
+    "level": 5,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
+      "adaptqa demo walkin moverA -1.4 0 -2.8 minecraft:zombie",
+      "adaptqa demo walkin moverB 2.4 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=moverA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=moverB,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "shot": "both",
+    "site": "riverbank",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "tag:moverA"
+    },
+    "view": "home"
   },
   "adapt:excavation/grave_digger": {
     "site": "riverbank",
@@ -452,16 +487,11 @@
           0,
           -1.5
         ],
-        "stop": 2.0
+        "stop": 3.7
       },
       {
-        "verb": "glance",
-        "at": [
-          2.5,
-          2.4,
-          -2.5
-        ],
-        "hold": 8
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "lookAt",
@@ -470,7 +500,8 @@
           1.5,
           -1.1
         ],
-        "aimError": 2
+        "aimError": 1,
+        "ticks": 7
       },
       {
         "verb": "press",
@@ -489,7 +520,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -497,19 +528,20 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.0,
-          -1.4
-        ]
+          0.9,
+          -1.2
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -529,7 +561,7 @@
       }
     ],
     "expect": {
-      "visual": "At an old podzol mound on the riverbank the actor digs one block out of the side; a puff of ash comes out of the hole and bones tumble out with the dirt."
+      "visual": "At an old podzol mound on the riverbank the actor digs one block out of the side with a shovel; pale bone loot, such as bones or bone meal, pops out of the hole together with the dirt."
     }
   },
   "adapt:excavation/haste": {
@@ -1141,11 +1173,11 @@
     "camera": {
       "mode": "tripod",
       "x": 5.4,
-      "y": 5.75,
+      "y": 3.0,
       "z": -9.18,
-      "yaw": 42,
-      "pitch": 28,
-      "fit": 4
+      "yaw": 37,
+      "pitch": -3,
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -1167,7 +1199,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 8
       },
       {
         "verb": "press",
@@ -1210,8 +1242,6 @@
       },
       {
         "verb": "look",
-        "style": "pursuit",
-        "scan": true,
         "yaw": 173,
         "pitch": 28,
         "ticks": 7
@@ -1251,7 +1281,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor walks off the cliff edge and drops eight blocks onto the soil below; a ring of earth heaves out round their feet with chips settling, and they are unhurt."
+      "visual": "The actor walks off the cliff edge and drops eight blocks onto the soil below; a ring of earth heaves out round their feet with a puff of dust and chips settling, and they stay standing without the red flash of a hurt player."
     },
     "povSubject": {
       "point": [
@@ -1269,9 +1299,9 @@
     "start": [
       0.5,
       0,
-      3.5,
+      1.9,
       180,
-      6
+      8
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:glow_berries 16",
@@ -1282,9 +1312,9 @@
     ],
     "subject": {
       "point": [
-        0.5,
-        1.0,
-        -5.0
+        0.2,
+        1.2,
+        -1.9
       ]
     },
     "interest": [
@@ -1298,7 +1328,7 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 6,
+        "pitch": 8,
         "style": "instant"
       }
     ],
@@ -1310,12 +1340,13 @@
           0,
           -2.0
         ],
-        "stop": 1.8
+        "stop": 2.5
       },
       {
         "verb": "look",
-        "yaw": 170,
-        "pitch": 9
+        "yaw": 171,
+        "pitch": 8,
+        "ticks": 5
       },
       {
         "verb": "press",
@@ -1325,12 +1356,16 @@
         "ticks": 24
       },
       {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
         "verb": "idle",
-        "ticks": 14
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -1338,19 +1373,20 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
-          -2.5,
-          1.5,
-          -4.5
-        ]
+          0.5,
+          1.3,
+          -6.5
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1654,7 +1690,7 @@
     "start": [
       0.5,
       0,
-      2.5,
+      3.8,
       180,
       8
     ],
@@ -1663,8 +1699,12 @@
       "item replace entity {actor} hotbar.1 with minecraft:torch 21",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18",
-      "adaptqa demo walkin clodZ 5.5 0 -2.5 minecraft:zombie",
-      "attribute @e[tag=clodZ,limit=1] minecraft:attack_damage base set 0"
+      "execute at {actor} run fill ~ ~ ~-3.3 ~ ~1 ~-3.3 minecraft:clay",
+      "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-3.3 {Tags:[\"clodZ\"]}",
+      "item replace entity @e[tag=clodZ,limit=1] armor.head with minecraft:leather_helmet",
+      "attribute @e[tag=clodZ,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=clodZ,limit=1] minecraft:follow_range base set 0",
+      "attribute @e[tag=clodZ,limit=1] minecraft:movement_speed base set 0.06"
     ],
     "subject": {
       "target": "tag:clodZ"
@@ -1675,7 +1715,7 @@
         "point": [
           0.5,
           1.5,
-          -0.5
+          0.5
         ]
       }
     ],
@@ -1692,60 +1732,40 @@
     ],
     "beats": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -0.1
-        ],
-        "aimError": 2
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:clodZ",
-          "within": 7
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "glance",
+        "verb": "track",
         "target": "tag:clodZ",
-        "hold": 10
+        "ticks": 15
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
+          0.75,
           1.5,
-          -0.1
+          1.0
         ],
-        "aimError": 1
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.gravel.break",
-        "timeout": 20
+        "aimError": 0.3,
+        "ticks": 9
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:clodZ",
-        "ticks": 6
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 7
       },
       {
-        "verb": "idle",
-        "ticks": 2
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 14
+      },
+      {
+        "verb": "track",
+        "target": "tag:clodZ",
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -1753,19 +1773,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 9
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
+          1.5,
           1.2,
-          -0.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+          0.5
+        ],
+        "aimError": 0.3,
+        "ticks": 8
       },
       {
         "verb": "mark",

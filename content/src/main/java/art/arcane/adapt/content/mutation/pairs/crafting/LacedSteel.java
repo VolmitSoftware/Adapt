@@ -71,21 +71,19 @@ public final class LacedSteel extends PairAbility<LacedSteel.Config> {
   private static final Id ARMOR_STAND = Id.minecraft("armor_stand");
   private static final double DRIP_LIFT = 0.3D;
 
+  private final Set<Id> weapons = new LinkedHashSet<>();
   private final Map<UUID, Long> harmed = playerState();
 
   public LacedSteel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_sword"));
-    Set<Id> weapons = new LinkedHashSet<>();
     for (String material : List.of("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")) {
       for (String kind : List.of("sword", "axe", "spear")) {
-        Id weapon = Id.minecraft(material + "_" + kind);
-        if (AdaptApi.platform().host().items().isItem(weapon)) {
-          weapons.add(weapon);
-        }
+        weapons.add(Id.minecraft(material + "_" + kind));
       }
     }
     weapons.add(Id.minecraft("mace"));
     weapons.add(Id.minecraft("trident"));
+    weapons.removeIf((Id weapon) -> !AdaptApi.platform().host().items().isItem(weapon));
     registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(weapons), new Ingredient.AnyOf(POTIONS)),
         AdaptApi.platform().host().items().create(Id.minecraft("iron_sword"), 1)));
   }
@@ -103,9 +101,30 @@ public final class LacedSteel extends PairAbility<LacedSteel.Config> {
     super.unregister();
   }
 
+  /** Infused Gear takes the same grid, so the server may have matched its recipe instead of this one. */
+  private boolean mine(@Nullable Id recipe, PlayerRef player, List<ItemRef> matrix) {
+    return RECIPE.equals(recipe) || (recipe != null && getActiveLevel(player) > 0 && coats(matrix));
+  }
+
+  /** Whether the grid holds one weapon beside one potion and nothing else. */
+  private boolean coats(List<ItemRef> matrix) {
+    int blades = 0;
+    int potions = 0;
+    int filled = 0;
+    for (ItemRef cell : matrix) {
+      if (cell == null || cell.isEmpty()) {
+        continue;
+      }
+      filled++;
+      blades += weapons.contains(cell.type()) ? 1 : 0;
+      potions += POTIONS.contains(cell.type()) ? 1 : 0;
+    }
+    return filled == 2 && blades == 1 && potions == 1;
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
-    if (RECIPE.equals(e.recipeKey())) {
+    if (mine(e.recipeKey(), e.player(), e.matrix())) {
       int level = getActiveLevel(e.player());
       ItemRef coated = level > 0 ? coated(e.matrix(), level) : null;
       e.setResult(coated == null ? AdaptApi.platform().host().items().empty() : coated);
@@ -114,7 +133,7 @@ public final class LacedSteel extends PairAbility<LacedSteel.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
-    if (RECIPE.equals(e.recipeKey()) && coated(e.matrix(), 1) != null
+    if (mine(e.recipeKey(), e.player(), e.matrix()) && coated(e.matrix(), 1) != null
         && (!Refunds.takes(e) || !fire(e.player(), null, e.player().location(), false, e))) {
       e.setCancelled(true);
     }

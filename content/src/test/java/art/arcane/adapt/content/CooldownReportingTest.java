@@ -52,6 +52,7 @@ class CooldownReportingTest {
     exempt("adaptation/chronos/ChronosSnapKernel.java#cooldown",
         "a client motion kernel's re-arm guard; the ability that starts the snap reports its cooldown");
     exempt("adaptation/crafting/CraftingXP.java#cooldownMillis", "an xp award throttle");
+    exempt("adaptation/discovery/DiscoveryFieldNotes.java#observeCooldownMillis", "kept per observed species; the next species can be studied at once");
     exempt("adaptation/discovery/DiscoveryInsight.java#xpCooldownMs", "an xp award throttle");
     exempt("adaptation/golemancy/FrostFrameRules.java#cooldownUntil", TARGET);
     exempt("adaptation/nether/NetherStriderBond.java#rescueXpCooldownMillis", "an xp award throttle");
@@ -71,9 +72,11 @@ class CooldownReportingTest {
     exempt("adaptation/taming/TamingLastBreath.java#cooldownMillisFactor", PER_PET);
     exempt("adaptation/taming/TamingLastBreath.java#minCooldownMillis", PER_PET);
     exempt("adaptation/unarmed/UnarmedDisarm.java#targetCooldownMillis", TARGET);
+    exempt("mutation/pairs/architect/Headwall.java#perMobCooldownMillis", TARGET);
     exempt("mutation/pairs/axes/SplinterGuard.java#playerCooldownSecondsByLevel", OTHER);
-    exempt("mutation/pairs/chronos/GolemHourglass.java#golemCooldownMillisByLevel", MINION);
+    exempt("mutation/pairs/blocking/StoppedClock.java#perTargetCooldownMillis", TARGET);
     exempt("mutation/pairs/discovery/UnseenStudy.java#targetCooldownMillisByLevel", TARGET);
+    exempt("mutation/pairs/enchanting/ReplayedRunes.java#cooldown", "Second Chance's own recharge, which reports itself");
     exempt("mutation/pairs/golemancy/FeintReply.java#golemCooldownMillis", MINION);
     exempt("mutation/pairs/golemancy/GhastGuard.java#golemCooldownMillisByLevel", MINION);
     exempt("mutation/pairs/golemancy/GolemStomp.java#golemCooldownMillisByLevel", MINION);

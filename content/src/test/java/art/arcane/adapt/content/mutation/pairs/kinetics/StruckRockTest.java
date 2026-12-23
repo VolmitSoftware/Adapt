@@ -63,6 +63,7 @@ class StruckRockTest {
 
     preAttack();
     EntityDamageByEntityEvent hit = k.bench.kit.hit(k.bench.player, zombie, 6D, false);
+    k.bench.advance(1);
 
     assertThat(k.bench.player.fallDistance()).isZero();
     assertThat(hit).isNotNull();
@@ -104,6 +105,7 @@ class StruckRockTest {
     k.holdMace();
     preAttack();
     k.bench.kit.hit(k.bench.player, zombie, 6D, false);
+    k.bench.advance(1);
 
     assertThat(preAttack()).isZero();
   }

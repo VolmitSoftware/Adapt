@@ -506,16 +506,16 @@ final class CraftingMutationCues {
     }
 
     /**
-     * Wound Spring: an iron ring snaps open behind the body as the spring lets go, iron nugget crumbs drop out of it and
-     * a thin air streak trails back from the dash.
+     * Wound Spring: an iron ring snaps open where the spring let go and stays there as the body leaves, iron nugget
+     * crumbs drop out of it and a thin air streak trails back from the dash.
      */
     static void woundSpring(CueKit k) {
         Vec3 heading = CueKit.flat(k.vector("direction", k.heading()));
         Vec3 direction = heading.lengthSquared() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : heading.normalize();
-        Vec3 behind = k.anchor().subtract(direction.multiply(0.5D)).add(0.0D, 0.9D, 0.0D);
+        Vec3 behind = k.vector("contact", k.anchor().subtract(direction.multiply(0.5D)).add(0.0D, 0.9D, 0.0D));
         double open = Shells.ease((k.age() + 1.0D) / 4.0D);
         double alpha = k.envelope(1, 6) * k.firstPersonFade(behind);
-        k.mesh(0, WorldMeshes.disc(EDGE_RING, behind, 0.25D + 0.15D * open, 0.33D + 0.15D * open).axis(direction)
+        k.mesh(0, WorldMeshes.disc(EDGE_RING, behind, 0.26D + 0.16D * open, 0.42D + 0.20D * open).axis(direction)
                 .segments(32).tint(SkillMaterial.CRAFTING_COLD_IRON.packed()).alpha(alpha));
         MotionArt.thrust(k, 1, behind, behind.subtract(direction.multiply(1.2D)), 0.05D, 0, 4,
                 SkillMaterial.AGILITY_AIR.packed());

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.golemancy.VanillaFlight;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -10,6 +11,7 @@ import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,11 +68,30 @@ class IronCounterTest {
 
     shield.parry(attacker);
     double counter = attacker.damageTaken();
-    shield.bench.advance(10);
+    double lift = golem.velocity().y();
+    fly(25);
 
     assertThat(counter).isCloseTo(3D, within(0.001D));
-    assertThat(golem.velocity().y()).isGreaterThan(0D);
+    assertThat(lift).isGreaterThan(0D);
+    assertThat(golem.pathedTo()).isNull();
+    assertThat(golem.location().distance(attacker.location())).isLessThan(2D);
     assertThat(attacker.damageTaken()).isCloseTo(3D + PUNCH + 2D, within(0.001D));
+  }
+
+  @Test
+  void aGolemThatComesDownShortWalksInBeforeItStrikes() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    ShieldMob golem = golem(10.5D, 0.5D, GolemBody.IRON, false);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(10);
+    assertThat(attacker.damageTaken()).isZero();
+    assertThat(golem.pathedTo()).isNotNull();
+
+    golem.moveTo(new Loc(shield.bench.world, 2.5D, SignatureBench.Y, 2.5D));
+    shield.bench.advance(2);
+    assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
   }
 
   @Test
@@ -80,7 +101,7 @@ class IronCounterTest {
     FakeLiving attacker = shield.zombie(0.5D, 2.5D);
 
     shield.parry(attacker);
-    shield.bench.advance(10);
+    fly(25);
 
     assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
   }
@@ -93,7 +114,7 @@ class IronCounterTest {
     shield.stacks(2);
 
     shield.parry(attacker);
-    shield.bench.advance(10);
+    fly(25);
 
     assertThat(attacker.damageTaken()).isCloseTo(3D + PUNCH + 4D, within(0.001D));
   }
@@ -203,11 +224,26 @@ class IronCounterTest {
     attacker.setHealth(1000D);
 
     shield.parry(attacker);
-    shield.bench.advance(10);
+    fly(25);
     shield.parry(attacker);
-    shield.bench.advance(10);
+    fly(25);
 
     assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
+  }
+
+  /** Lets {@code ticks} pass with every golem moving as the game moves it. */
+  private void fly(int ticks) {
+    for (int tick = 0; tick < ticks; tick++) {
+      for (GolemHandle golem : golems) {
+        ShieldMob body = (ShieldMob) golem.entity();
+        Loc at = body.location();
+        VanillaFlight moved = new VanillaFlight(at.position(), body.velocity(), body.isOnGround()).tick(SignatureBench.Y);
+        body.moveTo(at.withPosition(moved.position()));
+        body.setVelocity(moved.velocity());
+        body.setOnGround(moved.onGround());
+      }
+      shield.bench.advance(1);
+    }
   }
 
   private ShieldMob golem(double x, double z, GolemBody body, boolean summoned) {

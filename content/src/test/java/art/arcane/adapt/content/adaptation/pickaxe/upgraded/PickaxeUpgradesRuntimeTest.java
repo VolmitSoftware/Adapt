@@ -7,6 +7,7 @@ import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -472,6 +473,41 @@ class PickaxeUpgradesRuntimeTest {
     assertThat(spawner.lore()).isEmpty();
     assertThat(pickaxe.damage()).isEqualTo(motherlode.getConfig().spawnerDurability);
     assertThat(stat("pickaxe.motherlode.spawners-kept")).isEqualTo(1D);
+  }
+
+  @Test
+  void aKeptSpawnerIsPaidForWhereEveryPriorityGetsItsOwnEvent() throws ReflectiveOperationException {
+    mutate();
+    Motherlode motherlode = learn(Motherlode.class, 2);
+    FakeItem pickaxe = FakeItem.tool("diamond_pickaxe", 1561);
+    player.holding(pickaxe);
+    player.setSneaking(true);
+
+    BridgedPost.post(adapt.bus(), () -> spawnerDrops(world.blockAt(0, 60, 0)));
+
+    assertThat(keptSpawner()).isNotNull();
+    assertThat(pickaxe.damage()).isEqualTo(motherlode.getConfig().spawnerDurability);
+    assertThat(stat("pickaxe.motherlode.spawners-kept")).isEqualTo(1D);
+    assertThat(pendingSpawners(motherlode)).isEmpty();
+  }
+
+  @Test
+  void aCancelledSpawnerDropIsTakenBackWhereEveryPriorityGetsItsOwnEvent() throws ReflectiveOperationException {
+    mutate();
+    Motherlode motherlode = learn(Motherlode.class, 2);
+    player.setSneaking(true);
+    List<ItemEntityRef> dropped = new ArrayList<>();
+    adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.HIGH, (BlockDropItemEvent e) -> {
+      dropped.addAll(e.items());
+      e.setCancelled(true);
+    });
+    BridgedPost.post(adapt.bus(), () -> spawnerDrops(world.blockAt(0, 60, 0)));
+    adapt.bus().unregisterAll(this);
+
+    assertThat(dropped).hasSize(1);
+    assertThat(dropped.getFirst().isValid()).isFalse();
+    assertThat(pendingSpawners(motherlode)).isEmpty();
+    assertThat(player.inventory().mainHand().damage()).isZero();
   }
 
   @Test

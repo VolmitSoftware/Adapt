@@ -93,7 +93,7 @@ public final class VoidFade extends PairAbility<VoidFade.Config> {
     }
     StealthVeil.endTimed(player, fadeTicks(3));
     HudStatus.clear(player.uuid(), this, HudGlyph.DURATION);
-    cue(player.location(), FxCue.of(REVEAL), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+    cue(player, FxCue.of(REVEAL), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.SMOKE, 3, 0.25D)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.0F));
   }

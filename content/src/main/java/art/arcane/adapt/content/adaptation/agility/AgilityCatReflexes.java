@@ -46,6 +46,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -146,9 +147,9 @@ public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Conf
   }
 
 
-  static void sidestepFx(Adaptation<?> owner, PlayerRef p, ProjectileRef projectile) {
-    Fx.cue(owner, projectile.location(), new FxCue(AgilityMotionIds.CUE_DODGE, FxArgs.builder()
-        .vector("direction", projectile.velocity()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+  static void sidestepFx(Adaptation<?> owner, PlayerRef p, Vec3 step) {
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_DODGE, FxArgs.builder()
+        .vector("direction", step).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
             .burst(Particles.CRIT, 6, 0.2D)
             .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.7F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.9F));
   }

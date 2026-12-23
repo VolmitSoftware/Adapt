@@ -225,6 +225,66 @@ class BlockingCuesTest {
     }
 
     @Test
+    void theInterposePlateStaysOnTheRaisedShieldInFirstPerson() {
+        FxArgs args = FxArgs.builder().vector("to", ANCHOR.add(0, 0, 4)).build();
+        Recorder atEye = firstPerson();
+        atEye.camera = new CueKit.Camera(new UiCamera(ANCHOR.x(), ANCHOR.y(), ANCHOR.z(), 0.0F, 0.0F, 70.0D), 1920, 1080, true);
+        play(atEye, 6, args, BlockingCues::interpose, (age, k, points) -> {
+            for (Vec3 point : points) {
+                boolean near = point.distance(k.camera().position()) < 0.4D;
+                assertFalse(near && k.inCentreThird(point), "age " + age + " point " + point);
+            }
+        });
+    }
+
+    @Test
+    void whatTheRimPaysShowsBesideTheRaisedShieldInFirstPerson() {
+        FxArgs args = FxArgs.builder().vector("direction", NORTH).vector("dir", NORTH).integer("stage", 2).number("fill", 1.0D).build();
+        TickCheck beside = (age, k, points) -> {
+            Vec3 shield = k.handView(false);
+            double across = k.handView(true).subtract(shield).dot(k.camera().right());
+            for (Vec3 point : points) {
+                assertTrue(point.subtract(shield).dot(k.camera().right()) / across > 0.5D, "age " + age + " point " + point);
+            }
+        };
+        play(firstPerson(), 4, args, BlockingPickaxeCues::rubbleGuard, beside);
+        play(firstPerson(), 1, args, BlockingHitCues::marrowRim, beside);
+        FxArgs stored = FxArgs.builder().integer("phase", 0).number("charge", 1.0D).vector("dir", NORTH).build();
+        play(firstPerson(), 6, stored, BlockingKineticsCues::recoil, (int age, CueKit k, List<Vec3> points) -> {
+            assertFalse(points.isEmpty(), "age " + age);
+            beside.at(age, k, points);
+        });
+    }
+
+    @Test
+    void theRecoilRimLiesFullSizeOnTheShieldForEveryoneElse() {
+        FxArgs stored = FxArgs.builder().integer("phase", 0).number("charge", 1.0D).vector("dir", NORTH).build();
+        play(new Recorder(), 6, stored, BlockingKineticsCues::recoil, (int age, CueKit k, List<Vec3> points) -> {
+            Vec3 face = shield(NORTH).add(NORTH.multiply(0.05D));
+            assertFalse(points.isEmpty(), "age " + age);
+            for (Vec3 point : points) {
+                double out = point.distance(face);
+                assertTrue(out > BlockingCues.RIM_INNER - 0.01D && out < BlockingCues.RIM_OUTER + 0.01D, "age " + age + " point " + point);
+            }
+        });
+    }
+
+    @Test
+    void theBankedReleaseRingIsDrawnBesideTheRaisedShieldInFirstPerson() {
+        FxArgs args = FxArgs.builder().flag("release", true).number("fill", 1.0D).build();
+        play(firstPerson(), 4, args, ChronosBlockingPairCues::bankedBlows, (age, k, points) -> {
+            assertTrue(points.size() >= 8, "a ring and a star at age " + age);
+            Vec3 middle = Vec3.ZERO;
+            for (Vec3 point : points) {
+                middle = middle.add(point.multiply(1.0D / points.size()));
+            }
+            Vec3 shield = k.handView(false);
+            double across = k.handView(true).subtract(shield).dot(k.camera().right());
+            assertTrue(middle.subtract(shield).dot(k.camera().right()) / across > 0.5D, "age " + age + " middle " + middle);
+        });
+    }
+
+    @Test
     void mirrorGuardMeleeLandsItsCritAtTheContactOnTickTwoAndBreaksGlassThere() {
         Recorder sink = new Recorder();
         Vec3 contact = ANCHOR.add(0, 1.2, 2.5);

@@ -208,7 +208,7 @@ public final class SeamFinder extends PairAbility<SeamFinder.Config> {
       Fx.now(this, at, FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player)
           .dustBurst(SkillMaterial.DISCOVERY_GLINT, getConfig().fallbackSpecks, 0.25D, 0.6F);
     }
-    Fx.sound(this, player, player.location(), STUDIED, 0.4F, 1.2F);
+    Fx.sound(this, player, player.location(), STUDIED, 0.4F, 1.2F, FxKind.AESTHETIC);
   }
 
   /** The seam opens: a cold-iron seam across the contact with brass chips and a low shield crack, seen by all. */

@@ -237,6 +237,7 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "studio-actor" -> "ADAPT_QA DEMO STUDIO_ACTOR " + Fixtures.studioActor();
             case "snapshot" -> demoProbes.snapshot(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "fired" -> demoProbes.fired(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "attempts" -> demoProbes.attempts(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "fired-count" -> demoProbes.firedCount(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "count-blocks" -> demoStudio.countBlocks(ordinaryPlayer(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)),
                     Integer.parseInt(demoArgument(args, 4)), Integer.parseInt(demoArgument(args, 5)), Integer.parseInt(demoArgument(args, 6)),

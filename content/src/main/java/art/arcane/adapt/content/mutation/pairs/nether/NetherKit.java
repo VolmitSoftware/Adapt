@@ -665,7 +665,7 @@ public final class NetherKit {
   private static final double LAVA_RISE = 0.1D;
 
   /**
-   * Brings the owner's following pet or golem to them when it cannot path there or the owner is in lava: it is moved
+   * Brings the owner's following pet or golem to them when it cannot path there or is out of reach of an owner in lava: it is moved
    * to standing ground, or failing that the lava surface, within {@code withinBlocks} of the owner through
    * {@link SafeTeleport}. A follower in lava afterwards gets its fall turned into a slow rise. Sitting pets and golems
    * that guard, stay home or work are never moved. True when the follower was moved.
@@ -676,7 +676,8 @@ public final class NetherKit {
       return false;
     }
     boolean moved = false;
-    if (owner.isInLava() || !follower.pathTo(owner.location(), 1D)) {
+    boolean stranded = owner.isInLava() ? !within(owner, follower, withinBlocks) : !follower.pathTo(owner.location(), 1D);
+    if (stranded) {
       Loc spot = followSpot(owner, follower, withinBlocks);
       moved = spot != null && SafeTeleport.moveEntity(ability, owner, follower, spot);
     }
@@ -696,12 +697,13 @@ public final class NetherKit {
     return TamePets.isOwnedPet(follower, owner.uuid()) && !AdaptApi.platform().host().animals().isSitting(follower);
   }
 
-  /** The nearest standing spot to the owner within {@code radius}, else the nearest lava surface, or null. */
+  /** The nearest standing spot beside the owner within {@code radius}, never inside them, else the nearest lava surface, or null. */
   private static @Nullable Loc followSpot(PlayerRef owner, MobRef follower, double radius) {
     Loc centre = owner.location();
     int reach = (int) Math.ceil(Math.max(0D, radius));
     Loc ground = null;
     Loc surface = null;
+    double clear = (owner.width() + follower.width()) * 0.5D + 0.2D;
     double groundDistance = Double.MAX_VALUE;
     double surfaceDistance = Double.MAX_VALUE;
     for (int dx = -reach; dx <= reach; dx++) {
@@ -710,7 +712,8 @@ public final class NetherKit {
           BlockRef below = centre.world().blockAt(centre.blockX() + dx, centre.blockY() + dy - 1, centre.blockZ() + dz);
           Loc feet = new Loc(centre.world(), below.x() + 0.5D, below.y() + 1D, below.z() + 0.5D);
           double distance = feet.distanceSquared(centre);
-          if (distance > radius * radius || !RiftBlinkPath.isSafeDestination(feet, follower.height())) {
+          double height = feet.y() - centre.y();
+          if (distance > radius * radius || distance - height * height < clear * clear || !RiftBlinkPath.isSafeDestination(feet, follower.height())) {
             continue;
           }
           if (below.isSolid() && distance < groundDistance) {

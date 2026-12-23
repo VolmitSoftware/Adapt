@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -82,6 +83,17 @@ class ClockworkGuardTest {
     assertThat(zombie.effect(SLOWNESS).amplifier()).isEqualTo(STOP);
     assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(20);
     assertThat(zombie.velocity()).isEqualTo(Vec3.ZERO);
+  }
+
+  @Test
+  void aLitCreeperDoesNotExplodeWhileStopped() {
+    ability(3);
+    BurningCreeper creeper = BurningCreeper.at(bench.world, 5.5D, SignatureBench.Y, 0.5D, 10);
+
+    golemHit(golem, creeper.mob(), 6D);
+    creeper.burn(() -> bench.advance(1), 40);
+
+    assertThat(creeper.exploded()).isFalse();
   }
 
   @Test

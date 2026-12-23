@@ -5,7 +5,6 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -27,10 +26,11 @@ public final class BlockingParry {
   /**
    * Records a right click that raises a shield, by a player who holds the owner adaptation. The click must use the
    * shield itself (an off-hand shield is used only when the main hand has nothing to use) and the shield must not be
-   * disabled.
+   * disabled. A raise in front of a mob reaches Paper as a cancelled block click, so handlers that call this need
+   * {@code ReceiveCancelledEvents}.
    */
   public void raise(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK) {
+    if (!e.startsItemUse()) {
       return;
     }
 

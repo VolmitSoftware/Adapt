@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -111,7 +110,7 @@ class VoidFadeTest {
   }
 
   @Test
-  void strikingWhileMeldedClosesAFoldAtTheStrikersFeet() {
+  void strikingWhileMeldedRevealsTheStriker() {
     bench.ability("rift", "stealth", AbilitySlot.THIRD, 3);
     VoidSaveBench.save(bench);
     FakeLiving zombie = zombie();
@@ -120,7 +119,7 @@ class VoidFadeTest {
       bench.kit.hit(bench.player, zombie, 1D, false);
 
       assertThat(cues.named("void_fade_reveal")).singleElement().satisfies((RiftCueSpy.Sent sent) ->
-          assertThat(sent.at().distance(bench.player.location())).isCloseTo(0D, within(1.0E-6D)));
+          assertThat(sent.entity()).isSameAs(bench.player));
       assertThat(cues.named("tear")).isEmpty();
       hud.verify(() -> HudStatus.clear(eq(bench.player.uuid()), any(Adaptation.class), eq(HudGlyph.DURATION)));
     }

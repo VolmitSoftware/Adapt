@@ -102,7 +102,7 @@ public final class TridentGuard extends PairAbility<TridentGuard.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
-        || !SeaborneKit.TRIDENT.equals(e.item().type()) || getActiveLevel(e.player()) <= 0) {
+        || !e.hasItem() || !SeaborneKit.TRIDENT.equals(e.item().type()) || getActiveLevel(e.player()) <= 0) {
       return;
     }
     Draw draw = draws.computeIfAbsent(e.player().uuid(), (UUID ignored) -> new Draw());

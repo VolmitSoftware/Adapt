@@ -51,7 +51,7 @@ final class BlockingPickaxeCues {
         }
         Vec3 facing = dir;
         boolean firstPerson = k.firstPersonActor();
-        Vec3 point = firstPerson ? BlockingCues.lowHand(k) : BlockingCues.shieldPoint(k, facing);
+        Vec3 point = firstPerson ? BlockingCues.innerRim(k) : BlockingCues.shieldPoint(k, facing);
         double scale = firstPerson ? 0.4D : 1.0D;
         if (stage == STAGE_BLOCK) {
             Vec3 back = k.at(0.0D, 1.0D, 0.0D).add(dir.multiply(0.45D));

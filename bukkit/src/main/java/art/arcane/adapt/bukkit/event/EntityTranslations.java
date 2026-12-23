@@ -290,6 +290,9 @@ final class EntityTranslations {
           BukkitEventMaps.potionCause(event.getCause()));
       if (core.cause() == EntityPotionEffectEvent.Cause.POTION_DRINK) {
         core.setSource(core.entity());
+      } else {
+        Entity source = PaperCompat.potionEffectSource(event);
+        core.setSource(source == null ? null : entity(source));
       }
       core.setCancelled(cancelled);
       poster.post(core);

@@ -4,12 +4,17 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
+import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
@@ -94,6 +99,24 @@ class DiscoveryVillagerAttRuntimeTest {
     assertThat(player.effect(HERO)).isNull();
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar)
         .contains(Text.key("adapt.discovery.villager.needs").withMarkup("levels", String.valueOf(cost)).resolve()));
+  }
+
+  @Test
+  void aClientWithTheModSeesTheLightGatherAndTheShellOfABetterTrade() {
+    DiscoveryVillagerAtt attraction = learn();
+    attraction.getConfig().effectivenessBase = 1D;
+    FakeLiving villager = villager(2D);
+    CueClients clients = CueClients.install(adapt, player);
+
+    adapt.post(new PlayerInteractEntityEvent(player, villager, Hand.MAIN_HAND, null));
+    adapt.post(new InventoryOpenEvent(player, InventoryKind.MERCHANT, new FakeContainer(3), null, villager));
+    for (int tick = 0; tick <= 10; tick++) {
+      adapt.core().getFxDirector().onTick();
+    }
+    adapt.platform().scheduler().advance(1);
+
+    assertThat(clients.cues(player)).containsOnlyOnce(Looks.GATHER, Looks.SHELL);
+    assertThat(clients.shown(player)).isEmpty();
   }
 
   private FakeLiving villager(double x) {

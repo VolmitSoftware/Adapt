@@ -78,6 +78,7 @@ class FistfulOfDirtTest {
     bench.kit.hit(bench.player, zombie, 1D, false);
 
     assertThat(zombie.effect(Id.minecraft("blindness")).durationTicks()).isEqualTo(20);
+    assertThat(zombie.effect(Id.minecraft("blindness")).particles()).isTrue();
   }
 
   @Test

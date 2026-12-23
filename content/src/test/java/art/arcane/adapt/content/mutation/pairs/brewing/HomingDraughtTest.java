@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.skill.SkillBrewing;
@@ -130,6 +131,19 @@ class HomingDraughtTest {
     bench.advance(4);
 
     assertThat(bottle.velocity()).isEqualTo(new Vec3(0D, 0D, SPEED));
+  }
+
+  @Test
+  void preyOnStalkersTrailIsFollowedWithoutAFreshHit() {
+    homing(1);
+    FakeLiving prey = zombieAt(2.5D, 6.5D);
+    bench.platform.host().track(prey);
+    assertThat(bench.upgrade("hunter", StalkersTrail.class, 1).refresh(bench.player, prey)).isTrue();
+
+    FakeProjectile bottle = throwBrewed();
+    bench.advance(2);
+
+    assertThat(bottle.velocity().x()).isGreaterThan(0.01D);
   }
 
   @Test

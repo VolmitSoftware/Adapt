@@ -5,6 +5,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.item.MasonsTemplate;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillDiscovery;
@@ -75,6 +76,34 @@ class BorrowedPlansTest {
     assertThat(pattern.height()).isEqualTo(4);
     assertThat(pattern.depth()).isEqualTo(5);
     assertThat(outline).hasSize(4);
+  }
+
+  @Test
+  void onPaperAClickIntoTheAirCopiesTheHouse() {
+    learn(1);
+
+    paperClick(InteractAction.RIGHT_CLICK_AIR, null, UseResult.DEFAULT);
+
+    assertThat(held().hasPattern()).isTrue();
+  }
+
+  @Test
+  void onPaperAnAirClickPostedAsAFarBlockClickCopiesTheHouseInsteadOfSettingACorner() {
+    learn(1);
+
+    paperClick(InteractAction.RIGHT_CLICK_BLOCK, bench.world.blockAt(6, Y + 1, 8), UseResult.DEFAULT);
+
+    assertThat(held().hasPattern()).isTrue();
+    assertThat(held().corner).isNull();
+  }
+
+  @Test
+  void aClickWhoseItemUseWasRefusedCopiesNothing() {
+    learn(1);
+
+    paperClick(InteractAction.RIGHT_CLICK_AIR, null, UseResult.DENY);
+
+    assertThat(held().hasPattern()).isFalse();
   }
 
   @Test
@@ -240,6 +269,14 @@ class BorrowedPlansTest {
   private void capture(ItemRef template) {
     bench.player.holding(template);
     DiscoveryBench.use(bench);
+    bench.advance(1);
+  }
+
+  /** A right click with an empty template as Paper posts it when the client aimed at nothing: the block use denied. */
+  private void paperClick(InteractAction action, BlockRef block, UseResult useItem) {
+    bench.player.holding(emptyTemplate());
+    BridgedPost.post(bench.adapt.bus(), () -> new PlayerInteractEvent(bench.player, action, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), block, block == null ? null : BlockFace.NORTH, null, UseResult.DENY, useItem));
     bench.advance(1);
   }
 

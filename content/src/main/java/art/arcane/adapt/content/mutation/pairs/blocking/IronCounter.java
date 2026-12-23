@@ -151,7 +151,8 @@ public final class IronCounter extends ShieldAbility<IronCounter.Config> {
         } else {
           closeIn(body, attacker, strike);
         }
-      } else if (!arcClear(body, beside) || !GolemLeap.leap(golem, beside, c.leapApex, (GolemHandle landed) -> strike.run())) {
+      } else if (!arcClear(body, beside)
+          || !GolemLeap.leap(golem, beside, c.leapApex, (GolemHandle landed) -> land(body, attacker, strike))) {
         closeIn(body, attacker, strike);
       }
     });
@@ -182,6 +183,15 @@ public final class IronCounter extends ShieldAbility<IronCounter.Config> {
       }
     }
     return true;
+  }
+
+  /** A leap can still end short, against a wall or with the attacker gone on, so the golem strikes only within reach. */
+  private void land(MobRef body, LivingRef attacker, Runnable strike) {
+    if (attacker.isValid() && body.location().distance(attacker.location()) <= getConfig().strikeReach) {
+      strike.run();
+    } else {
+      closeIn(body, attacker, strike);
+    }
   }
 
   /** The golem walks to the attacker and strikes when it arrives. */

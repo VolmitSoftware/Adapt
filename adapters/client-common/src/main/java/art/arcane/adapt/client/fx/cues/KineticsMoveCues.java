@@ -20,7 +20,7 @@ final class KineticsMoveCues {
     static final int SHRED_TICKS = 12;
     private static final int SHRED_CHIPS = 5;
     /** Blocks behind the feet the meteor cone's mouth opens. */
-    static final double CONE_LENGTH = 1.5D;
+    static final double CONE_LENGTH = 2.8D;
     /** Radius the bounce ring settles at after its overshoot. */
     static final double BOUNCE_SETTLE = 0.85D;
     private static final Rgb PALE = new Rgb(229, 201, 186);
@@ -46,7 +46,7 @@ final class KineticsMoveCues {
         cues.cue("shred", SHRED_TICKS, KineticsMoveCues::shred);
         cues.cue("meteor", 1, KineticsMoveCues::meteor);
         cues.cue("windburst", 10, KineticsMoveCues::windburst);
-        cues.cue("brace", 14, KineticsMoveCues::brace);
+        cues.cue("brace", 34, KineticsMoveCues::brace);
         cues.cue("spring", 8, KineticsMoveCues::spring);
         cues.cue("reach_arc", 6, KineticsMoveCues::reachArc);
         cues.cue("charge", 7, KineticsMoveCues::charge);
@@ -173,13 +173,13 @@ final class KineticsMoveCues {
     }
 
     /**
-     * Terminal Toggle's hang: glints circle the drifting body and stay where they were lit, so a slow helix hangs in the
-     * air while ribbons of air lift from under its feet, under the same wind loop held low. The actor's own helix is lit
-     * down the fall in three twisting strands, so they sink through it instead of leaving it overhead.
+     * Terminal Toggle's hang: two strands of glints circle the drifting body and stay where they were lit, so a helix
+     * hangs in the air above it while ribbons of air lift from under its feet, under the same wind loop held low. The
+     * actor's own helix is lit down the fall in three strands, so they sink through it instead of leaving it overhead.
      */
     private static void hang(CueKit k) {
-        double strength = k.envelope(10, 0);
         boolean own = k.firstPersonActor();
+        double strength = k.envelope(own ? 10 : 3, 0);
         double radius = own ? 1.2D : 0.75D;
         Vec3 motion = k.motion();
         double speed = motion.length();
@@ -190,13 +190,16 @@ final class KineticsMoveCues {
             k.sound("minecraft:item.armor.equip_elytra", 0.5D, 0.8D);
         }
         CueKit.Brush glint = k.brush("ore_glint").tint(PALE);
-        if (own && speed > REST_SPEED) {
+        if (speed > REST_SPEED) {
             int rungs = k.count(4, strength);
-            for (int strand = 0; strand < 3; strand++) {
+            int strands = own ? 3 : 2;
+            double turn = own ? 24.0D : 48.0D;
+            for (int strand = 0; strand < strands; strand++) {
                 for (int rung = 0; rung < rungs; rung++) {
                     double step = (double) rung / rungs;
-                    Vec3 spoke = CueKit.turn(new Vec3(radius, 0.0D, 0.0D), (k.age() + step) * 24.0D + strand * 120.0D);
-                    k.point(glint, k.at(spoke.x(), 0.1D, spoke.z()).add(ahead).add(motion.multiply(step)), Vec3.ZERO);
+                    double along = own ? step : -step;
+                    Vec3 spoke = CueKit.turn(new Vec3(radius, 0.0D, 0.0D), (k.age() + along) * turn + strand * 360.0D / strands);
+                    k.point(glint, k.at(spoke.x(), 0.1D, spoke.z()).add(ahead).add(motion.multiply(along)), Vec3.ZERO);
                 }
             }
         } else if (k.every(2)) {
@@ -340,12 +343,17 @@ final class KineticsMoveCues {
         double speed = motion.length();
         Vec3 down = speed > 1.0E-6D ? motion.multiply(1.0D / speed) : new Vec3(0.0D, -1.0D, 0.0D);
         boolean own = k.firstPersonActor();
-        double strength = k.envelope(4, 0);
+        double strength = k.envelope(2, 0);
         if (!own) {
-            Vec3 tip = k.anchor().add(down.multiply(0.1D));
-            k.mesh(0, WorldMeshes.lathe(GUST, tip, new double[]{coneMouth(heat), 0.02D}, new double[]{CONE_LENGTH, 0.0D})
-                    .axis(down.multiply(-1.0D)).segments(16).scroll(0.0D, -k.age() * fall / CONE_LENGTH)
-                    .tint(AIR).alpha(0.25D * heat * strength));
+            Vec3 tip = k.anchor().add(down.multiply(0.4D));
+            Vec3 up = down.multiply(-1.0D);
+            double shown = strength * Math.min(1.0D, heat * 4.0D);
+            double[] radii = {coneMouth(heat), coneMouth(heat) * 0.72D, 0.03D};
+            double[] heights = {CONE_LENGTH, CONE_LENGTH * 0.45D, 0.0D};
+            k.mesh(0, WorldMeshes.lathe(GUST, tip, radii, heights).axis(up).segments(16)
+                    .scroll(0.0D, -k.age() * fall / CONE_LENGTH).tint(AIR).alpha(shown));
+            k.mesh(1, WorldMeshes.lathe(MeshArt.BAND, tip, new double[]{radii[0] * 0.94D, radii[1] * 0.94D, 0.02D}, heights)
+                    .axis(up).segments(16).rows(1.0D, 0.0D).tint(AIR).alpha((0.35D + 0.25D * heat) * shown));
         }
         if (CueRuntime.attached(k.entityId(), DIVE)) {
             return;
@@ -376,19 +384,29 @@ final class KineticsMoveCues {
         MotionArt.gust(k, 0, k.anchor(), 0.4D, radius, 1, 9, 0xEDE4D2);
     }
 
-    /** Heel stays planted as a pair of greaves folds in from the sides. */
+    /**
+     * Heel stays planted as a pair of greaves folds in from the sides, stays shut on the shins and thins away. Each is
+     * two strips that start at the shin, where the band's texture is solid, and thin out to the knee and to the heel.
+     */
     static void brace(CueKit k) {
-        Vec3 forward = k.heading();
+        double yaw = Math.toRadians(k.bodyYaw());
+        Vec3 forward = new Vec3(-Math.sin(yaw), 0.0D, Math.cos(yaw));
         Vec3 side = CueKit.side(forward);
-        for (int i = 0; i < 2; i++) {
+        double amount = Math.min(1, (k.lifetime() - 1 - k.age()) / 6.0);
+        for (int i = 0; i < 2 && amount > 0; i++) {
             double close = Shells.ease((k.age() + 1 - i * 2) / 6.0);
             if (close <= 0) continue;
             Vec3 out = side.multiply(i == 0 ? 1 : -1);
-            Vec3 heel = out.multiply(.23).subtract(forward.multiply(.14));
+            Vec3 heel = out.multiply(.23).subtract(forward.multiply(.14)).add(0, .07, 0);
+            Vec3 ankle = out.multiply(.23).add(forward.multiply(.06)).add(0, .13, 0);
             Vec3 knee = out.multiply(.57 - .29 * close).add(0, .23 + .39 * close, 0);
-            MeshArt.taper(k, i, i == 0 ? 0xCCC5AE : 0x9DB8C9, .094, Math.min(1, (13 - k.age()) / 6.0),
-                    heel.add(0, .07, 0), heel.add(forward.multiply(.2)).add(0, .13, 0),
-                    knee.add(forward.multiply(.16)).add(0, -.1, 0), knee, knee.subtract(forward.multiply(.14)));
+            Vec3 brow = knee.add(forward.multiply(.16)).add(0, -.1, 0);
+            Vec3 shin = ankle.add(brow).multiply(.5);
+            int tint = i == 0 ? 0xE0D9C2 : 0xBCD3E0;
+            k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), new Vec3[]{shin, brow, knee, knee.subtract(forward.multiply(.14))},
+                    new double[]{.2, .2, .16, .02}).tint(tint).alpha(amount));
+            k.mesh(2 + i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), new Vec3[]{shin, ankle, heel}, new double[]{.2, .17, .02})
+                    .tint(tint).alpha(amount));
         }
         if (k.at(0)) {
             k.sound("minecraft:item.shield.block", 0.7D, 0.8D);

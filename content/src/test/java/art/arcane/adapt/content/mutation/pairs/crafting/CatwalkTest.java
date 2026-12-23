@@ -42,6 +42,7 @@ class CatwalkTest {
   private static final Id PLANKS = Id.minecraft("oak_planks");
   private static final int Y = SignatureBench.Y;
   private static final double STRIDE = 0.3D;
+  private static final double DASH_STRIDE = 1.4D;
 
   @TempDir
   Path data;
@@ -76,6 +77,44 @@ class CatwalkTest {
     assertThat(block(Y, -1).type()).isEqualTo(PLANKS);
     assertThat(laid()).isGreaterThanOrEqualTo(6);
     assertThat(craft.bench.world.items()).isEmpty();
+  }
+
+  @Test
+  void theWalkwayStaysUnderAndAheadOfADashingPlayer() {
+    learn(3);
+    floor(Y - 30);
+    wearOwnBoots(0);
+
+    takeOff(0F);
+    dash();
+
+    for (int tick = 0; tick < 6; tick++) {
+      stride(DASH_STRIDE, 0F, false);
+      craft.bench.advance(1);
+      int under = (int) Math.floor(z);
+      assertThat(block(Y, under).type()).as("under the feet in tick %d", tick).isEqualTo(PLANKS);
+      assertThat(block(Y, under - 1).type()).as("one ahead in tick %d", tick).isEqualTo(PLANKS);
+      assertThat(block(Y, under - 2).type()).as("two ahead in tick %d", tick).isEqualTo(PLANKS);
+    }
+  }
+
+  @Test
+  void aDashWhileLookingUpStartsToClimbAheadOfThePlayersOwnBody() {
+    learn(3);
+    floor(Y - 30);
+    wearOwnBoots(0);
+    craft.bench.world.add(craft.bench.player);
+
+    takeOff(-30F);
+    dash();
+    stride(DASH_STRIDE, -30F, false);
+    craft.bench.advance(1);
+    walk(10, -30F, false);
+
+    assertThat(block(Y, -3).type()).isEqualTo(PLANKS);
+    assertThat(block(Y, -4).type()).isEqualTo(PLANKS);
+    assertThat(block(Y + 1, -5).type()).isEqualTo(PLANKS);
+    assertThat(block(Y + 2, -7).type()).isEqualTo(PLANKS);
   }
 
   @Test
@@ -334,20 +373,28 @@ class CatwalkTest {
   /** A sprint jump off the ledge and an Air Dash over the drop. */
   private void dashOff(float pitch) {
     takeOff(pitch);
+    dash();
+    craft.bench.advance(1);
+  }
+
+  private void dash() {
     craft.bench.adapt.post(new PlayerInteractEvent(craft.bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
         FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
-    craft.bench.advance(1);
   }
 
   /** Sprints toward the drop for {@code ticks}, standing on the walkway or running through the air above it. */
   private void walk(int ticks, float pitch, boolean grounded) {
     for (int tick = 0; tick < ticks; tick++) {
-      Loc from = craft.bench.player.location();
-      z -= STRIDE;
-      craft.bench.player.setOnGround(grounded);
-      move(new Loc(craft.bench.world, 0.5D, from.y(), z, 180F, pitch));
+      stride(STRIDE, pitch, grounded);
       craft.bench.advance(1);
     }
+  }
+
+  private void stride(double blocks, float pitch, boolean grounded) {
+    Loc from = craft.bench.player.location();
+    z -= blocks;
+    craft.bench.player.setOnGround(grounded);
+    move(new Loc(craft.bench.world, 0.5D, from.y(), z, 180F, pitch));
   }
 
   /** Steps off the walkway into the air, as a jump does. */

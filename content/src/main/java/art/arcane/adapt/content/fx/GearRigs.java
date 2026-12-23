@@ -2,12 +2,14 @@ package art.arcane.adapt.content.fx;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.RigTimeline;
 import art.arcane.adapt.api.fx.SurfaceProfile;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -53,6 +55,13 @@ public final class GearRigs {
   public static final Id WARD = Id.minecraft("light_blue_stained_glass");
   public static final Id SHIELD = Id.minecraft("shield");
   private static final double REACH = 48D;
+  private static final double WARD_SPREAD = 36D;
+  private static final double WARD_AHEAD = 0.95D;
+  private static final double WARD_FOOT = 0.2D;
+  private static final double WARD_WIDE = 0.56D;
+  private static final double WARD_TALL = 0.95D;
+  private static final double WARD_THICK = 0.05D;
+  private static final double WARD_RIM = 0.06D;
   private static final Vec3 UP = new Vec3(0D, 1D, 0D);
   private static final Vec3 FOOT = new Vec3(0.5D, 0D, 0.5D);
   private static final Vec3 MIDDLE = new Vec3(0.5D, 0.5D, 0.5D);
@@ -62,6 +71,14 @@ public final class GearRigs {
       0x80C71F, 0x5E7C16, 0x169C9C, 0x3AB3DA, 0x3C44AA, 0x8932B8, 0xC74EBD, 0xF38BAA};
 
   private GearRigs() {
+  }
+
+  /**
+   * Who a display is for: {@link #FALLBACK} when clients with the mod already draw the look themselves, {@link #EVERYONE}
+   * when nothing does. On a mod server they always do.
+   */
+  public static Predicate<PlayerRef> audience(boolean drawn) {
+    return drawn || Declarations.registered() ? FALLBACK : EVERYONE;
   }
 
   /** The stained glass nearest {@code color}. */
@@ -273,6 +290,31 @@ public final class GearRigs {
     motion.start();
   }
 
+  /**
+   * A level ring of {@code block} round the middle of {@code bearer} that widens from {@code from} to {@code to} and goes
+   * where the bearer goes.
+   */
+  public static void girdle(ContentComponent owner, EntityRef bearer, double from, double to, Id block, int ticks, FxKind kind,
+                            @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    Loc at = bearer.location();
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
+    if (motion == null) {
+      return;
+    }
+    int count = Math.max(8, Math.min(20, (int) Math.round(Math.PI * 2D * Math.max(from, to) / 0.3D)));
+    for (int index = 0; index < count; index++) {
+      double angle = (Math.PI * 2D * index) / count;
+      block(motion, block, (double share) -> {
+        double radius = from + ((to - from) * Ease.OUT_QUAD.apply(share));
+        double band = 0.12D * Math.min(1D, Math.min(share * 5D + 0.2D, (1D - share) * 3D));
+        Transform pose = ringPose(angle, radius, count, 0.1D, Math.max(0.01D, band), UP);
+        Vec3 moved = bearer.location().position().subtract(at.position()).add(0D, bearer.height() * 0.55D, 0D);
+        return pose.withTranslation(pose.translation().add(moved));
+      }, LIT);
+    }
+    motion.follow(bearer).start();
+  }
+
   /** {@code count} copies of {@code item} round {@code at}, turning from radius {@code from} to {@code to} while rising. */
   public static void orbit(ContentComponent owner, Loc at, Id item, int count, double from, double to, double rise, double size,
                            int ticks, FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
@@ -397,6 +439,40 @@ public final class GearRigs {
     shell.facets(block, 0.06D, group, null, null, null);
     shell.start(6, 10);
     rig.later(Math.max(8, ticks - 8), () -> shell.collapse(8));
+  }
+
+  /**
+   * Three upright panes of {@code block} with a {@code rim} along the top, held below eye level before {@code bearer}: they
+   * rise, move and turn with it for {@code ticks}, then sink away.
+   */
+  public static void ward(ContentComponent owner, EntityRef bearer, Id block, Id rim, int ticks, FxKind kind,
+                          @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    Loc at = bearer.location();
+    RigTimeline motion = motion(owner, at, ticks, kind, cause, audience);
+    if (motion == null) {
+      return;
+    }
+    for (int index = -1; index <= 1; index++) {
+      double turn = Math.toRadians(WARD_SPREAD * index);
+      block(motion, block, (double share) -> pane(bearer, at, turn, 0D, WARD_TALL * stand(share, ticks), WARD_THICK), LIT);
+      block(motion, rim, (double share) -> pane(bearer, at, turn, WARD_TALL * stand(share, ticks), WARD_RIM, WARD_THICK * 1.6D), LIT);
+    }
+    motion.follow(bearer).start();
+  }
+
+  /** One pane of a {@link #ward}, {@code turn} radians off the way {@code bearer} faces and {@code lift} above its foot. */
+  private static Transform pane(EntityRef bearer, Loc anchor, double turn, double lift, double tall, double thick) {
+    Loc stands = bearer.location();
+    double angle = Math.toRadians(stands.yaw() + 90D) + turn;
+    Vec3 outward = new Vec3(Math.cos(angle), 0D, Math.sin(angle));
+    Vec3 along = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
+    Vec3 at = stands.position().subtract(anchor.position()).add(outward.multiply(WARD_AHEAD)).add(0D, WARD_FOOT + lift, 0D);
+    return DisplayRig.pinned(at, DisplayRig.basis(along, UP, along.cross(UP)), new Vec3(WARD_WIDE, Math.max(0.01D, tall), thick), FOOT);
+  }
+
+  /** How far something shown for {@code ticks} stands up at {@code share} of them: up in four ticks, down in six. */
+  private static double stand(double share, int ticks) {
+    return Math.max(0D, Math.min(1D, Math.min(share * ticks / 4D, (1D - share) * ticks / 6D)));
   }
 
   /** A clock face over a gold ring, turning a quarter round and shrinking away, at {@code at}. */

@@ -52,7 +52,7 @@ class ArmoredInterceptionTest {
     armor.data().set(CraftingMasterwork.MASTERWORK_KEY, (byte) 1);
     wolf.setEquipment(EquipmentSlot.BODY, armor);
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isEqualTo(20D);
     assertThat(wolf.equipment(EquipmentSlot.BODY).damage()).isEqualTo(10);
@@ -73,7 +73,7 @@ class ArmoredInterceptionTest {
     wolf.setHealth(10D);
     wolf.setEquipment(EquipmentSlot.BODY, armor);
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isEqualTo(10D);
     assertThat(wolf.equipment(EquipmentSlot.BODY).damage()).isEqualTo(10);
@@ -87,7 +87,7 @@ class ArmoredInterceptionTest {
     wolf.setHealth(10D);
     wolf.setEquipment(EquipmentSlot.BODY, FakeItem.tool("wolf_armor", 64));
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isEqualTo(8D);
   }
@@ -101,7 +101,7 @@ class ArmoredInterceptionTest {
     armor.data().set(CraftingMasterwork.MASTERWORK_KEY, (byte) 8);
     wolf.setEquipment(EquipmentSlot.BODY, armor);
 
-    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+    pets.interceptAndLand(pets.enemy("skeleton", 8.5D, 0.5D));
 
     assertThat(wolf.health()).isEqualTo(18D);
     assertThat(armor.damage()).isZero();

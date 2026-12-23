@@ -220,7 +220,7 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
     Rgb second = tints.size() > 1 ? tints.get(1) : first;
     Rgb third = tints.size() > 2 ? tints.get(2) : second;
     cue(at, new FxCue(CUE_BURST, KineticsKit.args(this).color("tint", first).color("tint2", second).color("tint3", third)
-            .vector("direction", direction).build()),
+            .vector("direction", direction).entity("owner", p.uuid()).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> fx.particle(BrewFx.swirl(first), 6, 0D, 0D, 0D, 0.4D, 0.1D)
             .particle(BrewFx.swirl(second), 6, 0D, 0D, 0D, 0.4D, 0.1D)

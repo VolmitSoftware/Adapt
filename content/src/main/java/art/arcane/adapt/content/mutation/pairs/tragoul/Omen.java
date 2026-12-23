@@ -51,7 +51,7 @@ public final class Omen extends PairAbility<Omen.Config> {
   private Subscription sight = Subscription.NONE;
 
   public Omen(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("spyglass"));
+    super(slot, Config.class, Id.minecraft("ender_eye"));
     requires(TragoulDeathSense.ID);
   }
 

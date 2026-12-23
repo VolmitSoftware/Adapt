@@ -29,8 +29,16 @@ final class AgilityEffects {
     return of(AdaptEffectEvent.Type.ATTACH, path);
   }
 
+  /** The shared looks sent, such as a shell or a wave. */
+  List<AdaptEffectEvent> looks(Id look) {
+    return of(AdaptEffectEvent.Type.CUE, look);
+  }
+
   private List<AdaptEffectEvent> of(AdaptEffectEvent.Type type, String path) {
-    Id cue = Id.adapt("agility/" + path);
+    return of(type, Id.adapt("agility/" + path));
+  }
+
+  private List<AdaptEffectEvent> of(AdaptEffectEvent.Type type, Id cue) {
     return events.stream().filter((AdaptEffectEvent event) -> event.type() == type && cue.equals(event.cue())).toList();
   }
 

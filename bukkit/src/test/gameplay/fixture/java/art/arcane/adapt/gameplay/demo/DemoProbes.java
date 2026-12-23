@@ -3,6 +3,7 @@ package art.arcane.adapt.gameplay.demo;
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.engine.xp.XpProvenance;
@@ -60,6 +61,7 @@ public final class DemoProbes {
     private static final String SINGLE_COOLDOWN = "CooldownMillis";
     private static final String DEMO_STORAGE = "adapt:demo";
     private static final String SNAPSHOTS = "demo-probes";
+    private final AttemptLedger attempts = new AttemptLedger();
 
     /**
      * The value every config field had before trace, luck or config first changed it, by config object and field name.
@@ -122,6 +124,11 @@ public final class DemoProbes {
         return ProbeFormat.firedCount(adaptation, fires.count(), fires.lastTick());
     }
 
+    /** How the ability's tries ended since reset-probes: refused by the engine, run without effect, or landed. */
+    public String attempts(Player player, String adaptation) {
+        return attempts.line(player.getUniqueId(), adaptation);
+    }
+
     /**
      * Clears everything a take's assertions read that an earlier take could have left: the fire counts, the
      * {@code adapt:demo} command storage, every score on the main scoreboard, the player's scoreboard tags, the table
@@ -130,6 +137,8 @@ public final class DemoProbes {
      */
     public String resetProbes(Player player, DemoHooks hooks) {
         int fires = FireLedger.install(readyAt(), player.getUniqueId(), PaperFallback::currentTick).resetFires();
+        attempts.install(Engine.bridge());
+        attempts.reset(player.getUniqueId());
         clearDemoStorage();
         Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
         Set<String> entries = Set.copyOf(scoreboard.getEntries());

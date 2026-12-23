@@ -91,6 +91,22 @@ class BottledShadowTest {
   }
 
   @Test
+  void mobsAfterYouLoseYouAsYouDrinkAndCannotPickYouAgain() {
+    learn(1);
+    StealthPairMob far = PairTests.watcher(bench, 6D);
+    StealthPairMob close = PairTests.watcher(bench, 1.5D);
+    far.setTarget(bench.player);
+    close.setTarget(bench.player);
+
+    drink(LONG_POTION);
+    bench.advance(1);
+
+    assertThat(far.target()).isNull();
+    assertThat(close.target()).as("within notice range").isSameAs(bench.player);
+    assertThat(PairTests.target(bench, far, bench.player).isCancelled()).isTrue();
+  }
+
+  @Test
   void aPlayerStillSeesTheVanillaInvisibilityAndCountsYouHidden() {
     learn(1);
     drink(LONG_POTION);

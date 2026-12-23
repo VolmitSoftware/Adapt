@@ -48,15 +48,13 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
   private static final int CRIMSON_TINT = 0xA8323A;
   private static final int WARPED_TINT = 0x2E9C8C;
-  private final BrewingRecipe crimson;
-  private final BrewingRecipe warped;
+  private static final Id CRIMSON = Id.adapt("brewing-fungal-crimson");
+  private static final Id WARPED = Id.adapt("brewing-fungal-warped");
 
   public FungalBase(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("warped_fungus"));
-    crimson = recipe("crimson", Id.minecraft("crimson_fungus"), FIRE_RESISTANCE);
-    warped = recipe("warped", Id.minecraft("warped_fungus"), SLOW_FALLING);
-    registerBrewingRecipe(crimson);
-    registerBrewingRecipe(warped);
+    register(CRIMSON, Id.minecraft("crimson_fungus"), FIRE_RESISTANCE);
+    register(WARPED, Id.minecraft("warped_fungus"), SLOW_FALLING);
   }
 
   @Override
@@ -103,14 +101,15 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     if (recipe == null || stand.isEmpty()) {
       return Outcome.MISSED;
     }
-    Id extra = recipe == crimson ? FIRE_RESISTANCE : SLOW_FALLING;
+    boolean crimson = recipe.id().equals(CRIMSON);
+    Id extra = crimson ? FIRE_RESISTANCE : SLOW_FALLING;
     int ticks = byLevel(getConfig().extraTicksByLevel, use.level());
     List<Integer> slots = StandBrews.filled(stand.get(), recipe);
     for (int slot : slots) {
       ItemRef bottle = stand.get().bottle(slot);
       PotionContents base = PotionContents.of(AWKWARD);
       bottle.setPotionContents(BrewingDeclarations.registered()
-          ? base.withColor(Rgb.of(recipe == crimson ? CRIMSON_TINT : WARPED_TINT)) : base);
+          ? base.withColor(Rgb.of(crimson ? CRIMSON_TINT : WARPED_TINT)) : base);
       carry(bottle, extra, ticks);
       ItemVariants.apply(bottle, ItemVariants.SPORE_FLECKED);
       stand.get().setBottle(slot, bottle);
@@ -119,9 +118,9 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
       return Outcome.MISSED;
     }
     cue(use.center(), new FxCue(BrewingDeclarations.Cues.FUNGAL_SPORES, FxArgs.builder()
-            .color("color", Rgb.of(recipe == crimson ? CRIMSON_TINT : WARPED_TINT)).build()),
+            .color("color", Rgb.of(crimson ? CRIMSON_TINT : WARPED_TINT)).build()),
         FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-            .particle(recipe == crimson ? Particles.CRIMSON_SPORE : Particles.WARPED_SPORE, 12, 0.3D, 0.3D, 0.3D, 0.02D, 0D));
+            .particle(crimson ? Particles.CRIMSON_SPORE : Particles.WARPED_SPORE, 12, 0.3D, 0.3D, 0.3D, 0.02D, 0D));
     return Outcome.INSTANT;
   }
 
@@ -161,11 +160,11 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     }
   }
 
-  private BrewingRecipe recipe(String name, Id fungus, Id extra) {
+  private void register(Id id, Id fungus, Id extra) {
+    ItemRef water = Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("water"));
     ItemRef result = Potions.vanilla(Potions.Type.REGULAR, AWKWARD);
     result.setPotionContents(PotionContents.of(AWKWARD).withCustomEffects(List.of(EffectInstance.of(extra, 200, 0).withParticles(true))));
-    return new BrewingRecipe(Id.adapt("brewing-fungal-" + name), fungus,
-        Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("water")), result, getConfig().brewingTicks, 20);
+    registerBrewingRecipe(() -> new BrewingRecipe(id, fungus, water, result, Math.max(1, getConfig().brewingTicks), 20));
   }
 
   @ConfigDescription("Crimson or warped fungus brews an awkward base that carries Fire Resistance or Slow Falling.")

@@ -5,7 +5,7 @@
     "shot": "both",
     "set": "pickaxe-orewall",
     "level": 3,
-    "start": [0.5, 0, 3.5, 180, 8],
+    "start": [0.5, 0, 2.5, 180, 8],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill pickaxe 30 player={actor}",
@@ -15,36 +15,105 @@
       "adaptqa proof mastery {actor} pickaxes/veinbreaker grant ms"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:torch 23",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-      "execute as {actor} at @s run setblock ~-2 ~1 ~-5 minecraft:iron_ore",
-      "execute as {actor} at @s run setblock ~0 ~1 ~-5 minecraft:stone",
-      "execute as {actor} at @s run setblock ~1 ~1 ~-5 minecraft:iron_ore",
-      "execute as {actor} at @s run setblock ~2 ~1 ~-5 minecraft:iron_ore",
-      "execute as {actor} at @s run setblock ~2 ~2 ~-5 minecraft:iron_ore"
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-4 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-4 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-4 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-4 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-4 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~2 ~2 ~-4 minecraft:iron_ore"
     ],
-    "subject": {"point": [0.5, 1.5, -1.5]},
-    "interest": ["subject", {"point": [2.0, 1.5, -1.5]}],
-    "camera": {"mode": "pan", "fit": 2, "angle": 15},
+    "subject": {"point": [0.5, 1.5, -0.95]},
+    "interest": [{"point": [-0.5, 1.6, -0.95]}],
+    "camera": {"mode": "pan", "panFrom": [4, 2.4, -0.3], "fit": 2},
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 2,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "approach", "to": [0.0, 0, -0.2], "stop": 1.8},
-      {"verb": "glance", "at": [2.0, 1.5, -1.5], "hold": 8},
-      {"verb": "lookAt", "offset": [-0.5, 1.5, -1.5], "aimError": 2},
-      {"verb": "press", "hold": ["sneak", "attack"], "ticks": 18},
-      {"verb": "waitFor", "sound": "minecraft:block.stone.break", "timeout": 30},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "lookAt", "offset": [2.0, 1.6, -1.5]},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 110
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 0,
+        "ticks": 4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -1.0
+        ],
+        "aimError": 0
+      },
+      {
+        "verb": "track",
+        "point": [
+          -0.5,
+          1.5,
+          -1.0
+        ],
+        "ticks": 22,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "point": [
+          -0.5,
+          1.5,
+          -1.0
+        ],
+        "ticks": 11
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": -2,
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
@@ -57,9 +126,9 @@
     "site": "quarry",
     "view": "home",
     "shot": "pov",
-    "set": "pickaxe-deepslate",
+    "set": "pickaxe-orewall",
     "level": 3,
-    "start": [2.0, 0, 0.8, 165, 8],
+    "start": [0.5, 0, 2.7, 167.8, -11.6],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill pickaxe 30 player={actor}",
@@ -72,41 +141,168 @@
       "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:torch 23",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute as {actor} at @s run fill ~-2 ~ ~-3 ~2 ~2 ~-1 minecraft:air",
+      "execute as {actor} at @s run fill ~-3 ~ ~-5 ~3 ~2 ~-4 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~2 ~-4 ~-1 ~2 ~-4 minecraft:deepslate",
+      "adaptqa demo config {actor} adapt:pickaxe/deep_core durationTicks 50"
     ],
-    "subject": {"point": [4.5, 1.5, -2.5]},
+    "subject": {"point": [0.5, 1.5, -0.95]},
     "interest": ["subject", "hand"],
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 165, "pitch": 8, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 167.8,
+        "pitch": -11.6,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.5], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 10},
-      {"verb": "waitFor", "sound": "minecraft:block.deepslate.break", "timeout": 18},
-      {"verb": "lookAt", "offset": [4.5, 2.5, -2.5], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 8},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "lookAt", "offset": [4.5, 1.5, -2.5], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 8},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "lookAt", "offset": [4.5, 0.5, -2.5], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 8},
-      {"verb": "waitFor", "sound": "minecraft:block.stone.break", "timeout": 10},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.8]},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "track",
+        "point": [
+          -0.3,
+          2.4,
+          -1.0
+        ],
+        "ticks": 14,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.4,
+          2.2,
+          -1.0
+        ],
+        "ticks": 14,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.4,
+          1.5,
+          -1.0
+        ],
+        "ticks": 11,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.4,
+          0.85,
+          -1.0
+        ],
+        "ticks": 14,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.4,
+          1.2,
+          -1.0
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
-      {"probe": "command", "command": "attribute {actor} minecraft:block_break_speed get", "op": "became", "pattern": " is ([2-9]|1\\.\\d*[1-9])", "at": "result", "control": true, "text": "over three seconds after the deepslate the pickaxe still has the doubled speed; without Borer it ran out"},
-      {"probe": "command", "command": "adaptqa demo count-blocks {actor} 4 0 -3 4 2 -3 #minecraft:base_stone_overworld", "op": "became", "pattern": "count=0 ", "at": "result", "text": "the three rock blocks beside the seam are cleared"}
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:block_break_speed get",
+        "op": "became",
+        "pattern": " is ([2-9]|1\\.\\d*[1-9])",
+        "at": "result",
+        "control": true,
+        "text": "over three seconds after the deepslate the pickaxe still has the doubled speed; without Borer it ran out"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 0 -2 0 2 -2 #minecraft:base_stone_overworld",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "the three rock blocks beside the seam are cleared"
+      }
     ],
-    "expect": {"visual": "The actor mines a deepslate block out of the seam, then turns to clear the plain rock beside it: three blocks pop out in quick strokes, the last nearly four seconds later,, each as fast as the first, because the deepslate speed is still on."}
+    "expect": {"visual": "The actor mines a deepslate block out of the seam, then clears the plain stone beside it from top to bottom: three blocks pop out in quick strokes, the last about three seconds after the deepslate, each as fast as the first, because the deepslate speed is still on."},
+    "rig": "Deep Core lasts 50 ticks here instead of 60, so its speed is over before the result unless Borer keeps it on."
   },
   "ore_reader": {
     "site": "cave",
@@ -114,7 +310,7 @@
     "shot": "pov",
     "set": "arena",
     "level": 5,
-    "start": [-2.5, 0, 0.5, -90, 8],
+    "start": [-0.1, 0, 0.5, -90, 8],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill pickaxe 30 player={actor}",
@@ -129,38 +325,93 @@
       "item replace entity {actor} hotbar.1 with minecraft:torch 23",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-      "execute as {actor} at @s run setblock ~-2 ~1 ~-1 minecraft:iron_ore",
-      "execute as {actor} at @s run setblock ~-2 ~2 ~0 minecraft:coal_ore",
-      "execute as {actor} at @s run setblock ~10 ~1 ~-1 minecraft:gold_ore",
-      "execute as {actor} at @s run setblock ~10 ~2 ~0 minecraft:diamond_ore",
-      "execute as {actor} at @s run setblock ~10 ~1 ~1 minecraft:iron_ore"
+      "execute as {actor} at @s run setblock ~4 ~ ~-1 minecraft:coal_ore",
+      "execute as {actor} at @s run setblock ~8 ~1 ~-1 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~8 ~2 ~0 minecraft:diamond_ore",
+      "execute as {actor} at @s run setblock ~8 ~1 ~1 minecraft:iron_ore"
     ],
-    "subject": {"point": [7.5, 1.5, 0.5]},
+    "subject": {"point": [6.5, 1.5, 0.5]},
     "interest": ["subject", "hud"],
     "control": {"expect": "absent"},
     "prelude": [
       {"verb": "look", "yaw": -90, "pitch": 8, "style": "instant"}
     ],
     "beats": [
-      {"verb": "glance", "at": [-4.5, 1.6, 0.5], "hold": 10},
-      {"verb": "lookAt", "offset": [7.5, 1.4, 0.5], "aimError": 2},
-      {"verb": "lookAt", "offset": [1.5, -0.5, 0.5], "aimError": 2},
-      {"verb": "press", "hold": ["sneak"], "ticks": 20},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "lookAt", "offset": [7.5, 1.5, 0.5]},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 10},
-      {"verb": "lookAt", "offset": [7.5, 2.4, 0.0]},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.5,
+          -0.5
+        ],
+        "ticks": 8,
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          7.0,
+          1.3,
+          0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 21
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          7.0,
+          2.5,
+          0.1
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
       {"probe": "client", "path": ["seen", "block", "minecraft:light"], "op": "delta>=", "value": 2, "at": "result", "control": true, "text": "after the scan the glow reaches the ores across the room; without Ore Reader they stay dark"}
     ],
-    "expect": {"visual": "In the old dungeon the actor glances back at the ores glowing in the near wall, then crouches and scans; outlines ripple through the rock and the gold, diamond and iron in the far wall, dark until now, light up as well."}
+    "expect": {"visual": "In the old dungeon the actor looks at a coal ore glowing faintly on the floor close by, then faces the far wall, crouches and scans; outlines mark the ores, and the gold, diamond and iron in the far wall, dark until now, light up as well."}
   }
 }

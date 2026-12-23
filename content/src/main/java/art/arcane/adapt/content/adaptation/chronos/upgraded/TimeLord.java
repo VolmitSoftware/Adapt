@@ -13,6 +13,8 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -184,6 +186,11 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("clock"));
     setInterval(1000);
+  }
+
+  @Override
+  protected List<PlayerPreference<?>> upgradePreferences() {
+    return List.of(CommonPreferences.ENABLED, ChronosTimeInABottle.EXTENSION);
   }
 
   @Override

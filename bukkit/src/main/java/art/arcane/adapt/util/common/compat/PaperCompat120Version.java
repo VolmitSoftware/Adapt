@@ -107,7 +107,8 @@ final class PaperCompat120Version {
 
     try {
       arrow.setItemStack(item);
-    } catch (NoSuchMethodError ignored) {
+    } catch (NoSuchMethodError absent) {
+      arrow.setItem(item);
     }
   }
 

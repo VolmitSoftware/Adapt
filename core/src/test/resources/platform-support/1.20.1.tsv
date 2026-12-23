@@ -91,7 +91,6 @@ adapt:crafting	adapt:crafting/stations	works
 adapt:crafting	adapt:crafting/thrifty_hands	works	
 adapt:crafting	adapt:crafting/tinkerer	works	
 adapt:crafting	adapt:crafting/xp	works	
-adapt:crafting	adapt:mutated/crafting/adapt/architect/signature/third	disabled	attribute minecraft:block_interaction_range
 adapt:discovery	adapt:discovery/archaeologist	works	
 adapt:discovery	adapt:discovery/better_mending	works	
 adapt:discovery	adapt:discovery/cartographer_pulse	works	

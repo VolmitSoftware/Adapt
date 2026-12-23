@@ -1,12 +1,17 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -126,6 +131,19 @@ class SprayShieldTest {
 
     assertThat(soaked()).isTrue();
     assertThat(SeaborneWet.isWet(rig.player)).isFalse();
+  }
+
+  @Test
+  void whereTheSoakCueIsNotAttachedAClientWithTheModSeesTheDrips() {
+    learn(1, 2);
+    CueClients clients = CueClients.install(rig.sea.bench.adapt, rig.player);
+    clients.plain(2.5D, SignatureBench.Y, 2.5D);
+
+    rig.blockedMelee(rig.zombie(2D), 4D);
+    spray.tick(rig.player);
+
+    assertThat(rig.sea.bench.platform.fx().particles()).anyMatch((RecordingFx.Particle particle) ->
+        particle.viewer() == rig.player && particle.spec().equals(Particles.dust(SkillMaterial.SEABORNE_WATER, 0.6F)));
   }
 
   private void learn(int level, int leviathanLevel) {

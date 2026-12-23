@@ -70,6 +70,7 @@ public final class SplinterGuard extends PairAbility<SplinterGuard.Config> {
     statLore(v, Format.duration(reelTicks(level) * 50L, 1), 1);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void raise(PlayerInteractEvent e) {
     raised.raise(e);

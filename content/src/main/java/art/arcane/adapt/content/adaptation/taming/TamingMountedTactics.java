@@ -50,6 +50,7 @@ import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.motion.RideTracker;
+import art.arcane.adapt.content.mutation.pairs.MountImpulse;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -323,7 +324,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         applyMountBuff(horse, SLOT_JUMP, Attributes.JUMP_STRENGTH, getHorseJumpBonus(level), AttributeOperation.ADD_MULTIPLIED_BASE);
       }
       if (sprinting && !predicted) {
-        applyHorizontalPush(horse, current.direction(), 0.8D, getHorsePush(level));
+        applyHorizontalPush(p, horse, current.direction(), 0.8D, getHorsePush(level));
       }
       return true;
     }
@@ -351,7 +352,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     if (PIG.equals(vehicle.type())) {
       p.addEffect(EffectInstance.of(RESISTANCE, 25, getPigResistanceAmplifier(level)).withParticles(false));
       if (sprinting && !predicted) {
-        applyHorizontalPush(vehicle, current.direction(), 0.7D, getPigPush(level));
+        applyHorizontalPush(p, vehicle, current.direction(), 0.7D, getPigPush(level));
       }
     }
     return true;
@@ -411,13 +412,13 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     }
   }
 
-  private void applyHorizontalPush(EntityRef mount, Vec3 direction, double damping, double amount) {
+  private void applyHorizontalPush(PlayerRef rider, EntityRef mount, Vec3 direction, double damping, double amount) {
     Vec3 flat = direction.withY(0);
     if (flat.lengthSquared() <= 1.0E-6) {
       return;
     }
     Vec3 push = flat.normalize().multiply(Math.max(0D, amount));
-    mount.setVelocity(mount.velocity().multiply(damping).add(push));
+    MountImpulse.apply(rider, mount, (Vec3 motion) -> motion.multiply(damping).add(push));
   }
 
   private boolean isTacticalMount(EntityRef vehicle) {

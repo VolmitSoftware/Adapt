@@ -146,7 +146,7 @@ public final class BlindsideBash extends ShieldAbility<BlindsideBash.Config> {
     target.data().set(IMMUNE_UNTIL, AdaptApi.clock().millis() + (held * 50L) + c.immunityMillis);
     StealthCore.quietHit(striker, target.uuid(), c.followQuietTicks);
     splash(striker, target);
-    show(striker, target, held);
+    show(striker, target);
     addStat(striker, "stealth.blindside-bash.staggers", 1);
     return Outcome.QUIET;
   }
@@ -176,11 +176,11 @@ public final class BlindsideBash extends ShieldAbility<BlindsideBash.Config> {
     }
   }
 
-  private void show(PlayerRef striker, LivingRef target, int ticks) {
+  private void show(PlayerRef striker, LivingRef target) {
     Loc feet = target.location();
     double radius = getConfig().splashRadius;
     FxArgs args = FxArgs.builder().entity("target", target.uuid()).number("height", target.height())
-        .number("radius", radius).integer("ticks", ticks).build();
+        .number("radius", radius).build();
     cue(feet, new FxCue(CUE, args), FxPriority.COMBAT, FxKind.AESTHETIC, striker, (FxEmitter fx) ->
         fx.particle(Particles.CRIT, 6, 0D, 0.4D, 0D, 0.3D, 0.1D).particle(Particles.SMOKE, 8, 0D, 0.4D, 0D, 0.4D, 0.02D)
             .sound(Sounds.ITEM_SHIELD_BLOCK, 0.9F, 0.55F));

@@ -226,6 +226,9 @@ public final class ProofFixtures {
         result.addProperty("petsRemoved", removePets(player));
         vanilla(player, ref);
         AdaptServer server = Objects.requireNonNull(AdaptCore.get().getAdaptServer(), "Adapt server is not running");
+        JsonArray quitFailures = new JsonArray();
+        QuitCleanup.run(ref, QuitCleanup.abilities(server.getSkillRegistry())).forEach(quitFailures::add);
+        result.add("quitFailures", quitFailures);
         return server.resetPlayerData(uuid).thenCompose((AdaptServer.PlayerDataResetResult reset) -> onEntity(ref, () -> {
             if (reset != AdaptServer.PlayerDataResetResult.LIVE) {
                 throw new IllegalStateException("Adapt live reset returned " + reset);

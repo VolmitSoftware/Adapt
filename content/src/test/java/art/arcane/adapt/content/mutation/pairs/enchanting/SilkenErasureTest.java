@@ -12,11 +12,16 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -68,6 +73,28 @@ class SilkenErasureTest {
     assertThat(bench.count(GRASS)).isEqualTo(1);
     assertThat(pick.damage()).isEqualTo(1);
     assertThat(erasure).isNotNull();
+  }
+
+  @Test
+  void aLeftClickOnTerrainItErasesLeavesTheBreakToTheWand() {
+    learn(1);
+    silkPick("iron_pickaxe");
+    BlockRef stone = terrain(5, Y, 5, "stone");
+    BlockRef ore = terrain(7, Y, 5, "diamond_ore");
+
+    assertThat(leftClick(stone).isCancelled()).isFalse();
+    assertThat(leftClick(ore).isCancelled()).isTrue();
+
+    bench.player.setSneaking(true);
+    assertThat(leftClick(stone).isCancelled()).isTrue();
+  }
+
+  @Test
+  void aLeftClickSetsAChalkPointAgainWithoutASilkTouchTool() {
+    learn(1);
+    BlockRef stone = terrain(5, Y, 5, "stone");
+
+    assertThat(leftClick(stone).isCancelled()).isTrue();
   }
 
   @Test
@@ -249,6 +276,11 @@ class SilkenErasureTest {
 
     assertThat(claimed.isAir()).isFalse();
     assertThat(wall.stream().filter(BlockRef::isAir).count()).isEqualTo(8L);
+  }
+
+  private PlayerInteractEvent leftClick(BlockRef block) {
+    return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_BLOCK, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), block, BlockFace.UP, null, UseResult.ALLOW, UseResult.DEFAULT));
   }
 
   private BlockRef mockUnbreakable() {

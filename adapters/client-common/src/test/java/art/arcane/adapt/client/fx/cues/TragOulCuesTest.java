@@ -3,6 +3,7 @@ package art.arcane.adapt.client.fx.cues;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.ui.UiCamera;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -308,6 +309,29 @@ class TragOulCuesTest {
         FxArgs args = FxArgs.builder().entity("mob", mob).number("h", 1.8D).build();
         Recorder recorder = run(TragOulRowCues::riftTie, 0, 12, args, (Recorder r) -> r.positions.put(mob, ANCHOR.add(2.0D, 0.0D, 0.0D)));
         assertFalse(recorder.played.isEmpty());
+    }
+
+    @Test
+    void theStudiedRingStaysClosedOutsideTheArmsUntilTheExposureEnds() {
+        FxArgs args = FxArgs.builder().integer("phase", 1).integer("ticks", 120).build();
+        Vec3 centre = ANCHOR.add(0.0D, 0.9D, 0.0D);
+        for (int age : new int[]{4, 20, 100}) {
+            boolean[] sectors = new boolean[12];
+            WorldMeshes.clear();
+            WorldMeshes.show("probe", run(TragOulDiscoveryPairCues::studiedLance, age, 14, args).meshes.get(0));
+            for (WorldMeshes.Batch batch : WorldMeshes.frame(centre.x(), centre.y(), centre.z(), 1.0F)) {
+                float[] vertices = BatchPoints.fromCamera(batch, centre.x(), centre.y(), centre.z());
+                for (int at = 0; at < vertices.length; at += WorldMeshes.STRIDE) {
+                    double x = vertices[at];
+                    double z = vertices[at + 2];
+                    assertEquals(0.7D, Math.sqrt(x * x + vertices[at + 1] * vertices[at + 1] + z * z), 0.01D, "age " + age);
+                    sectors[(int) ((Math.atan2(z, x) + Math.PI) / (Math.PI * 2.0D) * 11.999D)] = true;
+                }
+            }
+            for (int sector = 0; sector < sectors.length; sector++) {
+                assertTrue(sectors[sector], "a gap at age " + age + " sector " + sector);
+            }
+        }
     }
 
     @Test

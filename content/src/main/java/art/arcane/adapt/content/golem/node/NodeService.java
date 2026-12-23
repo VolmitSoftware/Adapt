@@ -176,7 +176,7 @@ public final class NodeService extends GolemService {
     roster.get().addNode(GolemRoster.NodeEntry.at(key.anchor(), face, type));
     platform.rosterChanged(ownerId);
     try {
-      track(world, key, record);
+      track(world, key, record, 1);
     } catch (RuntimeException failure) {
       AdaptApi.log().error("Golemancy node " + key + " was stored but could not be shown or scheduled; it appears when its chunk reloads.", failure);
     }
@@ -564,20 +564,20 @@ public final class NodeService extends GolemService {
         continue;
       }
       try {
-        track(world, entry.getKey(), entry.getValue());
+        track(world, entry.getKey(), entry.getValue(),
+            1 + Math.floorMod(entry.getKey().hashCode(), settings.get().scanIntervalTicks()));
       } catch (RuntimeException failure) {
         AdaptApi.log().error("Golemancy node " + entry.getKey() + " loaded but could not be shown or scheduled; it appears when its chunk reloads.", failure);
       }
     }
   }
 
-  private void track(WorldRef world, NodeKey key, NodeRecord record) {
+  private void track(WorldRef world, NodeKey key, NodeRecord record, int firstScan) {
     renderer.spawn(world, key, record, NodeStatus.IDLE, revealSettings.get().labelViewRange());
     GolemancyRuntime.reveal().ifPresent(reveal -> reveal.nodeSpawned(key));
     ScanState state = new ScanState(scanTokens.incrementAndGet());
     scans.put(key, state);
-    int interval = settings.get().scanIntervalTicks();
-    scheduleScan(world, key, state.token, 1 + Math.floorMod(key.hashCode(), interval));
+    scheduleScan(world, key, state.token, firstScan);
   }
 
   private void scheduleScan(WorldRef world, NodeKey key, long token, int delayTicks) {

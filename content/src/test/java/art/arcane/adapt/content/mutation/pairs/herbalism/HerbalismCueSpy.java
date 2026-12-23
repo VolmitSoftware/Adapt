@@ -23,7 +23,9 @@ import static org.mockito.Mockito.mockStatic;
 
 /** Records every Herbalism cue sent while open; the cues still go out as they would without it. */
 public final class HerbalismCueSpy implements AutoCloseable {
-  public record Sent(String name, FxArgs args, @Nullable Loc at, @Nullable EntityRef entity, boolean attached) {
+  /** {@code ownOnly} marks a cue that goes to the followed player's own client alone. */
+  public record Sent(String name, FxArgs args, @Nullable Loc at, @Nullable EntityRef entity, boolean attached,
+                     boolean ownOnly) {
   }
 
   private final MockedStatic<Fx> fx;
@@ -34,32 +36,39 @@ public final class HerbalismCueSpy implements AutoCloseable {
     fx = mockStatic(Fx.class, CALLS_REAL_METHODS);
     fx.when(() -> Fx.cue(any(ContentComponent.class), any(Loc.class), any(FxCue.class), any(FxPriority.class),
         any(FxKind.class), any(), any(Consumer.class))).thenAnswer(call -> {
-          record(call.getArgument(2), call.getArgument(1), null, false);
+          record(call.getArgument(2), call.getArgument(1), null, false, false);
           return call.callRealMethod();
         });
     fx.when(() -> Fx.cue(any(ContentComponent.class), any(EntityRef.class), any(FxCue.class), any(FxPriority.class),
         any(FxKind.class), any(), any(Consumer.class))).thenAnswer(call -> {
-          record(call.getArgument(2), null, call.getArgument(1), false);
+          record(call.getArgument(2), null, call.getArgument(1), false, false);
           return call.callRealMethod();
         });
     fx.when(() -> Fx.attach(any(ContentComponent.class), any(EntityRef.class), any(FxCue.class), any(FxKind.class),
         any())).thenAnswer(call -> {
-          record(call.getArgument(2), null, call.getArgument(1), true);
+          record(call.getArgument(2), null, call.getArgument(1), true, false);
+          FxAttach reply = attachReply;
+          return reply == null ? call.callRealMethod() : reply;
+        });
+    fx.when(() -> Fx.attachForClients(any(ContentComponent.class), any(EntityRef.class), any(FxCue.class),
+        any(FxKind.class), any())).thenAnswer(call -> {
+          record(call.getArgument(2), null, call.getArgument(1), true, false);
           FxAttach reply = attachReply;
           return reply == null ? call.callRealMethod() : reply;
         });
     fx.when(() -> Fx.attachOwn(any(ContentComponent.class), any(PlayerRef.class), any(FxCue.class), any(FxKind.class)))
         .thenAnswer(call -> {
-          record(call.getArgument(2), null, call.getArgument(1), true);
+          record(call.getArgument(2), null, call.getArgument(1), true, true);
           FxAttach reply = attachReply;
           return reply == null ? call.callRealMethod() : reply;
         });
   }
 
-  private synchronized void record(FxCue cue, @Nullable Loc at, @Nullable EntityRef entity, boolean attached) {
+  private synchronized void record(FxCue cue, @Nullable Loc at, @Nullable EntityRef entity, boolean attached,
+                                   boolean ownOnly) {
     String path = cue.id().path();
     sent.add(new Sent(path.startsWith("herbalism/") ? path.substring("herbalism/".length()) : path, cue.args(), at,
-        entity, attached));
+        entity, attached, ownOnly));
   }
 
   /** Answers every attach with {@code reply}, as a client that plays it would. */

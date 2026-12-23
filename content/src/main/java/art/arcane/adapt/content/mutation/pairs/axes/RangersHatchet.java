@@ -22,6 +22,7 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.ranged.RangedForce;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,6 +40,7 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * Axes leading Ranged, first ability: a thrown axe flies at Force Shot speed and Arrow Recovery puts it back in your
@@ -152,16 +154,17 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
 
   /**
    * The snowball axe coming home: the real axe drawn arcing back to the hand where clients draw fly-ins, and as an
-   * item display for players whose client draws no cues.
+   * item display for everybody else.
    */
   private void flyHome(PlayerRef player, AxesKit.Impact e, Loc impact) {
     ItemRef axe = e.entity() instanceof ProjectileRef ball ? ball.item() : null;
     if (axe == null || axe.isEmpty()) {
       return;
     }
-    FlyInPort.current().fly(axe, impact, player, new FlyInSpec(1, RETURN_TICKS, 0.5D, TRIDENT_RETURN));
-    AxesKit.returnArc(this, player, axe, impact, RETURN_TICKS,
-        () -> AxesKit.plainSound(this, player.location(), player, TRIDENT_RETURN, 0.5F, 1.3F));
+    boolean flown = FlyInPort.current().fly(axe, impact, player, new FlyInSpec(1, RETURN_TICKS, 0.5D, TRIDENT_RETURN));
+    Predicate<PlayerRef> audience = GearRigs.audience(flown);
+    AxesKit.returnArc(this, player, axe, impact, RETURN_TICKS, audience,
+        () -> AxesKit.sound(this, player.location(), player, TRIDENT_RETURN, 0.5F, 1.3F, audience));
   }
 
   private double speedBonus(PlayerRef player) {

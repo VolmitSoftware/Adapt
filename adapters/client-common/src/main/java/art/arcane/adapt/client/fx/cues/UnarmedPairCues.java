@@ -208,14 +208,18 @@ final class UnarmedPairCues {
 
     /**
      * Running Count: a knuckle spark at the main hand with a linen dent ring that grows as the combo nears its cap, and a
-     * short pale-air tail behind the hand.
+     * short pale-air tail behind the hand. For other viewers the ring is larger and faces them.
      */
     static void runningCount(CueKit k) {
         Vec3 hand = k.handPoint(true);
         Vec3 forward = UnarmedArt.forward(k);
+        boolean own = k.firstPersonActor();
         double near = k.firstPersonFade(hand);
         double share = Math.min(1.0D, k.integer("stacks", 1) / (double) Math.max(1, k.integer("cap", 1)));
-        UnarmedArt.dent(k, 0, hand, forward, 0.04D, 0.08D + 0.1D * share, 3, 0.02D, UnarmedArt.LINEN, 0.7D * near, 6);
+        double size = own ? 1.0D : 2.5D;
+        Vec3 facing = own || k.camera() == null ? forward : k.camera().position().subtract(hand);
+        UnarmedArt.dent(k, 0, hand, facing, 0.04D * size, (0.08D + 0.1D * share) * size, 3, own ? 0.02D : 0.05D, UnarmedArt.LINEN,
+                (own ? 0.7D : 0.9D) * near, own ? 6 : 8);
         double fade = 0.3D * near * (1.0D - k.age() / 8.0D);
         k.mesh(1, UnarmedArt.card(hand.subtract(forward.multiply(0.2D)), forward, Vec3.UP, 0.3D, 0.04D).tint(AIR).alpha(fade));
         if (k.at(0)) {

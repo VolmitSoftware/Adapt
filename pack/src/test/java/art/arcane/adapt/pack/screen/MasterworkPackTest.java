@@ -150,6 +150,8 @@ class MasterworkPackTest {
     assertTrue(windows.window(player).click(confirm(), ClickKind.LEFT));
     assertEquals(Set.of(Id.adapt("pickaxe")), Set.copyOf(profile.getData().getMasterworks()));
     assertEquals(MasterworkState.MASTERWORKED, state());
+    assertNull(windows.window(player), "the menu closes for the ceremony");
+    assertTrue(screens.openSkill(player, PICKAXE));
     assertTrue(LegacyText.plain(button("icon").icon().name()).endsWith("⚜"), "the masterwork title carries the emblem");
     assertTrue(click(PackSkillScreen.MUTATE), "the done mark opens what the masterwork gave");
     assertEquals(1, profile.getData().getMasterworks().size());

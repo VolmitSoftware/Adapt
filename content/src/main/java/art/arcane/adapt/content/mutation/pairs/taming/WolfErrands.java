@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.FetchClaims;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -24,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -33,8 +34,8 @@ import java.util.function.Predicate;
  * Wolf trips for the fetch abilities: a wolf runs to a spot, takes the {@link Load} its {@link Pickup} yields there and
  * carries it back to its owner, where the load is delivered. One trip per wolf at a time; a trip that fails or passes
  * its deadline drops what the wolf carries where it stands. While on a trip the wolf does not follow its owner: the
- * game's follow goal would walk it home, and teleport it home past 12 blocks. Where layers are drawn the load is shown
- * in the wolf's mouth from pickup until it is handed over or dropped.
+ * game's follow goal would walk it home, and teleport it home past 12 blocks. The load is shown in the wolf's mouth from
+ * pickup until it is handed over or dropped.
  */
 final class WolfErrands {
   private static final Id WOLF = Id.minecraft("wolf");
@@ -54,8 +55,12 @@ final class WolfErrands {
   private static final double WADE_STEP = 1D;
   /** The stack a wolf carries home, saved on the wolf so a crash or an unload mid-trip cannot lose it. */
   private static final DataKey<byte[]> CARRIED = DataKey.adapt("taming_errand_carried", DataCodecs.BYTE_ARRAY);
+  private final ContentComponent component;
   private final Map<UUID, Errand> running = new ConcurrentHashMap<>();
-  private final Set<UUID> claimed = ConcurrentHashMap.newKeySet();
+
+  WolfErrands(ContentComponent component) {
+    this.component = component;
+  }
 
   /** What the wolf takes when it reaches the spot; null when nothing is left there, which ends the trip. */
   @FunctionalInterface
@@ -70,7 +75,7 @@ final class WolfErrands {
     void drop(Loc at, UUID ownerId);
 
     /** Shows the load on the wolf while it carries it; the stack in its mouth unless a load draws itself. */
-    default void show(MobRef wolf) {
+    default void show(ContentComponent component, MobRef wolf) {
     }
 
     /** The stack to save on the carrying wolf; null for a load that is not a stack. */
@@ -94,7 +99,7 @@ final class WolfErrands {
     double nearestSquared = Double.MAX_VALUE;
     for (EntityRef entity : owner.nearbyEntities(radius, radius, radius)) {
       if (!(entity instanceof MobRef wolf) || !WOLF.equals(wolf.type()) || !idle(wolf, owner)
-          || running.containsKey(wolf.uuid()) || !wolf.location().sameWorld(near) || !eligible.test(wolf)) {
+          || FetchClaims.taken(wolf.uuid()) || !wolf.location().sameWorld(near) || !eligible.test(wolf)) {
         continue;
       }
       double distanceSquared = wolf.location().distanceSquared(near);
@@ -106,9 +111,19 @@ final class WolfErrands {
     return nearest;
   }
 
-  /** Whether something, such as an item entity, is already the goal of a running trip. */
+  /** Whether something, such as an item entity, is already the goal of a running trip of any ability. */
   boolean claimed(UUID goal) {
-    return claimed.contains(goal);
+    return FetchClaims.taken(goal);
+  }
+
+  /** Whether one of this ability's own trips runs for {@code goal}. */
+  boolean chasing(UUID goal) {
+    for (Errand errand : running.values()) {
+      if (goal.equals(errand.goal)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** How many trips run for this owner. */
@@ -137,14 +152,15 @@ final class WolfErrands {
    */
   boolean send(PlayerRef owner, MobRef wolf, Loc spot, @Nullable UUID goal, double speed, long deadlineMillis,
                Pickup pickup, boolean wade) {
-    if (goal != null && !claimed.add(goal)) {
-      return false;
-    }
     Errand errand = new Errand(owner, wolf, spot, goal, speed, System.currentTimeMillis() + deadlineMillis, pickup, wade);
-    if (running.putIfAbsent(wolf.uuid(), errand) != null) {
-      release(errand);
+    if (!FetchClaims.claim(wolf.uuid(), errand)) {
       return false;
     }
+    if (goal != null && !FetchClaims.claim(goal, errand)) {
+      FetchClaims.release(wolf.uuid(), errand);
+      return false;
+    }
+    running.put(wolf.uuid(), errand);
     if (!AdaptApi.scheduler().runEntity(wolf, () -> begin(errand), BEGIN_DELAY_TICKS, () -> finish(errand))) {
       finish(errand);
       return false;
@@ -214,8 +230,8 @@ final class WolfErrands {
       }
 
       @Override
-      public void show(MobRef wolf) {
-        PetFx.carry(wolf, carried);
+      public void show(ContentComponent component, MobRef wolf) {
+        PetFx.carry(component, wolf, carried);
       }
 
       @Override
@@ -278,7 +294,7 @@ final class WolfErrands {
       if (at.sameWorld(errand.spot) && at.distanceSquared(errand.spot) <= ARRIVE_SQUARED) {
         Load taken = errand.pickup.take(wolf);
         errand.carried = taken;
-        release(errand);
+        releaseGoal(errand);
         if (taken == null) {
           finish(errand);
           return;
@@ -287,7 +303,7 @@ final class WolfErrands {
         if (saved != null) {
           wolf.data().set(CARRIED, AdaptApi.platform().host().items().serialize(saved));
         }
-        taken.show(wolf);
+        taken.show(component, wolf);
         wolf.pathTo(owner.location(), errand.speed);
       } else if (!(wading && wade(wolf, at, errand.spot))) {
         wolf.pathTo(errand.spot, errand.speed);
@@ -299,7 +315,7 @@ final class WolfErrands {
     if (at.sameWorld(home) && at.distanceSquared(home) <= DELIVER_SQUARED) {
       Load carried = errand.carried;
       errand.carried = null;
-      running.remove(wolf.uuid(), errand);
+      end(errand);
       wolf.stopPathing();
       follow(errand);
       wolf.data().remove(CARRIED);
@@ -366,8 +382,7 @@ final class WolfErrands {
   }
 
   private void finish(Errand errand) {
-    running.remove(errand.wolf.uuid(), errand);
-    release(errand);
+    end(errand);
     follow(errand);
     Load carried = errand.carried;
     errand.carried = null;
@@ -386,8 +401,7 @@ final class WolfErrands {
   }
 
   private void unloading(Errand errand) {
-    running.remove(errand.wolf.uuid(), errand);
-    release(errand);
+    end(errand);
     Load carried = errand.carried;
     errand.carried = null;
     if (carried != null && carried.saved() == null) {
@@ -413,9 +427,15 @@ final class WolfErrands {
     }
   }
 
-  private void release(Errand errand) {
+  private void end(Errand errand) {
+    running.remove(errand.wolf.uuid(), errand);
+    releaseGoal(errand);
+    FetchClaims.release(errand.wolf.uuid(), errand);
+  }
+
+  private static void releaseGoal(Errand errand) {
     if (errand.goal != null) {
-      claimed.remove(errand.goal);
+      FetchClaims.release(errand.goal, errand);
     }
   }
 
@@ -436,7 +456,7 @@ final class WolfErrands {
     }
   }
 
-  private static final class Errand {
+  private final class Errand implements FetchClaims.Trip {
     private final PlayerRef owner;
     private final MobRef wolf;
     private final Loc spot;
@@ -459,6 +479,11 @@ final class WolfErrands {
       this.deadline = deadline;
       this.pickup = pickup;
       this.wade = wade;
+    }
+
+    @Override
+    public void callOff() {
+      finish(this);
     }
   }
 }

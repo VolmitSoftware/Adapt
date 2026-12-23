@@ -185,6 +185,20 @@ class RiftRowCuesTest {
     }
 
     @Test
+    void petrifiedEscapeClosesStoneBandsRoundTheBodyBelowTheEye() {
+        Recorder sink = run(RiftGroundCues::petrifiedEscape, 30, FxArgs.EMPTY);
+        assertEquals(List.of(Id.minecraft("block.stone.place")), sink.sounds);
+        List<Surface> bands = sink.textured(TradeArt.blockTexture(Id.minecraft("stone")));
+        assertFalse(bands.isEmpty());
+        for (Surface band : bands) {
+            for (Vec3 point : band.points()) {
+                assertTrue(point.y() <= ANCHOR.y() + 1.6D, "over the eye: " + point);
+                assertTrue(flatDistance(point, ANCHOR) >= 0.5D, "inside the body: " + point);
+            }
+        }
+    }
+
+    @Test
     void earthboundPearlThrowsChipsOfTheGroundAndPlaysItsFall() {
         FxArgs args = FxArgs.builder().id("block", Id.minecraft("sand")).id("fall", Id.minecraft("block.sand.fall")).build();
         Recorder sink = run(RiftGroundCues::earthboundPearl, 12, args);
@@ -215,6 +229,22 @@ class RiftRowCuesTest {
             }
         }
         assertTrue(sink.textured(CHISEL).isEmpty());
+    }
+
+    @Test
+    void blinkBulwarkPutsAShellRoundTheActorForOnlookersOnly() {
+        Recorder onlooker = run(RiftArrivalCues::blinkBulwark, 1, FxArgs.EMPTY);
+        assertEquals(2, onlooker.played.size());
+        Surface shell = onlooker.played.getLast();
+        assertEquals(RiftArt.VOID.packed(), shell.rgb());
+        for (Vec3 point : shell.points()) {
+            assertEquals(1.05D, point.distance(ANCHOR), 1.0E-3D);
+        }
+        Recorder own = new Recorder();
+        own.ownEyes = true;
+        run(own, RiftArrivalCues::blinkBulwark, 1, FxArgs.EMPTY);
+        assertEquals(1, own.played.size());
+        assertEquals(onlooker.sounds, own.sounds);
     }
 
     private static FxArgs risen(double up) {

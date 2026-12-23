@@ -29,16 +29,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Every coded cue draws something: a particle or a world mesh. A cue may draw nothing only when {@code cue-coverage.tsv}
  * lists it as {@code sound} (sound only on purpose), {@code pending} (a spec row gives it a drawing that has not landed)
  * or {@code unreached} (it draws only with live world state). Each run tries the cue one-shot and attached, with no
- * arguments and with the arguments its server calls send.
+ * arguments and with the arguments its server calls send. Every cue the server names has a drawing, coded or JSON.
  */
 class CueCoverageTest {
     private static final Vec3 ANCHOR = new Vec3(10.5D, 64.0D, 10.5D);
     private static final int MAX_TICKS = 40;
+    /** Fewer resolved names than this means the source scan broke, not that every name has a drawing. */
+    private static final int LEAST_NAMES = 1000;
     private static final List<String> KINDS = List.of("sound", "pending", "unreached");
     private static final List<String[]> LISTED = CueSources.table("/fx/cue-coverage.tsv");
     private static Map<Id, CueSet.Coded> coded;
     private static Map<Id, FxArgs> samples;
     private static Set<Id> blank;
+    /** Each cue the server sources name with the first place that names it. */
+    private static Map<Id, String> named;
 
     /** Counts what a drawing puts in the world. */
     private static final class Counter implements CueKit.Sink {
@@ -110,6 +114,7 @@ class CueCoverageTest {
                 coded.put(entry.getKey(), cue);
             }
         }
+        named = sources.named();
         samples = samples(sources.calls());
         blank = new TreeSet<>((Id a, Id b) -> a.toString().compareTo(b.toString()));
         for (Map.Entry<Id, CueSet.Coded> entry : coded.entrySet()) {
@@ -167,6 +172,25 @@ class CueCoverageTest {
             }
         }
         return false;
+    }
+
+    @Test
+    void theScanReadsTheCueNamesOfTheServer() {
+        assertTrue(named.size() >= LEAST_NAMES, "only " + named.size() + " server cue names resolved");
+    }
+
+    @Test
+    void everyCueTheServerNamesHasADrawing() {
+        List<String> missing = new ArrayList<>();
+        named.forEach((Id cue, String site) -> {
+            String json = "/assets/" + cue.namespace() + "/adapt_fx/cues/" + cue.path() + ".json";
+            if (!CueRuntime.coded(cue) && CueCoverageTest.class.getResource(json) == null) {
+                missing.add(cue + "\t" + site);
+            }
+        });
+
+        assertTrue(missing.isEmpty(), missing.size() + " cues have no drawing, so a client with the mod sees and hears "
+                + "nothing; register one for each or drop the name:\n" + String.join("\n", missing));
     }
 
     @Test

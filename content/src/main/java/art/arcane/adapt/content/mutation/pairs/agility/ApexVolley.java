@@ -128,7 +128,7 @@ public final class ApexVolley extends PairAbility<ApexVolley.Config> {
       spent.add(pick.loaded());
       Rgb color = pick.loaded().potion().potionContents().map(PotionContents::color).orElse(null);
       Loc land = pick.target() == null ? player.location() : pick.target().location();
-      cue(player.location(), new FxCue(CUE, FxArgs.builder().color("potion", color == null ? SkillMaterial.BREWING_GLASS : color)
+      cue(player, new FxCue(CUE, FxArgs.builder().color("potion", color == null ? SkillMaterial.BREWING_GLASS : color)
           .vector("to", land.position()).integer("order", order++).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
           (FxEmitter fx) -> fx.burst(Particles.WITCH, 4, 0.3D).sound(Sounds.ENTITY_WITCH_THROW, 0.6F, 1.1F));
     }

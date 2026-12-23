@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
@@ -126,10 +127,20 @@ public final class BottledShadow extends PairAbility<BottledShadow.Config> {
     long now = AdaptApi.clock().millis();
     long limit = byLevel(getConfig().maxMillisByLevel, use.level());
     veils.put(player.uuid(), new Veil(now, now + Math.min(limit, drink.ticks() * 50L)));
+    StealthKit.shakeOffBeyond(player, getConfig().noticeRadius, getConfig().shakeOffRadius);
     cue(player.location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("bottled_shadow"), FxArgs.builder()
             .number("phase", 0D).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.burst(Particles.dust(WISP, 0.9F), 10, 0.3D));
     return Outcome.QUIET;
+  }
+
+  /** Creatures that cannot notice the veiled player cannot pick them as a target either. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    if (!e.isCancelled() && e.target() instanceof PlayerRef player && e.entity() instanceof MobRef mob && deep(player)
+        && StealthKit.unseenBy(player, mob)) {
+      StealthKit.refuseTarget(e, player);
+    }
   }
 
   /** An attack by the veiled player shows them for the reveal time. */
@@ -241,6 +252,8 @@ public final class BottledShadow extends PairAbility<BottledShadow.Config> {
     long[] maxMillisByLevel = {60_000L, 120_000L, 180_000L};
     @ConfigDoc(value = "Blocks within which a mob still notices you in Deep Veil.", impact = "Higher values make close contact riskier.")
     double noticeRadius = 2D;
+    @ConfigDoc(value = "Blocks around you within which creatures after you lose you as Deep Veil starts.", impact = "Higher values shake off mobs farther away.")
+    double shakeOffRadius = 24D;
     @ConfigDoc(value = "How long an attack shows you, in milliseconds.", impact = "Higher values keep you visible longer after a strike.")
     long revealMillis = 1_000L;
     @ConfigDoc(value = "Time after Deep Veil ends before it can start again, in milliseconds.", impact = "Higher values cut how often you can be hidden.")

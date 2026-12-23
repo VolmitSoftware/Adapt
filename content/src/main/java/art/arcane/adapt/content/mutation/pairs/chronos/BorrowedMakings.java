@@ -213,7 +213,7 @@ public final class BorrowedMakings extends PairAbility<BorrowedMakings.Config> {
     HudStatus.duration(player.uuid(), this, AdaptApi.clock().millis(), deadline - AdaptApi.clock().millis());
     addStat(player, "chronos.borrowed-makings.crafts", 1);
     watch(player);
-    fx(player, 0D, false);
+    show(player, 0D, false);
     return Outcome.QUIET;
   }
 
@@ -244,7 +244,7 @@ public final class BorrowedMakings extends PairAbility<BorrowedMakings.Config> {
       });
       HudStatus.duration(player.uuid(), this, AdaptApi.clock().millis(), 0L);
       stopWatching(player);
-      fx(player, 1D, true);
+      show(player, 1D, true);
       return;
     }
     if (AdaptApi.clock().millis() >= debt.deadline()) {
@@ -257,7 +257,7 @@ public final class BorrowedMakings extends PairAbility<BorrowedMakings.Config> {
         owedLore(player, piece, now);
         return piece;
       });
-      fx(player, share(now), false);
+      show(player, share(now), false);
     }
   }
 
@@ -445,7 +445,7 @@ public final class BorrowedMakings extends PairAbility<BorrowedMakings.Config> {
   }
 
   /** A repayment chimes at the hand; the cracked amber ring closes as the debt shrinks and fades when it clears. */
-  private void fx(PlayerRef player, double share, boolean cleared) {
+  private void show(PlayerRef player, double share, boolean cleared) {
     cue(FxAnchors.hand(player, Hand.MAIN_HAND),
         new FxCue(CUE, FxArgs.builder().number("share", share).flag("cleared", cleared).build()), FxPriority.TRANSITION,
         FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx

@@ -96,7 +96,8 @@ public final class DosedBite extends PairAbility<DosedBite.Config> {
     LivingRef victim = (LivingRef) e.entity();
     PlayerRef owner = PetEvents.owner(pet);
     for (EffectInstance effect : dose.effects) {
-      victim.addEffect(EffectInstance.of(effect.type(), Math.min(effect.durationTicks(), getConfig().biteTicksCap), effect.amplifier()));
+      victim.addEffect(EffectInstance.of(effect.type(), Math.min(effect.durationTicks(), getConfig().biteTicksCap), effect.amplifier())
+          .withParticles(true));
       if (owner != null && Brews.harmful(effect.type()) && !Brews.instant(effect.type())) {
         EffectOwners.record(victim, effect.type(), owner.uuid(), 0);
       }

@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Set;
@@ -42,9 +43,9 @@ public final class SignalArrow extends PairAbility<SignalArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    BlockRef hit = e.hitBlock();
+    BlockRef hit = struck(e.hitBlock(), e.hitFace());
     ProjectileRef arrow = e.projectile();
-    if (hit == null || arrow == null || !COMPONENTS.contains(hit.type()) || !(arrow.shooter() instanceof PlayerRef player)
+    if (hit == null || arrow == null || !(arrow.shooter() instanceof PlayerRef player)
         || !arrow.type().path().contains("arrow")) {
       return;
     }
@@ -66,6 +67,15 @@ public final class SignalArrow extends PairAbility<SignalArrow.Config> {
     }
     wireless.pulseAt(use.player(), hit, mountFace(hit.state()), hit.center().position());
     return Outcome.INSTANT;
+  }
+
+  /** The lever or button hanging on the struck face. It has no collision, so an arrow flies through it into its support. */
+  private static @Nullable BlockRef struck(@Nullable BlockRef support, @Nullable BlockFace face) {
+    if (support == null || face == null) {
+      return null;
+    }
+    BlockRef component = support.relative(face);
+    return COMPONENTS.contains(component.type()) && mountFace(component.state()) == face ? component : null;
   }
 
   /** The side of the supporting block the lever or button sits on, where a remote bound to it sends its signal. */

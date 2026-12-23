@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
+import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -56,6 +57,7 @@ public final class AxeTopple {
   private static final int STEP_TICKS = 2;
   private static final int MAX_BURSTS = 64;
   private static final int MAX_DROP = 4;
+  private static final int MAX_THICKNESS = 4;
   private static final double QUARTER = Math.PI / 2D;
   private static final double SETTLE_STEP = Math.toRadians(3D);
   private static final double DROP_REACH = 0.75D;
@@ -68,6 +70,7 @@ public final class AxeTopple {
   private final WorldRef world;
   private final Vec3 hinge;
   private final Vec3 away;
+  private final List<BlockRef> foot;
   private final Vec3 axis;
   private final List<Part> parts;
   private final Box area;
@@ -78,12 +81,13 @@ public final class AxeTopple {
   private volatile boolean finished;
 
   private AxeTopple(ContentComponent owner, @Nullable PlayerRef cause, WorldRef world, Vec3 hinge, Vec3 away,
-                    List<Part> parts) {
+                    List<BlockRef> foot, List<Part> parts) {
     this.owner = owner;
     this.cause = cause;
     this.world = world;
     this.hinge = hinge;
     this.away = away;
+    this.foot = foot;
     this.axis = Vec3.UP.cross(away);
     this.parts = parts;
     this.area = area(parts, hinge);
@@ -92,7 +96,7 @@ public final class AxeTopple {
 
   /**
    * Takes the states of {@code blocks} and stands a display on each, before the caller breaks them. {@code pivot} is
-   * the centre of the bottom face of the lowest block that falls; the piece hinges on that face's edge away from
+   * the centre of the bottom face of the lowest block that falls; the piece hinges on the edge of its foot away from
    * {@code player}. The nearest {@value #MAX_PARTS} blocks to the pivot fall. Null when nothing can fall.
    */
   public static @Nullable AxeTopple capture(ContentComponent owner, PlayerRef player, Loc pivot, Collection<BlockRef> blocks) {
@@ -101,7 +105,9 @@ public final class AxeTopple {
       return null;
     }
     Vec3 away = AxeFidelity.tipDirection(player.location().position(), pivot.position());
-    Vec3 hinge = pivot.position().add(away.multiply(0.5D));
+    List<BlockRef> foot = foot(pivot, away, blocks);
+    double thickness = foot.getLast().center().position().subtract(pivot.position()).dot(away);
+    Vec3 hinge = pivot.position().add(away.multiply(0.5D + Math.max(0D, thickness)));
     List<BlockRef> nearest = new ArrayList<>(blocks);
     nearest.sort(Comparator.comparingDouble((BlockRef block) -> block.center().position().distanceSquared(hinge)));
     List<Part> parts = new ArrayList<>(Math.min(MAX_PARTS, nearest.size()));
@@ -113,13 +119,40 @@ public final class AxeTopple {
     if (parts.isEmpty()) {
       return null;
     }
-    AxeTopple topple = new AxeTopple(owner, player, world, hinge, away, List.copyOf(parts));
+    AxeTopple topple = new AxeTopple(owner, player, world, hinge, away, List.copyOf(foot), List.copyOf(parts));
     Loc at = Loc.of(world, hinge);
+    Brightness light = light(world.blockAt(player.eyeLocation()));
     for (Part part : topple.parts) {
-      part.display = topple.spawn(at, part);
+      part.display = topple.spawn(at, part, light);
     }
     LIVE.add(topple);
     return topple;
+  }
+
+  /**
+   * The foot the piece tips over: the block at the pivot and the falling ones of the trunk's kind right behind it in the
+   * direction of the fall. A trunk two blocks thick would otherwise turn into the ground and stop half way.
+   */
+  private static List<BlockRef> foot(Loc pivot, Vec3 away, Collection<BlockRef> blocks) {
+    BlockRef front = pivot.world().blockAt(pivot);
+    List<BlockRef> foot = new ArrayList<>(List.of(front));
+    BlockRef trunk = blocks.stream().filter((BlockRef block) -> block.x() == front.x() && block.z() == front.z())
+        .min(Comparator.comparingInt(BlockRef::y)).orElse(null);
+    if (trunk == null) {
+      return foot;
+    }
+    Set<BlockRef> falling = new HashSet<>(blocks);
+    for (int step = 1; step <= MAX_THICKNESS; step++) {
+      BlockRef next = pivot.world().blockAt(pivot.add(away.multiply(step)));
+      if (foot.contains(next)) {
+        continue;
+      }
+      if (!falling.contains(next) || !next.type().equals(trunk.type())) {
+        break;
+      }
+      foot.add(next);
+    }
+    return foot;
   }
 
   /**
@@ -204,7 +237,14 @@ public final class AxeTopple {
     return Quat.axisAngle((float) axis.x(), (float) axis.y(), (float) axis.z(), (float) angle);
   }
 
-  private @Nullable BlockDisplayRef spawn(Loc at, Part part) {
+  /** The light at {@code at}: the displays stand inside the uncut trunk at first, where they would be black. */
+  static Brightness light(BlockRef at) {
+    int sky = at.skyLight();
+    int brightest = at.lightLevel();
+    return new Brightness(brightest > sky ? brightest : 0, sky);
+  }
+
+  private @Nullable BlockDisplayRef spawn(Loc at, Part part, Brightness light) {
     try {
       return world.spawnBlockDisplay(at, part.state, (BlockDisplayRef display) -> {
         display.setPersistent(false);
@@ -212,6 +252,7 @@ public final class AxeTopple {
         display.setInvulnerable(true);
         display.setSilent(true);
         display.setShadowRadius(0F);
+        display.setBrightness(light);
         display.setInterpolationDuration(0);
         display.setTransform(new Transform(part.offset, Quat.IDENTITY, ONE, Quat.IDENTITY));
         Integrations.excludeFromStacking(display);
@@ -293,13 +334,12 @@ public final class AxeTopple {
   }
 
   /**
-   * Whether {@code point} lies in the column under the block the piece tips off: the stump or the trunk left standing,
+   * Whether {@code point} lies in a column under the foot the piece tips off: the stump or the trunk left standing,
    * which the piece slides off rather than rests on.
    */
   private boolean underPivot(Vec3 point) {
-    Vec3 pivot = hinge.subtract(away.multiply(0.5D));
-    return point.y() < hinge.y() && Math.floor(point.x()) == Math.floor(pivot.x())
-        && Math.floor(point.z()) == Math.floor(pivot.z());
+    return point.y() < hinge.y() && foot.stream().anyMatch((BlockRef block) ->
+        Math.floor(point.x()) == block.x() && Math.floor(point.z()) == block.z());
   }
 
   private boolean solid(Vec3 point) {

@@ -10,7 +10,7 @@ import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** The cues of Golemancy's pair abilities: strands between two things, golem dodges, catches, mends and drops. */
+/** The cues of Golemancy's pair abilities: strands between two things, golem dodges, catches, mends, reaping, meals and drops. */
 final class GolemancyPairCues {
     private static final Rgb GOLD = Rgb.of(0xFFD86A);
     private static final int TETHER_RUN = 9;
@@ -36,6 +36,8 @@ final class GolemancyPairCues {
         cues.cue("magnet_pull", 14, GolemancyPairCues::magnetPull);
         cues.cue("wade_pull", 20, GolemancyPairCues::wadePull);
         cues.cue("frame_vent", 16, GolemancyPairCues::frameVent);
+        cues.cue("reaping_frames", 12, GolemancyPairCues::reapingFrames);
+        cues.cue("larder_link", 1, GolemancyPairCues::larderLink);
     }
 
     /**
@@ -262,6 +264,27 @@ final class GolemancyPairCues {
             k.sound("minecraft:block.fire.extinguish", 0.6D, 0.7D);
             k.sound("minecraft:block.wool.place", 0.4D, 0.8D);
         }
+    }
+
+    /** The frames finish a sweep of the field: a leaf-green wave runs out over it and growth puffs up behind, one per crop. */
+    static void reapingFrames(CueKit k) {
+        double reach = Math.max(1.0D, k.number("reach", 2.0D));
+        Looks.wave(k, 0, k.ground(), 0.4D, reach, SkillMaterial.HERBALISM_LEAF.packed());
+        if (k.at(0)) {
+            CueKit.Brush puff = k.brush("minecraft:happy_villager");
+            int puffs = k.count(Math.max(1, Math.min(16, k.integer("crops", 4))));
+            for (int index = 0; index < puffs; index++) {
+                k.point(puff, k.at(k.gauss(reach * 0.4D), 0.3D, k.gauss(reach * 0.4D)), Vec3.ZERO);
+            }
+            k.sound("minecraft:block.crop.break", 0.5D, 0.9D);
+        }
+    }
+
+    /** The larder feeds its owner: crumbs of the {@code food} at the mouth, kept out of the eater's own view. */
+    static void larderLink(CueKit k) {
+        int crumbs = (int) Math.round(6.0D * k.firstPersonFade(k.anchor()));
+        k.scatter(k.item(k.id("food", Id.minecraft("bread"))), k.anchor(), crumbs, 0.15D, 0.05D);
+        k.sound("minecraft:entity.generic.eat", 0.5D, 1.0D);
     }
 
     /** {@code vector} level and of unit length, else {@code fallback}. */

@@ -81,7 +81,7 @@ public final class DryBore extends PairAbility<DryBore.Config> {
     }
     int pulses = Math.max(1, byLevel(getConfig().holdTicksByLevel, use.level()) / 20);
     for (int pulse = 0; pulse <= pulses; pulse++) {
-      AdaptApi.scheduler().runAt(cell.location(), () -> clear(cell), 1L + (pulse * 20L));
+      AdaptApi.scheduler().runAt(cell.location(), () -> keepDry(player, cell), 1L + (pulse * 20L));
     }
     cue(cell.center(), new FxCue(PickaxesDeclarations.CUE_BORE_BUBBLES, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC,
         player, (FxEmitter fallback) -> fallback.particle(Particles.BUBBLE, 6, 0, 0, 0, 0.4D, 0.02D));
@@ -112,7 +112,11 @@ public final class DryBore extends PairAbility<DryBore.Config> {
     return false;
   }
 
-  private static void clear(BlockRef cell) {
+  /** The hold outlasts a logout, but not the loss of the ability. */
+  private void keepDry(PlayerRef player, BlockRef cell) {
+    if (player.isOnline() && getActiveLevel(player) <= 0) {
+      return;
+    }
     if (WATER.equals(cell.type()) || cell.isAir()) {
       cell.setType(AIR, false);
     }

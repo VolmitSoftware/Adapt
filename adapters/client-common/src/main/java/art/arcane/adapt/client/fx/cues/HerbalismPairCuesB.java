@@ -152,11 +152,11 @@ final class HerbalismPairCuesB {
         }
     }
 
-    /** For the owner alone: a vine coil round the waist that winds tighter and higher as force is stored. */
+    /** A vine coil round the waist that winds tighter and higher as force is stored, fainter in the owner's first person. */
     static void coiledGutStore(CueKit k) {
         double fill = Math.max(0.0D, Math.min(1.0D, k.number("fill", 0.3D)));
         Vec3 waist = k.anchor().add(0.0D, 0.85D, 0.0D);
-        double alpha = 0.5D * Math.min(1.0D, (k.age() + 1.0D) / 6.0D) * k.firstPersonFade(waist);
+        double alpha = (k.firstPersonActor() ? 0.5D : 0.85D) * Math.min(1.0D, (k.age() + 1.0D) / 6.0D) * k.firstPersonFade(waist);
         if (alpha <= 0.0D) {
             return;
         }
@@ -169,7 +169,7 @@ final class HerbalismPairCuesB {
             double t = i / (knots.length - 1.0D);
             double angle = spin + t * turns * Math.PI * 2.0D;
             knots[i] = new Vec3(Math.cos(angle) * 0.42D, (t - 0.5D) * height, Math.sin(angle) * 0.42D);
-            widths[i] = 0.02D + 0.03D * fill * Math.sin(Math.PI * t);
+            widths[i] = 0.035D + 0.04D * fill * Math.sin(Math.PI * t);
         }
         k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, waist, knots, widths).tint(SkillMaterial.HERBALISM_LEAF.packed()).alpha(alpha));
     }

@@ -101,6 +101,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Config> {
@@ -135,6 +136,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   private static final Id VOID_AIR = Id.minecraft("void_air");
   private static final List<FillInterceptor> FILL_INTERCEPTORS = new CopyOnWriteArrayList<>();
   private static final Map<Id, Predicate<PlayerRef>> SWAP_YIELDS = new ConcurrentHashMap<>();
+  private static final Map<Id, BiPredicate<PlayerRef, BlockRef>> BREAK_YIELDS = new ConcurrentHashMap<>();
   private final Map<UUID, VisiblePreview> visiblePreviews = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> markerCursors = playerState();
   private final Set<UUID> heldPlannedWands = ConcurrentHashMap.newKeySet();
@@ -291,6 +293,9 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
 
     BlockRef clicked = event.clickedBlock();
+    if (action == InteractAction.LEFT_CLICK_BLOCK && clicked != null && yieldsBreak(player, clicked)) {
+      return;
+    }
     BlockFace face = event.clickedFace();
     if (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR) {
       BlockHit far = farHit(player);
@@ -992,6 +997,23 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
    */
   public static void yieldSwap(Id owner, Predicate<PlayerRef> when) {
     SWAP_YIELDS.put(owner, when);
+  }
+
+  /**
+   * Lets {@code owner} break the block a held chalk wand left-clicks while {@code when} holds for it: the click then
+   * starts the break instead of setting a point. {@code owner} replaces its earlier rule.
+   */
+  public static void yieldBreak(Id owner, BiPredicate<PlayerRef, BlockRef> when) {
+    BREAK_YIELDS.put(owner, when);
+  }
+
+  private static boolean yieldsBreak(PlayerRef player, BlockRef block) {
+    for (BiPredicate<PlayerRef, BlockRef> when : BREAK_YIELDS.values()) {
+      if (when.test(player, block)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** The wand claims every gesture except a swap or sneak toggle by a player a yield rule currently holds for. */

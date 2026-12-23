@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -215,6 +216,21 @@ class ShieldBubbleTest {
     bench.advance(2);
 
     assertThat(arrow.velocity()).isEqualTo(FLIGHT);
+  }
+
+  @Test
+  void withoutAFieldAClientWithTheModSeesTheMarksOfTheBubbleToo() {
+    Id marks = Id.minecraft("gold_block");
+    learn(1);
+    bench.player.inventory().setOffHand(FakeItem.of("shield"));
+    CueClients clients = CueClients.install(bench.adapt, bench.player);
+    FakePlayer plain = clients.plain(2.5D, SignatureBench.Y, 2.5D);
+
+    StasisBench.cast(bench, 30.5D, SignatureBench.Y, 0.5D);
+    bench.advance(60);
+
+    assertThat(clients.shown(bench.player)).contains(marks);
+    assertThat(clients.shown(plain)).contains(marks);
   }
 
   private void learn(int level) {

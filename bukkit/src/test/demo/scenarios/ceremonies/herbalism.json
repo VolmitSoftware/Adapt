@@ -38,15 +38,6 @@
         "stop": 1.0
       },
       {
-        "verb": "glance",
-        "at": [
-          -2.5,
-          0.4,
-          -5.0
-        ],
-        "hold": 8
-      },
-      {
         "verb": "lookAt",
         "offset": [
           0.5,
@@ -70,7 +61,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -83,11 +74,11 @@
       {
         "verb": "look",
         "yaw": 176,
-        "pitch": -8
+        "pitch": 14
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -111,7 +102,7 @@
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} 0 0 -3 0 0 -3 minecraft:wheat",
+        "command": "adaptqa demo count-blocks {actor} 0 0 -2 0 0 -2 minecraft:wheat",
         "op": "became",
         "pattern": "count=0 ",
         "text": "the hoe cuts one ripe stalk of wheat"

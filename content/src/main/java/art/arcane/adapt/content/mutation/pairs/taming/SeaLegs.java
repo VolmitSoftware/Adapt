@@ -12,11 +12,12 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneBrineSkin;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneOxygen;
+import art.arcane.adapt.content.adaptation.taming.TamePackBuff;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.adaptation.taming.TamingMountedTactics;
+import art.arcane.adapt.content.mutation.pairs.MountImpulse;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,7 +35,6 @@ import java.util.Set;
 public final class SeaLegs extends PairAbility<SeaLegs.Config> {
   private static final Set<Id> HORSES = Set.of(Id.minecraft("horse"), Id.minecraft("donkey"), Id.minecraft("mule"),
       Id.minecraft("skeleton_horse"), Id.minecraft("zombie_horse"), Id.minecraft("camel"));
-  private static final Id REGENERATION = Id.minecraft("regeneration");
 
   public SeaLegs(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
@@ -82,7 +82,7 @@ public final class SeaLegs extends PairAbility<SeaLegs.Config> {
         acted = true;
       } else if (look.lengthSquared() > 1.0E-4D) {
         Vec3 swim = look.normalize().multiply(getConfig().swimSpeed * byLevel(getConfig().swimShareByLevel, level));
-        mount.setVelocity(swim.withY(Math.max(mount.velocity().y(), getConfig().floatSpeed)));
+        MountImpulse.apply(player, mount, (Vec3 motion) -> swim.withY(Math.max(motion.y(), getConfig().floatSpeed)));
         acted = true;
       }
     }
@@ -91,7 +91,7 @@ public final class SeaLegs extends PairAbility<SeaLegs.Config> {
         if (pet.isInWater()) {
           pet.setRemainingAir(pet.maximumAir());
           if (level >= getConfig().regenLevel && PetEvents.level(SeaborneBrineSkin.ID, player) > 0) {
-            pet.addEffect(EffectInstance.of(REGENERATION, getConfig().regenTicks, 0).withParticles(false));
+            TamePackBuff.regenerate(pet, 0, getConfig().regenTicks);
           }
           acted = true;
         }

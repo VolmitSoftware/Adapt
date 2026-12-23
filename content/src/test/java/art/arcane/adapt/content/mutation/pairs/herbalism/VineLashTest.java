@@ -116,8 +116,7 @@ class VineLashTest {
 
     pair.attack(zombie, MaceSmash.MACE_DAMAGE);
 
-    assertThat(pair.bench.player.fallDistance()).isZero();
-    pair.bench.advance(2);
+    pair.bench.advance(1);
     assertThat(pair.bench.player.fallDistance()).isZero();
   }
 

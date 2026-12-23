@@ -75,6 +75,21 @@ class TastingNotesTest {
   }
 
   @Test
+  void onlyTheNoteThatAddsAHeartPlaysTheHeartCue() {
+    learn(1);
+    try (HerbalismCueSpy cues = new HerbalismCueSpy()) {
+      eatFirst(5);
+      assertThat(cues.sent(TastingNotes.HEART_CUE)).isFalse();
+
+      eat(FOODS.get(5));
+      eat(FOODS.get(6));
+
+      assertThat(cues.named(TastingNotes.HEART_CUE)).singleElement()
+          .satisfies((HerbalismCueSpy.Sent heart) -> assertThat(heart.args().integer("hearts", 0)).isEqualTo(1));
+    }
+  }
+
+  @Test
   void rareFoodsCountDouble() {
     learn(1);
     eat("pufferfish");

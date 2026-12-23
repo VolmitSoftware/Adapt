@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Chronos's named cues and the one call every Chronos effect goes through. */
 public final class ChronosCues {
@@ -242,7 +243,13 @@ public final class ChronosCues {
   /** For viewers without cues: twelve brass hour marks on the ground that run from radius {@code from} to {@code to}. */
   public static void marksRig(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, double from,
                               double to) {
-    GearRigs.stroke(BrushPath.WISP, owner, at, Vec3.UP, from, to, BRASS, 10, kind, cause, GearRigs.FALLBACK);
+    marksRig(owner, at, kind, cause, from, to, GearRigs.FALLBACK);
+  }
+
+  /** As {@link #marksRig(ContentComponent, Loc, FxKind, PlayerRef, double, double)}, for {@code audience}. */
+  public static void marksRig(ContentComponent owner, Loc at, FxKind kind, @Nullable PlayerRef cause, double from,
+                              double to, Predicate<PlayerRef> audience) {
+    GearRigs.stroke(BrushPath.WISP, owner, at, Vec3.UP, from, to, BRASS, 10, kind, cause, audience);
   }
 
   /** For viewers without cues: a copper rod that shoots up from {@code at} to {@code height} and thins away. */

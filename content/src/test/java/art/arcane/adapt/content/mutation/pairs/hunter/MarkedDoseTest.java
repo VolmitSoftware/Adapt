@@ -11,6 +11,7 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -97,6 +98,67 @@ class MarkedDoseTest {
     assertThat(HunterKit.trailed(hunter.bench.player, a)).isTrue();
     assertThat(HunterKit.trailed(hunter.bench.player, b)).isTrue();
     assertThat(cues).hasSize(2);
+  }
+
+  @Test
+  void effectsTheGameAppliesAfterTheSplashEventCount() {
+    learn(1);
+    HunterMob a = hunter.zombie(0.5D, 3.5D);
+    HunterMob b = hunter.zombie(1.5D, 3.5D);
+    ItemRef potion = splash(effect(POISON), effect(WEAKNESS));
+
+    BrewingHunterKit.splash(hunter.bench, potion, new Loc(hunter.bench.world, 0.5D, SignatureBench.Y, 2.5D), a, b);
+    for (HunterMob mob : List.of(a, b)) {
+      mob.addEffect(effect(POISON));
+      mob.addEffect(effect(WEAKNESS));
+    }
+    hunter.bench.advance(2);
+
+    assertThat(stacks(b)).isEqualTo(2);
+    hunter.hit(a, 1D);
+    assertThat(stacks(a)).isGreaterThanOrEqualTo(2);
+    assertThat(HunterKit.trailed(hunter.bench.player, a)).isTrue();
+    assertThat(cues).hasSize(2);
+  }
+
+  @Test
+  void effectsTheGameAppliesAfterTheCloudEventCount() {
+    learn(1);
+    HunterMob a = hunter.zombie(0.5D, 3.5D);
+    HunterMob cloud = hunter.mob("area_effect_cloud", 0.5D, 2.5D);
+
+    hunter.bench.adapt.post(new AreaEffectCloudApplyEvent(cloud, hunter.bench.player, null,
+        List.of(effect(POISON), effect(WEAKNESS)), List.of(a)));
+    a.addEffect(effect(POISON));
+    a.addEffect(effect(WEAKNESS));
+    hunter.bench.advance(2);
+
+    assertThat(stacks(a)).isEqualTo(2);
+  }
+
+  @Test
+  void aCreatureThatIsGoneDoesNotHoldBackTheOthers() {
+    learn(1);
+    HunterMob gone = dosed(0.5D, 3.5D, effect(POISON), effect(WEAKNESS));
+    HunterMob a = dosed(1.5D, 3.5D, effect(POISON), effect(WEAKNESS));
+    gone.remove();
+
+    throwAt(splash(effect(POISON), effect(WEAKNESS)), gone, a);
+
+    assertThat(stacks(a)).isEqualTo(2);
+    assertThat(cues).hasSize(1);
+  }
+
+  @Test
+  void eachCreatureIsReadOnItsOwnThread() {
+    learn(1);
+    HunterMob a = dosed(0.5D, 3.5D, effect(POISON), effect(WEAKNESS));
+    hunter.bench.platform.scheduler().foreign(a);
+
+    throwAt(splash(effect(POISON), effect(WEAKNESS)), a);
+
+    assertThat(hunter.bench.platform.scheduler().entityTaskDelays(a)).containsExactly(1L);
+    assertThat(stacks(a)).isEqualTo(2);
   }
 
   @Test

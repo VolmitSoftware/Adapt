@@ -251,18 +251,18 @@ public final class BulwarkRush extends PairAbility<BulwarkRush.Config> {
 
   /** As Headlong's arrival: a full-charge vanilla attack with the bonus, else the axe's melee damage as a strike. */
   private static boolean swing(PlayerRef player, LivingRef target, double bonus) {
-    player.setAttackStrength(1F);
-    boolean raised = END_SWING.setTransient(player, Attributes.ATTACK_DAMAGE, bonus, AttributeOperation.ADD_MULTIPLIED_TOTAL);
-    boolean hit;
-    try {
-      hit = player.attack(target);
-    } finally {
-      if (raised) {
-        END_SWING.remove(player, Attributes.ATTACK_DAMAGE);
+    // The click that started this emptied the swing, and Bukkit cannot refill it.
+    if (player.setAttackStrength(1F)) {
+      boolean raised = END_SWING.setTransient(player, Attributes.ATTACK_DAMAGE, bonus, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+      try {
+        if (player.attack(target)) {
+          return true;
+        }
+      } finally {
+        if (raised) {
+          END_SWING.remove(player, Attributes.ATTACK_DAMAGE);
+        }
       }
-    }
-    if (hit) {
-      return true;
     }
     ItemRef axe = player.inventory().mainHand().copy();
     if (!AxesKit.strikeWith(player, axe, target, AxeThrow.meleeBaseDamage(axe.type()) * (1D + bonus))) {

@@ -91,7 +91,7 @@ class ShieldbearingGolemsTest extends GolemAbilityTest {
     EntityDamageByEntityEvent shot = rig.landed(bench.player, arrow, 5D);
     // A refused arrow hit is deflected straight after the event: its velocity reversed and damped.
     arrow.setVelocity(arrow.velocity().multiply(-0.1D));
-    bench.advance(1);
+    bench.advance(2);
 
     assertThat(shot.isCancelled()).isTrue();
     Vec3 toShooter = skeleton.eyeLocation().position().subtract(arrow.location().position()).normalize();

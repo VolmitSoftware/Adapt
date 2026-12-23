@@ -28,8 +28,8 @@ class ExcavationTextTest {
 
   @Test
   void foundationPourNamesWhatItNeeds() throws IOException {
-    assertThat(value(ROOT, "[mutated.signature.excavation.architect.first]", "usage"))
-        .isEqualTo("Left-click with Grading Stakes, a drafted Chalk Wand and a shovel on your hotbar and the block in your off hand");
+    assertThat(value(PAIRS, "[mutated.signature.excavation.architect.first]", "usage"))
+        .isEqualTo("Plant the second stake with a block in your off hand, or sneak-right-click with a chalk guide drawn");
   }
 
   @Test

@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
@@ -115,6 +116,7 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getReflectCooldownMillis(level), 1), 3);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if (masterworked(e.player())) {

@@ -4070,6 +4070,7 @@ tag = "傑作"
 bonus = "傑作 +{bonus}"
 attribute_tag = "傑作の冴え"
 lore = ["傑作品を鍛造する確率", "追加耐久値の最大値", "対応するレベルIエンチャントの確率", "最大レベル時、小さな能力値ボーナスの確率"]
+reserve = "予備耐久 {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "スニークしながら持ち替えると、作業台なしでどこでもスタックを圧縮できる。"
@@ -4164,7 +4165,7 @@ usage = "コンパスを持ってスニーク + 右クリック"
 name = "地図師の探知波"
 not_found = "コンパス探知波: {range}ブロック以内に構造物が見つかりません。"
 target = "コンパス探知波: {x}, {z}"
-description = "コンパスを近くの構造物に固定し、自分にだけ見える光る方向線を表示する。発動するたびに満腹度を消費する。"
+description = "コンパスを近くの構造物に固定し、自分にだけ見える光る方向線を表示する。Adapt クライアントでは構造物の上に光の柱も立ち、画面上部に方角と距離が表示される。発動するたびに満腹度を消費する。"
 lore1 = "構造物探索範囲"
 lore2 = "探知波クールダウン"
 lore = ["構造物探索範囲", "探知波クールダウン"]
@@ -4195,6 +4196,7 @@ description = "各バイオームや構造物の種類を初めて訪れると�
 lore1 = "初訪問XP報酬"
 lore2 = "速度上昇の持続時間"
 lore = ["初訪問XP報酬", "速度上昇の持続時間"]
+long_road_logged = "{structure}を記録した。第六感は今後これを飛ばす。"
 
 [adapt.discovery.field_notes]
 masterwork = "ある種族に対して溜めたボーナスの分だけ、その種族から受けるダメージも減る。"
@@ -4203,6 +4205,7 @@ description = "各モブの種類を初めて倒すと大量の経験値を得�
 lore1 = "種ごとの最大ダメージボーナス"
 lore2 = "初討伐XP報酬"
 lore = ["種ごとの最大ダメージボーナス", "初討伐XP報酬"]
+guided = "フィールドガイド {factor}倍: {species}の記録 ダメージ +{bonus}(上限 {cap})"
 
 [adapt.discovery.polymath]
 name = "博学者"
@@ -4676,6 +4679,11 @@ combat_off_lore = "このゴーレムは戦わず、作業を続けます。ク�
 combat_locked_lore = "守護者ゴーレムは常に守るため、戦闘をオフにできません"
 pack = "梱包"
 pack_lore = "このゴーレムを休眠ゴーレムのブロックに圧縮します。置くと目覚めます"
+
+[adapt.golemancy.rune_lattice]
+title = "ルーンの格子"
+slot_locked = "ロックされたルーンスロット"
+slot_empty = "空のルーンスロット"
 
 [adapt.golemancy.tools]
 needs_rod = "拠点チェストに釣り竿が必要"
@@ -5540,6 +5548,7 @@ lore3 = "x空腹がスタック"
 lore4 = "空腹の持続時間の倍率"
 lore5 = "幸運の持続時間の倍率"
 lore = ["攻撃を受けるとパッシブ幸運を獲得", "被弾時の幸運の倍率", "x空腹がスタック", "空腹の持続時間の倍率", "幸運の持続時間の倍率"]
+lucky_catch = "ハンターの幸運で{item}を手に入れた。"
 
 [adapt.hunter.regen]
 masterwork = "攻撃を受けたときの体力が低いほど、再生能力が強くなる。"
@@ -7163,6 +7172,10 @@ locked = "紙の色はサーバーが全員に設定しています。"
 [adapt.snippets.xp]
 inspired = "ひらめき！新しい活動のボーナス"
 
+[adapt.snippets.hud]
+shown = "{line}: オン。"
+hidden = "{line}: オフ。"
+
 [adapt.stealth.ghost_armor]
 masterwork = "アーマーが壊れると、壊したモブが自分を見失う。"
 name = "ゴーストアーマー"
@@ -7714,6 +7727,8 @@ lore1 = "最大コンボスタック"
 lore2 = "スタックごとのダメージ"
 lore3 = "コンボ猶予"
 lore = ["最大コンボスタック", "スタックごとのダメージ", "コンボ猶予"]
+hud = "コンボ {stacks}/{max}"
+hud_lost = "コンボ {stacks}/{max}、空振り"
 
 [adapt.unarmed.disarm]
 masterwork = "コンボ連鎖のスタックが最大のときの攻撃は必ず武装解除する。"
@@ -7869,6 +7884,8 @@ config_reset_target = "スキルID、適応ID、または all"
 debug_adaptation_permissions = "すべての適応の使用権限をコンソールに出力"
 debug_skill_permissions = "すべてのスキルの使用権限をコンソールに出力"
 masterwork_preview = "スキルのマスターワーク演出を、実際には行わずに再生"
+hud = "自分のスキルXP獲得、レベルアップ通知、パックのHUD表示の表示と非表示を切り替えます"
+hud_line = "xp、level、widgets のいずれか"
 
 [adapt.command.runtime]
 mutation_created = "{lead}と{partner}は{mutation}になりました。"
@@ -8926,6 +8943,9 @@ aesthetic_effects = "装飾エフェクト"
 dark_mode = "ダークモード"
 light = "ライト"
 dark = "ダーク"
+xp_line = "スキルXPの獲得"
+level_line = "レベルアップ通知"
+pack_hud = "HUD表示"
 
 [adapt.ranged.preferences]
 all = "許可されたすべて"
@@ -9528,7 +9548,6 @@ description = ["「core.maxRecipeListPrecaution」セクションに適用する
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "アクションバーでXPを通知"
-description = ["集計したスキルXPの獲得をアクションバーに表示する。", "効果: 無効にするとスキルXPの表示だけを抑制する。XPの付与と進行は通常どおり続く。"]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "アクションバーのXP表示時間（ミリ秒）"
@@ -9536,7 +9555,6 @@ description = ["集計したスキルXPの獲得がアクションバーに表�
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "アクションバーでレベルを通知"
-description = ["スキルレベルの通知をアクションバーに表示する。", "効果: 無効にするとスキルレベルの文字表示を抑制する。進行とレベルアップ音はそれぞれ個別に制御される。"]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "アクションバーでマスターレベルを通知"
@@ -34932,12 +34950,6 @@ lore1 = "拡散範囲"
 lore2 = "最大衰弱対象数"
 lore3 = "ウィザースケルトンからの血"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "モメンタムバンク"
-description = "通常のダッシュを上回る走りの速度を、生き物へのメイスの叩きつけに持ち込むと蓄えられる。彗星の衝撃波がそれに応じて最大50%強まり、その速度を保ったまま着地する。"
-lore1 = "衝撃波の最大ボーナス"
-lore2 = "速度が保たれる時間"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "コーラスの果樹園"
 lore1 = "コーラスフルーツの範囲(ブロック)"
@@ -35526,6 +35538,16 @@ restore_nothing = "ここには復元するものがありません"
 restore_no_time = "蓄えた時間が足りません"
 restore_drops_missing = "落ちたアイテムの一部がありません"
 restore_protected = "ここでは建築できません"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "時限爆弾を延長"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "時間を温存"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "アメジストの欠片を持ってスニーク + 右クリック。"
@@ -36445,11 +36467,6 @@ lore1 = "調理の加速倍率"
 name = "潮の加速"
 description = "時の支配者のオーラが海にも働く。近くのコンブ、海草、シーピクルスが育ち、レベル2からはカメの卵が早く孵る。"
 lore1 = "パルスごとの成長確率"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "辛抱強いブラシ"
-description = "時の支配者のオーラの中でブラシをかけ終えた怪しげなブロックから、2つ目の発見が出ることがある。レベル3では必ず出る。"
-lore1 = "2つ目が見つかる確率"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "瓶詰めの回復"
@@ -37513,12 +37530,6 @@ name = "跳ね返しの反撃"
 description = "近接攻撃を受けた後、攻撃者へ向けて立て直しジャンプをすると、盾なしで反撃の構えになる。着地前の最初の剣攻撃が反撃になる。"
 lore1 = "反撃の強さ"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "カイトシールド"
-description = "オフハンドに盾を持ってダッシュしている間、背後からの射撃は構えなくても盾に当たり、一部は射手へ跳ね返る。こうして受けた射撃ごとに通常の防御と同じく盾が消耗する。"
-lore1 = "後方の範囲(度)"
-lore2 = "撃ち返す確率"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "盾の受け身"
 description = "オフハンドに盾を持って受け身を取ると、立ち止まらずにそのまま要塞の構えに入る。ノックバック耐性と飛び道具の軽減が数秒間続く。"
@@ -37614,11 +37625,6 @@ description = "ブロックに刺さった自分の矢が、ぶら下がれる�
 lore1 = "着地までにぶら下がれる矢の回数"
 usage = "空中の矢の横でスニークしてぶら下がり、離して跳び降りる"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "滑りながら引く"
-description = "スライディング中に弓を引いてもスライディングの速度が保たれ、引いている間は少し長く滑る。矢を放つとスライディングが終わる。"
-lore1 = "滑走の延長"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "反撃射撃"
 description = "かわした射撃はその射手をマークする。数秒以内にその相手へ放った次の矢は、ハートシーカーのようにロックなしで追尾する。"
@@ -37675,11 +37681,6 @@ name = "位相ダッシュ"
 description = "薄い壁に向けた空中ダッシュは壁を通り抜け、反対側に立てる空間があればそこへ出る。滞空1回につき1度。"
 lore1 = "最大の壁の厚さ(ブロック)"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "スリップストリームポケット"
-description = "スライディング中、通り過ぎたドロップが虚空の磁石のようにエンダーチェストへ飛んでいく。走りながら戦利品を拾うために止まる必要はない。"
-lore1 = "拾う半径(ブロック)"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "飛び蹴り"
 description = "壁ジャンプや空中ダッシュの直後の素手のパンチは、ダッシュ中の不意打ちとして扱われ、ノックバックは速度に応じて増える。"
@@ -37694,7 +37695,6 @@ usage = "壁に張り付いたままモブを殴る"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "軽装甲"
-description = "アーマーアップの装甲がある間、巨人の拳のガラスの大砲が着ている防具を少なく数えるので、防具を着たまま突っ込んでもほぼ素手同然に殴れる。"
 lore1 = "無視される着用防具"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "マークの時間"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "打ち上げて噛みつき"
-description = "グラウンドスマッシュで打ち上げた生き物は格好の獲物。届く範囲のペットが空中の相手に跳びかかって噛みつき、飼育ダメージが加わる。"
 lore1 = "ペットの範囲(ブロック)"
 lore2 = "噛みつきの倍率"
 
@@ -39004,12 +39003,6 @@ lore1 = "消費する盾の耐久値の割合"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "鎖の調整"
 lore1 = "1つごとの盾の損耗軽減"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "分かち合う薬"
-lore1 = "共有する時間"
-lore2 = "同じプレイヤーへの共有間隔"
-usage = "体力が40%未満の味方の近くでスニークして防御"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "分かち合う食糧庫"
@@ -39932,12 +39925,6 @@ name = "植物学者の地図帳"
 description = "バイオームを初めて訪れると、そこに自生する植物(苗木、種、花)を1つ受け取る。鋭い目が近くの珍しい植物(光るベリー、カカオ、ウツボカズラ、胞子の花)も輪郭表示する。"
 lore1 = "希少な植物が届く範囲（ブロック数）"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "種の保管庫"
-description = "怪しげな砂や砂利をブラシで掃くと、古い種が見つかることがある。トーチフラワーの種、ウツボカズラのさや、まれにスニッファーの卵。"
-lore1 = "種の確率"
-lore2 = "スニッファーの卵の確率"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "自生の地"
 lore1 = "探索の範囲（ブロック数）"
@@ -40226,13 +40213,6 @@ lore3 = "ダメージ増加が付くレベル"
 name = "蓄えた知識"
 lore1 = "防いだ攻撃ごとに数えられる経験値"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "守りの魔導書"
-description = "盾がないとき、エンチャントの本をかざして一撃を防ぐ。本に蓄えたダメージ軽減で防御が強くなる。"
-lore1 = "防ぐ攻撃の割合"
-lore2 = "ダメージ軽減1レベルごとの追加分"
-usage = "盾を持たず、オフハンドに本を持ってスニーク"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "傑作の候補"
 description = "傑作の装備へのエンチャントテーブルの候補は、本棚の力が追加される。"
@@ -40320,11 +40300,6 @@ name = "運命の一瞥"
 description = "時のボトルの時間でエンチャントの候補を再抽選する。"
 lore1 = "再抽選1回あたりのボトルの時間"
 usage = "オフハンドに時のボトルを持ってエンチャントテーブルをスニーク + 右クリック"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "費やした時間"
-description = "エンチャントを確定するたびに、持っている時のボトルに時間が注がれる。"
-lore1 = "エンチャントごとの時間"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "ブラックストーンの書庫"
@@ -41081,12 +41056,6 @@ lore1 = "収穫者ごとの骨粉"
 name = "育ての頭"
 description = "自分で育てて収穫したカボチャ1個ごとに、霜のフレームのために作るスノーゴーレム1体が体力の多い状態で始まる。"
 lore1 = "ゴーレムの追加体力"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "傷つく一撃"
-description = "傷ついている間、血の狂乱の低体力時の強化が破砕の薙ぎ払いの横への攻撃にも及び、体力が減るほど扇状範囲が広がる。"
-lore1 = "横方向の攻撃への血の狂乱ボーナス"
-lore2 = "体力ゼロ付近の弧の広さ"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "樹皮の癒やし"
@@ -41860,11 +41829,6 @@ usage = "スニークせずに足元のブロックを採掘"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "採石の震動"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "鉱脈の爆風"
-description = "パッシブ: 大鉱脈が鉱脈を壊したとき(鉱石を1つ採掘するとつながったブロックがすべて壊れる)、鉱脈の最後のブロックから突風が噴き出し、周囲の敵対モブをダメージなしで、あなたから遠ざけるように吹き飛ばす。"
-lore1 = "爆風の半径"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "石の破片"
 description = "パッシブ: 大地揺るがしが追加で掘削するブロックごと(ツルハシで岩を採掘すると周囲の3x3の面も壊れる)に、範囲内で最も近い敵対モブにダメージを与える石の破片を撃つことがある。嵐の矢があると破片はその後ろの次の敵対モブにも当たり、狩人の網があると対象を鈍らせる。"
@@ -42337,8 +42301,6 @@ lore2 = "着地までに蹴れる回数"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "走り射ち"
-description = "ウィンドアップの最高速度で放った矢は走る速さの一部を持っていき、より速く飛ぶ。射ってもダッシュは途切れない。"
-lore1 = "最高の走行速度での追加の矢の速度"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "掘り射ち"
@@ -43072,7 +43034,6 @@ lore1 = "幸運が2倍になる時間"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "船のネコ"
-description = "釣りをしている間、近くにいる自分のネコが時々自分の釣果を持ってくる。"
 lore1 = "ネコの範囲(ブロック)"
 
 [adapt.mutated.signature.seaborne.taming.first]

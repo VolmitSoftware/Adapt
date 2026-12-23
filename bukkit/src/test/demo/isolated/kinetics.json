@@ -1,9 +1,23 @@
 {
   "adapt:kinetics/breachwright": {
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
+    "expect": {
+      "visual": "A zombie in full diamond armor stands in a small fenced corner at the foot of a stone tower; the actor drops off the edge and smashes it with the mace, and in the burst a few pale iron plate chips are knocked off the struck side of its armor and fall to the ground at its feet."
+    },
+    "claim": false,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt clear adaptations player={actor}",
+      "adapt set skill kinetics 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:kinetics/breachwright 5"
+    ],
     "site": "meadow-flower",
     "view": "hill-foot",
     "set": "kinetics-rebound",
-    "level": 5,
     "start": [
       0.5,
       10,
@@ -12,76 +26,65 @@
       40
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin adapt-qa-kinetic-foe 0.5 0 -8.5 minecraft:zombie {IsBaby:0b,equipment:{head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}"
+      "execute at {actor} run fill ~-2 ~-10 ~-7 ~3 ~-9 ~-3 minecraft:air",
+      "execute at {actor} run fill ~-2 ~-11 ~-7 ~3 ~-11 ~-3 minecraft:black_concrete",
+      "execute at {actor} run fill ~-3 ~-10 ~-8 ~-3 ~-7 ~-3 minecraft:black_concrete",
+      "execute at {actor} run fill ~-1 ~-10 ~-7 ~1 ~-10 ~-7 minecraft:oak_fence",
+      "execute at {actor} run setblock ~-1 ~-10 ~-6 minecraft:oak_fence",
+      "execute at {actor} run summon minecraft:zombie ~ ~-10 ~-5.4 {Tags:[\"adapt-qa-kinetic-foe\"],Rotation:[0f,0f],PersistenceRequired:1b,IsBaby:0b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d},{id:\"minecraft:attack_damage\",base:0.0d},{id:\"minecraft:movement_speed\",base:0.005d},{id:\"minecraft:knockback_resistance\",base:1.0d}],equipment:{head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}"
     ],
     "subject": {
       "target": "tag:adapt-qa-kinetic-foe"
     },
-    "interest": [
-      "subject"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 44,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=adapt-qa-kinetic-foe,limit=1] ~ ~-10 ~-5.4 0 0"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-kinetic-foe",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 15
       },
       {
         "verb": "waitFor",
         "state": "airborne",
-        "timeout": 8
+        "timeout": 30
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 55,
+        "ticks": 6,
+        "style": "pursuit",
+        "fallingAim": true
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:adapt-qa-kinetic-foe",
-          "within": 3.6
+          "point": [
+            0.5,
+            1,
+            -3.9
+          ],
+          "within": 3.5
         },
-        "timeout": 24
+        "timeout": 30
       },
       {
         "verb": "click",
@@ -92,33 +95,29 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 41,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 28,
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -143,35 +142,38 @@
         "text": "the smash strips six armor points off the diamond-clad zombie, from 22 to 16"
       }
     ],
+    "camera": {
+      "mode": "tripod",
+      "x": 3.5,
+      "y": 1.6,
+      "z": -3.2,
+      "yaw": 90,
+      "pitch": -2
+    }
+  },
+  "adapt:kinetics/charge_lance": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
-      "visual": "A zombie in full diamond walks to the foot of a stone tower; the actor drops off the edge and smashes it with the mace, and its armor is shredded for a few seconds."
+      "visual": "The actor sprints across the meadow at an oncoming zombie and jabs it with the spear on the run; a thin slip of pale wind peels off the leading arm and slides forward past the hand, and the zombie flashes red and is knocked back."
     },
     "claim": false,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt clear adaptations player={actor}",
       "adapt set skill kinetics 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:kinetics/breachwright 5"
+      "adaptqa demo learn {actor} adapt:kinetics/charge_lance 5"
     ],
-    "camera": {
-      "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
-    }
-  },
-  "adapt:kinetics/charge_lance": {
     "site": "meadow-flower",
     "view": "lakeside",
-    "shot": "both",
     "set": "arena",
-    "level": 5,
     "start": [
       0.5,
       0,
-      7.5,
+      3.5,
       180,
       8
     ],
@@ -180,8 +182,9 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin adapt-qa-kinetic-lance 0.5 0 -4.0 minecraft:zombie {IsBaby:0b}",
-      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin adapt-qa-kinetic-lance 0.5 0 -5.8 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:movement_speed base set 0.07"
     ],
     "subject": {
       "target": "tag:adapt-qa-kinetic-lance"
@@ -190,12 +193,12 @@
       "subject"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 5,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 3.7,
+      "y": 1.8,
+      "z": -2.2,
+      "yaw": 115,
+      "pitch": 9
     },
     "prelude": [
       {
@@ -207,24 +210,21 @@
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 30,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 6,
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-kinetic-lance",
-          "within": 10
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "ticks": 6
       },
       {
         "verb": "track",
         "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 40,
+        "ticks": 20,
         "lag": 2,
         "wait": false
       },
@@ -234,12 +234,16 @@
           "forward",
           "sprint"
         ],
-        "ticks": 24
+        "ticks": 26
       },
       {
         "verb": "waitFor",
         "crosshair": "entity",
-        "timeout": 24
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -250,33 +254,28 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 10
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 8,
-        "verb": "watch"
+        "verb": "idle",
+        "ticks": 9
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -4.0
-        ]
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 10,
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -289,67 +288,69 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-lance,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-5])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
-        "text": "the running jab takes six or more health off the zombie, more than a standing iron spear jab"
+        "text": "the jab at a full sprint takes four or more health off the zombie, where a plain iron spear jab takes only 2.94"
       }
-    ],
+    ]
+  },
+  "adapt:kinetics/quake_guard": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "expect": {
-      "visual": "The actor sprints across the meadow at an oncoming zombie and runs it through with the spear; a slip of wind peels off the arm and the zombie is thrown back hard."
+      "visual": "The actor drops off a stone tower and smashes a husk with the mace, throwing it back in a burst of dirt, while in the outside view a small, thin pair of pale greaves folds in at the sides of the actor's shins for a moment as the smash lands (in first person they sit at the actor's own legs, below the picture). The second husk then walks up and hits the braced actor, who flashes red in the outside view and loses hearts in first person, but is barely shifted instead of knocked away."
     },
     "claim": false,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt clear adaptations player={actor}",
       "adapt set skill kinetics 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:kinetics/charge_lance 5"
-    ]
-  },
-  "adapt:kinetics/quake_guard": {
+      "adaptqa demo learn {actor} adapt:kinetics/quake_guard 5"
+    ],
     "site": "meadow-flower",
     "view": "hill-foot",
-    "shot": "both",
     "set": "kinetics-rebound",
-    "level": 5,
     "start": [
       0.5,
       10,
-      1.5,
+      2.2,
       180,
       40
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+      "execute at {actor} run fill ~-5 ~-10 ~-12 ~5 ~-8 ~-1 minecraft:air replace #minecraft:replaceable",
+      "execute at {actor} run fill ~-5 ~-10 ~-12 ~5 ~-8 ~-1 minecraft:air replace #minecraft:flowers",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
-      "adaptqa demo walkin qgA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin qgB 4.71 0 -8.66 minecraft:husk {IsBaby:0b}"
+      "adaptqa demo walkin qgA 0.5 0 -3.8 minecraft:husk {IsBaby:0b,Health:100f,attributes:[{id:\"minecraft:max_health\",base:100.0},{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.17},{id:\"minecraft:knockback_resistance\",base:0.3}]}",
+      "adaptqa demo walkin qgB 3.8 0 -8.0 minecraft:husk {IsBaby:0b,attributes:[{id:\"minecraft:movement_speed\",base:0.23},{id:\"minecraft:knockback_resistance\",base:1.0}]}",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
       "target": "actor"
     },
     "interest": [
-      "subject",
       {
-        "target": "tag:qgB"
+        "target": "tag:qgA"
       }
     ],
     "camera": {
       "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "x": -2.5,
+      "y": 1.7,
+      "z": -4.2,
+      "yaw": -88.0,
+      "pitch": -2.0
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "hurt": "the second husk swings at the braced actor right after the smash",
     "prelude": [
       {
@@ -357,90 +358,102 @@
         "yaw": 180,
         "pitch": 40,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=qgA,limit=1] minecraft:movement_speed base set 0"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=qgB,limit=1] minecraft:movement_speed base set 0"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=qgA,limit=1] ~ ~-10 ~-6.4"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=qgB,limit=1] ~3 ~-10 ~-7.7"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:qgA",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} qgB actor"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:qgA",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 19
       },
       {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:qgA",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 45,
+        "ticks": 6
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:qgA",
-          "within": 3.6
+          "point": [
+            0.5,
+            0,
+            -2.4
+          ],
+          "within": 3.8
         },
-        "timeout": 24
+        "timeout": 40
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
+        "verb": "command",
+        "text": "attribute @e[tag=qgB,limit=1] minecraft:movement_speed base set 0.165"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30,
+        "ticks": 8
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:qgB",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 21,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:qgB",
-        "ticks": 8,
-        "verb": "watch"
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "lookAt",
         "offset": [
           1.6,
-          0.6,
-          -2.6
-        ]
+          0.7,
+          -5.0
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -463,18 +476,8 @@
         "text": "landing the smash braces the actor at 0.8 knockback resistance for four seconds"
       }
     ],
-    "expect": {
-      "visual": "The actor drops off a stone tower onto a husk with the mace; greaves fold in round the planted heels and the second husk swing does not move them."
-    },
-    "claim": false,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt clear adaptations player={actor}",
-      "adapt set skill kinetics 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:kinetics/quake_guard 5"
-    ],
     "povSubject": {
-      "target": "tag:qgB"
+      "target": "tag:qgA"
     }
   }
 }

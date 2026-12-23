@@ -344,20 +344,19 @@ class ChronosHooksTest {
   @Test
   void aCoveredFieldTakesTheChosenExtensionAndAnUncoveredOneWhatTheBottlesAfford() {
     ChronosTimeInABottle bottle = learn(ChronosTimeInABottle.ID, ChronosTimeInABottle.class);
-    ChronosStasisField field = adaptation(ChronosStasisField.ID, ChronosStasisField.class);
     assertThat(PlayerPreferences.set(bottle, profile, ChronosTimeInABottle.EXTENSION,
         ChronosTimeInABottle.Extension.FOUR)).isTrue();
     player.inventory().setItem(5, ChronoTimeBottle.withStoredSeconds(90D));
 
-    assertThat(ChronosBottle.extension(field, player, ChronosBottle.CostKind.STASIS))
+    assertThat(ChronosBottle.extension(player, ChronosBottle.CostKind.STASIS))
         .isEqualTo(ChronosTimeInABottle.Extension.THREE);
     Subscription payer = ChronosBottle.shortfallPayer(
         (PlayerRef who, ChronosBottle.CostKind kind) -> kind == ChronosBottle.CostKind.STASIS,
         (PlayerRef who, Double missing) -> (int) Math.ceil(missing));
     try {
-      assertThat(ChronosBottle.extension(field, player, ChronosBottle.CostKind.STASIS))
+      assertThat(ChronosBottle.extension(player, ChronosBottle.CostKind.STASIS))
           .isEqualTo(ChronosTimeInABottle.Extension.FOUR);
-      assertThat(ChronosBottle.extension(field, player, ChronosBottle.CostKind.BOMB))
+      assertThat(ChronosBottle.extension(player, ChronosBottle.CostKind.BOMB))
           .isEqualTo(ChronosTimeInABottle.Extension.THREE);
       assertThat(ChronosBottle.payExtension(player, ChronosBottle.CostKind.STASIS,
           ChronosTimeInABottle.Extension.FOUR)).isTrue();

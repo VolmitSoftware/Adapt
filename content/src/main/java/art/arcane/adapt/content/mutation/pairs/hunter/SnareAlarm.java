@@ -28,15 +28,21 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /** Hunter leading Discovery, third ability: Omniscience follows whatever your snare caught, however far you are. */
 public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
   private static final Rgb CAUGHT = new Rgb(120, 180, 90);
   private static final int EDGE_TICKS = 30;
-  private final Map<UUID, Alarm> alarms = playerState();
+  private static final String OUTLINE = "snare-outline-";
+  private static final String POINTER = "snare-pointer-";
+  /** Each owner's catches still shown, by the caught creature. */
+  private final Map<UUID, Map<UUID, Alarm>> alarms = playerState();
   private final BiConsumer<PlayerRef, LivingRef> listener = this::caught;
 
   public SnareAlarm(MutationSlot slot) {
@@ -67,10 +73,14 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
     if (caught == null || !within(use.player(), caught, reach)) {
       return Outcome.MISSED;
     }
-    alarms.put(use.player().uuid(), new Alarm(caught.uuid(),
-        System.currentTimeMillis() + byLevel(getConfig().shownMillisByLevel, use.level()), reach));
-    show(use.player(), caught);
-    HunterFidelity.outline(use.player(), "snare-alarm", caught, CAUGHT,
+    Alarm alarm = new Alarm(System.currentTimeMillis() + byLevel(getConfig().shownMillisByLevel, use.level()), reach);
+    alarms.compute(use.player().uuid(), (UUID owner, Map<UUID, Alarm> mine) -> {
+      Map<UUID, Alarm> held = mine == null ? new ConcurrentHashMap<>() : mine;
+      held.put(caught.uuid(), alarm);
+      return held;
+    });
+    show(use.player(), caught, true);
+    HunterFidelity.outline(use.player(), OUTLINE + caught.uuid(), caught, CAUGHT,
         (int) (byLevel(getConfig().shownMillisByLevel, use.level()) / 50L));
     return Outcome.INSTANT;
   }
@@ -83,40 +93,71 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
   @Override
   public void onTick() {
     long now = System.currentTimeMillis();
-    for (Map.Entry<UUID, Alarm> entry : alarms.entrySet()) {
-      Alarm alarm = entry.getValue();
-      PlayerRef player = AdaptApi.platform().host().player(entry.getKey());
-      EntityRef caught = AdaptApi.platform().host().entity(alarm.caught());
-      if (alarm.until() <= now || player == null || !player.isOnline() || caught == null || !caught.isValid()
-          || caught.isDead()) {
-        alarms.remove(entry.getKey(), alarm);
+    for (Map.Entry<UUID, Map<UUID, Alarm>> entry : alarms.entrySet()) {
+      UUID owner = entry.getKey();
+      PlayerRef player = AdaptApi.platform().host().player(owner);
+      if (player == null || !player.isOnline()) {
+        silence(owner);
         continue;
       }
-      AdaptApi.scheduler().runEntity(player, () -> {
-        if (within(player, caught, alarm.reach())) {
-          show(player, caught);
-        }
-      });
+      remind(player, entry.getValue(), now);
+      alarms.computeIfPresent(owner, (UUID id, Map<UUID, Alarm> mine) -> mine.isEmpty() ? null : mine);
     }
+  }
+
+  private void remind(PlayerRef player, Map<UUID, Alarm> mine, long now) {
+    Map<EntityRef, Alarm> live = new HashMap<>();
+    long newest = 0L;
+    for (Map.Entry<UUID, Alarm> entry : mine.entrySet()) {
+      Alarm alarm = entry.getValue();
+      EntityRef caught = AdaptApi.platform().host().entity(entry.getKey());
+      if (alarm.until() <= now || caught == null || !caught.isValid() || caught.isDead()) {
+        if (mine.remove(entry.getKey(), alarm)) {
+          unmark(player.uuid(), entry.getKey());
+        }
+        continue;
+      }
+      live.put(caught, alarm);
+      newest = Math.max(newest, alarm.until());
+    }
+    long latest = newest;
+    AdaptApi.scheduler().runEntity(player, () -> live.forEach((EntityRef caught, Alarm alarm) -> {
+      if (within(player, caught, alarm.reach())) {
+        show(player, caught, alarm.until() == latest);
+      }
+    }));
+  }
+
+  private void silence(UUID owner) {
+    Map<UUID, Alarm> mine = alarms.remove(owner);
+    if (mine != null) {
+      mine.keySet().forEach((UUID caught) -> unmark(owner, caught));
+    }
+  }
+
+  private static void unmark(UUID owner, UUID caught) {
+    MarkPort.current().clearViewerKey(HunterFidelity.MARKS, OUTLINE + caught, owner);
+    MarkPort.current().clearViewerKey(HunterFidelity.MARKS, POINTER + caught, owner);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    alarms.remove(e.player().uuid());
+    silence(e.player().uuid());
   }
 
   @Override
   public void unregister() {
     HunterSnares.CATCH_LISTENERS.remove(listener);
-    alarms.clear();
+    List.copyOf(alarms.keySet()).forEach(this::silence);
     super.unregister();
   }
 
-  /** A screen-edge marker toward the catch where the client draws one, else the text readout. */
-  private void show(PlayerRef player, EntityRef caught) {
+  /** A screen-edge marker toward the catch where the client draws one, else the text readout of the {@code newest} catch. */
+  private void show(PlayerRef player, EntityRef caught, boolean newest) {
     MarkPort marks = MarkPort.current();
-    if (!marks.renders(player) || !marks.pointer(HunterFidelity.MARKS, "snare-alarm", player, caught.location(),
-        MarkPort.Pointer.SCREEN_EDGE, MarkStyle.outline(CAUGHT), EDGE_TICKS)) {
+    boolean marked = marks.renders(player) && marks.pointer(HunterFidelity.MARKS, POINTER + caught.uuid(), player,
+        caught.location(), MarkPort.Pointer.SCREEN_EDGE, MarkStyle.outline(CAUGHT), EDGE_TICKS);
+    if (!marked && newest) {
       HunterKit.readout(this, player, caught);
     }
   }
@@ -126,7 +167,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
         && caught.location().distanceSquared(player.location()) <= reach * reach;
   }
 
-  private record Alarm(UUID caught, long until, double reach) {
+  private record Alarm(long until, double reach) {
   }
 
   @ConfigDescription("Omniscience shows the direction and distance of whatever your snare caught for a while.")

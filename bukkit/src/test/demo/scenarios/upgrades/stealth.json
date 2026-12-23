@@ -1,18 +1,12 @@
 {
   "adapt:stealth/upgrade/umbral_form": {
-    "site": "meadow-flower",
-    "view": "south-rise",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "opponent": true,
-    "start": [
-      0.5,
-      0,
-      3.5,
-      180,
-      8
-    ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "the tail looks down at the armor row the layer built over the hearts",
+    "expect": {
+      "visual": "Behind their friend's back, the actor drops into a crouch and vanishes from sight with a small, brief wisp of smoke low at the legs, then slips toward him unseen at a full walking pace. In first person only, the bare arm vanishes from view and armor icons build over the hearts."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill stealth 30 player={actor}",
@@ -20,18 +14,110 @@
       "adaptqa demo mutate {actor} stealth pickaxe",
       "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 3"
     ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bow",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "item replace entity {opponent} weapon.mainhand with minecraft:bread 5",
-      "effect give {opponent} minecraft:hunger 3 255 true",
-      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-10.0 182 12"
+    "level": 5,
+    "opponent": true,
+    "shot": "both",
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity {actor} effects",
+        "control": true,
+        "op": "became",
+        "pattern": "adapt:veil|minecraft:invisibility",
+        "probe": "command",
+        "text": "the unseen crouch turns the actor invisible straight away; without Umbral Form a crouch hides nothing"
+      },
+      {
+        "at": "result",
+        "op": "delta<=",
+        "path": [
+          "location",
+          "z"
+        ],
+        "probe": "snapshot",
+        "text": "the invisible actor crouch-walks at full walking speed",
+        "value": -4
+      }
     ],
-    "subject": {
-      "target": "actor"
+    "beats": [
+      {
+        "actor": "opponent",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34,
+        "verb": "press"
+      },
+      {
+        "pitch": 10,
+        "ticks": 12,
+        "verb": "look",
+        "yaw": 184
+      },
+      {
+        "hold": 4,
+        "target": "opponent",
+        "verb": "glance"
+      },
+      {
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 100,
+        "verb": "press"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30,
+        "verb": "press"
+      },
+      {
+        "pitch": 11,
+        "verb": "look",
+        "yaw": 178
+      },
+      {
+        "pitch": 10,
+        "style": "pursuit",
+        "ticks": 14,
+        "verb": "look",
+        "yaw": 186
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 11,
+        "verb": "idle"
+      },
+      {
+        "pitch": 12,
+        "scan": true,
+        "style": "pursuit",
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 177
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        5.5,
+        2.6,
+        -2.5
+      ],
+      "fit": 2.5
     },
     "interest": [
       "subject",
@@ -40,129 +126,53 @@
         "target": "opponent"
       }
     ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      },
-      {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 12,
-        "style": "instant",
-        "actor": "opponent"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "ticks": 34,
-        "actor": "opponent"
-      },
-      {
-        "verb": "look",
-        "yaw": 184,
-        "pitch": 10
-      },
-      {
-        "verb": "glance",
-        "target": "opponent",
-        "hold": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 100
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sneak"
-        ],
-        "ticks": 22
-      },
-      {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 11
-      },
-      {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 10
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 30
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "downward": "the tail looks down at the armor row the layer built over the hearts",
     "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity {actor} effects",
-        "op": "became",
-        "pattern": "adapt:veil|minecraft:invisibility",
-        "at": "result",
-        "control": true,
-        "text": "the unseen crouch turns the actor invisible straight away; without Umbral Form a crouch hides nothing"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta<=",
-        "value": -4,
-        "at": "result",
-        "text": "the invisible actor crouch-walks at full walking speed"
-      }
-    ],
-    "expect": {
-      "visual": "Behind their friend's back, the actor drops into a crouch and fades from sight with a low smoke curl, armor icons building over the hearts, and slips up the rise toward him at a full walking pace."
-    },
     "povSubject": {
       "target": "opponent"
-    }
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:air",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.4 with minecraft:iron_sword",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "item replace entity {opponent} weapon.mainhand with minecraft:bread 5",
+      "effect give {opponent} minecraft:hunger 3 255 true",
+      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-10.0 182 12"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "actor": "opponent",
+        "pitch": 12,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 182
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
+    "subject": {
+      "point": [
+        0.7,
+        0.9,
+        0.2
+      ]
+    },
+    "view": "south-rise"
   },
   "adapt:stealth/upgrade/death_mark": {
     "site": "meadow-flower",
@@ -174,7 +184,7 @@
       0.5,
       0,
       2.5,
-      180,
+      206,
       8
     ],
     "grants": [
@@ -191,7 +201,16 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin dmZ 0.5 0 -8.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+      "execute at {actor} run summon minecraft:villager ~ ~ ~-4.4 {Tags:[\"dmBait\"]}",
+      "attribute @e[tag=dmBait,limit=1] minecraft:movement_speed base set 0",
+      "attribute @e[tag=dmBait,limit=1] minecraft:knockback_resistance base set 1",
+      "execute at {actor} run summon minecraft:zombie ~ ~ ~-3.2 {Tags:[\"dmZ\"],IsBaby:0b,Rotation:[180f,0f]}",
+      "attribute @e[tag=dmZ,limit=1] minecraft:movement_speed base set 0",
+      "attribute @e[tag=dmZ,limit=1] minecraft:follow_range base set 2",
+      "attribute @e[tag=dmZ,limit=1] minecraft:attack_damage base set 0",
+      "item replace entity @e[tag=dmZ,limit=1] armor.head with minecraft:stone_button",
+      "adaptqa demo aggro {actor} dmZ dmBait",
+      "adaptqa demo cooldown-reset {actor}"
     ],
     "subject": {
       "target": "tag:dmZ"
@@ -205,7 +224,7 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 206,
         "pitch": 8,
         "style": "instant"
       }
@@ -213,61 +232,46 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:dmZ",
-          "within": 8
-        },
-        "timeout": 50
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 8
-      },
-      {
-        "verb": "approach",
-        "to": [
-          -2.0,
-          0,
-          2.0
-        ],
-        "stop": 0.3,
-        "face": false
+        "yaw": 180,
+        "pitch": 8,
+        "ticks": 13,
+        "style": "pursuit"
       },
       {
         "verb": "track",
         "target": "tag:dmZ",
-        "ticks": 30,
-        "lag": 3,
+        "ticks": 12,
+        "lag": 2,
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:dmZ",
-          "within": 3.6
-        },
-        "timeout": 60
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 34
       },
       {
         "verb": "spar",
         "target": "tag:dmZ",
         "swings": 1,
         "range": [
-          2.0,
-          3.0
+          2.5,
+          3.1
         ],
         "trigger": 1,
-        "timeout": 60
+        "timeout": 32
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 21
       },
       {
         "verb": "mark",
@@ -275,19 +279,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 8
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.3,
-          0.2,
-          2.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 8,
+        "ticks": 7,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -307,7 +306,7 @@
       }
     ],
     "expect": {
-      "visual": "By the lake the actor leaves a shadow double for a zombie to chase, steps aside and cuts it once from behind with a plain iron sword; smoke bursts down out of the wound and the full-health zombie drops dead."
+      "visual": "In a flower meadow the actor turns to an unhurt zombie that is facing away toward a villager, crouches close behind it and cuts it once from behind with a plain iron sword; dark smoke and scraps of black wool burst out of the wound and the zombie drops dead from that single hit."
     }
   },
   "adapt:stealth/upgrade/phantom_decoy": {
@@ -363,35 +362,45 @@
         "pitch": 9
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:pdZ",
-          "within": 7
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 2
-      },
-      {
         "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 179,
+        "pitch": 8,
+        "ticks": 5
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 3
+      },
+      {
+        "verb": "wait",
         "ticks": 2
       },
       {
         "verb": "tap",
         "key": "sneak",
-        "ticks": 2
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "back",
+          "right"
+        ],
+        "ticks": 12
+      },
+      {
         "verb": "track",
         "target": "tag:pdZ",
-        "ticks": 14,
+        "ticks": 16,
         "lag": 4
       },
       {
@@ -404,12 +413,12 @@
       },
       {
         "verb": "look",
-        "yaw": 196,
+        "yaw": 138,
         "pitch": 11
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 2
       },
       {
         "verb": "mark",

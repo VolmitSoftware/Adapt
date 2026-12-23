@@ -2,7 +2,9 @@ package art.arcane.adapt.content.adaptation.nether.upgraded;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -383,6 +385,27 @@ class NetherUpgradesRuntimeTest {
       assertThat(event.outcome()).hasSize(3);
     }
     assertThat(XpPaid.by(profile, brimstone)).isZero();
+  }
+
+  /** A player who still has Piglin Broker stands nearer the piglin than the Brimstone player. */
+  @Test
+  void aBarterBrimstoneBrokeredGetsNoSecondRollsFromPiglinBroker() {
+    mutate();
+    Brimstone brimstone = learn(Brimstone.class, 1);
+    brimstone.getConfig().barterExtraRollChance = 1D;
+    brimstone.getConfig().barterRareBonusChance = 1D;
+    NetherPiglinBroker broker = registry.getSkill("nether").getAdaptations().stream()
+        .filter(NetherPiglinBroker.class::isInstance).map(NetherPiglinBroker.class::cast).findFirst().orElseThrow();
+    FakePlayer trader = platform.player("Trader", 2.5D, 61D, 0.5D);
+    trader.setGameMode(GameMode.SURVIVAL);
+    adapt.join(trader).getData().getSkillLine("nether").setAdaptation(broker, broker.getMaxLevel());
+    FakeLiving piglin = world.add(new FakeLiving(Id.minecraft("piglin"), new Loc(world, 3D, 61D, 0D)));
+
+    for (int barter = 0; barter < 40; barter++) {
+      PiglinBarterEvent event = BridgedPost.post(adapt.bus(), () -> new PiglinBarterEvent(piglin,
+          FakeItem.of("gold_ingot"), List.of(FakeItem.of("quartz"))));
+      assertThat(event.outcome()).hasSize(3);
+    }
   }
 
   @Test

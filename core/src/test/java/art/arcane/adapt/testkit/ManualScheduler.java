@@ -31,6 +31,7 @@ public final class ManualScheduler implements HostScheduler {
   private boolean rejectEntityTasks;
   private boolean disabling;
   private volatile boolean regionized;
+  private volatile boolean regionTasksWait;
 
   /**
    * Places {@code entity} in another region, as on Folia: the tick thread no longer owns it, so its zero-delay tasks
@@ -150,6 +151,11 @@ public final class ManualScheduler implements HostScheduler {
     return regionized;
   }
 
+  /** Makes zero-delay region tasks wait for the next tick even on the owning thread, as Paper's region scheduler does. */
+  public void regionTasksWait(boolean value) {
+    regionTasksWait = value;
+  }
+
   /** Reports a regionized server so code paths that only run under region threading can be exercised. */
   public void regionized(boolean value) {
     regionized = value;
@@ -206,7 +212,7 @@ public final class ManualScheduler implements HostScheduler {
     synchronized (this) {
       regionTaskLocations.add(location);
     }
-    return runOrSchedule(task, delayTicks, owns(location));
+    return runOrSchedule(task, delayTicks, !regionTasksWait && owns(location));
   }
 
   @Override

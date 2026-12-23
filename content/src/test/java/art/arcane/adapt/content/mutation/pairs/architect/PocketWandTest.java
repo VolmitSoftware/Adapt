@@ -172,6 +172,7 @@ class PocketWandTest {
     List<BlockRef> wall = tintedGlass();
     assertThat(wall).isNotEmpty();
     BlockRef spot = wall.stream().max(Comparator.comparingInt(BlockRef::y)).orElseThrow();
+    rig.bench.advance(11);
     rig.bench.adapt.post(new PlayerInteractEvent(guard, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
         guard.inventory().mainHand(), spot, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
     rig.bench.advance(5);

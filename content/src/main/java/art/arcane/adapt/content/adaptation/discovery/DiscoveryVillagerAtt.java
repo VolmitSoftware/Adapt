@@ -280,7 +280,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
         .cullRadius(24)
         .frame((f, tick, progress) -> {
           if (tick == 0) {
-            Looks.gatherRig(this, villager.location(), 0.8D, 1.8D, 8, PACT_GREEN, FxKind.AESTHETIC, player);
+            Looks.gatherUncued(this, villager.location(), 0.8D, 1.8D, 8, PACT_GREEN, FxKind.AESTHETIC, player);
           }
           if ((tick & 3) == 0) {
             f.particle(Particles.WAX_ON, 2, 0, 1.0, 0, 0.25, 0.01);
@@ -290,7 +290,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
           }
         })
         .onComplete(() -> AdaptApi.scheduler().runEntity(player, () -> {
-          Looks.shellRig(this, player.location(), 1.5D, true, 14, PACT_GREEN, FxKind.AESTHETIC, player);
+          Looks.shellUncued(this, player.location(), 1.5D, true, 14, PACT_GREEN, FxKind.AESTHETIC, player);
           fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
               .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.8D, 0, 0.6D, 0)
               .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);

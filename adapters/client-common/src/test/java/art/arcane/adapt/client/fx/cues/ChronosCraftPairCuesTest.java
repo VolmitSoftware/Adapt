@@ -34,9 +34,17 @@ class ChronosCraftPairCuesTest {
         assertTrue(frame().stream().allMatch((Vertex v) -> v.rgb() == SkillMaterial.CHRONOS_BRASS.packed()));
 
         Recorder marks = new Recorder();
-        ChronosCraftPairCues.heirloom(kit(marks, HAND, 2, ChronosCraftPairCues.HEIRLOOM_TICKS, 3,
+        ChronosCraftPairCues.heirloom(kit(marks, HAND, 6, ChronosCraftPairCues.HEIRLOOM_TICKS, 3,
             FxArgs.builder().number("stage", 4D).build()));
-        assertEquals(4, marks.of("minecraft:dust").size());
+        assertEquals(5, marks.meshes.size());
+        assertTrue(marks.of("minecraft:dust").isEmpty());
+
+        WorldMeshes.clear();
+        Recorder gone = new Recorder();
+        ChronosCraftPairCues.heirloom(kit(gone, HAND, 27, ChronosCraftPairCues.HEIRLOOM_TICKS, 3,
+            FxArgs.builder().number("stage", 4D).build()));
+        assertEquals(1, gone.meshes.size());
+        assertTrue(frame().isEmpty());
     }
 
     @Test

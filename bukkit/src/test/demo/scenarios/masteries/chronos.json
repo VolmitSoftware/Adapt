@@ -34,25 +34,23 @@
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        0.9,
+        -1.6
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          0,
-          -5.0
-        ]
-      }
+      "subject"
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 3.8,
-      "y": 1.9,
-      "z": -1.75,
-      "yaw": 90,
-      "pitch": 10
+      "mode": "pan",
+      "panFrom": [
+        3.3,
+        2.4,
+        -7.4
+      ],
+      "fit": 2.6
     },
     "control": {
       "expect": "absent"
@@ -78,38 +76,38 @@
       {
         "verb": "wait",
         "ticks": 8
-      },
+      }
+    ],
+    "beats": [
       {
         "verb": "approach",
         "to": [
           0.5,
           0,
-          -4.0
+          -3.6
         ],
-        "stop": 0.3,
+        "stop": 1.0,
+        "sprint": true,
         "face": [
-          0.8,
+          0.5,
           0.4,
           -8.0
         ]
-      }
-    ],
-    "beats": [
+      },
       {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 10
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 10
+        "ticks": 30
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -123,33 +121,21 @@
             0,
             0.5
           ],
-          "within": 1.5
+          "within": 1.0
         },
-        "timeout": 30
-      },
-      {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 11
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "swapHands"
+        "timeout": 10
       },
       {
         "verb": "mark",
         "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "swapHands"
       },
       {
         "verb": "waitFor",
@@ -157,11 +143,11 @@
           "point": [
             0.5,
             0,
-            -4.0
+            -3.6
           ],
-          "within": 1.5
+          "within": 1.2
         },
-        "timeout": 24
+        "timeout": 10
       },
       {
         "verb": "mark",
@@ -169,20 +155,31 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 192,
-        "pitch": 13
+        "yaw": 195,
+        "pitch": 10,
+        "ticks": 4
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 14,
+        "ticks": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       }
     ],
     "maxTicks": 240,
@@ -212,18 +209,8 @@
     }
   },
   "borrowed_hours": {
-    "site": "meadow-flower",
-    "view": "south-rise",
     "shot": "both",
-    "set": "arena",
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -234,22 +221,45 @@
       "adaptqa proof masterwork {actor} chronos on mw",
       "adaptqa proof mastery {actor} chronos/borrowed_hours grant ms"
     ],
-    "rig": "natural regeneration is off and the actor starts at a heart and a half, both before the camera rolls, so the zombie blow is a killing blow and the arrow after it would be one too",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "With about two hearts left the actor takes a killing blow from a zombie and the hourglass pulls them back a few steps; a skeleton then puts an arrow into them and they lose only about a heart, where without the Mastery that arrow ends the fight."
+    },
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off and the actor is wounded by several generic hits, meant to leave about two hearts before the camera rolls. Each of these hits is smaller than the health left, so none of them sets off the Hourglass Guard. The last off-camera hit is a killing one that the Hourglass Guard turns away, which clears the Borrowed Time debt; the cooldown is reset after it. With the Mastery that save also opens Deja Vu's 10 second memory, and the save on camera opens it again. The zombie hits for 40, so its blow is a killing blow even when Deja Vu and Borrowed Time cut it. The skeleton carries a Power VII bow, so its arrow is meant to kill as well without the Mastery. It stands still out to the side, so that the zombie is not in its line of fire, and it only takes aim a little over half a second after the actor has been pulled back, so that the arrow lands after the 2 second protection of the Hourglass Guard. A small plank floor marks the spot where the actor starts and is pulled back to, and tall plants on the bank by the camera are cleared.",
     "hurt": "the killing blow and the arrow after it are what the Mastery is about",
     "pre": [
       "adaptqa demo cooldown-reset {actor}",
+      "execute at {actor} run fill ~-8 ~1 ~-6 ~-3 ~4 ~4 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:oak_planks",
       "gamerule natural_health_regeneration false",
-      "damage {actor} 17 minecraft:generic",
+      "damage {actor} 19 minecraft:generic",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin hoursZ 0.5 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=hoursZ,limit=1] minecraft:attack_damage base set 6",
-      "adaptqa demo walkin hoursS 3.5 0 -9.0 minecraft:skeleton"
+      "adaptqa demo walkin hoursZ 0.5 0 -5.6 minecraft:zombie {equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}",
+      "attribute @e[tag=hoursZ,limit=1] minecraft:attack_damage base set 40",
+      "attribute @e[tag=hoursZ,limit=1] minecraft:movement_speed base set 0.18",
+      "execute at {actor} run summon minecraft:skeleton ~5 ~ ~-7 {Tags:[\"hoursS\"],PersistenceRequired:1b,Rotation:[36f,0f],equipment:{mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":7}}},head:{id:\"minecraft:iron_helmet\",count:1}},attributes:[{id:\"minecraft:follow_range\",base:1.0d},{id:\"minecraft:movement_speed\",base:0d}]}"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        0.9,
+        -1.2
+      ]
     },
     "interest": [
       "subject",
@@ -260,13 +270,62 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -5.4,
+        2.1,
+        -2.6
+      ],
+      "fit": 2.6
     },
     "prelude": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 7,
+        "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 7 minecraft:generic"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 5 minecraft:generic"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 4 minecraft:generic"
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 60 minecraft:generic"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo cooldown-reset {actor}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=hoursS,limit=1] ~5 ~ ~-7 36 0"
+      },
       {
         "verb": "look",
         "yaw": 180,
@@ -276,47 +335,50 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 184,
-        "pitch": 9
-      },
-      {
-        "verb": "track",
-        "target": "tag:hoursZ",
-        "ticks": 30,
-        "lag": 3
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 15
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:hoursZ",
-          "within": 4
+          "point": [
+            0.5,
+            0,
+            0.5
+          ],
+          "within": 1.2
         },
-        "timeout": 30
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.bell.use",
-        "timeout": 50
-      },
-      {
-        "verb": "track",
-        "target": "tag:hoursS",
-        "ticks": 30,
-        "lag": 3
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.arrow.hit_player",
         "timeout": 60
+      },
+      {
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 7,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} hoursS actor"
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "track",
+        "target": "tag:hoursS",
+        "ticks": 16,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 45
       },
       {
         "verb": "mark",
@@ -324,16 +386,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
-        "verb": "watch",
-        "target": "tag:hoursZ",
-        "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "look",
+        "yaw": 203,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -364,26 +424,13 @@
         "text": "the arrow after the save is cut by Deja Vu although no arrow hit before it, so the actor lives through it"
       }
     ],
-    "expect": {
-      "visual": "At a heart and a half the actor takes a killing blow from a zombie and the hourglass pulls them back a few steps; a skeleton then puts an arrow into them and the hearts barely move, where without the Mastery that arrow ends the fight."
-    },
     "povSubject": {
-      "target": "tag:hoursZ"
+      "target": "tag:hoursS"
     }
   },
   "still_point": {
-    "site": "meadow-flower",
-    "view": "south-rise",
     "shot": "both",
-    "set": "arena",
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -395,13 +442,41 @@
       "adaptqa proof masterwork {actor} chronos on mw",
       "adaptqa proof mastery {actor} chronos/still_point grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor stops an armoured zombie in a stasis field and, standing within sword reach, hits it three times with a sword; on the third hit a thin brass thread flashes on it and it stays pinned where it stands, and a thread shows on the second zombie behind it as well."
+    },
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 3",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "adaptqa demo cooldown-reset {actor}",
+      "execute at {actor} run fill ~-1 ~ ~-6 ~3 ~ ~2 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-1 ~-1 ~-6 ~2 ~-1 ~1 minecraft:polished_deepslate",
+      "execute at {actor} run fill ~3 ~ ~-6 ~3 ~4 ~2 minecraft:cyan_terracotta replace minecraft:air",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} weapon.offhand with minecraft:amethyst_shard 3",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "adaptqa demo walkin pointA 0.5 0 -2.6 minecraft:zombie {equipment:{head:{id:\"minecraft:iron_helmet\",count:1},chest:{id:\"minecraft:iron_chestplate\",count:1},legs:{id:\"minecraft:iron_leggings\",count:1},feet:{id:\"minecraft:iron_boots\",count:1}}}",
-      "attribute @e[tag=pointA,limit=1] minecraft:attack_damage base set 0"
+      "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"pointA\"],PersistenceRequired:1b,equipment:{head:{id:\"minecraft:netherite_helmet\",count:1},chest:{id:\"minecraft:netherite_chestplate\",count:1},legs:{id:\"minecraft:leather_leggings\",count:1,components:{\"minecraft:dyed_color\":1908001}},feet:{id:\"minecraft:leather_boots\",count:1,components:{\"minecraft:dyed_color\":1908001}}}}",
+      "attribute @e[tag=pointA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=pointA,limit=1] minecraft:follow_range base set 0",
+      "attribute @e[tag=pointA,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=pointA,limit=1] minecraft:movement_speed base set 0.03",
+      "execute at {actor} run summon minecraft:zombie ~1.4 ~ ~-4.5 {Tags:[\"pointB\"],PersistenceRequired:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+      "attribute @e[tag=pointB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=pointB,limit=1] minecraft:follow_range base set 0",
+      "attribute @e[tag=pointB,limit=1] minecraft:movement_speed base set 0.03",
+      "adaptqa demo config {actor} adapt:chronos/temporal_echo meleeShare 0"
     ],
     "subject": {
       "target": "tag:pointA"
@@ -412,42 +487,39 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -2.7,
+        1.5,
+        -1.3
+      ],
+      "fit": 1.8
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 190,
-        "pitch": 7,
+        "yaw": 180,
+        "pitch": 10,
         "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
       }
     ],
     "beats": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 10,
-        "ticks": 7,
-        "style": "pursuit"
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:pointA",
-          "within": 4.8
-        },
-        "timeout": 60
+        "pitch": 4,
+        "ticks": 4,
+        "style": "saccade"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 10
+        "ticks": 16
       },
       {
         "verb": "wait",
@@ -458,27 +530,50 @@
         "key": "use"
       },
       {
-        "verb": "slot",
-        "index": 1
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "spar",
         "target": "tag:pointA",
-        "swings": 3,
+        "swings": 1,
         "range": [
-          2.37,
-          3.07
+          2.1,
+          2.8
         ],
         "gap": [
           10,
           11
         ],
-        "trigger": 3,
-        "timeout": 150
+        "trigger": 1,
+        "timeout": 30
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -486,38 +581,32 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 16,
-        "ticks": 8,
-        "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 193,
+        "pitch": 12,
+        "ticks": 6,
+        "style": "saccade"
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 240,
+    "maxTicks": 400,
     "assert": [
       {
         "probe": "command",
-        "command": "adaptqa demo entity @e[tag=pointA,limit=1] effects",
+        "command": "adaptqa demo entity @e[tag=pointB,limit=1] effects",
         "op": "became",
-        "pattern": "\"(minecraft:slowness|adapt:slowed_time)\":\\{\"amplifier\":(9|10),",
+        "pattern": "\"(minecraft:slowness|adapt:slowed_time)\":\\{\"amplifier\":[0-4],",
         "at": "result",
         "control": true,
-        "text": "the third hit on the zombie held in the field roots it; outside the Mastery it takes five"
+        "text": "the third hit roots the held zombie, and that root slows a second zombie nobody struck; outside the Mastery three hits do not root, so it stays unslowed"
       }
     ],
-    "expect": {
-      "visual": "The actor stops an armoured zombie in a stasis field, then walks up and hits it; on the third hit a brass thread pins it to the ground, two hits sooner than Aberrant Touch alone."
-    }
+    "rig": "The actor holds the sword in the main hand and the amethyst shards in the off hand. Both zombies deal no damage and barely move. The struck zombie wears black leather on legs and feet. They stand on a plain dark stone floor in front of a plain dark grey wall, so that the thin threads and the motes of the stasis field stand out. The melee copy of Temporal Echo is switched off (meleeShare 0), so only the actor's own three hits count."
   }
 }

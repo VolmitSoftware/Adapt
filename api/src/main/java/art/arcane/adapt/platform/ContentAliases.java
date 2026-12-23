@@ -30,7 +30,12 @@ public final class ContentAliases {
           Id.minecraft("item.lead.break"), Id.minecraft("entity.leash_knot.break"),
           Id.minecraft("item.lead.tied"), Id.minecraft("entity.leash_knot.place"),
           Id.minecraft("entity.copper_golem.item_drop"), Id.minecraft("entity.item.pickup"),
-          Id.minecraft("entity.wind_charge.wind_burst"), Id.minecraft("entity.generic.explode")),
+          Id.minecraft("entity.wind_charge.wind_burst"), Id.minecraft("entity.generic.explode"),
+          Id.minecraft("entity.breeze.wind_burst"), Id.minecraft("entity.generic.explode"),
+          Id.minecraft("entity.breeze.jump"), Id.minecraft("entity.ender_dragon.flap"),
+          Id.minecraft("entity.breeze.deflect"), Id.minecraft("entity.player.attack.sweep"),
+          Id.minecraft("item.mace.smash_ground"), Id.minecraft("entity.iron_golem.attack"),
+          Id.minecraft("block.cobweb.place"), Id.minecraft("block.wool.place")),
       RegistryKind.PARTICLE, Map.of(
           Id.minecraft("gust"), Id.minecraft("poof")));
   private static final Map<Id, Id> MOUNT_ATTRIBUTES = Map.of(Id.minecraft("jump_strength"), Id.minecraft("horse.jump_strength"));

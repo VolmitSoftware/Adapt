@@ -111,7 +111,7 @@ public final class Unwritten extends PairAbility<Unwritten.Config> {
         player.world().dropItem(player.location().position(), overflow);
       }
     }
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().number("count", books.size()).build()),
+    cue(player, new FxCue(CUE, FxArgs.builder().number("count", books.size()).build()),
         FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.ENCHANT, 14, 0, 0.5D, 0, 0.4D, 0.4D)
         .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, 0.6F)

@@ -368,8 +368,9 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 20",
       "item replace entity {actor} hotbar.3 with minecraft:bow",
       "xp set {actor} 20 levels",
-      "execute at {actor} run summon minecraft:experience_orb ~-0.3 ~0.2 ~9.4 {Value:20s}",
-      "execute at {actor} run summon minecraft:experience_orb ~0.4 ~0.2 ~9.8 {Value:20s}"
+      "execute at {actor} run fill ~-5 ~ ~1 ~2 ~1 ~7 minecraft:air replace #minecraft:replaceable",
+      "execute at {actor} run fill ~-2 ~ ~2 ~2 ~ ~7 minecraft:white_carpet keep",
+      "execute at {actor} run fill ~2.5 ~ ~1 ~2.5 ~2 ~5 minecraft:white_concrete"
     ],
     "subject": {
       "target": "actor"
@@ -380,8 +381,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
+      "panFrom": [
+        -2.3,
+        2.4,
+        4.5
+      ],
+      "fit": 1.8
     },
     "control": {
       "expect": "absent"
@@ -390,34 +395,52 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 12,
+        "pitch": 19,
         "style": "instant"
       },
       {
         "verb": "slot",
         "index": 0
-      }
-    ],
-    "beats": [
+      },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.95,
-          -0.4
-        ],
-        "aimError": 2
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~0.2 ~0.2 ~6.9 {Value:30s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~0.8 ~0.2 ~7.0 {Value:30s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~-0.2 ~0.2 ~7.15 {Value:30s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~0.5 ~0.2 ~7.3 {Value:30s}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:experience_orb ~1.1 ~0.2 ~7.35 {Value:30s}"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 14
+        "ticks": 64
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 16
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "click",
@@ -425,44 +448,40 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 1
       },
       {
         "verb": "look",
         "yaw": 0,
-        "pitch": 14
+        "pitch": 22,
+        "ticks": 7,
+        "style": "pursuit"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          11.0
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 6.0,
-        "face": [
-          0.5,
-          0.3,
-          11.0
-        ]
+        "ticks": 16
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.experience_orb.pickup",
-        "timeout": 40
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 35,
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "waitFor",
+        "sound": "entity.experience_orb.pickup",
+        "timeout": 30
       },
       {
-        "verb": "look",
-        "yaw": 4,
-        "pitch": 30
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -470,16 +489,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 5
       },
       {
         "verb": "look",
-        "yaw": 358,
-        "pitch": 14
+        "yaw": 0,
+        "pitch": 20
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -499,13 +518,13 @@
       }
     ],
     "expect": {
-      "visual": "The actor crouches and right-clicks the anvil to bind an Efficiency IV pickaxe to their soul, then walks out to the XP lying in the yard; as the orbs fly in, a violet curl winds round the pickaxe and it now reads Efficiency V."
+      "visual": "The actor crouches and right-clicks the anvil to bind an Efficiency IV pickaxe to their soul, then walks out to the XP orbs lying in the yard. As the orbs fly in, a small violet curl of enchanting ink winds round the pickaxe in the actor's hand, the sign that its Efficiency IV has grown to Efficiency V."
     },
     "povSubject": {
       "point": [
-        0.5,
-        0.06,
-        11.0
+        0.4,
+        0.3,
+        6.6
       ]
     }
   }

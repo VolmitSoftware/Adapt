@@ -128,7 +128,7 @@ public final class TailoredFit extends PairAbility<TailoredFit.Config> {
         mask |= 1 << index;
       }
     }
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().integer("fitted", mask).build()), FxPriority.TRANSITION,
+    cue(player, new FxCue(CUE, FxArgs.builder().integer("fitted", mask).build()), FxPriority.TRANSITION,
         FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
             .particle(Particles.dust(SkillMaterial.UNARMED_WARM_WHITE, 0.6F), 4, 0.3D, 0.6D, 0.3D, 0D, 0D)
             .sound(Sounds.ITEM_ARMOR_EQUIP_CHAIN, 0.5F, 1.2F));

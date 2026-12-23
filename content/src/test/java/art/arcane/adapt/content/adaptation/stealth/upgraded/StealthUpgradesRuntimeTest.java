@@ -719,6 +719,16 @@ class StealthUpgradesRuntimeTest {
   }
 
   @Test
+  void anOpeningHangsNoSigilForAPlayerWithoutDeathMark() {
+    mutate();
+    List<AdaptEffectEvent> sigils = cues("death_mark_sigil");
+
+    upgrade(DeathMark.class).open(player, mob(), 5_000L);
+
+    assertThat(sigils).isEmpty();
+  }
+
+  @Test
   void anUnseenExecutionGustsSmokeWithoutAShatterOrAHiss() {
     mutate();
     learn(DeathMark.class, 1);

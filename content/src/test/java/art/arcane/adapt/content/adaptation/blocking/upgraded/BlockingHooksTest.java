@@ -652,6 +652,7 @@ class BlockingHooksTest {
   }
 
   private void pickUp(BlockRef block) {
+    platform.scheduler().advance(11);
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, null, player.inventory().mainHand(), block,
         BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
   }

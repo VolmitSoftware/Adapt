@@ -181,6 +181,24 @@ class AgilityCuesTest {
     }
 
     @Test
+    void sparePlatesBurstInFrontOfTheWearersOwnEyes() {
+        FxArgs args = FxArgs.builder().id("item", Id.minecraft("iron_chestplate")).build();
+        Recorder others = new Recorder();
+        run(others, FEET, 12, 0, args, AgilityPairCuesCrafting::sparePlates);
+        clear();
+        Recorder own = new Recorder();
+        own.firstPerson = true;
+        run(own, FEET, 12, 0, args, AgilityPairCuesCrafting::sparePlates);
+
+        assertTrue(others.particles.stream().allMatch((Particle p) -> flatDistance(p.at()) < 0.5D));
+        assertTrue(own.particles.stream().allMatch((Particle p) -> flatDistance(p.at()) > 1.5D));
+    }
+
+    private static double flatDistance(Vec3 at) {
+        return Math.hypot(at.x() - FEET.x(), at.z() - FEET.z());
+    }
+
+    @Test
     void slideTackleFlashesTheBannerAndThrowsDustAhead() {
         Recorder sink = new Recorder();
         Rgb banner = new Rgb(170, 30, 30);
@@ -233,6 +251,29 @@ class AgilityCuesTest {
         assertTrue(hasColour(unknown, SkillMaterial.AGILITY_AIR.packed()));
         assertTrue(hasColour(known, SkillMaterial.DISCOVERY_BRASS.packed()));
         assertFalse(sink.particles.isEmpty());
+    }
+
+    @Test
+    void studiedDodgeDrawsAReadableLineFromTheShooterPastTheBody() {
+        FxArgs args = FxArgs.builder().number("known", 1.0D).vector("from", new Vec3(0, 0, 1)).build();
+        AgilityPairCuesDiscovery.studiedDodge(kit(new Recorder(), FEET, 2, AgilityPairCuesDiscovery.DODGE_TICKS, args));
+        List<Vertex> line = frame();
+        Vec3 chest = FEET.add(0.0D, 1.1D, 0.0D);
+        assertEquals(0.03D, thickness(line, chest.add(0.0D, 0.0D, -1.8D)), 0.005D);
+        assertEquals(0.1D, thickness(line, chest.add(CueKit.side(new Vec3(0, 0, 1)).multiply(0.35D))), 0.005D);
+    }
+
+    /** How far apart the edges of a ribbon lie at the knot {@code at}. */
+    private static double thickness(List<Vertex> ribbon, Vec3 at) {
+        List<Vec3> edges = ribbon.stream().map(Vertex::at).filter((Vec3 point) -> point.distance(at) < 0.15D).toList();
+        assertFalse(edges.isEmpty(), "no line at " + at);
+        double widest = 0.0D;
+        for (Vec3 a : edges) {
+            for (Vec3 b : edges) {
+                widest = Math.max(widest, a.distance(b));
+            }
+        }
+        return widest;
     }
 
     @Test
@@ -340,6 +381,22 @@ class AgilityCuesTest {
         List<Vertex> drawn = all(run(sink, FEET, 6, 4, args, AgilityPairCuesB::runItDown));
         assertTrue(hasColour(drawn, SkillMaterial.HUNTER_BLOOD.packed()));
         assertTrue(drawn.stream().anyMatch((Vertex v) -> v.at().x() > FEET.x() + 4.0D));
+    }
+
+    @Test
+    void theQuarryLinesLeaveTheWaistWideEnoughToRead() {
+        Vec3 waist = FEET.add(0.0D, 0.7D, 0.0D);
+        Recorder chase = new Recorder();
+        chase.target = new Vec3(8.0D, 64.0D, 2.0D);
+        AgilityPairCuesB.runItDown(kit(chase, FEET, 4, 6, FxArgs.builder().entity("target", TARGET).build()));
+        assertEquals(0.03D, thickness(frame(), waist.add(chase.target.subtract(FEET).multiply(0.4D))), 0.003D);
+
+        WorldMeshes.clear();
+        Vec3 next = new Vec3(14.0D, 65.0D, 2.0D);
+        AgilityPairCuesB.nextQuarry(kit(new Recorder(), FEET, 9, 16, FxArgs.builder().vector("to", next).build()));
+        List<Vertex> tracer = frame();
+        assertEquals(0.03D, thickness(tracer, waist.add(next.subtract(waist).multiply(0.4D))), 0.003D);
+        assertEquals(0.8D * 255.0D, tracer.stream().mapToInt(Vertex::alpha).max().orElseThrow(), 1.0D);
     }
 
     @Test
@@ -583,6 +640,19 @@ class AgilityCuesTest {
         assertTrue(chips.stream().allMatch((Vertex v) -> v.at().x() <= rail.x() + 0.15D), "chips kick back off the rail");
         assertTrue(hasColour(all(frames), SkillMaterial.AGILITY_AIR.packed()));
         assertEquals(List.of(new Sound(Id.minecraft("item.armor.equip_leather"), rail)), sink.sounds);
+    }
+
+    @Test
+    void everyEmberWakePatchStaysWhenTheNextOneIsLaid() {
+        Recorder sink = new Recorder();
+        FxArgs args = FxArgs.builder().integer("life", 40).build();
+        Vec3 next = FEET.add(2.0D, 0.0D, 0.0D);
+        AgilityPairCuesNether.emberWake(kit(sink, FEET, 3, AgilityPairCuesNether.WAKE_TICKS, args));
+        AgilityPairCuesNether.emberWake(kit(sink, next, 1, AgilityPairCuesNether.WAKE_TICKS, args));
+
+        List<Vertex> patches = frame();
+        assertTrue(patches.stream().anyMatch((Vertex v) -> CueKit.flat(v.at().subtract(FEET)).length() < 0.6D));
+        assertTrue(patches.stream().anyMatch((Vertex v) -> CueKit.flat(v.at().subtract(next)).length() < 0.6D));
     }
 
     @Test

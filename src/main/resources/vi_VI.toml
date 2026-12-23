@@ -4070,6 +4070,7 @@ bonus = "Tuyệt Tác +{bonus}"
 attribute_tag = "Ưu Thế Tuyệt Tác"
 lore = ["cơ hội rèn một tuyệt tác", "độ bền thưởng tối đa", "cơ hội nhận phù phép cấp I tương thích", "Ở cấp tối đa, cơ hội nhận thưởng thuộc tính nhỏ"]
 masterwork = "Mỗi lần thứ năm liên tiếp chế tạo công cụ hoặc giáp mà không trúng tỉ lệ sẽ được rèn thành Tuyệt Tác."
+reserve = "Dự trữ {amount}"
 
 [adapt.crafting.compactor]
 usage = "Cúi người + đổi tay khi ngắm vào Bàn Chế Tạo"
@@ -4163,7 +4164,7 @@ usage = "Cúi người + nhấp chuột phải bằng la bàn"
 name = "Xung Bản Đồ"
 not_found = "Xung la bàn: không tìm thấy công trình nào trong phạm vi {range} khối."
 target = "Xung la bàn: {x}, {z}"
-description = "Khóa la bàn hướng về một công trình gần đó và thấy một đường chỉ hướng phát sáng chỉ mình bạn thấy. Mỗi xung tốn thanh đói."
+description = "Khóa la bàn hướng về một công trình gần đó và thấy một đường chỉ hướng phát sáng chỉ mình bạn thấy. Với máy khách Adapt, một cột sáng cũng dựng trên công trình và phía trên màn hình hiện hướng và khoảng cách. Mỗi xung tốn thanh đói."
 lore1 = "Phạm Vi Tìm Công Trình"
 lore2 = "Hồi Chiêu Xung"
 lore = ["Phạm Vi Tìm Công Trình", "Hồi Chiêu Xung"]
@@ -4195,6 +4196,7 @@ lore1 = "XP Thưởng Lần Ghé Đầu"
 lore2 = "Thời lượng đợt tốc độ"
 lore = ["XP Thưởng Lần Ghé Đầu", "Thời lượng đợt tốc độ"]
 masterwork = "Lần đầu ghé một quần xã hay công trình đặt lại thời gian hồi của Xung Bản Đồ."
+long_road_logged = "Đã ghi lại {structure}. Giác Quan Thứ Sáu giờ bỏ qua nó."
 
 [adapt.discovery.field_notes]
 name = "Ghi Chép Thực Địa"
@@ -4203,6 +4205,7 @@ lore1 = "Thưởng Sát Thương Tối Đa Mỗi Loài"
 lore2 = "Thưởng XP Lần Hạ Đầu"
 lore = ["Thưởng Sát Thương Tối Đa Mỗi Loài", "Thưởng XP Lần Hạ Đầu"]
 masterwork = "Phần thưởng tích lũy với một loài còn giảm sát thương loài đó gây cho bạn đúng bằng lượng ấy."
+guided = "Sổ Tay Thực Địa {factor}x: ghi chép về {species} +{bonus} sát thương trên {cap}"
 
 [adapt.discovery.polymath]
 name = "Học Giả Đa Tài"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Golem này không bao giờ chiến đấu và tiếp tục l
 combat_locked_lore = "Golem Hộ Vệ luôn bảo vệ nên không thể tắt chiến đấu của nó"
 pack = "Đóng gói"
 pack_lore = "Nén golem này thành một khối Golem Ngủ Đông mà bạn có thể đặt xuống để đánh thức nó"
+
+[adapt.golemancy.rune_lattice]
+title = "Lưới Cổ Tự"
+slot_locked = "Ô Cổ Tự bị khóa"
+slot_empty = "Ô Cổ Tự trống"
 
 [adapt.golemancy.tools]
 needs_rod = "Cần một cần câu trong rương nhà"
@@ -5540,6 +5548,7 @@ lore4 = "x Thời gian Đói"
 lore5 = "x Thời gian May Mắn"
 lore = ["Nhận may mắn thụ động khi bị đánh", "x May Mắn khi bị đánh", "x Cộng dồn đói", "x Thời gian Đói", "x Thời gian May Mắn"]
 masterwork = "Mỗi đòn mới làm mới toàn bộ thời gian may mắn."
+lucky_catch = "May Mắn Thợ Săn mang về {item}."
 
 [adapt.hunter.regen]
 name = "Hồi Phục Thợ Săn"
@@ -7163,6 +7172,10 @@ locked = "Máy chủ đặt loại giấy cho mọi người."
 [adapt.snippets.xp]
 inspired = "Được soi dẫn! Phần thưởng hoạt động mới"
 
+[adapt.snippets.hud]
+shown = "{line}: bật."
+hidden = "{line}: tắt."
+
 [adapt.stealth.ghost_armor]
 name = "Giáp Ma"
 description = "Từ từ tích một lớp giáp thêm khi bạn tránh được sát thương. Nó cộng lên giáp đang mặc và bị tiêu bởi đòn tiếp theo có tính giáp."
@@ -7714,6 +7727,8 @@ lore2 = "Sát Thương Mỗi Tầng"
 lore3 = "Khoảng Thời Gian Liên Hoàn"
 lore = ["Tầng Liên Hoàn Tối Đa", "Sát Thương Mỗi Tầng", "Khoảng Thời Gian Liên Hoàn"]
 masterwork = "Trúng đòn làm mới thời gian liên hoàn."
+hud = "Liên hoàn {stacks}/{max}"
+hud_lost = "Liên hoàn {stacks}/{max}, đánh trượt"
 
 [adapt.unarmed.disarm]
 name = "Tước Vũ Khí"
@@ -7869,6 +7884,8 @@ config_reset_target = "ID kỹ năng, ID thích nghi, hoặc all"
 debug_adaptation_permissions = "In quyền sử dụng của mọi thích nghi ra console"
 debug_skill_permissions = "In quyền sử dụng của mọi kỹ năng ra console"
 masterwork_preview = "Phát nghi lễ kiệt tác của một kỹ năng mà không thật sự hoàn thành kiệt tác"
+hud = "Hiện hoặc ẩn XP kỹ năng nhận được, thông báo lên cấp hoặc các thành phần HUD của gói"
+hud_line = "xp, level hoặc widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} và {partner} giờ là {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Hiệu ứng thẩm mỹ"
 dark_mode = "Chế độ tối"
 light = "Sáng"
 dark = "Tối"
+xp_line = "XP kỹ năng nhận được"
+level_line = "Thông báo lên cấp"
+pack_hud = "Thành phần HUD"
 
 [adapt.ranged.preferences]
 all = "Mọi thứ được phép"
@@ -9528,7 +9548,6 @@ description = ["Giới hạn tối đa áp dụng cho phần core.maxRecipeListP
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Thông báo XP trên thanh hành động"
-description = ["Hiện tổng XP kỹ năng nhận được trên thanh hành động.", "Tác dụng: Tắt để chỉ ẩn bộ đếm XP kỹ năng; việc trao XP và tiến trình vẫn diễn ra bình thường."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Thời lượng XP trên thanh hành động (ms)"
@@ -9536,7 +9555,6 @@ description = ["Số mili giây tổng XP kỹ năng nhận được hiển th�
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Thông báo cấp trên thanh hành động"
-description = ["Hiện thông báo cấp kỹ năng trên thanh hành động.", "Tác dụng: Tắt để ẩn văn bản cấp kỹ năng, còn tiến trình và âm thanh lên cấp được điều khiển riêng."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Thông báo cấp bậc thầy trên thanh hành động"
@@ -34932,12 +34950,6 @@ lore1 = "Bán kính lan"
 lore2 = "Số kẻ thù khô héo tối đa"
 lore3 = "Máu từ bộ xương wither"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Ngân Hàng Đà"
-description = "Tốc độ chạy vượt mức chạy nhanh thường mà bạn mang vào cú nện chùy lên sinh vật được tích lại: sóng xung kích của Sao Chổi mạnh lên theo đó, tới 50%, và bạn tiếp đất vẫn giữ tốc độ ấy."
-lore1 = "Thưởng sóng xung kích tối đa"
-lore2 = "Thời lượng giữ tốc độ"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Vườn Điệp Khúc"
 lore1 = "Tầm Quả Chorus Theo Khối"
@@ -35526,6 +35538,16 @@ restore_nothing = "Không có gì để phục hồi ở đây"
 restore_no_time = "Không đủ thời gian đã lưu"
 restore_drops_missing = "Một số vật phẩm rơi đã mất"
 restore_protected = "Bạn không thể xây ở đây"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Kéo dài bom thời gian"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Giữ thời gian"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Cúi người + nhấp chuột phải bằng mảnh thạch anh tím."
@@ -36445,11 +36467,6 @@ lore1 = "Hệ số tăng tốc nấu"
 name = "Thủy Triều Tăng Tốc"
 description = "Hào quang của Chúa Tể Thời Gian cũng tác động lên biển: tảo bẹ, cỏ biển và dưa chuột biển mọc gần bạn, và từ cấp 2 trứng rùa nở sớm hơn."
 lore1 = "Xác suất lớn mỗi nhịp"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Chổi Kiên Nhẫn"
-description = "Khối đáng ngờ bạn quét xong trong hào quang của Chúa Tể Thời Gian có thể cho thêm món thứ hai. Ở cấp 3 luôn luôn có."
-lore1 = "Xác suất tìm được lần hai"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Hồi Phục Từ Chai"
@@ -37513,12 +37530,6 @@ name = "Phản Đòn Bật Nảy"
 description = "Sau khi một đòn cận chiến trúng bạn, một cú nhảy hồi phục về phía kẻ tấn công chuẩn bị đòn phản công lên nó mà không cần khiên. Đòn kiếm đầu tiên của bạn lên nó trước khi tiếp đất chính là đòn phản công."
 lore1 = "Sức mạnh phản đòn"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Khiên Diều"
-description = "Khi bạn chạy nhanh với khiên ở tay phụ, đạn từ phía sau trúng khiên mà bạn không cần giơ, và một số bị bắn ngược về kẻ bắn. Mỗi phát đỡ theo cách này làm mòn khiên như đỡ thường."
-lore1 = "Cung phía sau, theo độ"
-lore2 = "Tỉ lệ bắn trả"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Lăn Với Khiên"
 description = "Cú lăn với khiên ở tay phụ đứng dậy thẳng vào Thế Pháo Đài, không cần đứng yên. Bạn giữ khả năng chống đẩy lùi và giảm sát thương đạn của nó trong vài giây."
@@ -37614,11 +37625,6 @@ description = "Mũi tên bạn bắn cắm vào khối trở thành chốt leo �
 lore1 = "Số lần bám mũi tên trước khi tiếp đất"
 usage = "Cúi người cạnh mũi tên đang bay để bám vào, thả ra để nhảy khỏi"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Kéo Cung Khi Trượt"
-description = "Kéo cung trong cú trượt giữ nguyên tốc độ trượt, và cú trượt kéo dài thêm một chút khi cung đang kéo. Nhả tên sẽ kết thúc cú trượt."
-lore1 = "Cú trượt kéo dài thêm"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Bắn Trả"
 description = "Phát bắn bạn né đánh dấu kẻ đã bắn nó. Mũi tên tiếp theo của bạn vào nó trong vài giây tự tìm tới như Tên Tầm Tâm, không cần khóa."
@@ -37675,11 +37681,6 @@ name = "Cú Lướt Xuyên Pha"
 description = "Cú lướt trên không nhắm vào bức tường mỏng sẽ xuyên qua và ra phía bên kia, nếu ở đó có chỗ đứng. Mỗi lần ở trên không một lần."
 lore1 = "Bức tường dày nhất, theo khối"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Túi Luồng Gió"
-description = "Trong cú trượt, vật phẩm rơi bạn trượt qua bay vào rương Ender như Nam Châm Hư Không hút chúng. Bạn không bao giờ phải dừng lại nhặt đồ khi đang chạy."
-lore1 = "Bán kính nhặt, theo khối"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Cú Đá Bay"
 description = "Cú đấm tay không ngay sau cú nhảy tường hoặc lướt trên không được tính là Cú Đấm Bất Ngờ khi chạy nhanh, và lực đẩy lùi tăng theo tốc độ của bạn."
@@ -37694,7 +37695,6 @@ usage = "Đấm quái khi đang bám trên tường"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Giáp Nhẹ"
-description = "Khi lớp giáp Tăng Giáp còn trên người, Pháo Kính của Nắm Đấm Titan tính giáp đang mặc ít hơn, nên bạn có thể mặc giáp lao vào mà vẫn đánh gần như tay trần."
 lore1 = "Giáp mặc bị bỏ qua"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Thời gian dấu"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Phóng Và Táp"
-description = "Sinh vật bị Rìu Đập Đất hất lên là con mồi hợp lệ: thú cưng trong tầm nhảy lên cắn chúng khi đang ở trên không, cú cắn được cộng Sát Thương Thú Nuôi."
 lore1 = "Tầm của thú cưng, theo khối"
 lore2 = "Hệ số cú cắn"
 
@@ -39004,12 +39003,6 @@ lore1 = "Độ bền khiên bị dùng"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Thợ Lắp Xích"
 lore1 = "Giảm hao mòn khiên mỗi món"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Thức Uống Chung"
-lore1 = "Chia sẻ trong"
-lore2 = "Chờ giữa các lần chia sẻ cho mỗi người chơi"
-usage = "Cúi người và đỡ đòn gần một đồng minh dưới 40% máu"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Kho Lương Chung"
@@ -39932,12 +39925,6 @@ name = "Tập Bản Đồ Nhà Thực Vật"
 description = "Lần đầu ghé thăm một quần xã trao cho bạn một loài cây bản địa của nó: cây non, hạt giống hoặc hoa. Mắt Tinh cũng viền các cây hiếm gần đó: quả mọng phát sáng, ca cao, cây nắp ấm và hoa bào tử."
 lore1 = "Tầm cây hiếm, tính bằng khối"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Kho Hạt Giống"
-description = "Quét cát hoặc sỏi đáng ngờ có thể tìm ra hạt giống cổ: hạt hoa đuốc, vỏ hạt nắp ấm, hoặc hiếm khi là trứng sniffer."
-lore1 = "Tỉ lệ hạt giống"
-lore2 = "Tỉ lệ trứng Sniffer"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Đất Bản Địa"
 lore1 = "Tầm tìm kiếm, tính bằng khối"
@@ -40226,13 +40213,6 @@ lore3 = "Sắc Bén từ cấp"
 name = "Tri Thức Được Giữ"
 lore1 = "Kinh nghiệm tính mỗi đòn chặn"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Cuốn Sách Hộ Mệnh"
-description = "Giơ sách phù phép đỡ một đòn khi bạn không có khiên. Bảo Vệ chứa trong sách làm cú đỡ mạnh hơn."
-lore1 = "Phần đòn được chặn"
-lore2 = "Phần thêm mỗi cấp Bảo Vệ"
-usage = "Cúi người với sách ở tay phụ và không cầm khiên"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Lựa Chọn Tuyệt Tác"
 description = "Đề nghị của bàn phù phép trên trang bị Tuyệt Tác nhận thêm sức mạnh kệ sách."
@@ -40320,11 +40300,6 @@ name = "Thoáng Thấy Số Phận"
 description = "Tung đề nghị phù phép mới bằng thời gian từ Thời Gian Trong Chai."
 lore1 = "Thời gian trong chai mỗi lần đổi"
 usage = "Cúi người + nhấp chuột phải vào bàn phù phép khi cầm Thời Gian Trong Chai ở tay phụ"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Những Giờ Đã Tiêu"
-description = "Mỗi lần phù phép bạn thực hiện rót thời gian vào Thời Gian Trong Chai bạn mang theo."
-lore1 = "Thời gian mỗi phù phép"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Thư Viện Đá Đen"
@@ -41081,12 +41056,6 @@ lore1 = "Bột xương mỗi Golem Thu Hoạch"
 name = "Đầu Tự Trồng"
 description = "Mỗi quả bí ngô do chính bạn trồng và thu hoạch cho một golem tuyết bạn dựng cho Khung Băng Giá khởi đầu với nhiều máu hơn."
 lore1 = "Máu golem thêm"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Cú Vung Thương Tích"
-description = "Khi bạn bị thương, mức tăng khi ít máu của Cuồng Huyết lan tới đòn bên hông của Nhát Bổ Xé Giáp, và hình nón của nó rộng ra khi máu bạn giảm."
-lore1 = "Tăng cường Cuồng Huyết trên đòn bên"
-lore2 = "Độ rộng cung khi gần hết máu"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Vá Bằng Vỏ Cây"
@@ -41860,11 +41829,6 @@ usage = "Đào khối dưới chân mà không cúi người"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Địa Chấn Mỏ"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Nổ Mạch"
-description = "Bị động: khi Mạch Quặng Mẹ phá một mạch (đào một quặng phá mọi khối nối liền của nó), một luồng gió bùng ra từ khối cuối của mạch và hất quái thù địch quanh nó ra xa bạn, không gây sát thương cho chúng."
-lore1 = "Bán Kính Nổ"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Mảnh Đá Văng"
 description = "Bị động: mỗi khối thêm mà Chấn Động Đất khoan (đào đá bằng cuốc chim cũng phá mặt 3 nhân 3 quanh đó) có thể bắn một mảnh đá làm bị thương quái thù địch gần nhất trong tầm. Với Mũi Tên Bão mảnh đá còn trúng quái thù địch kế tiếp sau nó, và với Lưới Thợ Săn nó làm chậm mục tiêu."
@@ -42337,8 +42301,6 @@ lore2 = "Số Cú Đá Trước Khi Chạm Đất"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Thả Dây Khi Chạy"
-description = "Mũi tên bắn ở tốc độ tối đa của Tăng Tốc mang theo một phần tốc độ chạy và bay nhanh hơn. Bắn không làm gián đoạn việc chạy nhanh."
-lore1 = "Tốc Độ Mũi Tên Thêm Ở Tốc Độ Chạy Tối Đa"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Phát Bắn Đào"
@@ -43072,7 +43034,6 @@ lore1 = "May Mắn Nhân Đôi Trong"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Mèo Trên Tàu"
-description = "Mèo của bạn ở gần khi bạn câu cá thỉnh thoảng mang cho bạn một mẻ của riêng nó."
 lore1 = "Tầm Mèo (Khối)"
 
 [adapt.mutated.signature.seaborne.taming.first]

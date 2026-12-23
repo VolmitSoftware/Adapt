@@ -44,7 +44,7 @@ public final class QuickenedFlame extends PairAbility<QuickenedFlame.Config> {
   private final Map<UUID, Long> readyAt = new ConcurrentHashMap<>();
 
   public QuickenedFlame(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("clock"));
+    super(slot, Config.class, Id.minecraft("fire_charge"));
     requires(TimeLord.ID);
   }
 
@@ -103,7 +103,8 @@ public final class QuickenedFlame extends PairAbility<QuickenedFlame.Config> {
     NetherBurn.clear(victim);
     AbilityDamage.deal(victim, burst, player);
     addStat(player, "nether.quickened-flame.damage", burst);
-    cue(victim, new FxCue(NetherDeclarations.Cues.QUICKENED_FLAME, FxArgs.builder().number("damage", burst).build()),
+    cue(victim, new FxCue(NetherDeclarations.Cues.QUICKENED_FLAME, FxArgs.builder().number("damage", burst)
+            .number("radius", Math.max(0.4D, victim.width() * 0.5D + 0.2D)).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 8, 0.4D).sound(CLOCK, 0.6F, 1.6F)
             .sound(FLARE, 0.4F, 1.4F));

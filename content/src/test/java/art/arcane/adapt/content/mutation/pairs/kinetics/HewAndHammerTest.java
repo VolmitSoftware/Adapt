@@ -55,6 +55,7 @@ class HewAndHammerTest {
 
       assertThat(preAttack(zombie)).isCloseTo(4F, within(1.0E-6F));
       k.bench.kit.hit(k.bench.player, zombie, 6D, false);
+      k.bench.advance(1);
 
       assertThat(k.bench.player.fallDistance()).isZero();
       List<KineticsCueSpy.Sent> cues = spy.named("hew_and_hammer");

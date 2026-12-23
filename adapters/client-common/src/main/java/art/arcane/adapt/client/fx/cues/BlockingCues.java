@@ -165,25 +165,30 @@ public final class BlockingCues {
         cues.cue("stun", 10, BlockingHitCues::wallSlam);
     }
 
+    static void interpose(CueKit k) {
+        Vec3 to = target(k);
+        Rgb tint = k.color("tint", WARD);
+        Vec3 along = to.subtract(k.anchor());
+        // In first person both start on the raised shield; at the eye the plate would hide friend and foe.
+        boolean firstPerson = k.firstPersonActor();
+        Vec3 from = firstPerson ? lowHand(k) : k.anchor();
+        GearMeshes.streak(k, 0, GearMeshes.STRAND, tint.packed(), from, to, 0.08D, 0, 10);
+        GearMeshes.targe(k, 1, tint.packed(), from, along, firstPerson ? 0.15D : 0.28D, 0, 6);
+        if (k.flag("soften")) {
+            GearMeshes.shock(k, 3, GearMeshes.SHOCK, 0xF0F0F0, to.add(0.0D, -0.95D, 0.0D), 0.15D, 0.6D, 5, 5);
+        } else {
+            GearMeshes.face(k, 3, GearMeshes.WARD, tint.packed(), to, along, 0.0D, 0.35D, 0.0D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 5, 5))));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:item.shield.block", 0.6D, 1.5D);
+        }
+        if (k.at(5) && k.flag("soften")) {
+            k.sound("minecraft:block.wool.fall", 0.6D, 1.0D);
+        }
+    }
+
     private static void tethers(CueSet cues) {
-        cues.cue("interpose", 10, (CueKit k) -> {
-            Vec3 to = target(k);
-            Rgb tint = k.color("tint", WARD);
-            Vec3 along = to.subtract(k.anchor());
-            GearMeshes.streak(k, 0, GearMeshes.STRAND, tint.packed(), k.anchor(), to, 0.08D, 0, 10);
-            GearMeshes.targe(k, 1, tint.packed(), k.anchor(), along, 0.28D, 0, 6);
-            if (k.flag("soften")) {
-                GearMeshes.shock(k, 3, GearMeshes.SHOCK, 0xF0F0F0, to.add(0.0D, -0.95D, 0.0D), 0.15D, 0.6D, 5, 5);
-            } else {
-                GearMeshes.face(k, 3, GearMeshes.WARD, tint.packed(), to, along, 0.0D, 0.35D, 0.0D, GearMeshes.flare(Math.max(0.0D, GearMeshes.window(k, 5, 5))));
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:item.shield.block", 0.6D, 1.5D);
-            }
-            if (k.at(5) && k.flag("soften")) {
-                k.sound("minecraft:block.wool.fall", 0.6D, 1.0D);
-            }
-        });
+        cues.cue("interpose", 10, BlockingCues::interpose);
         cues.cue("stream", 10, (CueKit k) -> {
             Vec3 to = target(k);
             if (k.during(0, 6)) {
@@ -490,6 +495,13 @@ public final class BlockingCues {
     /** The hand point dropped a little, for a part on the shield that stays up for most of a cue. */
     static Vec3 lowHand(CueKit k) {
         return handPoint(k).add(0.0D, -0.15D, 0.0D);
+    }
+
+    /** Just past the inner edge of the raised off-hand shield, which the game draws over the world on a first-person screen. */
+    static Vec3 innerRim(CueKit k) {
+        Vec3 off = k.handView(false);
+        Vec3 main = k.handView(true);
+        return off == null || main == null ? lowHand(k) : off.add(main.subtract(off).multiply(0.9D));
     }
 
     /** The hand point for the first-person actor, the shield point for everyone else. */

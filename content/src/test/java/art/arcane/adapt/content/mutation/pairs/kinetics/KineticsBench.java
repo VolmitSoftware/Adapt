@@ -73,6 +73,12 @@ final class KineticsBench {
     bench.player.holding(FakeItem.tool("iron_spear", 250));
   }
 
+  /** Extra entity reach on the player, as a reach ability grants it. */
+  void addReach(double blocks) {
+    AdaptAttributeService.get().apply(bench.player, "adapt:kinetics/test_reach", "reach",
+        Attributes.ENTITY_INTERACTION_RANGE, blocks, AttributeOperation.ADD_VALUE);
+  }
+
   MockedStatic<AdaptApi> bukkit() {
     AdaptPlatform real = AdaptApi.platform();
     PlatformHost host = mock(PlatformHost.class, delegatesTo(real.host()));

@@ -43,7 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Nether leading Ranged, second ability: sneak with a wither skeleton skull in hand to see where a throw would fly,
  * as Trajectory Sight shows arrows, and Force Shot's speed carries into the skull you throw. The Adapt client draws
- * the arc itself every frame from the live aim; elsewhere the server draws it once per sneak.
+ * the arc itself every frame from the live aim; elsewhere the server draws it, following the aim where the thrower
+ * can be shown private lines.
  */
 public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   private static final String PREVIEW = "nether/sighted_skull";
@@ -52,6 +53,8 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   /** How often the server checks that a client-drawn sight should still show, in ticks. */
   private static final int WATCH_TICKS = 2;
   private final Map<UUID, FxAttach> sights = new ConcurrentHashMap<>();
+  /** Per thrower: the running redraw of a server-drawn path. */
+  private final Map<UUID, Object> aims = new ConcurrentHashMap<>();
 
   public SightedSkull(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_eye"));
@@ -71,6 +74,7 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   public void unregister() {
     sights.values().forEach(FxAttach::end);
     sights.clear();
+    aims.clear();
     super.unregister();
   }
 
@@ -170,18 +174,41 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
     if (sight != null) {
       sight.end();
     }
+    if (aims.remove(player.uuid()) != null) {
+      MarkPort.current().clearViewer(PREVIEW, player.uuid());
+    }
   }
 
   private void preview(PlayerRef player) {
-    Loc eye = player.eyeLocation();
-    Vec3 dir = eye.direction().normalize();
-    double reach = getConfig().previewBlocks;
-    if (NetherSkullToss.real() && MarkPort.current().renders(player)) {
-      previewArc(player, eye, dir.multiply(NetherSkullToss.SPEED * (1D + bonus(getActiveLevel(player)))), reach);
+    if (MarkPort.current().renders(player)) {
+      Object aim = new Object();
+      if (aims.putIfAbsent(player.uuid(), aim) == null) {
+        followAim(player, aim);
+      }
       return;
     }
-    ElementLooks.guideRig(this, eye.add(dir.multiply(0.8D)), eye.add(dir.multiply(reach)), 40, PREVIEW_COLOR, player);
+    Loc eye = player.eyeLocation();
+    Vec3 dir = eye.direction().normalize();
+    ElementLooks.guideRig(this, eye.add(dir.multiply(0.8D)), eye.add(dir.multiply(getConfig().previewBlocks)), 40,
+        PREVIEW_COLOR, player);
+  }
 
+  /** Redraws the path from the live aim until the thrower stands up, lowers the skull or loses the ability. */
+  private void followAim(PlayerRef player, Object aim) {
+    previewArc(player);
+    boolean scheduled = AdaptApi.scheduler().runEntity(player, () -> {
+      if (aims.get(player.uuid()) != aim) {
+        return;
+      }
+      if (!player.isOnline() || !player.isSneaking() || !holdsSkull(player) || getActiveLevel(player) <= 0) {
+        endSight(player);
+      } else {
+        followAim(player, aim);
+      }
+    }, WATCH_TICKS);
+    if (!scheduled) {
+      endSight(player);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -214,26 +241,31 @@ public final class SightedSkull extends PairAbility<SightedSkull.Config> {
   }
 
   /**
-   * The real skull's own flight from the eye, stepped with its gravity and drawn as private line segments that end
-   * at the first solid block, for the thrower only.
+   * The skull's own flight from where it leaves the thrower, drawn as private line segments that end at the first
+   * solid block, for the thrower only. A real skull falls on its way; a wither skull flies straight.
    */
-  private void previewArc(PlayerRef player, Loc eye, Vec3 velocity, double reach) {
+  private void previewArc(PlayerRef player) {
+    boolean real = NetherSkullToss.real();
+    double gravity = real ? NetherSkullToss.GRAVITY : 0D;
+    double reach = getConfig().previewBlocks;
+    Loc eye = player.eyeLocation();
+    Loc start = real ? eye : NetherSkullToss.muzzle(eye);
     MarkPort marks = MarkPort.current();
     marks.clearViewer(PREVIEW, player.uuid());
-    Vec3 at = eye.position();
-    Vec3 step = velocity;
+    Vec3 at = start.position();
+    Vec3 step = eye.direction().normalize().multiply(NetherSkullToss.SPEED * (1D + bonus(getActiveLevel(player))));
     double travelled = 0D;
     MarkStyle style = MarkStyle.outline(PREVIEW_COLOR);
     for (int segment = 0; segment < MAX_SEGMENTS && travelled < reach; segment++) {
       Vec3 next = at.add(step);
-      boolean landed = !player.world().blockAt(eye.withPosition(next)).isPassable();
-      marks.line(PREVIEW, Integer.toString(segment), player, eye.withPosition(at), eye.withPosition(next), style, 10);
+      boolean landed = !player.world().blockAt(start.withPosition(next)).isPassable();
+      marks.line(PREVIEW, Integer.toString(segment), player, start.withPosition(at), start.withPosition(next), style, 10);
       if (landed) {
         break;
       }
       travelled += step.length();
       at = next;
-      step = step.add(0D, -NetherSkullToss.GRAVITY, 0D);
+      step = step.add(0D, -gravity, 0D);
     }
   }
 

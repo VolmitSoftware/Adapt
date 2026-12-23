@@ -230,7 +230,12 @@ public final class NetherSkullToss {
   public @Nullable EntityRef throwNow(PlayerRef p, double xpOnThrow) {
     Loc eye = p.eyeLocation();
     Vec3 dir = eye.direction();
-    return launch(p, eye.add(dir), eye.add(.5, -.5, .5).add(dir), eye, dir, standard(), xpOnThrow, false);
+    return launch(p, eye.add(dir), muzzle(eye), eye, dir, standard(), xpOnThrow, false);
+  }
+
+  /** Where the wither skull that stands in for a real one leaves a thrower looking along {@code eye}. */
+  public static Loc muzzle(Loc eye) {
+    return eye.add(.5, -.5, .5).add(eye.direction());
   }
 
   /**

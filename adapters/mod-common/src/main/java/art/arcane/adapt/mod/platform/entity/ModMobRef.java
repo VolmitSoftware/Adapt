@@ -243,6 +243,11 @@ public class ModMobRef extends ModLivingRef implements MobRef {
     }
 
     @Override
+    public int fuse() {
+        return mob() instanceof CreeperAccess creeper ? creeper.adapt$swell() : 0;
+    }
+
+    @Override
     public boolean resetFuse() {
         if (mob() instanceof CreeperAccess creeper) {
             creeper.adapt$setSwell(0);

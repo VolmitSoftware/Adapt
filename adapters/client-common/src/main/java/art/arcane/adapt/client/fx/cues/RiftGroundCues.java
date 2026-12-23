@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -32,7 +33,7 @@ final class RiftGroundCues {
         cues.cue("parting_cut", 3, RiftGroundCues::partingCut);
         cues.cue("pearl_bank", 1, RiftGroundCues::pearlBank);
         cues.cue("pet_anchor", 1, RiftGroundCues::petAnchor);
-        cues.cue("petrified_escape", 1, RiftGroundCues::petrifiedEscape);
+        cues.cue("petrified_escape", 30, RiftGroundCues::petrifiedEscape);
         cues.cue("phase_dodge", 3, RiftGroundCues::phaseDodge);
         cues.cue("pocket", 1, RiftGroundCues::pocket);
         cues.cue("predator_blink", 1, RiftGroundCues::predatorBlink);
@@ -209,9 +210,20 @@ final class RiftGroundCues {
         k.sound("minecraft:block.respawn_anchor.set_spawn", 0.4D, 1.4D);
     }
 
-    /** Stone closes over the escaped player: its sounds; the stone layer is the read. */
-    private static void petrifiedEscape(CueKit k) {
-        k.sound("minecraft:block.stone.place", 0.6D, 0.7D);
+    /** Stone closes over the escaped player: three stone bands draw in round the body from the feet up, below the eye. */
+    static void petrifiedEscape(CueKit k) {
+        for (int plate = 0; plate < 3; plate++) {
+            double close = Shells.ease(Math.max(0.0D, Math.min(1.0D, (k.age() + 1.0D - plate * 3) / 6.0D)));
+            if (close <= 0.0D) {
+                continue;
+            }
+            double low = 0.3D + 0.45D * plate;
+            k.mesh(plate, WorldMeshes.band(TradeArt.blockTexture(Id.minecraft("stone")), k.anchor(), 1.2D - 0.65D * close, low, low + 0.36D)
+                    .segments(20).alpha(0.95D * k.envelope(2, 8)));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.stone.place", 0.6D, 0.7D);
+        }
     }
 
     /** A melee hit is dodged: a tear at the old spot pinches shut. */

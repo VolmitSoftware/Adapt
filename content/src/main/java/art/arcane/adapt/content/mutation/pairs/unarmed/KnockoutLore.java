@@ -50,7 +50,7 @@ public final class KnockoutLore extends PairAbility<KnockoutLore.Config> {
     LivingRef victim = e.entity();
     PlayerRef player = victim instanceof PlayerRef ? null : UnarmedSecondWind.directPlayerKiller(e);
     if (player != null && getActiveLevel(player) > 0 && UnarmedKit.bareHanded(player) && worn(player) > 0) {
-      fire(player, victim, victim.location(), Mutations.farmed(player, victim));
+      fire(player, victim, victim.location(), Mutations.farmed(player, victim), e);
     }
   }
 
@@ -71,8 +71,8 @@ public final class KnockoutLore extends PairAbility<KnockoutLore.Config> {
     if (mended == 0) {
       return Outcome.MISSED;
     }
-    LivingRef victim = use.target();
-    cue(victim == null ? player.location() : victim.location(), new FxCue(UnarmedDeclarations.cue("lore_glyphs"),
+    EntityDeathEvent death = context(EntityDeathEvent.class);
+    cue(death == null ? player.location() : death.entity().location(), new FxCue(UnarmedDeclarations.cue("lore_glyphs"),
             FxArgs.builder().number("count", mended * 2).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> {
         });

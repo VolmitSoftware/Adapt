@@ -31,6 +31,7 @@ import art.arcane.adapt.engine.world.PlayerTransferPort;
 public final class BukkitWorldPorts {
   private static BukkitAnvilLimitPort anvilLimits;
   private static BukkitDestroySpeedPort destroySpeeds;
+  private static BukkitMerchantPort merchants;
 
   private BukkitWorldPorts() {
   }
@@ -58,7 +59,8 @@ public final class BukkitWorldPorts {
     AdaptPorts.install(ItemComponentPort.class, new BukkitItemComponentPort());
     AdaptPorts.install(FireworkPort.class, new BukkitFireworkPort());
     AdaptPorts.install(FallingBlockPort.class, new BukkitFallingBlockPort());
-    AdaptPorts.install(MerchantPort.class, new BukkitMerchantPort());
+    merchants = BukkitMerchantPort.install(plugin);
+    AdaptPorts.install(MerchantPort.class, merchants);
     AdaptPorts.install(BreakWavePort.class, new BukkitBreakWavePort());
     AdaptPorts.install(RedstonePort.class, BukkitRedstonePort.install(plugin.getServer()));
     destroySpeeds = BukkitDestroySpeedPort.install(plugin);
@@ -94,6 +96,10 @@ public final class BukkitWorldPorts {
     if (destroySpeeds != null) {
       destroySpeeds.uninstall();
       destroySpeeds = null;
+    }
+    if (merchants != null) {
+      merchants.uninstall();
+      merchants = null;
     }
     if (anvilLimits != null) {
       anvilLimits.uninstall();

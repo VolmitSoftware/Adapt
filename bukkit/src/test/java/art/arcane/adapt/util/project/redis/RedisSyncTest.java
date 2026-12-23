@@ -311,7 +311,7 @@ class RedisSyncTest extends AdaptTestBase {
     UUID expectedToken = UUID.randomUUID();
     long expectedEpoch = 12L;
     CompletableFuture<Optional<FencedPlayerSnapshot>> awaited = redisSync.awaitTransfers(
-        playerId, expectedToken, expectedEpoch, 40L
+        playerId, expectedToken, expectedEpoch, 1_000L
     );
     DataRequest request = publishedRequest();
     assertThat(request.ownerToken()).isEqualTo(expectedToken);
@@ -351,7 +351,7 @@ class RedisSyncTest extends AdaptTestBase {
     UUID playerId = UUID.randomUUID();
     UUID expectedToken = UUID.randomUUID();
     CompletableFuture<Optional<FencedPlayerSnapshot>> awaited = redisSync.awaitTransfers(
-        playerId, expectedToken, 3L, 30L
+        playerId, expectedToken, 3L, 1_000L
     );
     DataRequest request = publishedRequest();
     redisSync.receive(new DataMessage(

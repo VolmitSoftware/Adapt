@@ -60,7 +60,7 @@ public final class RipenedVenom extends PairAbility<RipenedVenom.Config> {
   private final Subscription steeps;
 
   public RipenedVenom(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    super(slot, Config.class, Id.minecraft("spider_eye"));
     WitchsShelf.onApply(getId(), this::shelfApplied);
     steeps = SteepedBomb.onDose((PlayerRef owner, LivingRef target, EffectInstance effect) -> dose(owner, target, effect));
   }
@@ -196,7 +196,7 @@ public final class RipenedVenom extends PairAbility<RipenedVenom.Config> {
         }
       }, 1L + (long) strike * slice);
     }
-    fx(owner, target, dose.ripened() || WITHER.equals(dose.type()));
+    show(owner, target, dose.ripened() || WITHER.equals(dose.type()));
     addStat(owner, "chronos.ripened-venom.damage", total);
     return Outcome.QUIET;
   }
@@ -209,7 +209,7 @@ public final class RipenedVenom extends PairAbility<RipenedVenom.Config> {
   }
 
   /** A short green-to-black spiral rises off the mob with a dry crackle. */
-  private void fx(PlayerRef owner, LivingRef target, boolean wither) {
+  private void show(PlayerRef owner, LivingRef target, boolean wither) {
     FxArgs args = FxArgs.builder().flag("wither", wither).number("height", target.height())
         .color("from", VENOM).color("to", ROT).build();
     cue(target, new FxCue(CUE, args), FxPriority.COMBAT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx

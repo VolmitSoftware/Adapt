@@ -135,7 +135,7 @@ final class ExcavationBlockingCues {
     /**
      * Dug In. A stopped shot clangs off a brief slate rim with a blue-glass inner band on the off-hand side facing it,
      * and a few chips of the freshly dug soil hop off the ground at the shield's foot. The digger's own view keeps the
-     * rim at half strength, further out and for {@link #DUG_FIRST_PERSON} ticks.
+     * rim a little fainter, further out and for {@link #DUG_FIRST_PERSON} ticks.
      */
     static void dugIn(CueKit k) {
         Vec3 shot = k.vector("shot", k.heading());
@@ -147,7 +147,7 @@ final class ExcavationBlockingCues {
             k.sound("minecraft:item.shield.block", 0.8D, 1.0D);
         }
         if (k.age() < ticks) {
-            double strength = Math.min(1.0D, (ticks - k.age()) / (own ? 3.0D : 5.0D)) * (own ? 0.5D : 1.0D);
+            double strength = Math.min(1.0D, (ticks - k.age()) / (own ? 3.0D : 5.0D)) * (own ? 0.9D : 1.0D);
             Vec3 body = k.at(0.0D, 1.1D, 0.0D);
             double middle = TradeArt.angle(side);
             double half = 0.35D / out;

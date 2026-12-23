@@ -26,14 +26,14 @@ final class AxesPairCuesE {
     /**
      * Steeped Edge. With flag {@code coat}: dust in the potion's {@code potion} colour pours from the off hand onto the
      * axe head, a swirl in that colour winds round the head and a steel ring flares round it, then the head drips.
-     * Otherwise a hit: a ring in the potion colour spreads round the struck body, {@code height} tall, with a small
-     * splash of dust and a soft break of glass.
+     * Otherwise a hit: a ring in the potion colour spreads round the struck body, {@code height} tall and {@code width}
+     * wide, with a small splash of dust and a soft break of glass.
      */
     static void steepedEdge(CueKit k) {
         Rgb potion = k.color("potion", SkillMaterial.BREWING_GLASS);
         int tint = potion.packed();
         if (!k.flag("coat")) {
-            splash(k, potion, k.number("height", 1.8D), 1.0D);
+            splash(k, potion, k.number("height", 1.8D), k.number("width", 0.6D), 1.0D);
             if (k.at(0)) {
                 k.sound("minecraft:entity.splash_potion.break", 0.35D, 1.5D);
             }
@@ -64,25 +64,28 @@ final class AxesPairCuesE {
     /**
      * Drawn Venom. By default the drawn effect leaves the body: a swirl in the {@code potion} colour lifts off the body
      * and fades while another winds up on the axe head, with dust streaming from body to head. With flag {@code hit}: a
-     * small quiet splash on the struck body, {@code height} tall.
+     * small quiet splash on the struck body, {@code height} tall and {@code width} wide.
      */
     static void drawnVenom(CueKit k) {
         Rgb potion = k.color("potion", SkillMaterial.BREWING_GLASS);
         int tint = potion.packed();
         if (k.flag("hit")) {
-            splash(k, potion, k.number("height", 1.8D), 0.55D);
+            splash(k, potion, k.number("height", 1.8D), k.number("width", 0.6D), 0.55D);
             if (k.at(0)) {
                 k.sound("minecraft:entity.splash_potion.break", 0.25D, 1.7D);
             }
             return;
         }
         Vec3 body = k.anchor().add(0.0D, 1.0D, 0.0D);
-        Vec3 head = k.toolHead();
-        Vec3 axis = k.toolAxis();
+        Vec3 view = k.firstPersonActor() ? k.handView(true) : null;
+        Vec3 head = view == null ? k.toolHead() : view;
+        Vec3 axis = view == null ? k.toolAxis() : k.camera().up();
         double travel = Math.min(1.0D, k.age() / 10.0D);
         double fade = k.firstPersonFade(head);
-        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, tint, k.anchor(), Vec3.UP, 0.45D, 1.6D, k.age() * 0.7D,
-                GearMeshes.life(k, 2, 8) * (1.0D - travel) * 0.8D);
+        if (view == null) {
+            GearMeshes.swirl(k, 0, GearMeshes.SWIRL, tint, k.anchor(), Vec3.UP, 0.45D, 1.6D, k.age() * 0.7D,
+                    GearMeshes.life(k, 2, 8) * (1.0D - travel) * 0.8D);
+        }
         GearMeshes.swirl(k, 1, GearMeshes.SWIRL, tint, head.subtract(axis.multiply(0.25D)), axis, 0.14D, 0.5D, k.age() * 0.6D,
                 GearMeshes.life(k, 8, 6) * travel * 0.85D * fade);
         if (k.age() < 10) {
@@ -128,15 +131,16 @@ final class AxesPairCuesE {
     }
 
     /** A ring and a puff of dust of {@code potion} round the body of a struck creature, scaled by {@code strength}. */
-    private static void splash(CueKit k, Rgb potion, double height, double strength) {
+    private static void splash(CueKit k, Rgb potion, double height, double width, double strength) {
+        double body = width * 0.5D;
         Vec3 chest = k.anchor().add(0.0D, Math.max(0.5D, height) * 0.55D, 0.0D);
         double share = GearMeshes.window(k, 0, 6);
         if (share >= 0.0D) {
-            k.mesh(0, WorldMeshes.disc(MeshArt.BAND, chest, 0.1D + 0.2D * share, 0.16D + 0.3D * share).segments(20)
-                    .tint(potion.packed()).alpha(GearMeshes.flare(share) * 0.7D * strength));
+            k.mesh(0, WorldMeshes.disc(MeshArt.BAND, chest, body + 0.05D + 0.25D * share, body + 0.2D + 0.45D * share)
+                    .segments(24).tint(potion.packed()).alpha(GearMeshes.flare(share) * 0.7D * strength));
         }
         if (k.at(0)) {
-            k.sphere(k.dust(potion, 0.6F), chest, 0.3D, (int) Math.round(8 * strength), 0.05D, false);
+            k.sphere(k.dust(potion, 0.6F), chest, body + 0.15D, (int) Math.round(8 * strength), 0.05D, false);
         }
     }
 

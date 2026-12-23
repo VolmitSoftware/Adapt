@@ -2,8 +2,10 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
+import art.arcane.adapt.content.adaptation.taming.TameFetcher;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.skill.SkillNether;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -53,6 +55,23 @@ class LavaFetchTest {
     pets.bench.advance(1);
 
     assertThat(item.isInvulnerable()).isFalse();
+    assertThat(burn(item, DamageCause.LAVA).isCancelled()).isTrue();
+    assertThat(wolf.hasEffect(Id.minecraft("fire_resistance"))).isTrue();
+  }
+
+  @Test
+  void aBurningDropAnOrdinaryFetchRunsForIsStillSaved() {
+    pets.learn(1);
+    TameFetcher fetcher = new TameFetcher(pets.upgrade("taming", OneMind.class, 1), (PlayerRef owner) -> {
+    });
+    pets.upgrade("nether", Hellwalker.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    pets.bench.world.set(new BlockPos(3, 61, 0), FakeBlockState.of("lava"));
+    FakeItemEntity item = pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 3.5D, 61D, 0.5D), FakeItem.of("diamond")));
+
+    assertThat(fetcher.fetch(pets.player, (int level) ->
+        new TameFetcher.Tuning(10D, 1D, 10D, 4, 4, 10D, 1D, 20_000L, 2))).isOne();
+
     assertThat(burn(item, DamageCause.LAVA).isCancelled()).isTrue();
     assertThat(wolf.hasEffect(Id.minecraft("fire_resistance"))).isTrue();
   }

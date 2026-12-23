@@ -1,11 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.event.block.BlockFromToEvent;
+import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -98,6 +102,81 @@ class StoppedTideTest {
   }
 
   @Test
+  void aTridentTheFieldCatchesAfterwardsFliesOnWhenTheFieldLetsGo() {
+    learn(1);
+    bench.world.set(2, SignatureBench.Y, 0, "water");
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    pulseField();
+    FakeProjectile trident = trident();
+    bench.advance(1);
+    assertThat(trident.velocity()).as("stopped by the tide").isEqualTo(Vec3.ZERO);
+    // A field scans at once when it opens and then every 250 ms of real time, so a second one spares the test the wait.
+    long now = System.currentTimeMillis();
+    moment().stasis.open(bench.player, new Loc(bench.world, 2.5D, SignatureBench.Y, 0.5D), 8.5D, now, now + 10_000L);
+    pulseField();
+
+    bench.advance(StasisBench.FIELD_TICKS / 2);
+    assertThat(trident.velocity()).as("the field holds on after the tide").isEqualTo(Vec3.ZERO);
+    assertThat(trident.hasGravity()).isFalse();
+    endField();
+
+    assertThat(TemporalFreezeRegistry.isFrozen(trident)).isFalse();
+    assertThat(trident.velocity()).isEqualTo(THROWN);
+    assertThat(trident.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aTridentTheFieldCaughtFirstFliesOnWhenTheTideLetsGoLast() {
+    learn(3);
+    bench.world.set(2, SignatureBench.Y, 0, "water");
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile trident = trident();
+    pulseField();
+    assertThat(trident.velocity()).as("stopped before the tide sees it").isEqualTo(Vec3.ZERO);
+    bench.advance(1);
+
+    endField();
+    assertThat(trident.velocity()).as("the tide holds on after the field").isEqualTo(Vec3.ZERO);
+    bench.advance(StasisBench.FIELD_TICKS + 1);
+
+    assertThat(TemporalFreezeRegistry.isFrozen(trident)).isFalse();
+    assertThat(trident.velocity()).isEqualTo(THROWN);
+    assertThat(trident.hasGravity()).isTrue();
+  }
+
+  @Test
+  void disablingThePluginLetsGoOfHeldTridents() {
+    learn(1);
+    bench.world.set(2, SignatureBench.Y, 0, "water");
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile trident = trident();
+    bench.advance(1);
+
+    FrozenMoment moment = moment();
+    bench.platform.scheduler().disabling(true);
+    bench.handler("chronos", "seaborne", AbilitySlot.FIRST, StoppedTide.class).unregister();
+    moment.stasis.shutdown();
+
+    assertThat(TemporalFreezeRegistry.isFrozen(trident)).isFalse();
+    assertThat(trident.velocity()).isEqualTo(THROWN);
+    assertThat(trident.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aTridentSavedWhileHeldGetsItsGravityBackWhenItsChunkLoads() {
+    learn(1);
+    bench.world.set(2, SignatureBench.Y, 0, "water");
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    FakeProjectile trident = trident();
+    bench.advance(1);
+    assertThat(trident.hasGravity()).isFalse();
+
+    bench.adapt.post(new ChunkEntitiesEvent(bench.world, new ChunkPos(0, 0), ChunkEntitiesEvent.Phase.LOAD, List.of(trident)));
+
+    assertThat(trident.hasGravity()).isTrue();
+  }
+
+  @Test
   void theTridentLimitAppliesAcrossPulsesAndADeadTridentFreesASlot() {
     learn(1);
     bench.world.set(2, SignatureBench.Y, 0, "water");
@@ -158,6 +237,22 @@ class StoppedTideTest {
   private void learn(int level) {
     bench.ability("chronos", "seaborne", AbilitySlot.FIRST, level);
     bench.handler("chronos", "seaborne", AbilitySlot.FIRST, StoppedTide.class);
+  }
+
+  private FrozenMoment moment() {
+    return StasisBench.learnFrozenMoment(bench);
+  }
+
+  /** The base field's own scan, which stops projectiles inside it on platforms without real entity ticks. */
+  private void pulseField() {
+    moment().onTick();
+  }
+
+  /** Ends the base field, which then hands back every projectile it stopped. */
+  private void endField() {
+    moment().stasis.quit(bench.player);
+    moment().onTick();
+    bench.advance(1);
   }
 
   private FakeProjectile trident() {

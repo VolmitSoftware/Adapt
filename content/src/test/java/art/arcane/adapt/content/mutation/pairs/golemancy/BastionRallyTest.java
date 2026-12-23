@@ -208,6 +208,25 @@ class BastionRallyTest extends GolemAbilityTest {
   }
 
   @Test
+  void withoutAFormationTheGolemsStandingByYouBash() {
+    GolemFormation.unregister(ring);
+    learn(1);
+    BastionRally rally = handler(BastionRally.class);
+    golem(-3.5D, 0.5D);
+    golem(3.5D, 12.5D);
+    FakeLiving zombie = mob("zombie", 2.5D, 0.5D);
+    stance();
+    rally.pulse(bench.player);
+    lower();
+    List<AdaptEffectEvent> cues = watchCues();
+
+    rally.pulse(bench.player);
+
+    assertThat(zombie.health()).isCloseTo(10D, within(1.0E-9D));
+    assertThat(named(cues, GolemancyDeclarations.CUE_BASTION_BASH)).hasSize(1);
+  }
+
+  @Test
   void aSecondBashWithinTheCooldownDoesNothing() {
     learn(1);
     BastionRally rally = handler(BastionRally.class);

@@ -108,6 +108,8 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   private static final int WALL_HEIGHT = 2;
   private static final int TICK_INTERVAL = 10;
   private static final int TIMER_MARGIN_TICKS = 40;
+  // A held use key repeats its click every four ticks.
+  private static final int HELD_USE_TICKS = 10;
   private static final double STILL_TOLERANCE_SQUARED = 0.04D;
   private static final Map<Id, PlantHandler> PLANT_HANDLERS = new ConcurrentHashMap<>();
   private static final List<WallListener> WALL_LISTENERS = new CopyOnWriteArrayList<>();
@@ -249,14 +251,17 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    BlockRef clicked = e.clickedBlock();
-    if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || clicked == null) {
+    Planted wall = e.action().isRightClick() ? planted.get(e.player().uuid()) : null;
+    if (wall == null) {
       return;
     }
-    Planted wall = planted.get(e.player().uuid());
-    if (wall != null && wall.contains(clicked)) {
+    boolean held = wall.stillHeld(AdaptApi.platform().host().currentTick());
+    BlockRef clicked = e.clickedBlock();
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && clicked != null && wall.contains(clicked)) {
       e.setCancelled(true);
-      pickUp(e.player(), true);
+      if (!held) {
+        pickUp(e.player(), true);
+      }
     }
   }
 
@@ -964,6 +969,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     private final long timerEndsAt;
     private final boolean shaped;
     private volatile int ticksLeft;
+    private volatile long lastUse = AdaptApi.platform().host().currentTick();
 
     private Planted(PlayerRef owner, Loc center, Vec3 facing, Vec3 lateral, int width, List<BlockRef> blocks, int level,
                     int ticksLeft, long timerEndsAt, boolean shaped) {
@@ -982,6 +988,13 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
 
     private boolean contains(BlockRef block) {
       return spots.contains(Spot.of(block));
+    }
+
+    /** Whether a click at {@code now} still belongs to the press that planted the wall. */
+    private boolean stillHeld(long now) {
+      boolean held = now - lastUse <= HELD_USE_TICKS;
+      lastUse = now;
+      return held;
     }
 
     private boolean open(BlockRef block) {

@@ -1,9 +1,6 @@
 {
   "adapt:kinetics/upgrade/comet": {
-    "site": "meadow-flower",
-    "view": "hill-foot",
     "shot": "both",
-    "set": "kinetics-rebound",
     "level": 5,
     "claim": false,
     "grants": [
@@ -13,104 +10,99 @@
       "adaptqa demo mutate {actor} kinetics crafting",
       "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
+    "expect": {
+      "visual": "The actor drops off a stone tower onto a husk with the mace; a shockwave rolls out over the flowers and the two husks around it flash red and fly."
+    },
+    "site": "meadow-flower",
+    "view": "hill-foot",
+    "set": "kinetics-rebound",
     "start": [
       0.5,
       10,
       1.5,
       180,
-      40
+      58
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin cmA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin cmB 6.46 0 -7.75 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin cmC -5.16 0 -7.93 minecraft:husk {IsBaby:0b}"
+      "execute at {actor} run summon minecraft:husk ~ ~-10 ~-5.2 {Tags:[\"cmA\"],IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.005},{id:\"minecraft:attack_damage\",base:0.0}]}",
+      "execute at {actor} run summon minecraft:husk ~-1.1 ~-10 ~-6.4 {Tags:[\"cmB\"],IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.005},{id:\"minecraft:attack_damage\",base:0.0}]}",
+      "execute at {actor} run summon minecraft:husk ~1.1 ~-10 ~-6.4 {Tags:[\"cmC\"],IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.005},{id:\"minecraft:attack_damage\",base:0.0}]}",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
       "point": [
         0.5,
-        0.5,
-        -2.4
+        1.5,
+        -3.3
       ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:cmB"
-      },
-      {
-        "target": "tag:cmC"
-      }
+      "subject"
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "mode": "pan",
+      "panFrom": [
+        8.2,
+        -6.8,
+        -6.3
+      ],
+      "fit": 2
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 62,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=cmB,limit=1] ~-1.1 ~-10 ~-6.4"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=cmC,limit=1] ~1.1 ~-10 ~-6.4"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=cmA,limit=1] ~ ~-10 ~-5.2"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:cmA",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 50,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:cmA",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:cmA",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 15
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:cmA",
-          "within": 3.6
+          "point": [
+            0.5,
+            2.2,
+            -1.95
+          ],
+          "within": 1.35
         },
-        "timeout": 24
+        "timeout": 40
       },
       {
         "verb": "click",
@@ -121,30 +113,30 @@
         "name": "trigger"
       },
       {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 36,
+        "ticks": 5,
+        "style": "pursuit"
+      },
+      {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:cmB",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 24,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -157,14 +149,18 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=cmB,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the husk the mace never touched is hurt by the Comet shockwave"
       }
     ],
-    "expect": {
-      "visual": "The actor drops off a stone tower onto a husk with the mace; a shockwave rolls out over the flowers and the two husks around it flash red and fly."
+    "povSubject": {
+      "point": [
+        0.5,
+        0.5,
+        -4.2
+      ]
     }
   },
   "adapt:kinetics/upgrade/lancer": {
@@ -359,8 +355,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": 90
+      "panFrom": [
+        5.9,
+        -2.5,
+        -8.1
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -369,29 +369,29 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": -108,
-        "pitch": 17,
+        "yaw": -100,
+        "pitch": 30,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": -96,
-        "pitch": 31,
-        "ticks": 11,
+        "yaw": -92,
+        "pitch": 32,
+        "ticks": 7,
         "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
       },
       {
         "verb": "look",
         "yaw": -90,
-        "pitch": 47,
-        "ticks": 10,
+        "pitch": 40,
+        "ticks": 7,
         "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "press",
@@ -420,18 +420,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": -95,
-        "pitch": 30,
+        "yaw": -90,
+        "pitch": 25,
         "ticks": 10,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -458,7 +458,7 @@
     "length": "one step off the pillar and the landing; the take ends once the hearts have been seen",
     "povSubject": {
       "point": [
-        7.75,
+        8.7,
         0.12,
         1.5
       ]

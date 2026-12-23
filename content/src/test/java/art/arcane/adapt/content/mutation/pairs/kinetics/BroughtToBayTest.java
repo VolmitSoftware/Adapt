@@ -69,6 +69,17 @@ class BroughtToBayTest {
   }
 
   @Test
+  void preyOnAKeptBloodTrailIsThrownToo() {
+    bay = k.learn(AbilitySlot.FIRST, 1, BroughtToBay.class);
+    k.bench.upgrade("hunter", StalkersTrail.class, 1);
+    FakeLiving prey = k.zombie(0.5D, 2.5D);
+    PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class).wounds.mark(k.bench.player, prey, 400L, 64D, 64);
+    smash(prey);
+
+    assertThat(horizontal(prey)).isCloseTo(bay.launchSpeed(4D), within(1.0E-9D));
+  }
+
+  @Test
   void onlyBloodTrailPreyIsThrown() {
     k.learn(AbilitySlot.FIRST, 3, BroughtToBay.class);
     FakeLiving fresh = k.zombie(0.5D, 2.5D);
@@ -179,8 +190,7 @@ class BroughtToBayTest {
   }
 
   private <T extends LivingRef> T trailed(T target) {
-    k.bench.upgrade("hunter", StalkersTrail.class, 1);
-    PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class).wounds.mark(k.bench.player, target, 400L, 64D, 64);
+    assertThat(k.bench.upgrade("hunter", StalkersTrail.class, 1).refresh(k.bench.player, target)).isTrue();
     return target;
   }
 

@@ -40,11 +40,13 @@ final class BlockingKineticsCues {
         if (k.integer("phase", 1) == 0) {
             double charge = Math.max(0.0D, Math.min(1.0D, k.number("charge", 0.0D)));
             Vec3 facing = BlockingCues.unitLevel(k.vector("dir", null), BlockingCues.unitLevel(k.look(), NORTH));
-            Vec3 face = BlockingCues.guardPoint(k, facing);
+            boolean firstPerson = k.firstPersonActor();
+            Vec3 face = firstPerson ? BlockingCues.innerRim(k) : BlockingCues.shieldPoint(k, facing);
+            double scale = firstPerson ? 0.4D : 1.0D;
             int tint = BrewDrops.mix(SkillMaterial.BLOCKING_SLATE, SkillMaterial.KINETICS_IMPACT, 0.3D + 0.7D * charge);
             double glow = (0.45D + 0.5D * charge) * k.envelope(3, 6);
             if (glow > 0.0D) {
-                k.mesh(0, BlockingCues.seam(face.add(facing.multiply(0.05D)), facing, 1.0D, 1.0D).tint(tint).alpha(glow));
+                k.mesh(0, BlockingCues.seam(face.add(facing.multiply(0.05D)), facing, scale, 1.0D).tint(tint).alpha(glow));
             }
             if (k.at(0)) {
                 k.sound("minecraft:block.respawn_anchor.charge", 0.35D, 0.9D + 0.6D * charge);

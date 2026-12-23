@@ -81,6 +81,10 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
         Math.max(0, getConfig().safeFloorMargin));
     ItemRef hand = player.inventory().mainHand();
     if (BreakWavePort.current().available() && wave(player, plan, hand)) {
+      if (!RiftMoves.predicted(e)) {
+        // The shaft is one block wide, so a body off its middle would stay standing on the edge.
+        land(e, new Loc(e.to().world(), ground.x() + 0.5D, e.to().y(), ground.z() + 0.5D), player);
+      }
       RiftFidelity.tear(this, ground.location().add(0.5D, 1D, 0.5D), player);
       return Outcome.INSTANT;
     }
@@ -94,16 +98,19 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     if (bottom == null) {
       return Outcome.MISSED;
     }
-    Loc floor = new Loc(e.to().world(), bottom.x() + 0.5D, bottom.y(), bottom.z() + 0.5D, e.to().yaw(), e.to().pitch());
-    if (RiftBlinkPath.isSafeDestination(floor, player.height())) {
-      RiftBlinkShifts.redirect(this, e, floor);
-    }
+    land(e, new Loc(e.to().world(), bottom.x() + 0.5D, bottom.y(), bottom.z() + 0.5D), player);
     cue(ground.location().add(0.5D, 1D, 0.5D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter cueFx) -> {
           cueFx.chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8F, 0.6F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.2F);
           RiftCues.dirtRig(this, ground.location().add(0.5D, 1D, 0.5D), player, 0.3D, 1.2D);
         });
     return Outcome.INSTANT;
+  }
+
+  private void land(PlayerTeleportEvent e, Loc feet, PlayerRef player) {
+    if (RiftBlinkPath.isSafeDestination(feet, player.height())) {
+      RiftBlinkShifts.redirect(this, e, feet);
+    }
   }
 
   /**

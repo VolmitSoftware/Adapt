@@ -7,7 +7,7 @@
     "start": [
       0.5,
       0,
-      3.5,
+      0.5,
       180,
       8
     ],
@@ -26,20 +26,20 @@
       "item replace entity {actor} hotbar.1 with minecraft:torch 21",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
-      "execute as {actor} at @s run setblock ~1 ~ ~-8 minecraft:gold_ore",
-      "execute as {actor} at @s run setblock ~1 ~1 ~-8 minecraft:gold_ore",
-      "execute as {actor} at @s run setblock ~ ~ ~-9 minecraft:gold_ore",
-      "execute as {actor} at @s run setblock ~-1 ~ ~-9 minecraft:gold_ore",
-      "execute as {actor} at @s run setblock ~1 ~ ~-9 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~1 ~ ~-5 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-5 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~ ~ ~-6 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~-1 ~ ~-6 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~1 ~ ~-6 minecraft:gold_ore",
       "adaptqa demo luck {actor} adapt:excavation/seismic_ping"
     ],
-    "rig": "A ping comes on six digs in ten at full level, so its chance is set to always for the take. The gold seam is grown from the set's one buried gold ore to a vein of six so there is a vein to outline; the ore cells sit inside the bank, out of sight until the outline shows them. Neither shows on camera.",
+    "rig": "A ping comes on six digs in ten at full level, so it is made certain for the take, in both runs, with and without the Mastery. The gold seam is grown from the set's one buried gold ore to a vein of six so there is a vein to outline; the ore cells sit inside the bank, out of sight until the outline shows them. Neither shows on camera.",
     "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
     "subject": {
       "point": [
         0.5,
-        0.5,
-        -4.5
+        1.4,
+        -0.95
       ]
     },
     "interest": [
@@ -69,13 +69,14 @@
         "text": "adaptqa demo flourish {actor} excavation mastery excavation/dowser"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -1.5
-        ],
-        "stop": 2.0
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 3,
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "lookAt",
@@ -91,7 +92,7 @@
         "hold": [
           "attack"
         ],
-        "ticks": 6
+        "ticks": 14
       },
       {
         "verb": "waitFor",
@@ -112,7 +113,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -120,19 +121,19 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 5
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.2,
+          1.4,
           0.8,
           -4.6
         ]
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -191,24 +192,34 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
       "adaptqa demo walkin shaperA -1.4 0 -2.8 minecraft:zombie",
-      "adaptqa demo walkin shaperB 2.4 0 -2.4 minecraft:zombie",
+      "adaptqa demo walkin shaperB 1.6 0 -2.8 minecraft:zombie",
       "attribute @e[tag=shaperA,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=shaperB,limit=1] minecraft:attack_damage base set 0"
     ],
     "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
     "subject": {
-      "target": "tag:shaperA"
+      "point": [
+        3.2,
+        1.2,
+        -3.3
+      ]
     },
     "interest": [
-      "subject",
+      {
+        "target": "tag:shaperA"
+      },
       {
         "target": "tag:shaperB"
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": -70
+      "panFrom": [
+        8,
+        2.6,
+        -5
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -228,8 +239,10 @@
       },
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 9
+        "yaw": 166,
+        "pitch": 8,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
@@ -237,27 +250,25 @@
           "target": "tag:shaperA",
           "within": 4.5
         },
-        "timeout": 60
-      },
-      {
-        "verb": "glance",
-        "target": "tag:shaperB",
-        "hold": 8
+        "timeout": 40
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 70
+        "ticks": 30
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.6,
+          0.1,
           1.0,
           -3.6
-        ]
+        ],
+        "aimError": 0,
+        "style": "pursuit",
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -269,7 +280,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 14
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -277,16 +288,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 9
       },
       {
-        "verb": "track",
-        "target": "tag:shaperB",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 4,
+        "ticks": 9,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -299,7 +312,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=shaperA,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|1[01])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|1[01])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the wave and the clod that follows it leave the zombie at 11 health or less; the iron shovel wave alone leaves it at 13.25"
@@ -307,6 +320,9 @@
     ],
     "expect": {
       "visual": "The Earthshaper gesture plays, two zombies come up the riverbank and the actor sends an earth wave; both are thrown back and a clod of dirt arcs from the actor onto each of them."
+    },
+    "povSubject": {
+      "target": "tag:shaperA"
     }
   },
   "gravediggers_lot": {
@@ -338,10 +354,11 @@
       "item replace entity {actor} hotbar.1 with minecraft:torch 21",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
       "item replace entity {actor} hotbar.3 with minecraft:iron_sword",
+      "execute at {actor} run setblock ~ ~ ~-2.5 minecraft:dirt",
       "adaptqa demo config {actor} adapt:excavation/grave_digger graveChanceBase 1",
       "adaptqa demo config {actor} adapt:excavation/grave_digger maxGraveChance 1"
     ],
-    "rig": "A grave is disturbed on one dig in two hundred at full level, so the grave chance is set to always for the take, and the take is in rain so the risen mob does not catch fire in daylight; the setting never shows on camera.",
+    "rig": "A grave is disturbed on one dig in two hundred at full level, so the grave chance is set to always for the take, and the take is in rain so the risen mob does not catch fire in daylight; the setting never shows on camera. The grave is one dirt block set on the grass before the take, with open air above it, so the mob that rises can be seen whole.",
     "hurt": "the mob that claws out of the grave turns on the digger; the Resistance it grants is what the clip shows",
     "downward": "the actor looks into the hole they dug as the grave mob claws out of it",
     "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
@@ -354,14 +371,18 @@
         "point": [
           0.5,
           1.0,
-          -1.5
+          -0.5
         ]
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -60
+      "panFrom": [
+        4.3,
+        2.2,
+        -0.6
+      ],
+      "fit": 2.3
     },
     "control": {
       "expect": "absent"
@@ -384,22 +405,24 @@
         "to": [
           0.5,
           0,
-          -1.5
+          -0.5
         ],
-        "stop": 2.2
+        "stop": 1.9
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.5,
-          -1.1
+          0.7,
+          -0.1
         ],
-        "aimError": 2
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 18
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 2
       },
       {
         "verb": "press",
@@ -430,8 +453,8 @@
       },
       {
         "verb": "look",
-        "yaw": 169,
-        "pitch": 11,
+        "yaw": 174,
+        "pitch": 21,
         "ticks": 9,
         "style": "pursuit"
       },
@@ -459,14 +482,14 @@
       }
     ],
     "expect": {
-      "visual": "The Gravedigger's Lot gesture plays, then on the rainy riverbank the actor digs a block out of an old podzol mound; a grave mob claws up out of the hole and the Resistance swirl settles on the actor as it rises."
+      "visual": "The Gravedigger's Lot gesture plays, then on the rainy riverbank the actor digs away a low dirt grave mound with an iron shovel; the soil cracks and heaves up clods of earth as a grave mob, a zombie or skeleton, claws up out of the ground where the mound was, and the Resistance swirl settles on the actor as it rises."
     },
     "weather": "rain",
     "povSubject": {
       "point": [
         0.5,
-        1.5,
-        -1.1
+        0.8,
+        -0.4
       ]
     }
   },
@@ -548,7 +571,7 @@
         "offset": [
           0.5,
           -0.03,
-          -1.5
+          -2.5
         ],
         "aimError": 0,
         "style": "pursuit",

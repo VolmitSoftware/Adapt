@@ -39,7 +39,8 @@ class FieldSkillBindingsTest {
 
   private static final Map<String, Consumer<Declarations>> SKILLS = Map.of(
       "excavation", ExcavationDeclarations::declare,
-      "herbalism", HerbalismDeclarations::declare);
+      "herbalism", HerbalismDeclarations::declare,
+      "pickaxe", PickaxesDeclarations::declare);
 
   @Test
   void everyBindingSitsInItsSkillWithANameAndAUniqueId() throws IOException {

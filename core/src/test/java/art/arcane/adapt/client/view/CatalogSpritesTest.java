@@ -37,13 +37,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Every skill, adaptation, upgrade, mutated skill, kept original and mutation tool the catalog can show has its own
- * art in the client resources, and every file in the mutation art folders is used. An ability's art is optional; one
- * without it shows its signature's item. The icon each one resolves to is listed in
+ * art in the client resources, and every file in the mutation art folders is used, save the art of removed abilities
+ * listed in {@code retired-mutation-art.txt}, which the resource pack's append-only ledger still names. An ability's
+ * art is optional; one without it shows its signature's item. The icon each one resolves to is listed in
  * {@code build/reports/icon-art/inventory.txt}.
  */
 class CatalogSpritesTest {
   private static final Path REPORT = Path.of("build/reports/icon-art/inventory.txt");
   private static final Path GUI = Path.of("../adapters/client-common/src/main/resources/assets/adapt/textures/gui");
+  private static final Path RETIRED = Path.of("src/test/resources/retired-mutation-art.txt");
   private static final String PREFIX = IconSprites.NAMESPACE + ':' + IconSprites.ROOT;
   private static final List<String> MUTATION_FOLDERS = List.of("emblem", "trim", "signature", "tool");
 
@@ -115,7 +117,8 @@ class CatalogSpritesTest {
         files.map((Path file) -> folder + '/' + file.getFileName()).filter((String file) -> !used.contains(file)).forEach(unused::add);
       }
     }
-    assertThat(unused).as("mutation art nothing draws").isEmpty();
+    assertThat(unused).as("mutation art nothing draws")
+        .containsExactlyInAnyOrderElementsOf(Files.readAllLines(RETIRED, StandardCharsets.UTF_8));
   }
 
   private static String kind(Adaptation<?> adaptation) {

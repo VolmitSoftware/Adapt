@@ -311,13 +311,14 @@ public final class AxesKit {
   }
 
   /**
-   * For players whose client draws no cues: the axe as an item display arcing from {@code from} to the player's body
-   * centre over {@code ticks}, spinning, then {@code arrive} runs once at the player.
+   * For {@code audience}: the axe as an item display arcing from {@code from} to the player's body centre over
+   * {@code ticks}, spinning, then {@code arrive} runs once at the player.
    */
-  public static void returnArc(PairAbility<?> owner, PlayerRef player, ItemRef axe, Loc from, int ticks, Runnable arrive) {
+  public static void returnArc(PairAbility<?> owner, PlayerRef player, ItemRef axe, Loc from, int ticks,
+                               Predicate<PlayerRef> audience, Runnable arrive) {
     int span = Math.max(2, ticks);
     DisplayRig rig = axe == null || axe.isEmpty() ? null
-        : DisplayRig.open(owner, from, 32D, span + 2, FxKind.AESTHETIC, player, DisplayRig::fallbackViewer);
+        : DisplayRig.open(owner, from, 32D, span + 2, FxKind.AESTHETIC, player, audience);
     if (rig == null) {
       arrive.run();
       return;
@@ -342,12 +343,18 @@ public final class AxesKit {
 
   /** Plays {@code sound} at {@code at} to the players within 16 blocks whose client draws no cues. */
   public static void plainSound(ContentComponent owner, Loc at, @Nullable PlayerRef cause, Id sound, float volume, float pitch) {
+    sound(owner, at, cause, sound, volume, pitch, DisplayRig::fallbackViewer);
+  }
+
+  /** As {@link #plainSound}, to the players in reach that {@code audience} accepts. */
+  public static void sound(ContentComponent owner, Loc at, @Nullable PlayerRef cause, Id sound, float volume, float pitch,
+                           Predicate<PlayerRef> audience) {
     if (at == null || at.world() == null) {
       return;
     }
     for (PlayerRef viewer : at.world().players()) {
       Loc stands = viewer.location();
-      if (stands != null && stands.distanceSquared(at) <= PLAIN_SOUND_REACH * PLAIN_SOUND_REACH && DisplayRig.fallbackViewer(viewer)) {
+      if (stands != null && stands.distanceSquared(at) <= PLAIN_SOUND_REACH * PLAIN_SOUND_REACH && audience.test(viewer)) {
         Fx.now(owner, at, FxPriority.TRAIL, FxKind.AESTHETIC, cause).only(viewer).sound(sound, volume, pitch);
       }
     }

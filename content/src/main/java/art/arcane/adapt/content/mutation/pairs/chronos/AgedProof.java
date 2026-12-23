@@ -161,7 +161,7 @@ public final class AgedProof extends PairAbility<AgedProof.Config> {
     BrewerBoundPotions.bind(potion, player.uuid());
     player.inventory().setOffHand(potion);
     addStat(player, "chronos.aged-proof.potions", 1);
-    fx(player, Brews.effects(potion), after.color());
+    show(player, Brews.effects(potion), after.color());
     return Outcome.QUIET;
   }
 
@@ -210,7 +210,7 @@ public final class AgedProof extends PairAbility<AgedProof.Config> {
   }
 
   /** The off-hand potion swirls darker with brass glints and a cork-and-clock pop. */
-  private void fx(PlayerRef player, List<EffectInstance> effects, @Nullable Rgb own) {
+  private void show(PlayerRef player, List<EffectInstance> effects, @Nullable Rgb own) {
     Loc at = FxAnchors.hand(player, Hand.OFF_HAND);
     Rgb colour = own != null ? own : SteepedBomb.colour(null, effects);
     cue(at, new FxCue(CUE, FxArgs.builder().color("color", colour).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,

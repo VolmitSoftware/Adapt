@@ -10,7 +10,7 @@ final class TragOulDiscoveryPairCues {
     private static final int GOLD = SkillMaterial.DISCOVERY_BRASS.packed();
     private static final int XP_GREEN = SkillMaterial.ENCHANTING_EXPERIENCE.packed();
     private static final double TRAIL = 0.9D;
-    private static final double RING_RADIUS = 0.55D;
+    private static final double RING_RADIUS = 0.7D;
     private static final double RING_HEIGHT = 0.9D;
     private static final int MOTE_TICKS = 10;
     private static final int MAX_MOTES = 8;
@@ -34,7 +34,7 @@ final class TragOulDiscoveryPairCues {
         }
     }
 
-    // Studied Lance: phase 0 is a pale gold ribbon trailing the flying lance; phase 1 is a faint gold rune ring turning
+    // Studied Lance: phase 0 is a pale gold ribbon trailing the flying lance; phase 1 is a gold ring turning
     // round the studied creature while it is exposed.
     static void studiedLance(CueKit k) {
         if (k.integer("phase", 0) == 0) {
@@ -48,8 +48,9 @@ final class TragOulDiscoveryPairCues {
         double out = TragOulArt.fade(k.age(), ticks - 6, ticks);
         Vec3 centre = k.anchor().add(0.0D, RING_HEIGHT, 0.0D);
         double turn = k.age() * 0.15D;
-        ElementLooks.ring(k, 0, centre, new Vec3(Math.sin(turn) * 0.25D, 1.0D, Math.cos(turn) * 0.25D), RING_RADIUS, 0.07D,
-                0.45D * in * out, GOLD);
+        k.mesh(0, WorldMeshes.band(TragOulArt.SOLID, centre, RING_RADIUS, -0.04D, 0.04D)
+                .axis(new Vec3(Math.sin(turn) * 0.25D, 1.0D, Math.cos(turn) * 0.25D)).segments(32).tint(GOLD)
+                .alpha(0.85D * in * out));
         if (k.every(10) && k.age() < ticks - 6) {
             k.point(k.dust(SkillMaterial.DISCOVERY_BRASS, 0.6F), centre.add(Math.cos(turn) * RING_RADIUS, 0.0D,
                     Math.sin(turn) * RING_RADIUS), Vec3.ZERO);

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRenderer;
 import art.arcane.adapt.client.fx.CueRuntime;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.ui.UiCamera;
 import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
@@ -49,6 +50,7 @@ class KineticsCuesTest {
         private final Map<UUID, Vec3> entities = new HashMap<>();
         private Vec3 motion;
         private boolean ownEyes;
+        private UUID viewer;
         private CueKit.Camera camera;
         private double bodyYaw = Double.NaN;
 
@@ -105,6 +107,11 @@ class KineticsCuesTest {
         @Override
         public Vec3 position(UUID entity) {
             return entities.get(entity);
+        }
+
+        @Override
+        public boolean self(UUID entity) {
+            return entity.equals(viewer);
         }
 
         @Override
@@ -257,6 +264,27 @@ class KineticsCuesTest {
     }
 
     @Test
+    void theSmasherInFirstPersonSeesTheCorkscrewStandAhead() {
+        UUID smasher = UUID.randomUUID();
+        FxArgs args = FxArgs.builder().vector("direction", Vec3.UP).entity("owner", smasher)
+                .vector(FxFrame.CAUSE_LOOK, new Vec3(0.0D, -0.8D, 0.6D)).build();
+        Recorder own = new Recorder();
+        own.viewer = smasher;
+        own.camera = camera(FEET.add(0.0D, 1.62D, 0.0D));
+        Recorder other = new Recorder();
+        other.viewer = UUID.randomUUID();
+        other.camera = own.camera;
+        drawAll(own, "brewed_burst", FEET, args, 6, false);
+        drawAll(other, "brewed_burst", FEET, args, 6, false);
+
+        assertFalse(own.surfaces.isEmpty());
+        assertTrue(own.surfaces.stream().flatMap((Surface s) -> s.points().stream())
+                .allMatch((Vec3 point) -> point.z() > FEET.z() + 1.5D), "ahead of the smasher");
+        assertTrue(other.surfaces.stream().flatMap((Surface s) -> s.points().stream())
+                .allMatch((Vec3 point) -> Math.abs(point.z() - FEET.z()) < 0.4D), "round the feet for everyone else");
+    }
+
+    @Test
     void plantingAndReleaseBothDraw() {
         Recorder plant = drawAll(new Recorder(), "planted", FEET, FxArgs.builder().id("sound", Id.minecraft("block.stone.break")).build(), 4, false);
         Recorder release = drawAll(new Recorder(), "planted", FEET, FxArgs.builder().flag("release", true).build(), 4, false);
@@ -300,6 +328,36 @@ class KineticsCuesTest {
 
         assertTrue(sink.surfaces.isEmpty());
         assertFalse(sink.drawn.isEmpty(), "streaks still rush past");
+    }
+
+    private static List<Vec3> glints(boolean own, Vec3 motion, int age) {
+        Recorder sink = new Recorder();
+        sink.motion = motion;
+        sink.ownEyes = own;
+        draw(sink, "hang", FEET, FxArgs.EMPTY, age, true);
+        return sink.drawn.stream().filter((Drawn d) -> d.type().path().equals("ore_glint")).map(Drawn::at).toList();
+    }
+
+    @Test
+    void othersSeeTheHangingHelixWithoutGaps() {
+        double fall = 0.85D;
+        List<Vec3> now = glints(false, new Vec3(0.0D, -fall, 0.0D), 5);
+
+        assertEquals(8, now.size());
+        for (int strand = 0; strand < 2; strand++) {
+            List<Vec3> rungs = now.subList(strand * 4, strand * 4 + 4);
+            for (int rung = 0; rung < 3; rung++) {
+                assertEquals(fall / 4.0D, rungs.get(rung + 1).y() - rungs.get(rung).y(), 1.0E-9D);
+            }
+            assertEquals(FEET.y() + 0.1D + fall * 0.75D, rungs.get(3).y(), 1.0E-9D);
+        }
+    }
+
+    @Test
+    void theHangKeepsItsThreeStrandsInOwnEyesAndItsSlowGlintsAtRest() {
+        assertEquals(12, glints(true, new Vec3(0.0D, -0.85D, 0.0D), 12).size());
+        assertEquals(2, glints(false, Vec3.ZERO, 12).size());
+        assertTrue(glints(false, Vec3.ZERO, 13).isEmpty());
     }
 
     @Test

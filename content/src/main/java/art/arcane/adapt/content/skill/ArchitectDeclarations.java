@@ -273,7 +273,7 @@ public final class ArchitectDeclarations {
         Cues.POCKET_TOPUP, Cues.RIFT_PLACE, Cues.PLANTED_RAMPART, Cues.BASTION_STEP, Cues.COUNTER_VOLLEY,
         Cues.SCAFFOLD_POCKET, Cues.BREAKDOWN_CHARGE, Cues.WORKSHOP_WALLS,
         Cues.GRAND_LIBRARY, Cues.ENCHANTED_PAVING, Cues.INSCRIBED_HALLS,
-        Cues.FIELD_PLAN, Cues.GREENHOUSE);
+        Cues.FIELD_PLAN, Cues.GREENHOUSE, Cues.WALL_SLAM);
   }
 
   private static Binding bind(Id id, VanillaAction follows, Gesture gesture, Id... owners) {

@@ -10,6 +10,7 @@ final class HunterPairCuesD {
     private static final int BLOOD = SkillMaterial.HUNTER_BLOOD.packed();
     private static final int BONE = SkillMaterial.HUNTER_BONE.packed();
     static final int SPARK_TICKS = 8;
+    static final double OWN_SPARK_REACH = 1.15D;
     static final int RING_TICKS = 10;
     static final int STRAND_TICKS = 16;
     static final int PLANT_TICKS = 24;
@@ -33,16 +34,20 @@ final class HunterPairCuesD {
     static void corneredQuarry(CueKit k) {
         Vec3 face = HunterArt.level(k.vector("direction", null), k.heading());
         if (k.at(0)) {
-            Vec3 at = k.anchor().add(face.multiply(0.3D));
-            k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), at, face, 45.0D, 5, 0.2D, 0.4D);
-            k.scatter(k.brush("minecraft:crit"), at, 3, 0.12D, 0.04D);
+            boolean ownEyes = k.firstPersonActor();
+            // Particles within NEAR_CAMERA of the defender's own eye are never drawn.
+            Vec3 at = k.anchor().add(face.multiply(ownEyes ? OWN_SPARK_REACH : 0.3D));
+            k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), at, ownEyes ? Vec3.UP : face, ownEyes ? 80.0D : 45.0D, 5, 0.2D, 0.4D);
+            k.scatter(k.brush("minecraft:crit"), at, 3, ownEyes ? 0.05D : 0.12D, 0.04D);
         }
     }
 
     /** A blood-red ring blooms on the shield face toward the attacker and fades; a frenzy that took hold adds a second pulse of dust. */
     static void bracedFury(CueKit k) {
         Vec3 face = HunterArt.level(k.vector("direction", null), k.heading());
-        Vec3 centre = k.anchor().add(face.multiply(0.25D));
+        boolean ownEyes = k.firstPersonActor();
+        double radius = ownEyes ? RING_RADIUS * 0.4D : RING_RADIUS;
+        Vec3 centre = ownEyes ? BlockingCues.innerRim(k) : k.anchor().add(face.multiply(0.25D));
         Vec3 side = CueKit.side(face);
         double alpha = 0.8D * Math.min(1.0D, (k.age() + 1.0D) / 3.0D) * HunterArt.fadeAfter(k.age(), RING_TICKS - 5, RING_TICKS);
         if (alpha > 0.0D) {
@@ -50,10 +55,14 @@ final class HunterPairCuesD {
             double[] widths = new double[RING_POINTS + 1];
             for (int i = 0; i <= RING_POINTS; i++) {
                 double turn = Math.PI * 2.0D * i / RING_POINTS;
-                loop[i] = side.multiply(Math.cos(turn) * RING_RADIUS).add(Vec3.UP.multiply(Math.sin(turn) * RING_RADIUS));
-                widths[i] = 0.04D;
+                loop[i] = side.multiply(Math.cos(turn) * radius).add(Vec3.UP.multiply(Math.sin(turn) * radius));
+                widths[i] = ownEyes ? 0.025D : 0.04D;
             }
             k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, centre, loop, widths).tint(BLOOD).alpha(alpha));
+        }
+        // Particles within NEAR_CAMERA of the blocker's own eye are never drawn.
+        if (ownEyes) {
+            return;
         }
         if (k.at(0)) {
             k.disc(k.dust(SkillMaterial.HUNTER_BLOOD, 0.7F), centre, face, RING_RADIUS, 10, 0.0D, 0.0D);

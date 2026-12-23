@@ -190,8 +190,8 @@
       0.5,
       0,
       0.5,
-      147,
-      15
+      180,
+      -12
     ],
     "grants": [
       "adapt unmutate all player={actor}",
@@ -205,15 +205,19 @@
       "item replace entity {actor} hotbar.1 with minecraft:oak_fence 6",
       "item replace entity {actor} hotbar.2 with minecraft:lantern 3",
       "item replace entity {actor} hotbar.3 with minecraft:bread 5",
-      "execute as {actor} at @s run setblock ~-2 ~ ~-3 minecraft:oak_fence",
-      "execute as {actor} at @s run setblock ~-2 ~1 ~-3 minecraft:oak_fence",
-      "execute as {actor} at @s run setblock ~-2 ~2 ~-3 minecraft:lantern",
+      "item replace entity {actor} hotbar.4 with minecraft:stone_bricks 6",
+      "execute as {actor} at @s run fill ~-2 ~ ~-3 ~3 ~2 ~-1 minecraft:air",
+      "execute as {actor} at @s run setblock ~2 ~-1 ~-3 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~ ~-1 ~-3 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~ ~ ~-3 minecraft:stone_bricks",
+      "execute as {actor} at @s run setblock ~ ~1 ~-3 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~ ~2 ~-3 minecraft:lantern",
       "execute as {actor} at @s run summon minecraft:marker ~2 ~2.5 ~-3 {Tags:[\"stampLamp\"]}"
     ],
     "subject": {
       "point": [
         2.5,
-        1.5,
+        1.0,
         -2.5
       ]
     },
@@ -221,7 +225,7 @@
       "subject",
       {
         "point": [
-          -1.5,
+          0.5,
           1.5,
           -2.5
         ]
@@ -233,12 +237,10 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 147,
-        "pitch": 15,
+        "yaw": 180,
+        "pitch": -40,
         "style": "instant"
-      }
-    ],
-    "beats": [
+      },
       {
         "verb": "idle",
         "ticks": 4
@@ -249,16 +251,38 @@
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -12,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      }
+    ],
+    "beats": [
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          2.4,
-          -2.5
+          0.8,
+          0.8,
+          -2.0
         ],
-        "aimError": 1
+        "ticks": 4,
+        "aimError": 0.1,
+        "style": "pursuit"
       },
       {
         "verb": "click",
@@ -266,24 +290,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 1
       },
       {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          0.0,
-          -2.5
+          2.25,
+          -0.05,
+          -2.6
         ],
-        "aimError": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
+        "ticks": 8,
+        "aimError": 0.1,
+        "style": "pursuit"
       },
       {
         "verb": "click",
@@ -295,7 +313,15 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
       },
       {
         "verb": "mark",
@@ -303,19 +329,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          1.8,
-          -2.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
+        "verb": "look",
+        "yaw": 213.7,
+        "pitch": 12,
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -335,7 +355,7 @@
       }
     ],
     "expect": {
-      "visual": "Beside the track across the lot the actor taps the foot and the lantern of a fence lamp post with the Mason's Template, points at the turf on the other side of the track, a ghost post appears there, and a second click builds the matching lamp post."
+      "visual": "On the lot the actor taps the lantern and then the stone foot of a fence lamp post with the Mason's Template and points at the open turf beside it. An outlined ghost of the post appears there, and a second click builds a matching lamp post next to the first."
     }
   },
   "adapt:architect/upgrade/wrecking_hand": {
@@ -685,6 +705,7 @@
       "adapt set skill architect 30 player={actor}",
       "adapt set skill ranged 30 player={actor}",
       "adaptqa demo mutate {actor} architect ranged",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 1",
       "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1"
     ],
     "pre": [
@@ -693,8 +714,11 @@
       "item replace entity {actor} hotbar.2 with minecraft:oak_fence 16",
       "item replace entity {actor} hotbar.3 with minecraft:lantern 8",
       "item replace entity {actor} hotbar.4 with minecraft:bow",
-      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
-      "execute as {actor} at @s run setblock ~-1.5 ~ ~-1.5 minecraft:oak_fence",
+      "item replace entity {actor} hotbar.5 with minecraft:arrow 5",
+      "item replace entity {actor} hotbar.6 with minecraft:stone_bricks 8",
+      "execute as {actor} at @s run fill ~ ~ ~-2 ~10 ~2 ~3 minecraft:air",
+      "execute as {actor} at @s run fill ~ ~-1 ~-2 ~10 ~-1 ~-2 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-1.5 ~ ~-1.5 minecraft:stone_bricks",
       "execute as {actor} at @s run setblock ~-1.5 ~1 ~-1.5 minecraft:oak_fence",
       "execute as {actor} at @s run setblock ~-1.5 ~2 ~-1.5 minecraft:lantern",
       "execute as {actor} at @s run summon minecraft:marker ~9.5 ~2.5 ~-2.5 {Tags:[\"rowEnd\"]}"
@@ -702,7 +726,7 @@
     "subject": {
       "point": [
         0.5,
-        1.5,
+        1.0,
         -1.5
       ]
     },
@@ -724,32 +748,58 @@
         "index": 1
       },
       {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
         "verb": "lookAt",
         "offset": [
-          -5.5,
-          0.5,
-          -0.5
-        ]
+          -5.3,
+          0.4,
+          -0.2
+        ],
+        "aimError": 0.05
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
         "verb": "lookAt",
         "offset": [
           -5.5,
-          2.4,
+          2.3,
           -0.5
-        ]
+        ],
+        "aimError": 0.05
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
         "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "slot",
         "index": 0
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "lookAt",
@@ -757,20 +807,37 @@
           -4.5,
           0.0,
           -1.5
-        ]
+        ],
+        "aimError": 0.05
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
         "verb": "approach",
         "to": [
-          4.5,
+          3.5,
           0,
           0.5
         ],
-        "stop": 0.1
+        "stop": 0.2
       },
       {
         "verb": "lookAt",
@@ -778,55 +845,78 @@
           5.5,
           0.0,
           -1.5
-        ]
+        ],
+        "aimError": 0.05
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "slot",
-        "index": 1
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "approach",
+        "to": [
+          1.0,
+          0,
+          4.8
+        ],
+        "stop": 0.2
       },
       {
         "verb": "look",
-        "yaw": 220,
-        "pitch": 12,
+        "yaw": 164,
+        "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       }
     ],
     "beats": [
       {
-        "verb": "lookAt",
-        "offset": [
-          -4.5,
-          0.6,
-          -1.5
-        ],
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12,
         "ticks": 8,
         "style": "pursuit"
+      },
+      {
+        "verb": "slot",
+        "index": 1
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 46
+        "ticks": 38
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          3.5,
-          0.0,
-          -0.5
-        ],
-        "aimError": 1,
-        "ticks": 11,
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 19,
+        "ticks": 8,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 6
       },
       {
         "verb": "click",
@@ -838,7 +928,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 24
       },
       {
         "verb": "mark",
@@ -846,16 +936,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          -2.5,
-          1.5,
-          -1.5
-        ],
-        "ticks": 10,
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "ticks": 13,
         "style": "pursuit"
       },
       {
@@ -893,11 +980,190 @@
     }
   },
   "adapt:architect/upgrade/wrecking_hand#overcharge": {
-    "site": "lot",
-    "view": "home",
-    "shot": "pov",
-    "set": "architect-lawn",
+    "assert": [
+      {
+        "at": "result",
+        "command": "execute at @e[type=minecraft:marker,tag=swapSix,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "one sneaking tap swaps the sixth cobblestone along the chalk line for brick; without the overcharge the swap stops at four"
+      },
+      {
+        "at": "result",
+        "command": "clear {actor} minecraft:arrow 0",
+        "control": true,
+        "op": "became",
+        "pattern": "Found 4 matching",
+        "probe": "command",
+        "text": "the overcharge burns one arrow, the Ranged fuel"
+      }
+    ],
+    "beats": [
+      {
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ],
+        "style": "pursuit",
+        "ticks": 12,
+        "verb": "lookAt"
+      },
+      {
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 50,
+        "verb": "press"
+      },
+      {
+        "aimError": 0.5,
+        "offset": [
+          0.9,
+          0.5,
+          -1.4
+        ],
+        "style": "pursuit",
+        "ticks": 11,
+        "verb": "lookAt"
+      },
+      {
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "key": "attack",
+        "verb": "click"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 16,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 8,
+        "verb": "idle"
+      },
+      {
+        "offset": [
+          1.4,
+          0.5,
+          -1.6
+        ],
+        "style": "pursuit",
+        "ticks": 10,
+        "verb": "lookAt"
+      },
+      {
+        "ticks": 3,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A cobblestone footing lies along a chalk line on the lot; the actor sneak-taps it with a pickaxe and six of its seven blocks turn to stone brick down the row while an arrow leaves the pack."
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} architect ranged",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 1",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 1",
+      "adaptqa demo config {actor} adapt:architect/upgrade/wrecking_hand replaceBlocksLevel1 4"
+    ],
+    "interest": [
+      "subject"
+    ],
     "level": 1,
+    "maxTicks": 200,
+    "pre": [
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "adapt give architect/tool/masons_template amount=1 player={actor}",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "item replace entity {actor} hotbar.4 with minecraft:arrow 5",
+      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 32",
+      "execute as {actor} at @s run summon minecraft:marker ~2 ~ ~-2 {Tags:[\"swapSix\"]}"
+    ],
+    "prelude": [
+      {
+        "pitch": 25,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "index": 0,
+        "verb": "slot"
+      },
+      {
+        "offset": [
+          -2.5,
+          0.0,
+          -1.5
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "key": "attack",
+        "verb": "click"
+      },
+      {
+        "offset": [
+          3.5,
+          0.0,
+          -1.5
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "key": "use",
+        "verb": "click"
+      },
+      {
+        "text": "execute as {actor} at @s run fill ~-3 ~ ~-2 ~3 ~ ~-2 minecraft:cobblestone",
+        "verb": "command"
+      },
+      {
+        "index": 1,
+        "verb": "slot"
+      },
+      {
+        "key": "swapHands",
+        "verb": "tap"
+      },
+      {
+        "index": 2,
+        "verb": "slot"
+      },
+      {
+        "pitch": 18,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 218
+      }
+    ],
+    "rig": "a level 1 replace swaps 64 blocks, more than the seven-block row; the take caps it at 4 so the overcharge's 6 shows on the row",
+    "set": "architect-lawn",
+    "shot": "pov",
+    "site": "lot",
     "start": [
       0.5,
       0,
@@ -905,191 +1171,13 @@
       180,
       20
     ],
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adapt set skill ranged 30 player={actor}",
-      "adaptqa demo mutate {actor} architect ranged",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 1",
-      "adaptqa demo config {actor} adapt:architect/upgrade/wrecking_hand replaceBlocksLevel1 4"
-    ],
-    "rig": "a level 1 replace swaps 64 blocks, more than the seven-block row; the take caps it at 4 so the overcharge's 6 shows on the row",
-    "pre": [
-      "adapt give architect/chalk/wand amount=1 player={actor}",
-      "adapt give architect/tool/masons_template amount=1 player={actor}",
-      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
-      "item replace entity {actor} hotbar.3 with minecraft:bow",
-      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 32",
-      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
-      "execute as {actor} at @s run summon minecraft:marker ~1.5 ~ ~-2.5 {Tags:[\"swapSix\"]}"
-    ],
     "subject": {
       "point": [
-        0.5,
+        1.5,
         0.5,
         -1.5
       ]
     },
-    "interest": [
-      "subject"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 25,
-        "style": "instant"
-      },
-      {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -2.5,
-          0.0,
-          -1.5
-        ]
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          3.5,
-          0.0,
-          -1.5
-        ]
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "command",
-        "text": "execute as {actor} at @s run fill ~-3.5 ~ ~-2.5 ~2.5 ~ ~-2.5 minecraft:cobblestone"
-      },
-      {
-        "verb": "slot",
-        "index": 1
-      },
-      {
-        "verb": "tap",
-        "key": "swapHands"
-      },
-      {
-        "verb": "slot",
-        "index": 2
-      },
-      {
-        "verb": "look",
-        "yaw": 190,
-        "pitch": 18,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          -2.5,
-          0.5,
-          -1.5
-        ],
-        "ticks": 8,
-        "style": "pursuit"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 64
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -1.4
-        ],
-        "aimError": 1,
-        "ticks": 11,
-        "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          0.6,
-          -1.6
-        ],
-        "ticks": 10,
-        "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at @e[type=minecraft:marker,tag=swapSix,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "one sneaking tap swaps the sixth cobblestone along the chalk line for brick; without the overcharge the swap stops at four"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:arrow 0",
-        "op": "became",
-        "pattern": "Found 4 matching",
-        "at": "result",
-        "control": true,
-        "text": "the overcharge burns one arrow, the Ranged fuel"
-      }
-    ],
-    "expect": {
-      "visual": "A cobblestone footing lies along a chalk line on the lot; the actor sneak-taps it with a pickaxe and six of its seven blocks turn to stone brick down the row while an arrow leaves the pack."
-    }
+    "view": "home"
   }
 }

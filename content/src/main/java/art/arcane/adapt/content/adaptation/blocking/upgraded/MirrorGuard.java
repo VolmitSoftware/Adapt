@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.blocking.upgraded;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -224,6 +225,7 @@ public class MirrorGuard extends SkillUpgrade<MirrorGuard.Config> {
     statLore(v, TextFormat.RED, "* ", Format.duration(getCooldownMillis(level), 1), 3);
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     parry.raise(e);

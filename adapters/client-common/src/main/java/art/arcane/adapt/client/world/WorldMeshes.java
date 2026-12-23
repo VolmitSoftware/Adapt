@@ -412,7 +412,7 @@ public final class WorldMeshes {
             } else if (mesh.sprite) {
                 sprite(builder, mesh, cameraX, cameraY, cameraZ);
             } else {
-                lathe(builder, mesh);
+                lathe(builder, mesh, new Vec3(cameraX, cameraY, cameraZ));
             }
         }
         List<Batch> batches = new ArrayList<>(builders.size());
@@ -514,8 +514,11 @@ public final class WorldMeshes {
         }
     }
 
-    private static void lathe(Builder out, Mesh mesh) {
+    private static void lathe(Builder out, Mesh mesh, Vec3 camera) {
         Vec3 up = mesh.axis;
+        double eye = camera.subtract(mesh.center).dot(up);
+        // A flat ring has no inside, so it is wound toward the camera: the entity shader draws a back at 0.4 brightness.
+        boolean flat = mesh.climb == 0.0D && Arrays.stream(mesh.heights).allMatch((double height) -> height == mesh.heights[0]);
         Vec3 side = Math.abs(up.y()) > 0.999D ? new Vec3(1.0D, 0.0D, 0.0D) : unit(new Vec3(up.z(), 0.0D, -up.x()));
         Vec3 front = new Vec3(up.y() * side.z() - up.z() * side.y(), up.z() * side.x() - up.x() * side.z(),
                 up.x() * side.y() - up.y() * side.x());
@@ -559,10 +562,19 @@ public final class WorldMeshes {
                 double hb = mesh.heights[point + 1] * height;
                 double vt = mesh.vs[point] + mesh.v;
                 double vb = mesh.vs[point + 1] + mesh.v;
+                boolean behind = flat && (rb - rt) * span * (eye - ht) < 0.0D;
                 out.vertex(ox, oy, oz, side, front, up, rt * c0, rt * s0, ht + lift0, u0, vt, top0);
-                out.vertex(ox, oy, oz, side, front, up, rb * c0, rb * s0, hb + lift0, u0, vb, bottom0);
+                if (behind) {
+                    out.vertex(ox, oy, oz, side, front, up, rt * c1, rt * s1, ht + lift1, u1, vt, top1);
+                } else {
+                    out.vertex(ox, oy, oz, side, front, up, rb * c0, rb * s0, hb + lift0, u0, vb, bottom0);
+                }
                 out.vertex(ox, oy, oz, side, front, up, rb * c1, rb * s1, hb + lift1, u1, vb, bottom1);
-                out.vertex(ox, oy, oz, side, front, up, rt * c1, rt * s1, ht + lift1, u1, vt, top1);
+                if (behind) {
+                    out.vertex(ox, oy, oz, side, front, up, rb * c0, rb * s0, hb + lift0, u0, vb, bottom0);
+                } else {
+                    out.vertex(ox, oy, oz, side, front, up, rt * c1, rt * s1, ht + lift1, u1, vt, top1);
+                }
             }
         }
     }
@@ -594,10 +606,13 @@ public final class WorldMeshes {
                 side = side.multiply(-1);
             }
             if (i > 0 && points[i - 1].distanceSquared(points[i]) > 1E-12) {
-                edge(out, mesh, origin, i - 1, last, -1);
-                edge(out, mesh, origin, i, side, -1);
-                edge(out, mesh, origin, i, side, 1);
-                edge(out, mesh, origin, i - 1, last, 1);
+                // The entity shader draws a quad seen from behind at 0.4 brightness, so each one is wound toward the camera.
+                Vec3 chord = points[i].subtract(points[i - 1]);
+                int lead = chord.cross(last.add(side)).dot(eye.subtract(points[i])) > 0 ? -1 : 1;
+                edge(out, mesh, origin, i - 1, last, lead);
+                edge(out, mesh, origin, i, side, lead);
+                edge(out, mesh, origin, i, side, -lead);
+                edge(out, mesh, origin, i - 1, last, -lead);
             }
             last = side;
         }

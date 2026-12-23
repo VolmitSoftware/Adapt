@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.content.adaptation.DispatchMarks;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -15,11 +16,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntToDoubleFunction;
 import java.util.function.ObjDoubleConsumer;
@@ -30,7 +28,7 @@ import java.util.function.Predicate;
  * the attacker's thread; the per-second budgets belong to the owning adaptation.
  */
 public final class TragoulSiphon {
-  private static final Set<EntityDamageEvent> SKIPPED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+  private static final DispatchMarks SKIPPED = new DispatchMarks();
 
   private final Adaptation<?> owner;
   private final Map<UUID, Budget> budgets;
@@ -94,7 +92,7 @@ public final class TragoulSiphon {
 
   /** Queues a siphon for the attributed attacker of {@code event}; call from a MONITOR handler. */
   public void capture(EntityDamageEvent event) {
-    if (!acceptingWork.get() || AbilityDamage.dealing() || SKIPPED.contains(event) || event.finalDamage() <= 0D
+    if (!acceptingWork.get() || AbilityDamage.dealing() || SKIPPED.marked(event) || event.finalDamage() <= 0D
         || !(event.entity() instanceof LivingRef victim) || victim.has(EntityTrait.ARMOR_STAND)) {
       return;
     }
@@ -118,7 +116,7 @@ public final class TragoulSiphon {
 
   /** Marks a hit so no siphon captures it, for damage another heal has already paid out on. */
   public static void skip(EntityDamageEvent event) {
-    SKIPPED.add(event);
+    SKIPPED.mark(event);
   }
 
   /** True on this thread while this siphon is setting a player's health. */

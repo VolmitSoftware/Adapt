@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.TrackersCompass;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.AdaptPorts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,7 @@ class BigGameCompassTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(MarkPort.class);
     hunter.close();
   }
 
@@ -215,6 +218,38 @@ class BigGameCompassTest {
     hunter.tick(AbilitySlot.FIRST);
 
     assertThat(hunter.bench.player.actionBars()).noneSatisfy((String bar) -> assertThat(bar).contains("Ravager"));
+  }
+
+  @Test
+  void theQuarryIsBothPointedAtAndOutlined() {
+    HunterMarks marks = draws();
+    learn(1);
+    HunterMob ravager = hunter.mob("ravager", 0.5D, 40.5D, EntityTrait.MONSTER);
+
+    tick(1);
+
+    assertThat(marks.pointedAt()).containsExactly(ravager.location());
+    assertThat(marks.outlined()).containsExactly(ravager.uuid());
+  }
+
+  @Test
+  void theMarksOfALostQuarryAreCleared() {
+    HunterMarks marks = draws();
+    learn(1);
+    HunterMob ravager = hunter.mob("ravager", 0.5D, 40.5D, EntityTrait.MONSTER);
+    tick(1);
+
+    ravager.remove();
+    tick(1);
+
+    assertThat(marks.pointedAt()).isEmpty();
+    assertThat(marks.outlined()).isEmpty();
+  }
+
+  private static HunterMarks draws() {
+    HunterMarks marks = new HunterMarks();
+    AdaptPorts.install(MarkPort.class, marks);
+    return marks;
   }
 
   private BigGameCompass learn(int level) {

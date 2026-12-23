@@ -66,7 +66,7 @@ public final class SpellSplash extends PairAbility<SpellSplash.Config> {
   }
 
   public SpellSplash(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("enchanted_book"));
+    super(slot, Config.class, Id.minecraft("lapis_lazuli"));
   }
 
   @Override

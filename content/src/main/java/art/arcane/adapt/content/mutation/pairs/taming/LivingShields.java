@@ -18,7 +18,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
-import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.taming.TameInterceptor.Interception;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -40,6 +39,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * Taming leading Blocking, first ability: a shot a pet takes for you flies back at the shooter as your own projectile,
@@ -117,20 +117,23 @@ public final class LivingShields extends InterceptAbility<LivingShields.Config> 
       return Outcome.MISSED;
     }
     double factor = byLevel(getConfig().damageByLevel, use.level());
+    Returned back = new Returned(player.uuid(), factor);
+    Consumer<ProjectileRef> track = (ProjectileRef copy) -> returned.put(copy.uuid(), back);
     EntityRef source = shot.shooter();
     boolean sent;
     boolean repairs = false;
     if (source instanceof LivingRef shooter && !shooter.uuid().equals(player.uuid())) {
-      sent = ProjectileReturn.reverse(this, shot, player, shooter, 1D);
+      sent = ProjectileReturn.reverse(this, shot, player, shooter, 1D, null, track);
       repairs = sent && !Mutations.farmed(player, shooter);
     } else {
-      sent = turnBack(shot, player);
+      // A shot with no living shooter, such as a dispenser's.
+      sent = ProjectileReturn.turnBack(shot, player, track);
     }
     if (!sent) {
       return Outcome.MISSED;
     }
     hit.reflect();
-    returned.put(shot.uuid(), new Returned(player.uuid(), factor));
+    returned.put(shot.uuid(), back);
     if (repairs && mend(player, byLevel(getConfig().repairByLevel, use.level()))) {
       GuardFx.flyIn(AdaptApi.platform().host().items().create(SPARK, 1), pet.location().add(0, 1, 0), player);
     }
@@ -140,20 +143,6 @@ public final class LivingShields extends InterceptAbility<LivingShields.Config> 
         FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F, Sounds.ENTITY_ARROW_SHOOT, 0.5F, 1.2F));
     return Outcome.QUIET;
-  }
-
-  /** A shot with no living shooter, such as a dispenser's, goes straight back the way it came. */
-  private boolean turnBack(ProjectileRef shot, PlayerRef player) {
-    if (!shot.isValid() || shot.isDead() || shot.isInBlock() || returned.containsKey(shot.uuid())) {
-      return false;
-    }
-    Vec3 back = shot.velocity().multiply(-1D);
-    if (back.lengthSquared() < 1.0E-6D) {
-      return false;
-    }
-    RangedProjectiles.redirect(shot, player);
-    shot.setVelocity(back.normalize().multiply(Math.max(ProjectileReturn.MIN_SPEED, back.length())));
-    return true;
   }
 
   private static boolean mend(PlayerRef player, int amount) {

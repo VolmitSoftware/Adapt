@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -47,6 +48,9 @@ import static org.mockito.Mockito.when;
 
 /** A {@link SignatureBench} with Taming leading {@code partner}, and the pet steps the taming ability tests repeat. */
 final class PetBench {
+  /** Ticks after which an intercepting pet has landed and is hurt. */
+  private static final int LEAP_TICKS = 6;
+
   final SignatureBench bench;
   final FakePlayer player;
   private final String partner;
@@ -64,7 +68,11 @@ final class PetBench {
   }
 
   FakeProjectile intercept(PetMob shooter) {
-    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(bench.world, 6D, 62D, 0.5D)));
+    return intercept("arrow", shooter);
+  }
+
+  FakeProjectile intercept(String type, PetMob shooter) {
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft(type), new Loc(bench.world, 6D, 62D, 0.5D)));
     if (shooter != null) {
       arrow.setShooter(shooter);
     }
@@ -73,6 +81,12 @@ final class PetBench {
     BloodBond bond = PetEvents.bloodBond();
     new TameInterceptor(bond).intercept(player, arrow, 5D, bond.getShareRadius(), bond.getConfig().petReduction, 1D);
     return arrow;
+  }
+
+  /** As {@link #intercept(PetMob)}, until the pet has landed and is hurt. */
+  void interceptAndLand(PetMob shooter) {
+    intercept(shooter);
+    bench.advance(LEAP_TICKS);
   }
 
   /** Delay impact exactly as a modded bolt would, and read the damage supplied at adoption. */
@@ -157,14 +171,23 @@ final class PetBench {
         Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));
   }
 
+  /** The server hands a death event a victim that is already dead. */
+  private static void die(LivingRef victim) {
+    if (victim instanceof FakeLiving fake) {
+      fake.setDead(true);
+    }
+  }
+
   /** Posts {@code victim}'s death by {@code pet}'s bite, with {@code drops}. */
   EntityDeathEvent kill(LivingRef victim, LivingRef pet, ItemRef... drops) {
+    die(victim);
     return bench.adapt.post(new EntityDeathEvent(victim, null, pet, pet, DamageCause.ENTITY_ATTACK,
         new ArrayList<>(List.of(drops)), 0));
   }
 
   /** Posts {@code victim}'s death by {@code pet}'s bite with the owner as the killer, as the server credits a pet kill. */
   EntityDeathEvent ownerCreditedKill(LivingRef victim, LivingRef pet, ItemRef... drops) {
+    die(victim);
     if (victim instanceof PetMob mob) {
       mob.creditKillTo(player);
     }
@@ -174,6 +197,7 @@ final class PetBench {
 
   /** Posts {@code victim}'s death by the player's own hit. */
   EntityDeathEvent ownKill(LivingRef victim, ItemRef... drops) {
+    die(victim);
     if (victim instanceof PetMob mob) {
       mob.creditKillTo(player);
     }

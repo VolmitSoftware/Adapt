@@ -25,6 +25,9 @@ import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -78,6 +81,15 @@ public final class HardWalls extends PairAbility<HardWalls.Config> {
     following.clear();
     struck.clear();
     super.unregister();
+  }
+
+  /** A plain sprint punch throws the creature back too, without any of the moves that report a shove. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (!e.isCancelled() && !AbilityDamage.dealing() && e.damager() instanceof PlayerRef player
+        && e.entity() instanceof LivingRef target && UnarmedKit.sprintPunch(player)) {
+      shoved(player, target);
+    }
   }
 
   /** A creature the player just sent flying is followed until it meets a wall, stops, or the follow runs out. */

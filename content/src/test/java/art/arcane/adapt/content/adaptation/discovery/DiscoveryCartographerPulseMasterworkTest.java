@@ -4,6 +4,8 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.fx.TradeLooks;
+import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -15,6 +17,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -105,6 +108,16 @@ class DiscoveryCartographerPulseMasterworkTest {
     pulse();
 
     assertThat(player.compassTarget()).isNotNull();
+  }
+
+  @Test
+  void aClientWithTheModSeesTheCompassRoseUnderTheWaypoint() {
+    platform.world().nearestStructure(DiscoveryStructures.JIGSAW, new Loc(platform.world(), 200D, 64D, 200D));
+    CueClients clients = CueClients.install(adapt, player);
+
+    pulse();
+
+    assertThat(clients.cues(player)).containsOnlyOnce(DiscoveryDeclarations.CUE_WAYPOINT, TradeLooks.ROSE);
   }
 
   /** A spot a quarter past the plain range of the player's pulse level, still inside the masterworked range. */

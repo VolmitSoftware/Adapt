@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -47,7 +48,7 @@ public final class LoadedPalms extends PairAbility<LoadedPalms.Config> {
   private Subscription parries = Subscription.NONE;
 
   public LoadedPalms(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("heavy_core"));
+    super(slot, Config.class, ContentIds.itemOr(Id.minecraft("heavy_core"), Id.minecraft("obsidian")));
     requires(UnbrokenCombo.ID);
   }
 

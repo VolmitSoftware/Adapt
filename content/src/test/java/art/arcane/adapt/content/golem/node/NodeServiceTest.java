@@ -193,6 +193,7 @@ class NodeServiceTest extends AdaptTestBase {
     assertThat(platform.rosterSaves).containsEntry(OWNER, 1);
     assertThat(service.renderer().bundle(key)).isPresent();
     assertThat(platform.scheduled).hasSize(1);
+    assertThat(platform.scheduled.getFirst().delayTicks()).as("a node placed by hand is scanned at once").isEqualTo(1);
   }
 
   @Test

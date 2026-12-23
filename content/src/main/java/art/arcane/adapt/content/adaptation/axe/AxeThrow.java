@@ -1080,12 +1080,12 @@ public final class AxeThrow {
     ProjectileReplacements.unregister(ballId);
     SNEAK_THROWS.remove(ballId);
     piercing.remove(ballId);
-    SPARES.remove(ballId);
-    PENDING_RETURNS.remove(ballId);
     ThrownAxe thrown = inFlight.remove(ballId);
     if (thrown == null) {
+      // A resolved throw drops its own snowball while its landing, a tick later, still needs its scale and return.
       return;
     }
+    SPARES.remove(ballId);
 
     boolean wasFlung = flung.containsKey(ballId);
     endFling(ballId, impact, false, null);

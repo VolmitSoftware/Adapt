@@ -19,7 +19,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -111,8 +113,11 @@ public final class PitTrap extends PairAbility<PitTrap.Config> {
       return;
     }
     target.addEffect(EffectInstance.of(SLOWNESS, byLevel(getConfig().slowTicksByLevel, level), 1));
+    StalkersTrail stalkers = HunterKit.stalkers(player);
     HunterBloodTrail trail = PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class);
-    if (trail != null && PickaxeSignals.active(HunterBloodTrail.ID, player) != null) {
+    if (stalkers != null) {
+      stalkers.start(player, target, (int) getConfig().trailTicks);
+    } else if (trail != null && PickaxeSignals.active(HunterBloodTrail.ID, player) != null) {
       trail.wounds.mark(player, target, getConfig().trailTicks, getConfig().trailRange, getConfig().maxTrails);
     }
     cue(mouth, new FxCue(PickaxesDeclarations.CUE_PIT_SNAP, FxArgs.builder().id("block", rock).id("sound", sound).build()),

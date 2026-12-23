@@ -98,7 +98,7 @@ public final class BoreDash extends PairAbility<BoreDash.Config> {
     HudStatus.cooldown(player, this, cooldownMillis(level));
     Loc at = mouth.center();
     cue(at, new FxCue(CUE, FxArgs.builder().id("block", mouth.type()).number("dx", dx).number("dz", dz)
-        .number("depth", byLevel(getConfig().depthByLevel, level)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
         .particle(Particles.blockCrack(mouth.state()), 14, 0D, 0.4D, 0D, 0.4D, 0.1D)
         .sound(Sounds.BLOCK_STONE_BREAK, 0.9F, 0.8F));

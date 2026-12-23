@@ -29,23 +29,20 @@
       "point": [
         0.5,
         0.4,
-        -4.5
+        -3.0
       ]
     },
     "interest": [
-      "subject",
-      {
-        "point": [
-          -4.0,
-          0.4,
-          -7.0
-        ]
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 6,
-      "angle": -55
+      "panFrom": [
+        5.4,
+        3.0,
+        -1.7
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -61,26 +58,27 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 196,
-        "pitch": 12
+        "yaw": 190,
+        "pitch": 14,
+        "ticks": 10
       },
       {
-        "verb": "glance",
-        "at": [
-          -3.5,
-          0.4,
-          -7.0
-        ],
-        "hold": 10
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.4,
-          -2.5
+          1.0,
+          -3.3
         ],
-        "aimError": 1
+        "ticks": 10,
+        "aimError": 0.5
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "click",
@@ -92,7 +90,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 26
       },
       {
         "verb": "mark",
@@ -104,12 +102,8 @@
       },
       {
         "verb": "look",
-        "yaw": 198,
-        "pitch": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        "yaw": 189,
+        "pitch": 18
       },
       {
         "verb": "mark",
@@ -129,7 +123,14 @@
       }
     ],
     "expect": {
-      "visual": "At the edge of a ripe wheat field the actor right-clicks one stalk with a hoe; a wave runs out across the whole field, cutting every ripe stalk and leaving seedlings behind."
+      "visual": "At the edge of a ripe wheat field the actor right-clicks one stalk with a hoe; after a moment a wave runs outward from it through the field, cutting every ripe stalk for several blocks around and leaving seedlings behind."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.4,
+        -4.5
+      ]
     }
   },
   "adapt:herbalism/upgrade/wildgrowth": {
@@ -181,28 +182,19 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 20,
+        "yaw": 166,
+        "pitch": 21.5,
         "style": "instant"
       }
     ],
     "beats": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          0.4,
-          -2.5
-        ],
-        "aimError": 1
-      },
       {
         "verb": "click",
         "key": "attack"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "lookAt",
@@ -211,7 +203,8 @@
           0.4,
           -2.5
         ],
-        "aimError": 1
+        "ticks": 6,
+        "aimError": 0.5
       },
       {
         "verb": "click",
@@ -219,20 +212,25 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.5,
+          1.25,
           0.4,
           -2.5
         ],
-        "aimError": 1
+        "ticks": 6,
+        "aimError": 0.5
       },
       {
         "verb": "click",
         "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -240,7 +238,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -256,11 +254,8 @@
           0.5,
           0.3,
           -3.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        ],
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -270,17 +265,16 @@
     "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "inventory",
-          1,
-          "count"
+        "probe": "items",
+        "items": [
+          "minecraft:wheat_seeds"
         ],
+        "storage": "carried",
         "op": "delta<=",
         "value": -2,
-        "at": "settled",
+        "since": "trigger",
         "control": true,
-        "text": "seeds from the hotbar plant themselves in the gaps the actor just cut"
+        "text": "from the last cut to the end of the take, at least two wheat seeds leave the actor's inventory on their own to replant the gaps"
       }
     ],
     "expect": {

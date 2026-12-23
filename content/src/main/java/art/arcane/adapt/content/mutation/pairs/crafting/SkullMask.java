@@ -81,7 +81,7 @@ public final class SkullMask extends PairAbility<SkullMask.Config> {
     super(slot, Config.class, Id.minecraft("zombie_head"));
     requires(StealthCore.ID);
     ItemRef shown = AdaptApi.platform().host().items().create(Id.minecraft("iron_helmet"), 1);
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(ItemVariants.HELMETS),
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(ItemVariants.present(ItemVariants.HELMETS)),
         new Ingredient.AnyOf(HEADS)), shown));
   }
 

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -43,6 +44,7 @@ public final class LandingGuard extends PairAbility<LandingGuard.Config> {
   static final Id CUE = Id.adapt("kinetics/landing_guard");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id MACE_SMASH = Id.minecraft("mace_smash");
+  private static final Id SLATE = Id.minecraft("polished_deepslate");
   private static final Id ANVIL_LAND = Id.minecraft("block.anvil.land");
   private static final Id SHIELD_BLOCK = Id.minecraft("item.shield.block");
   private final Map<UUID, Guard> guards = playerState();
@@ -114,6 +116,7 @@ public final class LandingGuard extends PairAbility<LandingGuard.Config> {
             .dustRing(SkillMaterial.KINETICS_IMPACT, c.slowRadius * 0.5D, 12, 0.9F)
             .dustBurst(SkillMaterial.BLOCKING_SLATE, 8, 0.35D, 0.8F)
             .sound(ANVIL_LAND, 0.5F, 0.9F));
+    GearRigs.ward(this, p, GearRigs.WARD, SLATE, window, FxKind.FUNCTIONAL, p, GearRigs.EVERYONE);
     return Outcome.QUIET;
   }
 

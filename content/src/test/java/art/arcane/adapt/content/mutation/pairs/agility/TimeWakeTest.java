@@ -105,6 +105,22 @@ class TimeWakeTest {
   }
 
   @Test
+  void aShotFliesIntoTheWakeBetweenTwoLookupsForMobsAndStillHangs() {
+    learn(1);
+    AgilityMob skeleton = AgilityMob.at(bench, "skeleton", 6.5D, 12.5D);
+    dashAlongX(0.5D, 0.5D);
+    pulse(1);
+
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"),
+        new Loc(bench.world, 5.5D, SignatureBench.Y + 1D, 0.5D)));
+    arrow.setShooter(skeleton);
+    arrow.setVelocity(new Vec3(0D, 0D, -1D));
+    pulse(2);
+
+    assertThat(arrow.hasGravity()).isFalse();
+  }
+
+  @Test
   void aMeleeHitInTheWakeRootsOnceEveryThreeSeconds() {
     learn(1);
     AgilityMob zombie = AgilityMob.at(bench, "zombie", 4.5D, 0.5D);

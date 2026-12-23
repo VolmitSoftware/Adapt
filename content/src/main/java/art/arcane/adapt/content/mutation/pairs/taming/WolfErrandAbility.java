@@ -21,7 +21,8 @@ import java.util.function.Predicate;
 /** Idle wolves search on a timer. Asking a sitting wolf to stand gives that particular wolf the first search. */
 public abstract class WolfErrandAbility<C extends PairAbility.Config> extends PairAbility<C> {
   private static final Id WOLF = Id.minecraft("wolf");
-  final WolfErrands errands = new WolfErrands();
+  private static final int RISE_TICKS = 10;
+  final WolfErrands errands = new WolfErrands(this);
 
   WolfErrandAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
@@ -56,13 +57,19 @@ public abstract class WolfErrandAbility<C extends PairAbility.Config> extends Pa
         || !AdaptApi.platform().host().animals().isSitting(wolf) || getActiveLevel(owner) <= 0) {
       return;
     }
-    // Vanilla toggles the sitting state after the interaction event. A denied or interrupted release gives no order.
-    AdaptApi.scheduler().runEntity(owner, () -> {
-      if (owner.isOnline() && wolf.isValid() && !wolf.isDead() && owner.uuid().equals(wolf.tameOwner())
-          && !AdaptApi.platform().host().animals().isSitting(wolf)) {
-        fire(owner, null, wolf.location(), false, wolf);
-      }
-    }, 1L);
+    AdaptApi.scheduler().runEntity(owner, () -> sendOnceUp(owner, wolf, RISE_TICKS), 1L);
+  }
+
+  /** Vanilla drops the sitting pose when the wolf's goals next run. A wolf that stays down got no order. */
+  private void sendOnceUp(PlayerRef owner, MobRef wolf, int ticksLeft) {
+    if (!owner.isOnline() || !wolf.isValid() || wolf.isDead() || !owner.uuid().equals(wolf.tameOwner())) {
+      return;
+    }
+    if (!AdaptApi.platform().host().animals().isSitting(wolf)) {
+      fire(owner, null, wolf.location(), false, wolf);
+    } else if (ticksLeft > 0) {
+      AdaptApi.scheduler().runEntity(owner, () -> sendOnceUp(owner, wolf, ticksLeft - 1), 1L);
+    }
   }
 
   final @Nullable MobRef availableWolf(PlayerRef owner, double radius, Loc near, Predicate<MobRef> eligible) {

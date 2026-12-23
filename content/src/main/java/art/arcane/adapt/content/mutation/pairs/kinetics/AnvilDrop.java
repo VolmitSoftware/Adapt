@@ -203,17 +203,18 @@ public final class AnvilDrop extends PairAbility<AnvilDrop.Config> {
       return;
     }
     DisplayRig rig = DisplayRig.open(this, impact, RIG_REACH, ticks + SETTLE_TICKS, FxKind.AESTHETIC, p,
-        DisplayRig::fallbackViewer);
+        (PlayerRef viewer) -> true);
     if (rig == null) {
       return;
     }
     BlockDisplayRef anvil = rig.block(ANVIL, DisplayRig.pinned(new Vec3(-0.5D, fall, -0.5D), Quat.IDENTITY,
         new Vec3(1D, 1D, 1D), BASE), null);
     rig.reveal();
-    rig.later(1, () -> {
+    // The client must tick once with the high pose, or the anvil shows on the ground at once.
+    rig.later(2, () -> {
       if (anvil != null) {
         rig.pose(anvil, DisplayRig.pinned(new Vec3(-0.5D, 0D, -0.5D), Quat.IDENTITY, new Vec3(1D, 1D, 1D), BASE),
-            Math.max(1, ticks - 1));
+            Math.max(1, ticks - 2));
       }
     });
     rig.later(ticks, rig::close);

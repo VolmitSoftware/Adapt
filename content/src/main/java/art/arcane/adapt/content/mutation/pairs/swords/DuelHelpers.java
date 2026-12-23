@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -41,7 +42,7 @@ final class DuelHelpers {
       if (entity.uuid().equals(player.uuid()) || !(entity instanceof LivingRef living) || living.isDead()) {
         continue;
       }
-      if (entity.has(EntityTrait.MONSTER) || entity instanceof PlayerRef) {
+      if (entity.has(EntityTrait.MONSTER) || SwordDuels.participatingPlayer(entity)) {
         foes.add(living);
         if (foes.size() >= MOST_ENGAGED) {
           break;

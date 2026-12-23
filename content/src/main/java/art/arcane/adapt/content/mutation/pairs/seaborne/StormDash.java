@@ -93,7 +93,7 @@ public final class StormDash extends PairAbility<StormDash.Config> {
     Move move = new Move(heading(player, direction), byLevel(getConfig().targetsByLevel, level));
     trail(player, ticks);
     SeaborneKit.followJet(player, ticks, (int tick) -> {
-      for (LivingRef creature : SeaborneKit.around(player, player.location(), getConfig().reach)) {
+      for (LivingRef creature : SeaborneKit.passed(player, getConfig().reach)) {
         if (move.struck >= move.cap) {
           return false;
         }

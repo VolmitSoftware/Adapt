@@ -101,7 +101,7 @@ public final class StoppedClock extends ShieldAbility<StoppedClock.Config> {
       stopCue(p, target, c.bossSlowTicks, true);
     } else {
       int ticks = byLevel(c.freezeTicksByLevel, use.level());
-      ChronosRoot.root(target, ticks, c.rootAmplifier);
+      ChronosRoot.freeze(target, ticks, c.rootAmplifier);
       Stop stop = new Stop(p, use.level());
       stopped.put(target.uuid(), stop);
       if (!AdaptApi.scheduler().runEntity(target, () -> restart(target, stop), ticks, () -> stopped.remove(target.uuid(), stop))) {

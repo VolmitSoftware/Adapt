@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
+import art.arcane.adapt.content.adaptation.taming.VanillaRegeneration;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.event.entity.EntityDismountEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -53,6 +54,25 @@ class SeaLegsTest {
     pets.bench.advance(1);
 
     assertThat(wolf.remainingAir()).isEqualTo(wolf.maximumAir());
+  }
+
+  @Test
+  void atLevelThreePetsInWaterHealAtTheRateOfRegenerationOne() {
+    pets.learn(3);
+    pets.upgrade("seaborne", Leviathan.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    wolf.setInWater(true);
+    SeaLegs legs = pets.handler(SeaLegs.class);
+
+    int healed = 0;
+    for (int tick = 0; tick < 500; tick++) {
+      if (tick % 10 == 0) {
+        legs.onTick();
+      }
+      healed += VanillaRegeneration.tick(wolf) ? 1 : 0;
+    }
+
+    assertThat(healed).isBetween(9, 11);
   }
 
   @Test

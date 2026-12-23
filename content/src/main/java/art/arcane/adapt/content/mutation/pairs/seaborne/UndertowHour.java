@@ -51,7 +51,7 @@ public final class UndertowHour extends PairAbility<UndertowHour.Config> {
       getConfig().playerSlowAmplifier));
 
   public UndertowHour(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("heart_of_the_sea"));
+    super(slot, Config.class, Id.minecraft("prismarine_shard"));
     requires(SeaborneHydroJet.ID);
     setInterval(50);
     SeaborneKit.onJet(this, this::jet);

@@ -63,6 +63,19 @@ public final class SilkenErasure extends PairAbility<SilkenErasure.Config> {
     super(slot, Config.class, Id.minecraft("shears"));
   }
 
+  /** A sneaking player still sets chalk points on the terrain the wand would erase. */
+  @Override
+  protected void onRuntimeActivated() {
+    ArchitectChalkLine.yieldBreak(getId(), (PlayerRef player, BlockRef block) -> !player.isSneaking() && ready(player)
+        && erasable(player, block));
+  }
+
+  @Override
+  public void unregister() {
+    ArchitectChalkLine.yieldBreak(getId(), (PlayerRef player, BlockRef block) -> false);
+    super.unregister();
+  }
+
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().faceByLevel, level), 1);

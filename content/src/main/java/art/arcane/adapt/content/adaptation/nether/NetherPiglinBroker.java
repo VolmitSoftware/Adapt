@@ -37,6 +37,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.DispatchMarks;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -59,12 +60,10 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Config> {
@@ -76,7 +75,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
       Id.minecraft("nether_gold_ore"));
   private static final int CALM_TICKS = 100;
   private static final Id PIGLIN_CELEBRATE = Id.minecraft("entity.piglin.celebrate");
-  private static final Set<PiglinBarterEvent> BROKERED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+  private static final DispatchMarks BROKERED = new DispatchMarks();
 
   private final Map<UUID, Long> provokedAt = playerState();
 
@@ -114,7 +113,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PiglinBarterEvent e) {
-    if (BROKERED.remove(e)) {
+    if (BROKERED.marked(e)) {
       return;
     }
     PlayerRef broker = findBroker(this, e.piglin(), getConfig().brokerRange);
@@ -235,7 +234,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
 
   /** Marks a barter another adaptation already brokered, so this one does not add its rolls a second time. */
   public static void markBrokered(PiglinBarterEvent e) {
-    BROKERED.add(e);
+    BROKERED.mark(e);
   }
 
   /** The nearest player within {@code range} of the piglin who holds {@code owner}, or null. */

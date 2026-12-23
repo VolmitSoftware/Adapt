@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.field.Field;
@@ -16,9 +15,11 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.item.TimeBottleFill;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -176,24 +177,39 @@ public final class ChronosBottle {
   }
 
   /**
-   * The Time in a Bottle extension tier a field cast of {@code kind} takes: the owner's chosen tier when a shortfall
-   * payer could cover it, else the highest tier the carried bottles afford. OFF without an active Time in a Bottle.
-   * Snapshot on the owner's thread.
+   * Buys off {@code millis} of a running recharge, one second for each second of it. Only a player with a shortfall
+   * payer for {@code kind} can; bottle time alone never does.
    */
-  static ChronosTimeInABottle.Extension extension(Adaptation<?> source, @Nullable PlayerRef owner, CostKind kind) {
-    if (owner == null || !AdaptApi.scheduler().owns(owner) || source.getSkill() == null) {
+  public static boolean buyRecharge(PlayerRef player, CostKind kind, long millis) {
+    return millis > 0L && millis != Long.MAX_VALUE && shortfallCovered(player, kind)
+        && pay(player, kind, Math.ceil(millis / 1000D));
+  }
+
+  /**
+   * The Time in a Bottle extension tier a field cast of {@code kind} takes: the owner's chosen tier when a shortfall
+   * payer could cover it, else the highest tier the carried bottles afford. OFF without an active Time in a Bottle
+   * or Time Lord. Snapshot on the owner's thread.
+   */
+  static ChronosTimeInABottle.Extension extension(@Nullable PlayerRef owner, CostKind kind) {
+    if (owner == null || !AdaptApi.scheduler().owns(owner)) {
       return ChronosTimeInABottle.Extension.OFF;
     }
-    for (Adaptation<?> sibling : source.getSkill().getAdaptations()) {
-      if (sibling instanceof ChronosTimeInABottle bottle && bottle.hasActiveAdaptation(owner)) {
-        ChronosTimeInABottle.Extension cap = bottle.preference(owner, ChronosTimeInABottle.EXTENSION);
-        if (cap == ChronosTimeInABottle.Extension.OFF || shortfallCovered(owner, kind)) {
-          return cap;
-        }
-        return cap.affordable(ChronosRestoration.storedSeconds(owner.inventory()));
-      }
+    SimpleAdaptation<?> keeper = keeper(owner, PairAbility.owned(TimeLord.ID, TimeLord.class));
+    if (keeper == null) {
+      keeper = keeper(owner, PairAbility.owned(ChronosTimeInABottle.ID, ChronosTimeInABottle.class));
     }
-    return ChronosTimeInABottle.Extension.OFF;
+    if (keeper == null) {
+      return ChronosTimeInABottle.Extension.OFF;
+    }
+    ChronosTimeInABottle.Extension cap = keeper.preference(owner, ChronosTimeInABottle.EXTENSION);
+    if (cap == ChronosTimeInABottle.Extension.OFF || shortfallCovered(owner, kind)) {
+      return cap;
+    }
+    return cap.affordable(ChronosRestoration.storedSeconds(owner.inventory()));
+  }
+
+  private static @Nullable SimpleAdaptation<?> keeper(PlayerRef owner, @Nullable SimpleAdaptation<?> candidate) {
+    return candidate != null && candidate.hasActiveAdaptation(owner) ? candidate : null;
   }
 
   /** Pays an extension tier through {@link #pay}; OFF is free. */

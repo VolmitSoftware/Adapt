@@ -4,8 +4,10 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -381,6 +383,26 @@ class AgilityHooksTest {
     player.setVelocity(Vec3.ZERO);
     AgilityDodge.sidestepFrom(cat, player, new Vec3(0D, 0D, -1D), 2D);
     assertThat(player.velocity().z()).isLessThan(0D);
+  }
+
+  @Test
+  void anArrowSidestepLeavesItsImageAtThePlayerOppositeTheStep() {
+    AgilityCatReflexes cat = learn(AgilityCatReflexes.class, 1);
+    List<AdaptEffectEvent> cues = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (AgilityMotionIds.CUE_DODGE.equals(event.cue())) {
+        cues.add(event);
+      }
+    });
+    FakeProjectile arrow = platform.world().add(new FakeProjectile(Id.minecraft("arrow"), new Loc(platform.world(), 0.5D, 65D, 4.5D)));
+    player.setVelocity(Vec3.ZERO);
+    AgilityDodge.sidestep(cat, player, arrow);
+
+    assertThat(cues).hasSize(1);
+    assertThat(cues.getFirst().entity()).isEqualTo(player);
+    Vec3 step = cues.getFirst().args().vector("direction", Vec3.ZERO);
+    assertThat(step.subtract(player.velocity()).lengthSquared()).isZero();
+    assertThat(step.lengthSquared()).isGreaterThan(0D);
   }
 
   @Test

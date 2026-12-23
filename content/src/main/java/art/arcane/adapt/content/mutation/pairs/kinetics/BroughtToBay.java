@@ -22,6 +22,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsPin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.Roots;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -100,7 +101,7 @@ public final class BroughtToBay extends PairAbility<BroughtToBay.Config> {
       return;
     }
     HunterBloodTrail trail = PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class);
-    if (trail == null || !trail.bleeding(p, target)) {
+    if (!HunterKit.trailed(p, target) && (trail == null || !trail.bleeding(p, target))) {
       return;
     }
     fire(p, target, target.location(), false, e);

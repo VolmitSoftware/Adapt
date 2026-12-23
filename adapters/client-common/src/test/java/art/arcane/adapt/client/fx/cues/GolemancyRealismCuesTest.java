@@ -72,7 +72,7 @@ class GolemancyRealismCuesTest {
 
         @Override
         public boolean firstPersonActor(int entityId, Vec3 anchor) {
-            return false;
+            return camera != null && camera.firstPerson();
         }
 
         @Override
@@ -206,5 +206,32 @@ class GolemancyRealismCuesTest {
 
         assertEquals(2, held.meshes.size());
         assertTrue(peakAlpha() > 0);
+    }
+
+    @Test
+    void reapingFramesPuffsOncePerCropUpToSixteenUnderOneWave() {
+        FxArgs field = FxArgs.builder().number("reach", 4.0D).integer("crops", 40).build();
+        Recorder start = draw(GolemancyPairCues::reapingFrames, 0, 12, field);
+        Recorder later = draw(GolemancyPairCues::reapingFrames, 5, 12, field);
+
+        assertEquals(16, start.particles.size());
+        assertEquals(List.of("minecraft:block.crop.break"), start.sounds);
+        assertEquals(1, later.meshes.size());
+        assertTrue(later.particles.isEmpty());
+        assertTrue(later.sounds.isEmpty());
+        assertEquals(3, draw(GolemancyPairCues::reapingFrames, 0, 12, FxArgs.builder(field).integer("crops", 3).build()).particles.size());
+    }
+
+    @Test
+    void larderLinkKeepsItsCrumbsOutOfTheEatersOwnView() {
+        FxArgs food = FxArgs.builder().id("food", Id.minecraft("bread")).build();
+        CueKit.Camera eater = new CueKit.Camera(new UiCamera(ANCHOR.x(), ANCHOR.y() + 0.32D, ANCHOR.z(), 0F, 0F, 70D), 1920, 1080, true);
+        Recorder seen = draw(GolemancyPairCues::larderLink, 0, 1, food);
+        Recorder own = draw(GolemancyPairCues::larderLink, 0, 1, food, eater);
+
+        assertEquals(6, seen.particles.size());
+        assertTrue(own.particles.isEmpty());
+        assertEquals(List.of("minecraft:entity.generic.eat"), seen.sounds);
+        assertEquals(seen.sounds, own.sounds);
     }
 }

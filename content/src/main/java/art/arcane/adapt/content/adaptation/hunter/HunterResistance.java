@@ -106,7 +106,7 @@ public class HunterResistance extends SimpleAdaptation<HunterResistance.Config> 
 
   @Handle
   public void on(EntityDamageEvent e) {
-    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e)) {
+    if (e.entity() instanceof PlayerRef p && isAdaptableDamageCause(e) && HunterStruck.landed(e)) {
       boon(p);
     }
   }

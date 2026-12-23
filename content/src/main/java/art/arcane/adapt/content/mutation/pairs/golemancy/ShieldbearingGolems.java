@@ -52,7 +52,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
   private static final DataKey<Byte> RETURNED = DataKey.adapt("shieldbearer-returned", DataCodecs.BYTE);
 
   public ShieldbearingGolems(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("shield"));
+    super(slot, Config.class, Id.minecraft("arrow"));
   }
 
   @Override
@@ -102,6 +102,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
         AdaptApi.scheduler().runEntity(shot, () -> {
           RangedProjectiles.redirect(shot, owner);
           shot.setVelocity(velocity);
+          RangedProjectiles.resend(shot, owner);
           BoltPort.current().adopt(shot, BoltSpec.builder(AdaptIds.EntityStyles.BOLT).trail(AdaptParticles.ARROW_WAKE.type()).build());
         }, RETURN_DELAY_TICKS);
       }

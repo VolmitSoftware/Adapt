@@ -13,7 +13,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Enchanting's marks in a fight: the warding pane, the siphon notches and book, thorns, inked knuckles and the fireproof band. */
+/** Enchanting's marks in a fight: the warding pane, the siphon notches and book, thorns, the nova, inked knuckles and the fireproof band. */
 final class EnchantingCombatCues {
     static final int NOTCH_LIFE = 12;
     static final int SIPHON_BOOK_LIFE = 9;
@@ -25,6 +25,9 @@ final class EnchantingCombatCues {
     static final int WRAP_OUT = 40;
     static final int BOND_EMBER_TICKS = 600;
     static final int BOND_SINK_TICKS = 6;
+    static final int NOVA_LIFE = 12;
+    static final int MAX_NOVA_HITS = 8;
+    static final double NOVA_RADIUS = 1.6D;
     static final int MAX_NOTCHES = 5;
     static final int MAX_THORNS = 5;
     static final double WEARER_CHEST = 1.1D;
@@ -32,6 +35,7 @@ final class EnchantingCombatCues {
     static final double WRIST_SIDE = 0.375D;
     private static final int VIOLET = SkillMaterial.ENCHANTING_INK.packed();
     private static final int PAPER = 0xEFE6D2;
+    private static final Id GLYPH = Shells.texture("glyph");
     private static final Id LAVA = Id.minecraft("lava");
     private static final Id FLOWING_LAVA = Id.minecraft("flowing_lava");
     private static final Map<Integer, Integer> SUNK = new LinkedHashMap<>(16, 0.75F, true) {
@@ -53,6 +57,7 @@ final class EnchantingCombatCues {
         cues.timed("knuckle_ink_held", WRAP_TICKS, EnchantingCombatCues::knuckleWrap);
         cues.cue("knuckle_ink_hit", INK_HIT_LIFE, EnchantingCombatCues::knuckleHit);
         cues.cue("fireproof_bond", 1, EnchantingCombatCues::fireproofBond);
+        cues.cue("runic_nova", NOVA_LIFE, EnchantingCombatCues::runicNova);
     }
 
     /** The attacker's own tally of the focus: a short blood nick per stack at the hit, the newest inked violet. */
@@ -158,6 +163,38 @@ final class EnchantingCombatCues {
     private static Vec3 pool(CueKit k) {
         Vec3 ground = k.groundAt(k.anchor());
         return ground == null ? k.at(0.0D, -1.0D, 0.0D) : ground;
+    }
+
+    /**
+     * A blooded blade's enchantments burst from the kill: a blood line and a circle of glyphs in the strongest
+     * enchantment's colour run out over the floor, and a glyph marks each creature they strike, with embers under a
+     * burning blade.
+     */
+    static void runicNova(CueKit k) {
+        double out = Shells.ease((k.age() + 1.0D) / 6.0D);
+        double strength = GolemArt.envelope(k.age(), k.lifetime(), 2.0D, 6.0D);
+        Vec3 floor = k.ground();
+        double shown = strength * k.nearCamera(floor);
+        int rune = k.color("rune", SkillMaterial.ENCHANTING_INK).packed();
+        k.mesh(0, GolemArt.edgeDisc(floor.add(0.0D, 0.01D, 0.0D), Vec3.UP, NOVA_RADIUS * out, 0.12D,
+                SkillMaterial.TRAGOUL_BLOOD.packed(), 0.7D * shown));
+        TradeArt.glyphRing(k, 1, floor, NOVA_RADIUS * 0.8D * out, k.age() * 0.06D, 0.85D * shown, rune);
+        CueKit.Brush spark = k.flag("burning") ? k.brush("adapt:ember", "minecraft:flame") : k.brush("minecraft:crit");
+        int hits = Math.min(MAX_NOVA_HITS, k.integer("hits", 0));
+        for (int index = 0; index < hits; index++) {
+            Vec3 offset = k.args().vector("hit" + index, null);
+            if (offset == null) {
+                continue;
+            }
+            Vec3 hit = k.anchor().add(offset);
+            k.mesh(2 + index, WorldMeshes.sprite(GLYPH, hit, 0.2D, 0.2D).tint(rune).alpha(0.9D * strength * k.nearCamera(hit)));
+            if (k.at(0)) {
+                k.scatter(spark, hit, 3, 0.15D, 0.05D);
+            }
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.enchantment_table.use", 0.5D, 0.6D);
+        }
     }
 
     /** A linen ring opens off the punch and a few violet barbs prick in and out. */

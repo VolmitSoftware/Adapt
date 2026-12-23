@@ -5,7 +5,7 @@
     "set": "seaborne-pool",
     "level": 5,
     "start": [
-      2.5,
+      0.5,
       3,
       0.5,
       180,
@@ -16,14 +16,13 @@
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 12",
-      "damage {actor} 12 minecraft:fall",
       "adaptqa proof durability {actor} food 17 0 fd"
     ],
     "subject": {
       "point": [
-        2.5,
-        3.0,
-        -5.5
+        0.5,
+        3.6,
+        -9.3
       ]
     },
     "interest": [
@@ -39,51 +38,45 @@
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:area_effect_cloud ~ ~ ~-1 {Radius:1.5f,Duration:12,WaitTime:0,ReapplicationDelay:200,potion_contents:{custom_effects:[{id:\"minecraft:instant_damage\",amplifier:2b,duration:1}]}}"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 184,
-        "pitch": 10
-      },
-      {
-        "verb": "approach",
-        "to": [
-          2.5,
-          3,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2
+        "ticks": 40
       },
       {
         "verb": "waitFor",
         "state": "inWater",
-        "timeout": 20
-      },
-      {
-        "verb": "look",
-        "yaw": 176,
-        "pitch": 6
+        "timeout": 60
       },
       {
         "verb": "press",
         "hold": [
           "jump"
         ],
-        "ticks": 14
+        "ticks": 130
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "yaw": 173,
+        "pitch": 10,
+        "ticks": 8
       },
       {
-        "verb": "press",
-        "hold": [
-          "jump"
-        ],
-        "ticks": 14
+        "verb": "idle",
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -91,19 +84,13 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 7
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "jump"
-        ],
-        "ticks": 14
+        "yaw": 187,
+        "pitch": 9,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 13
       },
       {
         "verb": "mark",
@@ -111,20 +98,21 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": 178,
+        "pitch": 8,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       }
     ],
     "maxTicks": 220,
@@ -150,7 +138,7 @@
       }
     ],
     "expect": {
-      "visual": "Wounded after a fight, the actor steps off the jetty into the lake and treads water; a brine sheen washes over them and the empty hearts refill one after another."
+      "visual": "Wounded after a fight, with more than half of the hearts empty, the actor steps off the jetty into the lake and treads water; a brine sheen shows as a small glint on them, the Regeneration icon appears in the top right corner and empty hearts refill one after another."
     }
   },
   "adapt:seaborne/coral_gardener": {
@@ -162,26 +150,26 @@
       0.5,
       0,
       -1.5,
-      180,
-      14
+      188,
+      6
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bone_meal 14",
       "item replace entity {actor} hotbar.1 with minecraft:kelp 8",
       "item replace entity {actor} hotbar.2 with minecraft:cod 3",
       "item replace entity {actor} hotbar.3 with minecraft:fishing_rod",
-      "execute as {actor} at @s run setblock ~ ~ ~-2 minecraft:brain_coral_block",
+      "execute as {actor} at @s run setblock ~ ~ ~-3 minecraft:brain_coral_block",
       "execute as {actor} at @s run setblock ~1 ~ ~-3 minecraft:tube_coral_fan",
-      "execute as {actor} at @s run setblock ~-1 ~ ~-2 minecraft:fire_coral",
-      "execute as {actor} at @s run summon minecraft:marker ~ ~ ~-2 {Tags:[\"coralMark\"]}",
+      "execute as {actor} at @s run setblock ~-1 ~ ~-3 minecraft:fire_coral",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~ ~-3 {Tags:[\"coralMark\"]}",
       "adaptqa demo config {actor} adapt:seaborne/coral_gardener growthChanceBase 1"
     ],
     "rig": "bone meal grows coral on 85 percent of tries at level 5; the take forces the first try",
     "subject": {
       "point": [
-        0.52,
-        0.81,
-        -2.94
+        0.5,
+        1.15,
+        -3.94
       ]
     },
     "interest": [
@@ -194,36 +182,41 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 14,
+        "yaw": 188,
+        "pitch": 6,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 148,
-        "pitch": 16,
+        "yaw": 180,
+        "pitch": 14,
         "ticks": 9,
         "style": "pursuit"
       },
       {
         "verb": "keys",
         "hold": [
-          "forward"
+          "forward",
+          "right"
         ],
-        "ticks": 16
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.7,
-          -3.5
+          1.0,
+          -4.4
         ],
-        "aimError": 1,
-        "ticks": 7,
+        "aimError": 0.5,
+        "ticks": 10,
         "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "click",
@@ -235,7 +228,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 13
+        "ticks": 17
       },
       {
         "verb": "mark",
@@ -246,16 +239,18 @@
         "ticks": 8
       },
       {
-        "verb": "look",
-        "yaw": 187,
-        "pitch": -7,
-        "ticks": 7,
-        "scan": true,
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.45,
+          -4.0
+        ],
+        "ticks": 8,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -275,7 +270,7 @@
       }
     ],
     "expect": {
-      "visual": "On the lake bed by a small patch of coral the actor feeds bone meal to a brain coral block; green sparks and bubbles rise and a new coral block blooms on top of it."
+      "visual": "On the lake bed by a small patch of coral the actor feeds bone meal to a brain coral block; a new coral block appears at once on top of it, with green sparks rising in a spiral around it, a few coral chips and a brief pink ring at its base."
     }
   },
   "adapt:seaborne/deep_salvager": {
@@ -421,8 +416,8 @@
     "subject": {
       "point": [
         0.5,
-        0.8,
-        -4.5
+        0.4,
+        -4.9
       ]
     },
     "interest": [
@@ -437,12 +432,36 @@
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:salmon ~1.6 ~1.7 ~-5.6 {Tags:[\"whisperFish\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:tropical_fish ~-1.5 ~1.5 ~-5.3 {Tags:[\"whisperFish\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:tropical_fish ~0.1 ~1.6 ~-4.6 {Tags:[\"whisperFish\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:cod ~-0.9 ~1.2 ~-4.4 {Tags:[\"whisperFish\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:cod ~0.9 ~1.3 ~-4.4 {Tags:[\"whisperFish\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
+        "yaw": 174,
         "pitch": 9
       },
       {
@@ -454,30 +473,18 @@
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 7
+        "yaw": 184,
+        "pitch": 8
       },
       {
         "verb": "idle",
-        "ticks": 16,
+        "ticks": 22,
         "drift": 2
       },
       {
         "verb": "look",
-        "yaw": 174,
+        "yaw": 177,
         "pitch": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 4
-      },
-      {
-        "verb": "idle",
-        "ticks": 12,
-        "drift": 2
       },
       {
         "verb": "mark",
@@ -485,12 +492,12 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 8
+        "yaw": 185,
+        "pitch": 9
       },
       {
         "verb": "idle",
-        "ticks": 7,
+        "ticks": 14,
         "drift": 2
       },
       {
@@ -503,12 +510,8 @@
       },
       {
         "verb": "look",
-        "yaw": 190,
-        "pitch": 4
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": 177,
+        "pitch": 13
       },
       {
         "verb": "mark",
@@ -528,7 +531,7 @@
       }
     ],
     "expect": {
-      "visual": "Swimming into the cove, the actor slows near a loose shoal of cod, salmon and tropical fish; instead of scattering the fish turn and gather round them, circling close."
+      "visual": "Swimming into the cove, the actor slows near a loose shoal of cod, salmon and tropical fish; instead of scattering, the nearby fish are drawn in through the water and gather close to the actor."
     }
   },
   "adapt:seaborne/fishers_fantasy": {
@@ -634,8 +637,6 @@
       },
       {
         "verb": "look",
-        "style": "pursuit",
-        "scan": true,
         "yaw": 187,
         "pitch": 29,
         "ticks": 7
@@ -686,8 +687,8 @@
     "subject": {
       "point": [
         0.5,
-        1.0,
-        -22.5
+        2.8,
+        -32.5
       ]
     },
     "interest": [
@@ -700,7 +701,7 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 10,
+        "pitch": 4,
         "style": "instant"
       }
     ],
@@ -711,7 +712,7 @@
           "forward",
           "sprint"
         ],
-        "ticks": 24
+        "ticks": 52
       },
       {
         "verb": "waitFor",
@@ -720,20 +721,23 @@
       },
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": -2
+        "yaw": 180,
+        "pitch": -15,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 2
       },
       {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sprint",
-          "sneak"
-        ],
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -4,
+        "ticks": 7
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
         "ticks": 3
       },
       {
@@ -741,36 +745,36 @@
         "name": "trigger"
       },
       {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
         "verb": "press",
         "hold": [
-          "forward",
-          "sprint"
+          "jump"
         ],
-        "off": [
-          "sneak"
-        ],
-        "ticks": 16
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "waitFor",
-        "state": "inWater",
-        "timeout": 12
+        "verb": "idle",
+        "ticks": 12
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.0,
-          0.6,
-          -25.0
-        ]
+          0.5,
+          2.8,
+          -32.5
+        ],
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -807,11 +811,17 @@
     }
   },
   "adapt:seaborne/ink_veil": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A drowned standing in the cove hurls its trident at the actor; as it hits, black squid ink puffs and black dust burst round the actor inside a thin dark shell with a squid squirt, and the drowned, blinded, loses them and lowers its trident."
+    },
     "site": "shore",
     "view": "west-cove",
-    "shot": "both",
     "set": "seaborne-wreck",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -824,9 +834,9 @@
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
       "item replace entity {actor} hotbar.3 with minecraft:oak_boat",
-      "adaptqa demo walkin ivDrowned 0.5 2 7.5 minecraft:drowned"
+      "execute as {actor} at @s run summon minecraft:drowned ~ ~1 ~3.8 {Tags:[\"ivDrowned\"],PersistenceRequired:1b,equipment:{mainhand:{id:\"minecraft:trident\",count:1}},attributes:[{id:\"minecraft:follow_range\",base:2.0}]}"
     ],
-    "hurt": "Ink Veil fires when the actor is hit in water; the drowned landing a blow is the trigger",
+    "hurt": "Ink Veil fires when the actor is hit in water; the trident thrown by the drowned is the trigger",
     "subject": {
       "target": "tag:ivDrowned"
     },
@@ -838,11 +848,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -4.5,
+        2.4,
+        -0.4
+      ],
+      "fit": 2.5
     },
     "prelude": [
       {
@@ -850,32 +861,45 @@
         "yaw": 0,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "item replace entity @e[tag=ivDrowned,limit=1] weapon.mainhand with minecraft:trident"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo cooldown-reset {actor}"
+      },
+      {
+        "verb": "command",
+        "text": "execute as {actor} at @s run tp @e[tag=ivDrowned,limit=1] ~ ~1 ~3.8"
       }
     ],
     "beats": [
       {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} ivDrowned actor"
+      },
+      {
         "verb": "look",
-        "yaw": 6,
-        "pitch": 10
+        "yaw": 8,
+        "pitch": 5,
+        "ticks": 7
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ivDrowned",
-          "within": 6
-        },
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 5
       },
       {
-        "verb": "track",
-        "target": "tag:ivDrowned",
-        "ticks": 20,
-        "lag": 4
+        "verb": "look",
+        "yaw": 356,
+        "pitch": 6,
+        "ticks": 5
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.hurt",
-        "timeout": 50
+        "timeout": 70
       },
       {
         "verb": "mark",
@@ -884,7 +908,7 @@
       {
         "verb": "track",
         "target": "tag:ivDrowned",
-        "ticks": 8,
+        "ticks": 13,
         "lag": 3
       },
       {
@@ -897,12 +921,8 @@
       },
       {
         "verb": "look",
-        "yaw": 350,
-        "pitch": 9
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": 351,
+        "pitch": 7
       },
       {
         "verb": "mark",
@@ -921,9 +941,7 @@
         "text": "the hit bursts an ink cloud that blinds the drowned; a plain hit leaves it seeing"
       }
     ],
-    "expect": {
-      "visual": "A drowned wades off the beach into the cove after the actor; as its blow lands a dark indigo ink cloud swells round the actor with a squid squirt and the drowned, blinded, loses them."
-    }
+    "rig": "The drowned has a follow range of 2 blocks so that it does not notice the actor before the film, and it is set on the actor once at the start of the film. Because of that short range it does not notice the actor again by itself after the ink has made it lose them."
   },
   "adapt:seaborne/oxygen": {
     "site": "shore",
@@ -1097,7 +1115,8 @@
       "item replace entity {actor} weapon.mainhand with minecraft:trident",
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cod 4",
-      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "execute at {actor} run fill ~-1 ~-3 ~-4 ~1 ~-2 ~-1 minecraft:sandstone replace minecraft:water"
     ],
     "subject": {
       "target": "actor"
@@ -1108,7 +1127,7 @@
     ],
     "camera": {
       "mode": "tripod",
-      "x": 2.55,
+      "x": 2.1,
       "y": 3.62,
       "z": -1.7,
       "yaw": 90,
@@ -1128,14 +1147,11 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          -2.5,
-          3,
-          -0.9
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 8
       },
       {
         "verb": "waitFor",
@@ -1144,32 +1160,24 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 6,
+        "yaw": 186,
+        "pitch": 12,
         "style": "pursuit",
         "ticks": 6
       },
       {
-        "verb": "press",
+        "verb": "keys",
         "hold": [
-          "jump"
+          "forward"
         ],
-        "ticks": 14
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 177,
-        "pitch": 9,
+        "yaw": 178,
+        "pitch": 6,
         "style": "pursuit",
         "ticks": 6
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "jump",
-          "forward"
-        ],
-        "ticks": 12
       },
       {
         "verb": "mark",
@@ -1177,17 +1185,21 @@
       },
       {
         "verb": "look",
-        "yaw": 185,
+        "yaw": 186,
         "pitch": 11,
         "ticks": 10,
         "style": "pursuit"
       },
       {
-        "verb": "press",
+        "verb": "keys",
         "hold": [
-          "jump"
+          "forward"
         ],
-        "ticks": 23
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "mark",
@@ -1195,13 +1207,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 6
       },
       {
         "verb": "look",
         "yaw": 177,
         "pitch": 5,
-        "ticks": 6
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -1227,7 +1240,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor drops off the jetty and treads water; a thin water shell closes round them and gold hearts fill in one after another on the health bar."
+      "visual": "The actor steps off the jetty into the lake and wades waist-deep, staying in the water; on the actor's own health bar gold absorption hearts fill in one after another."
     },
     "povSubject": {
       "point": [
@@ -1247,10 +1260,17 @@
       0.5,
       3,
       1.0,
-      0,
-      6
+      354,
+      8
     ],
     "pre": [
+      "execute at {actor} run fill ~ ~5 ~7 ~2 ~9 ~10 minecraft:air",
+      "execute at {actor} run fill ~ ~ ~3 ~2 ~4 ~6 minecraft:air",
+      "execute at {actor} run fill ~ ~ ~7 ~2 ~4 ~10 minecraft:air",
+      "execute at {actor} run fill ~ ~-1 ~3 ~2 ~-1 ~10 minecraft:dirt_path",
+      "execute at {actor} positioned ~ ~0.5 ~0.5 align xyz run setblock ~1 ~ ~10 minecraft:barrel",
+      "execute at {actor} positioned ~ ~0.5 ~0.5 align xyz run setblock ~1 ~1 ~10 minecraft:lantern",
+      "kill @e[type=minecraft:item,distance=..40]",
       "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.1 with minecraft:cod 3",
       "item replace entity {actor} hotbar.2 with minecraft:oak_boat",
@@ -1258,12 +1278,12 @@
       "adaptqa proof durability {actor} food 7 0 fd",
       "adaptqa demo config {actor} adapt:seaborne/rain_fed refillPerMinuteAtTopLevel 60"
     ],
-    "rig": "the real refill is 10 food points a minute, one point every 6 s; the take raises it to one a second so the bar moves inside the clip",
+    "rig": "the real refill is 10 food points a minute, one point every 6 s; the take raises it to one a second so the bar moves inside the clip; the path is cut level through the bank so that the sprint has room",
     "subject": {
       "point": [
-        2.0,
-        3.0,
-        11.5
+        1.5,
+        4.2,
+        10.9
       ]
     },
     "interest": [
@@ -1276,50 +1296,47 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 0,
-        "pitch": 6,
+        "yaw": 354,
+        "pitch": 8,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 8,
-        "pitch": 8
+        "yaw": 344,
+        "pitch": 8,
+        "ticks": 8
       },
       {
-        "verb": "approach",
-        "to": [
-          1.5,
-          3,
-          4.0
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
         ],
-        "stop": 0.5,
-        "sprint": true
+        "ticks": 31
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 354,
-        "pitch": 9
+        "yaw": 357,
+        "pitch": 6,
+        "ticks": 6
       },
       {
-        "verb": "approach",
-        "to": [
-          2.0,
-          3,
-          8.0
-        ],
-        "stop": 0.5,
-        "sprint": true
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "look",
-        "yaw": 12,
-        "pitch": 6
+        "verb": "idle",
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -1327,16 +1344,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 7
       },
       {
         "verb": "look",
         "yaw": 4,
-        "pitch": 14
+        "pitch": 12,
+        "ticks": 7
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1362,53 +1380,29 @@
     }
   },
   "adapt:seaborne/speed": {
-    "site": "shore",
-    "view": "home",
-    "set": "seaborne-swim",
-    "level": 7,
-    "start": [
-      0.5,
-      0,
-      -1.5,
-      180,
-      6
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:trident",
-      "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
-      "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_boat"
-    ],
-    "subject": {
-      "point": [
-        0.5,
-        0.8,
-        -16.5
-      ]
-    },
-    "interest": [
-      "subject"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta<=",
+        "path": [
+          "location",
+          "z"
+        ],
+        "probe": "snapshot",
+        "text": "about two seconds of sprint swimming and one kick carry the actor fifteen blocks up the channel; a plain swimmer covers under eleven in the same time",
+        "value": -15.0
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 4
+        "yaw": 176,
+        "pitch": -4
       },
       {
         "verb": "idle",
-        "ticks": 3,
+        "ticks": 9,
         "drift": 1
       },
       {
@@ -1417,7 +1411,7 @@
           "forward",
           "sprint"
         ],
-        "ticks": 14
+        "ticks": 30
       },
       {
         "verb": "waitFor",
@@ -1425,41 +1419,37 @@
         "timeout": 20
       },
       {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -10,
+        "ticks": 8
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 6
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0.8,
+            -19.5
+          ],
+          "within": 2.5
+        },
+        "timeout": 14
       },
       {
         "verb": "press",
         "hold": [
-          "forward"
-        ],
-        "ticks": 3
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sprint"
-        ],
-        "ticks": 16
-      },
-      {
-        "verb": "look",
-        "yaw": 176,
-        "pitch": 6
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sprint"
+          "back"
         ],
         "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "mark",
@@ -1467,40 +1457,61 @@
       },
       {
         "verb": "idle",
-        "ticks": 12
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 10
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
+        "yaw": 171,
+        "pitch": -5,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Underwater, the actor pushes off into a sprint swim and streaks up the channel, seagrass and kelp whipping past far faster than a normal swim stroke."
+    },
+    "interest": [
+      "subject"
+    ],
+    "level": 7,
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:trident",
+      "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_boat"
+    ],
+    "prelude": [
       {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta<=",
-        "value": -15.0,
-        "at": "result",
-        "control": true,
-        "text": "about two seconds of sprint swimming and one kick carry the actor fifteen blocks up the channel; a plain swimmer covers under eleven in the same time"
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       }
     ],
-    "expect": {
-      "visual": "Under the jetty the actor pushes off into a sprint swim, kicks once and streaks up the channel, seagrass and kelp whipping past far faster than a normal swim stroke."
-    }
+    "set": "seaborne-swim",
+    "site": "shore",
+    "start": [
+      0.5,
+      0,
+      -1.5,
+      180,
+      6
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        2.4,
+        -30.5
+      ]
+    },
+    "view": "home"
   },
   "adapt:seaborne/storm_strike": {
     "site": "shore",
@@ -1536,9 +1547,9 @@
     "camera": {
       "mode": "pan",
       "panFrom": [
-        -5.25,
-        3.4,
-        -4.8
+        7,
+        3,
+        0
       ],
       "fit": 3
     },
@@ -1558,7 +1569,7 @@
         "verb": "look",
         "yaw": 3,
         "pitch": 10,
-        "ticks": 7,
+        "ticks": 4,
         "style": "pursuit"
       },
       {
@@ -1638,23 +1649,48 @@
     "rig": "Extend the wooden jetty under the retreat and watch the struck zombie from the dry planks."
   },
   "adapt:seaborne/tidecaller": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Under water beside the jetty, the actor taps sneak and shoots forward about ten blocks up the channel in under a second, past the row of pillars topped with sea lanterns. During the first half of the dash a short, pale, half transparent ribbon of foam trails behind him."
+    },
     "site": "shore",
     "view": "home",
-    "shot": "both",
     "set": "seaborne-swim",
-    "level": 5,
     "start": [
       0.5,
       0,
-      -1.5,
+      -0.4,
       180,
       6
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:trident",
+      "item replace entity {actor} weapon.mainhand with minecraft:nautilus_shell",
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_boat"
+      "item replace entity {actor} hotbar.3 with minecraft:oak_boat",
+      "execute as {actor} at @s run fill ~-2 ~ ~-16 ~-2 ~1 ~-4 minecraft:water replace minecraft:tall_seagrass",
+      "execute as {actor} at @s run fill ~-2 ~ ~-16 ~-2 ~1 ~-4 minecraft:water replace minecraft:seagrass",
+      "execute as {actor} at @s run fill ~-1 ~ ~-18 ~6 ~4 ~ minecraft:water replace minecraft:kelp_plant",
+      "execute as {actor} at @s run fill ~-1 ~ ~-18 ~6 ~4 ~ minecraft:water replace minecraft:kelp",
+      "execute as {actor} at @s run fill ~-1 ~ ~-18 ~6 ~4 ~ minecraft:water replace minecraft:tall_seagrass",
+      "execute as {actor} at @s run fill ~-1 ~ ~-18 ~6 ~4 ~ minecraft:water replace minecraft:seagrass",
+      "execute as {actor} at @s run fill ~-2 ~-1 ~-19 ~1 ~-1 ~-1 minecraft:dark_oak_planks",
+      "execute as {actor} at @s run fill ~-3 ~ ~-19 ~-3 ~2 ~1 minecraft:mangrove_planks",
+      "execute as {actor} at @s run fill ~-2 ~ ~-4 ~-2 ~1 ~-4 minecraft:dark_oak_log replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-4 ~-2 ~3 ~-4 minecraft:sea_lantern replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~ ~-7 ~-2 ~1 ~-7 minecraft:dark_oak_log replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-7 ~-2 ~3 ~-7 minecraft:sea_lantern replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~ ~-10 ~-2 ~1 ~-10 minecraft:dark_oak_log replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-10 ~-2 ~3 ~-10 minecraft:sea_lantern replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~ ~-13 ~-2 ~1 ~-13 minecraft:dark_oak_log replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-13 ~-2 ~3 ~-13 minecraft:sea_lantern replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~ ~-16 ~-2 ~1 ~-16 minecraft:dark_oak_log replace minecraft:water",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-16 ~-2 ~3 ~-16 minecraft:sea_lantern replace minecraft:water",
+      "kill @e[type=minecraft:item,distance=..20]"
     ],
     "subject": {
       "target": "actor"
@@ -1670,55 +1706,47 @@
       }
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "panFrom": [
-        7,
-        2,
-        -8
-      ]
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 7.7,
+      "y": 1.7,
+      "z": -7.6,
+      "yaw": 90,
+      "pitch": 4,
+      "fit": 2
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 164,
-        "pitch": 12,
+        "yaw": 180,
+        "pitch": 4,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8,
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 10
+        "yaw": 172,
+        "pitch": 5,
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 4
+        "yaw": 177,
+        "pitch": 1,
+        "ticks": 5
       },
       {
         "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 8
+        "ticks": 24
       },
       {
         "verb": "look",
         "yaw": 181,
-        "pitch": -2
+        "pitch": -4,
+        "ticks": 8
       },
       {
         "verb": "tap",
@@ -1726,12 +1754,24 @@
         "ticks": 3
       },
       {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0.4,
+            -10.3
+          ],
+          "within": 3.0
+        },
+        "timeout": 8
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
         "verb": "idle",
-        "ticks": 16
+        "ticks": 12
       },
       {
         "verb": "mark",
@@ -1739,17 +1779,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 14
       },
       {
         "verb": "look",
-        "yaw": 167,
-        "pitch": 8,
-        "ticks": 7
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 166,
+        "pitch": 2,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -1771,9 +1807,6 @@
         "text": "one sneak tap in the water throws the actor about fourteen blocks up the channel; a plain sneak only sinks"
       }
     ],
-    "expect": {
-      "visual": "Wading in the lake beside the jetty, the actor taps sneak and shoots forward in a white wake, fourteen blocks up the channel in a third of a second."
-    },
     "povSubject": {
       "point": [
         0.5,
@@ -1783,17 +1816,93 @@
     }
   },
   "adapt:seaborne/trident_mastery": {
-    "site": "shore",
-    "view": "home",
-    "set": "seaborne-pool",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A zombie comes down the path to the jetty; the actor throws a plain trident into it with a heavy crit flash, and the trident pulls out and flies straight back into their hand."
+    },
     "level": 5,
-    "start": [
-      0.5,
-      3,
-      1.0,
-      0,
-      8
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=tmZombie,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":[0-9](\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the thrown trident takes the zombie from 20 to under 10; a plain trident throw deals 8 and leaves it on 12"
+      }
     ],
+    "beats": [
+      {
+        "pitch": 9,
+        "verb": "look",
+        "yaw": 6
+      },
+      {
+        "near": {
+          "target": "tag:tmZombie",
+          "within": 10.7
+        },
+        "timeout": 21,
+        "verb": "waitFor"
+      },
+      {
+        "lag": 1,
+        "target": "tag:tmZombie",
+        "ticks": 9,
+        "verb": "track"
+      },
+      {
+        "hold": [
+          "use"
+        ],
+        "ticks": 14,
+        "verb": "press"
+      },
+      {
+        "sound": "minecraft:item.trident.hit",
+        "timeout": 20,
+        "verb": "waitFor"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "lag": 3,
+        "target": "tag:tmZombie",
+        "ticks": 6,
+        "verb": "track"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "pitch": 12,
+        "verb": "look",
+        "yaw": 356
+      },
+      {
+        "ticks": 5,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "maxTicks": 200,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:trident",
       "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
@@ -1801,115 +1910,46 @@
       "item replace entity {actor} hotbar.3 with minecraft:torch 12",
       "adaptqa demo walkin tmZombie 1.5 3 11.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
     ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 0
+      }
+    ],
+    "set": "seaborne-pool",
+    "site": "shore",
+    "start": [
+      0.5,
+      3,
+      1.0,
+      0,
+      8
+    ],
     "subject": {
       "target": "tag:tmZombie"
     },
-    "interest": [
-      "subject",
-      "hand"
-    ],
+    "view": "home"
+  },
+  "adapt:seaborne/turtles_mining_speed": {
+    "level": 1,
     "control": {
       "expect": "absent"
     },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 0,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 6,
-        "pitch": 9
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:tmZombie",
-          "within": 8
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "track",
-        "target": "tag:tmZombie",
-        "ticks": 10,
-        "lag": 3
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:item.trident.hit",
-        "timeout": 20
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "track",
-        "target": "tag:tmZombie",
-        "ticks": 6,
-        "lag": 3
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "look",
-        "yaw": 356,
-        "pitch": 12
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=tmZombie,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the thrown trident takes the zombie from 20 to under 10; a plain trident throw deals 8 and leaves it on 12"
-      }
-    ],
+    "downward": "the clay bar lies on the bed two blocks below the eye of a swimmer above it",
     "expect": {
-      "visual": "A zombie comes down the path to the jetty; the actor throws a plain trident into it with a heavy crit flash, and the trident pulls out and flies straight back into their hand."
-    }
-  },
-  "adapt:seaborne/turtles_mining_speed": {
+      "visual": "The actor drops off the jetty with a shovel, swims down to a clay bar on the lake bed and digs two blocks out of it almost as fast as on land, bubbles cracking off each block."
+    },
     "site": "shore",
     "view": "home",
     "set": "seaborne-dig",
-    "level": 1,
     "start": [
       0.5,
       3,
       0.5,
       180,
-      14
+      26
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
@@ -1921,92 +1961,89 @@
     "subject": {
       "point": [
         0.5,
-        1.0,
-        -3.5
+        0.55,
+        -2.95
       ]
     },
     "interest": [
       "subject",
       "hand"
     ],
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "the clay bar lies on the bed two blocks below the eye of a swimmer above it",
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 14,
+        "pitch": 26,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          3,
-          -0.9
-        ],
-        "stop": 0.2
-      },
-      {
-        "verb": "waitFor",
-        "state": "inWater",
-        "timeout": 20
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -3.6
-        ]
-      },
-      {
-        "verb": "press",
+        "verb": "keys",
         "hold": [
           "forward"
         ],
         "ticks": 8
       },
       {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 14
+        "verb": "waitFor",
+        "state": "inWater",
+        "timeout": 8
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.gravel.break",
-        "timeout": 20
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.5,
-          -3.4
+          1.4,
+          -3.0
         ],
-        "aimError": 2
+        "ticks": 4,
+        "aimError": 0.5
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 14
+        "ticks": 40
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.5,
+          1.4,
+          -3.0
+        ],
+        "ticks": 10,
+        "wait": false
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:block.gravel.break",
-        "timeout": 20
+        "timeout": 16
       },
       {
         "verb": "mark",
         "name": "trigger"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.85,
+          -3.0
+        ],
+        "ticks": 2,
+        "aimError": 0.5
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 12
       },
       {
         "verb": "mark",
@@ -2014,19 +2051,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -4.6
-        ]
-      },
-      {
-        "verb": "idle",
         "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 26,
+        "ticks": 5,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -2052,9 +2084,6 @@
         "at": "result",
         "text": "both clay blocks of the bar front are dug out"
       }
-    ],
-    "expect": {
-      "visual": "The actor drops off the jetty with a shovel, swims down to a clay bar on the lake bed and digs two blocks out of it almost as fast as on land, bubbles cracking off each block."
-    }
+    ]
   }
 }

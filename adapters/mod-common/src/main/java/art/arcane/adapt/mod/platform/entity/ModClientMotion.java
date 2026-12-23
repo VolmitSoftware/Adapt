@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,6 +38,16 @@ final class ModClientMotion {
         Vec3 target = new Vec3(known.x, verticalVelocity, known.z);
         player.setDeltaMovement(target);
         player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), target));
+    }
+
+    /** The rider's client moves a mount it steers. The server drops its own velocity for such a mount. */
+    static boolean sendMountMotion(ServerPlayer rider, int mountId, Vec3 velocity) {
+        Entity mount = rider.getVehicle();
+        if (mount == null || mount.getId() != mountId || mount.getControllingPassenger() != rider) {
+            return false;
+        }
+        rider.connection.send(new ClientboundSetEntityMotionPacket(mountId, velocity));
+        return true;
     }
 
     static boolean sendClimbableTagOverride(ServerPlayer player, Id block) {

@@ -169,7 +169,7 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
   }
 
   private void playBloom(PlayerRef p) {
-    Fx.cue(this, p.location(), FxCue.of(UnarmedDeclarations.cue("second_wind")), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+    Fx.cue(this, p, FxCue.of(UnarmedDeclarations.cue("second_wind")), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> fx.chord(BREATH, 0.6F, 0.85F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F)
             .particle(Particles.HEART, 2, 0D, 1.3D, 0D, 0.2D, 0D)
             .ring(Particles.CLOUD, 0.6D, 8, 0.05D));

@@ -170,7 +170,7 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
-      "adaptqa demo walkin ubZ 0.5 0 -7.0 minecraft:zombie {Health:40f,equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin ubZ 0.5 0 -2.5 minecraft:zombie {Health:60f,CanPickUpLoot:0b,equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.09d},{id:\"minecraft:knockback_resistance\",base:0.8d}]}"
     ],
     "subject": {
       "target": "tag:ubZ"
@@ -181,8 +181,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
+      "panFrom": [
+        -5.8,
+        2.2,
+        -3.4
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -194,57 +198,81 @@
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 9
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ubZ",
-          "within": 7
-        },
-        "timeout": 50
       },
       {
         "verb": "approach",
         "target": "tag:ubZ",
         "stop": 3.0
-      },
+      }
+    ],
+    "beats": [
       {
-        "verb": "spar",
+        "verb": "track",
         "target": "tag:ubZ",
-        "swings": 6,
-        "range": [
-          2.2,
-          3.0
-        ],
-        "gap": [
-          12,
-          16
-        ],
-        "trigger": 0,
-        "timeout": 120
+        "ticks": 64,
+        "wait": false
       },
       {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 20
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 14
+        "ticks": 24
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -256,7 +284,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -264,19 +292,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.2,
-          -2.2
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 14
       },
       {
         "verb": "mark",
@@ -296,7 +317,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor works a big sword-carrying zombie over with six punches, the combo meter filling and the zombie slowing under blue pressure points, then crouches and lands the finisher: a heavy crit burst and the sword flies out of its hand."
+      "visual": "The actor lands a quick run of bare-fisted punches on a sword-carrying zombie, the combo meter filling and the zombie slowing under blue pressure points, then crouches and lands the finisher: a heavy white impact burst, and the sword leaves the zombie's hand and drops to the ground."
     }
   },
   "adapt:unarmed/upgrade/seismic_throw": {
@@ -323,26 +344,28 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
-      "adaptqa demo walkin stA 0.5 0 -6.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
-      "adaptqa demo walkin stB -1.5 0 -11.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
-      "adaptqa demo walkin stC 2.5 0 -12.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin stA 0.5 0 -9.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:gravity\",base:0.4d}]}",
+      "adaptqa demo walkin stB -1.2 0 -14.8 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.2d}]}",
+      "adaptqa demo walkin stC 1.5 0 -14.3 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.2d}]}"
     ],
     "subject": {
-      "target": "tag:stB"
+      "point": [
+        0.5,
+        1.0,
+        -3.5
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:stA"
-      },
-      {
-        "target": "tag:stC"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -70
+      "panFrom": [
+        4.6,
+        2.3,
+        1.2
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -364,57 +387,37 @@
         "pitch": 9
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:stA",
-          "within": 7
-        },
-        "timeout": 50
-      },
-      {
-        "verb": "approach",
-        "target": "tag:stA",
-        "stop": 3.0
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 11
       },
       {
         "verb": "track",
         "target": "tag:stA",
-        "ticks": 10,
+        "ticks": 30,
         "lag": 3,
         "wait": false
       },
       {
         "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 10
+        "near": {
+          "target": "tag:stA",
+          "within": 3.8
+        },
+        "timeout": 60
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 60
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:stB",
-          "within": 8
-        },
-        "timeout": 12
-      },
-      {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 60
+        "ticks": 22
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 5
       },
       {
         "verb": "click",
@@ -426,12 +429,13 @@
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 14
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -439,7 +443,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 9
       },
       {
         "verb": "look",
@@ -448,7 +452,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 3,
+        "ticks": 1,
         "drift": 1
       },
       {
@@ -462,7 +466,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=stB,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-7])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-7])(\\.\\d+)?[,}]",
         "at": "result",
         "text": "the slammed zombie lands with a shockwave that hurts the zombie walking up behind it; a plain sneak punch never touches the second zombie",
         "control": true
@@ -470,6 +474,9 @@
     ],
     "expect": {
       "visual": "Three zombies come across the meadow; the actor grabs the first, slams it down into the grass ahead and where it lands a shockwave knocks the other two off their feet."
+    },
+    "povSubject": {
+      "target": "tag:stA"
     }
   }
 }

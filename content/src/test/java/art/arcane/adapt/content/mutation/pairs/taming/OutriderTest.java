@@ -3,11 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -97,6 +101,19 @@ class OutriderTest {
   }
 
   @Test
+  void onPaperAMountedSwingCleavesTheFlanksToo() {
+    learn(1);
+    ride();
+    PetMob left = pets.enemy("zombie", 3.5D, 0.5D);
+
+    double dealt = BridgedPost.post(pets.bench.adapt.bus(), () -> new EntityDamageByEntityEvent(front, pets.player,
+        pets.player, DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), SWING, false, FinalDamage.IDENTITY)).damage();
+    pets.bench.advance(2);
+
+    assertThat(left.damageTaken()).isCloseTo(dealt * 0.7D, within(1.0E-9D));
+  }
+
+  @Test
   void onFootTheSwingStaysSunderingCleavesCone() {
     learn(3);
     PetMob left = pets.enemy("zombie", 3.5D, 0.5D);
@@ -161,6 +178,21 @@ class OutriderTest {
     assertThat(outrider.speedBonus(6D, 1)).isCloseTo(0.24D, within(1.0E-9D));
     assertThat(outrider.speedBonus(3D, 1)).isZero();
     assertThat(outrider.speedBonus(20D, 3)).isCloseTo(0.8D, within(1.0E-9D));
+  }
+
+  @Test
+  void theGroundTheHorseCoversCountsAsItsSpeed() {
+    Outrider outrider = learn(1);
+    ride();
+    for (int tick = 0; tick < 5; tick++) {
+      outrider.onTick();
+      pets.bench.advance(1);
+      horse.moveTo(horse.location().add(0D, 0D, 0.4D));
+    }
+    outrider.onTick();
+    pets.bench.advance(1);
+
+    assertThat(outrider.speed(pets.player, horse)).isGreaterThan(5D);
   }
 
   @Test

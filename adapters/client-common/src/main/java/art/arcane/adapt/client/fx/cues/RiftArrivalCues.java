@@ -15,6 +15,7 @@ final class RiftArrivalCues {
     static final int PEARL_TEAL = 0x1E5E55;
     static final int PEARL_DARK = 0x0C2A26;
     static final int PEARL_SHARDS = 4;
+    private static final int BULWARK_TICKS = 8;
     private static final int SHARD_TICKS = 10;
     private static final double SHARD_GRAVITY = 0.04D;
 
@@ -138,8 +139,14 @@ final class RiftArrivalCues {
         k.sound("minecraft:entity.enderman.teleport", 0.5D, 1.4D);
     }
 
-    private static void blinkBulwark(CueKit k) {
-        RiftFolds.BLINK_BULWARK.play(k, k.anchor(), 0.9D);
+    static void blinkBulwark(CueKit k) {
+        Vec3 chest = k.anchor();
+        RiftFolds.BLINK_BULWARK.play(k, chest, 0.9D);
+        // The shell would close round the actor's own camera and tint the whole view.
+        if (!k.firstPersonActor()) {
+            k.flourish(BULWARK_TICKS, (int age) -> WorldMeshes.sphere(MeshArt.BAND, chest, 1.05D, 6, 0.0D, 1.0D).segments(16)
+                    .tint(RiftArt.VOID.packed()).alpha(0.35D * MeshArt.fade(age, BULWARK_TICKS)));
+        }
         k.sound("minecraft:item.shield.block", 0.8D, 1.3D);
     }
 

@@ -4,9 +4,10 @@ import art.arcane.adapt.api.world.UseTimePort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.util.common.compat.PaperApi;
+import art.arcane.adapt.util.common.compat.PaperCompat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseEffects;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -15,25 +16,12 @@ import org.bukkit.inventory.ItemStack;
  * timers.
  */
 public final class BukkitUseTimePort implements UseTimePort {
-  private static volatile boolean remainingSupported = true;
-  private static volatile boolean useEffectsSupported = true;
+  private static volatile boolean useEffectsSupported = PaperApi.isPaper();
 
   @Override
   public boolean setUseRemaining(PlayerRef player, int ticks) {
-    if (player == null || !player.isOnline() || !remainingSupported) {
-      return false;
-    }
-    Player handle = BukkitRefs.player(player);
-    try {
-      if (!handle.hasActiveItem()) {
-        return false;
-      }
-      handle.setActiveItemRemainingTime(Math.max(1, ticks));
-      return true;
-    } catch (NoSuchMethodError absent) {
-      remainingSupported = false;
-      return false;
-    }
+    return player != null && player.isOnline()
+        && PaperCompat.setActiveItemRemaining(BukkitRefs.player(player), Math.max(1, ticks));
   }
 
   @Override

@@ -8,6 +8,9 @@ import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -118,6 +121,34 @@ class HardWallsTest {
   private double shove(double speed) {
     zombie.setHealth(20D);
     UnarmedHolds.shoved(bench.player, zombie);
+    double before = zombie.damageTaken();
+    moves.fly(zombie, new Vec3(0D, 0.3D, speed), false);
+    return zombie.damageTaken() - before;
+  }
+
+  @Test
+  void aSprintPunchIntoAPlacedBlockDealsTheImpact() {
+    learn(1);
+    moves.place(0, Y, 3, "oak_planks");
+    bench.player.setSprinting(true);
+
+    assertThat(punched(1D)).isCloseTo(5D, within(1.0E-9D));
+    assertThat(cues.sent("hard_walls")).isTrue();
+  }
+
+  @Test
+  void aStandingPunchDealsNoImpact() {
+    learn(1);
+    moves.place(0, Y, 3, "oak_planks");
+
+    assertThat(punched(1D)).isZero();
+    assertThat(cues.sent("hard_walls")).isFalse();
+  }
+
+  /** Hits the zombie with a bare fist and flies it one tick at {@code speed} blocks a tick toward +Z. */
+  private double punched(double speed) {
+    bench.adapt.post(new EntityDamageByEntityEvent(zombie, bench.player, bench.player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 1D, false, FinalDamage.IDENTITY));
     double before = zombie.damageTaken();
     moves.fly(zombie, new Vec3(0D, 0.3D, speed), false);
     return zombie.damageTaken() - before;

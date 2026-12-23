@@ -3,10 +3,12 @@ package art.arcane.adapt.content.mutation.pairs;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ExplosionPrimeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -57,6 +59,62 @@ class ProjectileReturnTest {
         Id.minecraft("arrow"), 4D, false, null);
     new ProjectileReturn.Scale().on(hit);
     assertThat(hit.damage()).isEqualTo(6D);
+  }
+
+  @Test
+  void aReturnedArrowKeepsItsCourseThoughTheGameDropsItOffItsTarget() {
+    FakeLiving skeleton = SafeTeleportTest.creature(bench, "skeleton", 8D);
+    FakeProjectile arrow = arrow(3D, skeleton);
+    arrow.setVelocity(new Vec3(-1.5D, 0D, 0D));
+
+    ProjectileReturn.reverse(owner, arrow, bench.player, skeleton, 1D);
+    AfterHit.dropOff(arrow);
+    bench.advance(1);
+
+    assertThat(arrow.isValid()).isTrue();
+    assertThat(arrow.velocity().x()).isPositive();
+    assertThat(arrow.velocity().length()).isCloseTo(1.5D, within(1.0E-6D));
+  }
+
+  @Test
+  void aTridentSpentOnItsHitFliesBackAsAFreshOneStillItsThrowers() {
+    FakeLiving drowned = SafeTeleportTest.creature(bench, "drowned", 8D);
+    FakeProjectile trident = bench.world.add(new FakeProjectile(Id.minecraft("trident"),
+        new Loc(bench.world, 3D, SignatureBench.Y + 1D, 0.5D)));
+    trident.setShooter(drowned);
+    trident.setVelocity(new Vec3(-1.5D, 0D, 0D));
+
+    ProjectileReturn.reverse(owner, trident, bench.player, drowned, 1D);
+    AfterHit.dropOff(trident);
+    bench.advance(1);
+
+    FakeProjectile back = AfterHit.only(bench, "trident");
+    assertThat(back).isNotSameAs(trident);
+    assertThat(back.shooter()).isSameAs(drowned);
+    assertThat(back.velocity().x()).isPositive();
+  }
+
+  @Test
+  void anArrowAnotherAbilityTookOutOfTheAirIsNotPutBack() {
+    FakeLiving skeleton = SafeTeleportTest.creature(bench, "skeleton", 8D);
+    FakeProjectile arrow = arrow(3D, skeleton);
+
+    ProjectileReturn.reverse(owner, arrow, bench.player, skeleton, 1D);
+    arrow.remove();
+    bench.advance(1);
+
+    assertThat(bench.world.entities()).noneMatch((EntityRef entity) -> entity.type().equals(Id.minecraft("arrow")));
+  }
+
+  @Test
+  void aFireballThatAlreadyBurstIsNotReturned() {
+    FakeLiving ghast = SafeTeleportTest.creature(bench, "ghast", 8D);
+    FakeProjectile fireball = bench.world.add(new FakeProjectile(Id.minecraft("fireball"),
+        new Loc(bench.world, 3D, SignatureBench.Y + 1D, 0.5D)));
+    fireball.setShooter(ghast);
+    bench.adapt.post(new ExplosionPrimeEvent(fireball, 1F, true));
+
+    assertThat(ProjectileReturn.reverse(owner, fireball, bench.player, ghast, 1D)).isFalse();
   }
 
   @Test

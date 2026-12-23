@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeEntity;
@@ -139,6 +140,18 @@ class ChronosMasteriesTest {
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
         player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
     assertThat(ChronosRestoration.storedSeconds(player.inventory())).isEqualTo(90);
+  }
+
+  @Test
+  void aCastInFrontOfAMobWhichPaperPostsAsADeniedBlockClickOpensTheFieldToo() {
+    learn(ChronosStasisField.class, 1);
+    player.holding(FakeItem.of("amethyst_shard"));
+    player.setSneaking(true);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), world.blockAt(0, 60, 3), BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(player.inventory().mainHand().isEmpty()).isTrue();
   }
 
   @Test

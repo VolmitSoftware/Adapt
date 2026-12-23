@@ -12,8 +12,11 @@ import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.viewer.ViewerHost;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,17 +27,22 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** Blocking leading Chronos, first ability: Held Volley freezes blocked shots and returns them. */
 class HeldVolleyTest {
   @TempDir
   Path data;
 
+  private final ViewerHost viewers = mock(ViewerHost.class);
   private ShieldBench shield;
 
   @BeforeEach
   void start() {
-    shield = new ShieldBench(data, "chronos", SkillChronos.class);
+    shield = new ShieldBench(TestPlatform.builder(data).viewers(viewers).build(), "chronos", SkillChronos.class);
   }
 
   @AfterEach
@@ -59,6 +67,21 @@ class HeldVolleyTest {
 
     assertThat(arrow.velocity().z()).isCloseTo(0.6D, within(0.001D));
     assertThat(arrow.shooter()).isSameAs(shield.bench.player);
+  }
+
+  @Test
+  void aBystanderIsSentTheHeldArrowAgain() {
+    shield.ability(AbilitySlot.FIRST, 1, HeldVolley.class);
+    FakePlayer bystander = shield.bench.platform.player("Bystander", 6D, SignatureBench.Y, 0.5D);
+    FakeProjectile arrow = shot("arrow", shield.zombie(0.5D, 8D));
+    when(viewers.trackingPlayers(arrow)).thenReturn(List.of(shield.bench.player, bystander));
+    when(viewers.canSee(bystander, arrow)).thenReturn(true);
+
+    blockedShot(arrow);
+    shield.bench.advance(2);
+
+    verify(viewers).showEntity(bystander, arrow);
+    verify(viewers, never()).hideEntity(shield.bench.player, arrow);
   }
 
   @Test

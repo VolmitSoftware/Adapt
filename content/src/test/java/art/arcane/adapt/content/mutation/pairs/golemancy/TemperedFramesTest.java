@@ -10,6 +10,7 @@ import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +67,28 @@ class TemperedFramesTest extends GolemAbilityTest {
     done(golem, "deliver");
 
     assertThat(golem.mob().hasEffect(RESISTANCE)).isFalse();
+  }
+
+  @Test
+  void stoneStandsUpRoundTheFrameOnlyWhenItHardens() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.BREAKER, 3.5D, 0.5D);
+
+    done(golem, "break");
+    int first = stones();
+    assertThat(first).isPositive();
+    done(golem, "break");
+    done(golem, "break");
+    int full = stones();
+    assertThat(full).isGreaterThan(first);
+    done(golem, "break");
+
+    assertThat(stones()).isEqualTo(full);
+  }
+
+  private int stones() {
+    return (int) bench.world.blockDisplays().stream()
+        .filter((FakeWorld.DisplayRequest part) -> part.block().type().equals(Id.minecraft("smooth_stone"))).count();
   }
 
   private void done(GolemRig.Golem golem, String type) {

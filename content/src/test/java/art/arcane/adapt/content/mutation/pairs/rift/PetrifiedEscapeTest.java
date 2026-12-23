@@ -69,6 +69,16 @@ class PetrifiedEscapeTest {
   }
 
   @Test
+  void theGuardKeepsItsIconOnceTheSaveHasFinished() {
+    bench.ability("rift", "pickaxe", AbilitySlot.THIRD, 3);
+    VoidSaveBench.save(bench);
+
+    bench.adapt.awaitTicks(() -> !RiftSaveReactions.escaping(bench.player), 5000L);
+
+    assertThat(bench.player.effect(RESISTANCE).icon()).isTrue();
+  }
+
+  @Test
   void aPlainBlinkGrantsNothing() {
     bench.ability("rift", "pickaxe", AbilitySlot.THIRD, 3);
     VoidSaveBench.ready(bench);

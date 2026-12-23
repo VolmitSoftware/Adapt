@@ -61,6 +61,24 @@ class IronExchangeTest {
   }
 
   @Test
+  void theSwapKeepsWhereYouLook() {
+    learn(1);
+    AgilityMob zombie = AgilityMob.at(bench, "zombie", 0.5D, 3.5D);
+    bench.player.moveTo(bench.player.location().withRotation(120F, 12F));
+    try (AgilityGolems golems = new AgilityGolems(bench)) {
+      AgilityMob golem = golems.golem(8.5D, 0.5D, GolemCoreType.GUARDIAN);
+      golem.moveTo(golem.location().withRotation(-60F, -8F));
+      AgilityParents.struck(bench, zombie);
+
+      AgilityParents.jump(bench);
+
+      assertThat(bench.player.location().x()).isCloseTo(8.5D, within(1.0D));
+      assertThat(bench.player.location().yaw()).isEqualTo(120F);
+      assertThat(bench.player.location().pitch()).isEqualTo(12F);
+    }
+  }
+
+  @Test
   void mobsAfterYouTurnOnTheGolem() {
     learn(1);
     AgilityMob first = AgilityMob.at(bench, "zombie", 0.5D, 3.5D);

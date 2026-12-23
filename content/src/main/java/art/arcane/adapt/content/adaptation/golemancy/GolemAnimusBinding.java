@@ -313,8 +313,9 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     Vec3 toward = golem.location().position().add(new Vec3(0D, height * 0.55D, 0D)).subtract(eye.position()).normalize();
     BindFlight flight = BindFlight.launch(this, core, eye.add(toward.multiply(HAND_REACH)).add(0D, -0.3D, 0D),
         golem.location(), height, endHeight, ticks, Math.max(4, ticks / 2), owner);
-    ritual.show(RitualLooks.binding(this, golem, ticks, endHeight, owner), flight);
-    if (ribbon != null && ribbon.active()) {
+    boolean cued = ribbon != null && ribbon.active();
+    ritual.show(RitualLooks.binding(this, golem, ticks, endHeight, cued, owner), flight);
+    if (cued) {
       ritual.attach(ribbon);
     } else {
       FxTimeline timeline = ritualTimeline(target, ticks);

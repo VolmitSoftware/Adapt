@@ -24,6 +24,9 @@ final class SwordsPairCues {
     private static final int GOLD = SkillMaterial.SWORDS_GOLD.packed();
     private static final int CRIMSON = 0xB02030;
     private static final double HAND_FOV = Math.toRadians(35.0D);
+    private static final int SCRIPT_LIFE = 30;
+    private static final int SCRIPT_HOLD = 22;
+    private static final double SCRIPT_DEPTH = 0.75D;
     private static final Vec3 PIP = new Vec3(0.04D, 0.04D, 0.07D);
     private static final Vec3 DOWN = new Vec3(0.0D, -1.0D, 0.0D);
     /** Chronos sand's fall speed in blocks per tick. */
@@ -37,7 +40,7 @@ final class SwordsPairCues {
         cues.cue("splash_cut", 14, SwordsPairCues::splashCut);
         cues.cue("stolen_second", 12, SwordsPairCues::stolenSecond);
         cues.cue("stolen_runes", 14, SwordsPairCues::stolenRunes);
-        cues.cue("flowing_script", 16, SwordsPairCues::flowingScript);
+        cues.cue("flowing_script", SCRIPT_LIFE, SwordsPairCues::flowingScript);
         cues.cue("wind_cutter", 10, SwordsPairCues::windCutter);
         cues.cue("pack_duel", 12, SwordsPairCues::packDuel);
         cues.cue("execution_burst", 30, SwordsPairCues::executionBurst);
@@ -221,21 +224,60 @@ final class SwordsPairCues {
         }
         double length = Math.min(1.0D, Math.max(1, k.integer("stacks", 5)) / 5.0D);
         double written = length * Math.min(1.0D, (k.age() + 1.0D) / 8.0D);
-        double alpha = k.age() < 8 ? 0.9D : 0.9D * Math.max(0.0D, (16.0D - k.age()) / 8.0D);
-        blade.band(k, 0, RUNE_BAND, SkillMaterial.ENCHANTING_INK.packed(), 0.08D, 0.0D, written, alpha, 0.15D * k.age());
+        double proud = Math.max(0.0D, Math.min(1.0D, (SCRIPT_LIFE - 1.0D - k.age()) / (SCRIPT_LIFE - 1.0D - SCRIPT_HOLD)));
+        ScriptLine line = ScriptLine.of(k, blade, proud);
+        if (proud > 0.0D) {
+            k.mesh(0, line.glyphs(written).tint(SkillMaterial.ENCHANTING_INK.packed()).alpha(proud));
+        }
         boolean raised = k.flag("raised");
         if (raised) {
-            GearMeshes.glint(k, 1, SkillMaterial.ENCHANTING_EXPERIENCE.packed(), blade.along(blade.reach(k)), 0.16D, 8, 4);
+            GearMeshes.glint(k, 1, SkillMaterial.ENCHANTING_EXPERIENCE.packed(), line.at(length), 0.16D, 8, 4);
         }
         if (k.at(0)) {
             k.sound("minecraft:item.book.page_turn", 0.5D, 1.1D);
         }
         if (k.at(8)) {
-            k.point(k.brush("adapt:xp_glint", "minecraft:enchant"), blade.along(Math.min(written, blade.reach(k))), Vec3.ZERO);
+            k.point(k.brush("adapt:xp_glint", "minecraft:enchant"), line.at(written), Vec3.ZERO);
             k.sound("minecraft:block.enchantment_table.use", 0.35D, 1.4D);
             if (raised) {
                 k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.2D);
             }
+        }
+    }
+
+    /**
+     * Where Flowing Script is written: {@code length} blocks from {@code start} along {@code along}, facing {@code toward}.
+     * Vanilla draws the wielder's own item over the world, so in first person the line runs beside the blade's inner edge;
+     * everyone else sees it on the flat of the sword, which a resting arm holds level.
+     */
+    private record ScriptLine(Vec3 start, Vec3 along, Vec3 toward, double length, double width) {
+        /** The line {@code proud} of the steel, 1 clear of it and 0 inside it. */
+        static ScriptLine of(CueKit k, BladeLine blade, double proud) {
+            CueKit.Camera camera = k.camera();
+            if (blade.firstPerson() && camera != null) {
+                double tall = SCRIPT_DEPTH * Math.tan(Math.toRadians(camera.view().fov()) / 2.0D);
+                Vec3 right = camera.right().multiply(blade.hilt().subtract(camera.position()).dot(camera.right()) < 0.0D ? -tall : tall);
+                Vec3 up = camera.up().multiply(tall);
+                Vec3 start = camera.position().add(camera.forward().multiply(SCRIPT_DEPTH))
+                        .add(right.multiply(1.19D - 0.13D * proud)).add(up.multiply(0.08D * proud - 0.44D));
+                return new ScriptLine(start, right.multiply(0.54D).add(up.multiply(0.84D)).normalize(),
+                        camera.forward().multiply(-1.0D), 0.9D * tall, 0.23D * tall);
+            }
+            Vec3 along = GearMeshes.unit(CueKit.flat(blade.tip().subtract(blade.hilt())), new Vec3(0.0D, 0.0D, 1.0D));
+            Vec3 toward = camera == null ? Vec3.UP : GearMeshes.unit(camera.position().subtract(blade.middle()), Vec3.UP);
+            return new ScriptLine(blade.hilt().add(along.multiply(0.1D)).add(toward.multiply(0.08D * proud)), along, toward, 0.75D, 0.18D);
+        }
+
+        Vec3 at(double share) {
+            return start.add(along.multiply(length * share));
+        }
+
+        /** The glyphs written so far, each keeping its place as the line grows. */
+        WorldMeshes.Mesh glyphs(double share) {
+            double half = length * share * 0.5D;
+            return WorldMeshes.card(RUNE_BAND, at(share * 0.5D), new double[]{half, half}, new double[]{width * 0.5D, -width * 0.5D})
+                    .axis(GearMeshes.unit(toward.cross(along), Vec3.UP)).across(along.multiply(-1.0D))
+                    .repeat(length * share / (width * 4.0D));
         }
     }
 

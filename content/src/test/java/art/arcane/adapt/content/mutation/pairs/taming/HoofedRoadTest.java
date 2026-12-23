@@ -95,6 +95,21 @@ class HoofedRoadTest {
   }
 
   @Test
+  void aHorseTheRidersGameMovesLaysTheRoad() {
+    groundBelowGap(FLOOR - 5);
+    PetMob horse = mounted(1, 0F);
+    horse.setVelocity(Vec3.ZERO);
+    swap();
+    tick();
+    assertThat(world.blockAt(1, FLOOR, 0).type()).isNotEqualTo(GLASS);
+
+    horse.moveTo(new Loc(world, 0.7D, FLOOR + 1D, 0.5D));
+    tick();
+
+    assertThat(world.blockAt(1, FLOOR, 0).type()).isEqualTo(GLASS);
+  }
+
+  @Test
   void glassStandsInWaterAndLavaAndTheFluidReturnsWhenItGoes() {
     groundBelowGap(FLOOR - 5);
     world.set(1, FLOOR, 0, "water");
@@ -123,8 +138,10 @@ class HoofedRoadTest {
     tick();
     assertThat(world.blockAt(1, FLOOR + 1, 0).type()).isNotEqualTo(GLASS);
 
-    horse.moveTo(new Loc(world, 2.5D, FLOOR + 1D, 0.5D));
-    tick();
+    for (double x = 1D; x <= 2.5D; x += 0.5D) {
+      horse.moveTo(new Loc(world, x, FLOOR + 1D, 0.5D));
+      tick();
+    }
 
     assertThat(world.blockAt(3, FLOOR + 1, 0).type()).isEqualTo(GLASS);
   }
@@ -176,7 +193,7 @@ class HoofedRoadTest {
     double spent = road.budget(pets.player);
     assertThat(spent).isLessThan(64D);
 
-    horse.setVelocity(Vec3.ZERO);
+    swap();
     horse.setOnGround(true);
     horse.moveTo(new Loc(world, 1.5D, FLOOR + 1D, 0.5D));
     Thread.sleep(250L);

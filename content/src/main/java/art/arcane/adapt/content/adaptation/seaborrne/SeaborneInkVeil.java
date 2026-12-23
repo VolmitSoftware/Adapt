@@ -23,12 +23,14 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -251,12 +253,20 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
 
     addStat(p, "seaborne.ink-veil.clouds-burst", 1);
     xp(p, getConfig().burstXp);
-    double density = preference(p, VISUALS).multiplier();
-    FxEmitter burst = fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, p);
-    emitInkBurst(burst.except(p), radius, 1D);
-    emitInkBurst(burst.only(p), radius, density);
-    burst.chord(SQUIRT, 0.8F, 0.9F, SPLASH, 0.4F, 0.8F);
-    Looks.shell(this, center, radius, false, getCloudVisualTicks(), INK_SMOKE, FxKind.FUNCTIONAL, p);
+    drawInk(this, p, center, radius, getCloudVisualTicks(), preference(p, VISUALS).multiplier());
+    fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, p).chord(SQUIRT, 0.8F, 0.9F, SPLASH, 0.4F, 0.8F);
+  }
+
+  /**
+   * The cloud where fields are not available: a burst of ink inside a dark shell that stands for {@code ticks}.
+   * {@code ownerDensity} scales the burst the owner sees; everyone else sees all of it.
+   */
+  public static void drawInk(ContentComponent ability, PlayerRef owner, Loc center, double radius, int ticks,
+                             double ownerDensity) {
+    FxEmitter burst = Fx.now(ability, center, FxPriority.COMBAT, FxKind.FUNCTIONAL, owner);
+    emitInkBurst(burst.except(owner), radius, 1D);
+    emitInkBurst(burst.only(owner), radius, ownerDensity);
+    Looks.shell(ability, center, radius, false, ticks, INK_SMOKE, FxKind.FUNCTIONAL, owner);
   }
 
   /**
@@ -367,7 +377,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
         .build();
   }
 
-  private void emitInkBurst(FxEmitter emitter, double radius, double density) {
+  private static void emitInkBurst(FxEmitter emitter, double radius, double density) {
     emitter.particle(Particles.SQUID_INK, (int) (Math.min(48D, radius * 8D) * density), 0D, 0D, 0D, radius * 0.35D, 0.02D)
         .dustBurst(INK, (int) (Math.min(24D, radius * 3D) * density), radius * 0.5D, 1.4F);
   }

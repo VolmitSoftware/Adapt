@@ -152,7 +152,7 @@ public final class ClockworkGuard extends PairAbility<ClockworkGuard.Config> {
         victim.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().bossSlowAmplifier));
       }
     } else {
-      ChronosRoot.root(victim, ticks, getConfig().freezeAmplifier);
+      ChronosRoot.freeze(victim, ticks, getConfig().freezeAmplifier);
     }
     stopFx(victim, owner, ticks);
     return Outcome.QUIET;

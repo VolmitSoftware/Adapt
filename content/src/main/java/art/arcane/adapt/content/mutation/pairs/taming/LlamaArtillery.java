@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -67,11 +68,7 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled() || !(e.entity() instanceof LivingRef victim)) {
-      return;
-    }
-    if (SPIT.equals(e.damager().type())) {
-      spitLanded(e, victim);
+    if (e.isCancelled() || !(e.entity() instanceof LivingRef victim) || SPIT.equals(e.damager().type())) {
       return;
     }
     PlayerRef player = null;
@@ -86,6 +83,14 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     if (player != null && target != null && !target.isDead() && !PetEvents.ownedBy(target, player)
         && getActiveLevel(player) > 0) {
       fire(player, target, target.location(), false);
+    }
+  }
+
+  /** The hit, not its damage: a target the owner just shot is still immune, and the game then posts no damage event. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileHitEvent e) {
+    if (!e.isCancelled() && SPIT.equals(e.projectile().type()) && e.hitEntity() instanceof LivingRef victim) {
+      landed(PetEvents.owner(e.projectile().shooter()), victim);
     }
   }
 
@@ -157,10 +162,6 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     if (bolts.fire(llama, from, velocity, spec).isEmpty()) {
       llama.rangedAttack(target);
     }
-  }
-
-  private void spitLanded(EntityDamageByEntityEvent e, LivingRef victim) {
-    landed(PetEvents.owner(e.causingEntity()), victim);
   }
 
   private void landed(@Nullable PlayerRef owner, LivingRef victim) {

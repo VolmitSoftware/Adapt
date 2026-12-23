@@ -17,12 +17,14 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthUnseen;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.pairs.MobGoals;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.hunter.HunterKit;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -110,8 +112,11 @@ public final class WoundedPrey extends PairAbility<WoundedPrey.Config> {
     if (deathMark != null && deathMark.getActiveLevel(player) > 0) {
       deathMark.open(player, mob, c.panicMillis);
     }
+    StalkersTrail stalkers = HunterKit.stalkers(player);
     HunterBloodTrail trail = StealthKit.enabled(HunterBloodTrail.ID, HunterBloodTrail.class);
-    if (trail != null) {
+    if (stalkers != null) {
+      stalkers.refresh(player, mob);
+    } else if (trail != null) {
       trail.start(player, mob);
     }
     addStat(player, "stealth.wounded-prey.panics", 1);

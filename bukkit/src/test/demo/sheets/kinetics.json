@@ -1,65 +1,36 @@
 {
   "adapt:kinetics/moon_jump": {
-    "site": "meadow-flower",
-    "view": "hill-foot",
-    "shot": "observer",
-    "set": "kinetics-slime",
-    "level": 5,
-    "start": [
-      -1.6,
-      0,
-      1.5,
-      -90,
-      10
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 40"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "tripod",
-      "x": -1.08,
-      "y": 2.37,
-      "z": 5.01,
-      "yaw": 180,
-      "pitch": 0
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": -90,
-        "pitch": 10,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "location",
+          "y"
+        ],
+        "probe": "snapshot",
+        "text": "one standing jump lifts the actor onto a pillar three blocks high, where a vanilla jump clears 1.25",
+        "value": 2.8
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": -96,
-        "pitch": -9,
-        "ticks": 10,
+        "yaw": -92,
+        "pitch": -35,
+        "ticks": 9,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": -89,
-        "pitch": -1,
-        "ticks": 8,
+        "yaw": -90,
+        "pitch": -21,
+        "ticks": 11,
         "style": "pursuit"
       },
       {
@@ -90,16 +61,15 @@
       },
       {
         "verb": "idle",
-        "ticks": 10,
+        "ticks": 6,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": -96,
-        "pitch": 7,
-        "ticks": 7,
-        "style": "pursuit",
-        "scan": true
+        "yaw": 264,
+        "pitch": -9,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -111,25 +81,62 @@
         "name": "settled"
       }
     ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        1.2,
+        2.9,
+        -5.3
+      ],
+      "fit": 1.8
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At the foot of the hill the actor stands right in front of a three-block stone pillar, looks up at it and jumps from the ground straight onto its top in one standing hop, then stays standing there."
+    },
+    "interest": [
+      "subject"
+    ],
+    "length": "one standing hop onto the pillar; the take ends right after the landing",
+    "level": 5,
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "execute at {actor} run fill ~-1 ~ ~-3 ~4 ~4 ~2 minecraft:air",
+      "execute at {actor} run fill ~1 ~ ~ ~1 ~2 ~ minecraft:chiseled_stone_bricks",
+      "kill @e[type=minecraft:item,distance=..10]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 40"
+    ],
+    "prelude": [
       {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "y"
-        ],
-        "op": "delta>=",
-        "value": 2.8,
-        "at": "result",
-        "control": true,
-        "text": "one standing jump lifts the actor onto a pillar three blocks high, where a vanilla jump clears 1.25"
+        "pitch": 10,
+        "style": "instant",
+        "verb": "look",
+        "yaw": -90
       }
     ],
-    "expect": {
-      "visual": "At the foot of the hill the actor walks up to a three-block stone pillar, looks up at it and jumps straight onto its top in one hop."
+    "set": "kinetics-slime",
+    "shot": "observer",
+    "site": "meadow-flower",
+    "start": [
+      -1.6,
+      0,
+      1.5,
+      -90,
+      10
+    ],
+    "subject": {
+      "point": [
+        -1.1,
+        2.6,
+        1.5
+      ]
     },
-    "length": "one standing hop onto the pillar; the take ends right after the landing"
+    "view": "hill-foot"
   },
   "adapt:kinetics/rubber_soul": {
     "site": "meadow-flower",
@@ -138,7 +145,7 @@
     "set": "kinetics-sponge",
     "level": 5,
     "start": [
-      1.5,
+      2.5,
       7,
       1.5,
       -90,
@@ -151,7 +158,11 @@
       "item replace entity {actor} hotbar.3 with minecraft:dirt 30"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        5.6,
+        1.2,
+        1.5
+      ]
     },
     "interest": [
       "subject"
@@ -159,9 +170,9 @@
     "camera": {
       "mode": "pan",
       "panFrom": [
-        7.47,
-        4.22,
-        1.35
+        3.4,
+        -6.1,
+        -3.7
       ]
     },
     "control": {
@@ -185,7 +196,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 7
       },
       {
         "verb": "press",
@@ -196,8 +207,12 @@
       },
       {
         "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 12
+        "sound": "block.grass.fall",
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -205,7 +220,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 22
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -213,21 +228,15 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 10,
         "drift": 1
       },
       {
         "verb": "look",
         "yaw": -89,
-        "pitch": 6,
-        "ticks": 8,
-        "style": "pursuit",
-        "scan": true
-      },
-      {
-        "verb": "idle",
-        "ticks": 3,
-        "drift": 1
+        "pitch": 12,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -263,7 +272,7 @@
       7,
       1.5,
       180,
-      12
+      26
     ],
     "pre": [
       "gamerule fall_damage true",
@@ -276,7 +285,7 @@
       "point": [
         0.5,
         0.2,
-        -1.8
+        -3.3
       ]
     },
     "interest": [
@@ -291,25 +300,34 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 12,
+        "pitch": 26,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 15
+        "yaw": 180,
+        "pitch": 39,
+        "ticks": 10
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          6.0,
-          -0.9
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 54,
+        "ticks": 12
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 30
       },
       {
         "verb": "mark",
@@ -318,7 +336,7 @@
       {
         "verb": "waitFor",
         "state": "onGround",
-        "timeout": 24
+        "timeout": 30
       },
       {
         "verb": "mark",
@@ -326,18 +344,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
+        "ticks": 14,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 9
-      },
-      {
-        "verb": "idle",
-        "ticks": 6,
-        "drift": 1
+        "yaw": 180,
+        "pitch": 34,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -359,7 +373,7 @@
       }
     ],
     "expect": {
-      "visual": "The actor steps off a seven-block stone pillar onto the sponge bed below; a soft puff rises and the hearts barely flicker."
+      "visual": "The actor steps off a seven-block stone pillar and lands on the sponge bed below; the hearts barely flicker and the heart row still looks full after the landing."
     }
   },
   "adapt:kinetics/surface_skate": {
@@ -388,12 +402,13 @@
       "subject"
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 6.5,
-      "y": 1.7,
-      "z": 1.5,
-      "yaw": 90.0,
-      "pitch": 6.0
+      "mode": "pan",
+      "panFrom": [
+        3.8,
+        1.7,
+        -3.5
+      ],
+      "fit": 1.8
     },
     "control": {
       "expect": "absent"
@@ -418,39 +433,51 @@
           "forward",
           "sprint"
         ],
-        "ticks": 14
+        "ticks": 15
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 12,
-        "drift": 1
+        "verb": "wait",
+        "ticks": 20
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "idle",
-        "ticks": 8,
-        "drift": 1
+        "verb": "wait",
+        "ticks": 5
       },
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 11
+        "yaw": 168,
+        "pitch": 14,
+        "ticks": 9
       },
       {
-        "verb": "idle",
-        "ticks": 7,
-        "drift": 1
+        "verb": "wait",
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9,
+        "ticks": 9
       }
     ],
     "maxTicks": 200,
@@ -474,23 +501,32 @@
     "length": "a short sprint and the slide after it; the take ends once the actor has stopped"
   },
   "adapt:kinetics/terminal_toggle": {
+    "shot": "both",
+    "level": 3,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor goes off the edge of a tall stone tower, crouches into a dive, then crouches again in mid-air; the fall stops gathering speed, and small pale glints light up around the body and stay hanging in the air as a thin spiral."
+    },
     "site": "meadow-flower",
     "view": "home",
-    "shot": "both",
     "set": "kinetics-tower",
-    "level": 3,
     "start": [
       0.5,
-      20,
+      7,
       1.5,
       180,
-      12
+      38
     ],
     "pre": [
+      "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~21 ~3 minecraft:air",
+      "execute at {actor} run fill ~-4 ~-7 ~-7 ~-4 ~4 ~2 minecraft:terracotta",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:bread 6",
       "item replace entity {actor} hotbar.2 with minecraft:torch 22",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 48"
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 48",
+      "execute at {actor} run summon minecraft:iron_golem ~2.5 ~-6 ~-15.8 {Tags:[\"hangGolem\"],PlayerCreated:1b,PersistenceRequired:1b,Rotation:[0f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
     ],
     "subject": {
       "target": "actor"
@@ -499,68 +535,81 @@
       "subject"
     ],
     "camera": {
-      "mode": "pan",
-      "fit": 6,
-      "angle": 120
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 9.4,
+      "y": 5.2,
+      "z": -1.8,
+      "yaw": 90,
+      "pitch": 3,
+      "fit": 2
     },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 12,
+        "pitch": 38,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 16
+        "yaw": 180,
+        "pitch": 24,
+        "ticks": 25
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          19.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 3
       },
       {
         "verb": "waitFor",
         "state": "airborne",
-        "timeout": 8
+        "timeout": 12
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 5
       },
       {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 4
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 3
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 1
       },
       {
-        "verb": "tap",
-        "key": "sneak",
-        "ticks": 4
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "mark",
         "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 10,
-        "drift": 1
       },
       {
         "verb": "mark",
@@ -568,18 +617,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 5,
-        "drift": 1
+        "ticks": 3
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 12
+        "yaw": 185,
+        "pitch": 12,
+        "ticks": 14
       },
       {
         "verb": "idle",
-        "ticks": 3,
-        "drift": 1
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -602,153 +650,157 @@
         "text": "the second mid-air crouch switches to the hang and gravity drops below half of vanilla 0.08"
       }
     ],
-    "expect": {
-      "visual": "The actor steps off a twenty-block stone tower, crouches into a dive, crouches again and the fall turns into a slow drift with glints circling the body."
-    },
     "povSubject": {
-      "point": [
-        0.5,
-        19.08,
-        -5.5
-      ]
+      "target": "tag:hangGolem"
     }
   },
   "adapt:kinetics/heavy_frame": {
-    "site": "meadow-flower",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      9
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
-      "adaptqa demo walkin hfFoe 0.5 0 -1.2 minecraft:husk {IsBaby:0b,equipment:{mainhand:{id:\"minecraft:iron_shovel\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:knockback\":2}}}}}"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject",
-      {
-        "target": "tag:hfFoe"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": 70
-    },
     "control": {
       "expect": "absent"
     },
-    "hurt": "the husk has to land its knockback swing on the actor for the planted stance to show",
-    "prelude": [
+    "expect": {
+      "visual": "A husk with a knockback shovel walks up; the actor crouches with the mace, the ground cracks under the boots, and the husk swing lands but barely shoves them back."
+    },
+    "length": "the husk walks in and lands one swing; the take ends right after it",
+    "level": 5,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 9,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "became",
+        "path": [
+          "kinetics",
+          "attributes",
+          "knockback_resistance"
+        ],
+        "pattern": "^(0\\.[7-9]|1)",
+        "probe": "snapshot",
+        "text": "crouching with the mace plants the actor at 0.8 knockback resistance, so the knockback shovel barely moves them"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:hfFoe",
-        "ticks": 50,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30,
+        "ticks": 10
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:hfFoe",
-          "within": 4.0
-        },
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 40,
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 50
+        "ticks": 100
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:hfFoe",
-        "ticks": 30,
-        "lag": 3,
-        "wait": false
-      },
-      {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.hurt",
-        "timeout": 30
+        "timeout": 40
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:hfFoe",
-        "ticks": 5,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.4,
-          0.4,
-          -1.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "ticks": 7
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
+    "camera": {
+      "angle": 70,
+      "fit": 3,
+      "mode": "pan"
+    },
+    "hurt": "the husk has to land its knockback swing on the actor for the planted stance to show",
+    "interest": [
+      "subject",
       {
-        "probe": "snapshot",
-        "path": [
-          "kinetics",
-          "attributes",
-          "knockback_resistance"
-        ],
-        "op": "became",
-        "pattern": "^(0\\.[7-9]|1)",
-        "at": "result",
-        "control": true,
-        "text": "crouching with the mace plants the actor at 0.8 knockback resistance, so the knockback shovel barely moves them"
+        "target": "tag:hfFoe"
       }
     ],
-    "expect": {
-      "visual": "A husk with a knockback shovel walks up; the actor crouches with the mace, the ground cracks under the boots, and the husk swing lands without shoving them back."
-    },
-    "length": "the husk walks in and lands one swing; the take ends right after it",
+    "maxTicks": 200,
     "povSubject": {
-      "target": "tag:hfFoe"
-    }
+      "point": [
+        0.5,
+        0.1,
+        2.3
+      ]
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:mace[minecraft:enchantments={\"minecraft:knockback\":4}]",
+      "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "adaptqa demo walkin hfFoe 0.5 0 -3.9 minecraft:husk {IsBaby:0b,equipment:{mainhand:{id:\"minecraft:iron_shovel\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:knockback\":2}}}}}",
+      "attribute @e[tag=hfFoe,limit=1] minecraft:movement_speed base set 0.26",
+      "attribute @e[tag=hfFoe,limit=1] minecraft:scale base set 0.85"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "style": "instant"
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      3.2,
+      180,
+      20
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "view": "home"
   },
   "adapt:kinetics/mass_shift": {
     "site": "meadow-flower",
@@ -891,17 +943,19 @@
     "set": "kinetics-tower",
     "level": 5,
     "start": [
-      0.5,
-      20,
+      -0.5,
+      10,
       1.5,
       180,
-      30
+      18
     ],
     "pre": [
+      "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~18 ~3 minecraft:air",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "execute at {actor} run summon minecraft:iron_golem ~4.5 ~-9 ~-19.5 {Tags:[\"mcGolem\"],PlayerCreated:1b,PersistenceRequired:1b,Rotation:[0f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
     ],
     "subject": {
       "target": "actor"
@@ -911,8 +965,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 6,
-      "angle": 120
+      "panFrom": [
+        -6.5,
+        -4,
+        -9.85
+      ],
+      "fit": 2
     },
     "control": {
       "expect": "absent"
@@ -922,45 +980,55 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 30,
+        "pitch": 18,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 34
+        "yaw": 183,
+        "pitch": 24
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          19.0,
-          -0.9
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 31,
+        "ticks": 13
+      },
+      {
+        "verb": "track",
+        "point": [
+          2.6,
+          -8.6,
+          -38
         ],
-        "stop": 0.2,
-        "face": false
+        "ticks": 26,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 17
       },
       {
         "verb": "waitFor",
         "state": "airborne",
-        "timeout": 8
+        "timeout": 30
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 18
+        "ticks": 14
       },
       {
         "verb": "mark",
         "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
       },
       {
         "verb": "mark",
@@ -969,7 +1037,17 @@
       {
         "verb": "waitFor",
         "state": "onGround",
-        "timeout": 16
+        "timeout": 12
+      },
+      {
+        "verb": "track",
+        "point": [
+          2.6,
+          -8.6,
+          -38
+        ],
+        "ticks": 10,
+        "lag": 1
       },
       {
         "verb": "mark",
@@ -977,18 +1055,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 6,
+        "ticks": 2,
         "drift": 1
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 24
+        "yaw": 194,
+        "pitch": 5,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1012,14 +1090,10 @@
       }
     ],
     "expect": {
-      "visual": "The actor steps off a twenty-block stone tower with a mace, crouches and drops like a stone inside a pale vapour cone, slamming into the meadow."
+      "visual": "The actor steps off a stone tower with a mace in hand, crouches in mid-air and is pulled down to the meadow far faster than a normal fall, inside a pale vapour cone."
     },
     "povSubject": {
-      "point": [
-        0.5,
-        19.08,
-        -3.5
-      ]
+      "target": "tag:mcGolem"
     }
   },
   "adapt:kinetics/breachwright": {
@@ -1030,17 +1104,28 @@
     "start": [
       0.5,
       10,
-      1.5,
+      0.7,
       180,
-      40
+      44
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+      "execute at {actor} run fill ~-2 ~-10 ~-7.2 ~3 ~-9 ~-3.2 minecraft:air",
+      "execute at {actor} run fill ~1 ~-10 ~-3.2 ~4 ~-3 ~-1.2 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-10 ~-7.2 ~1 ~-10 ~-7.2 minecraft:oak_fence",
+      "execute at {actor} run setblock ~-1 ~-10 ~-6.2 minecraft:oak_fence",
+      "execute at {actor} run setblock ~1 ~-10 ~-6.2 minecraft:oak_fence",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin adapt-qa-kinetic-foe 0.5 0 -8.5 minecraft:zombie {IsBaby:0b,equipment:{head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}"
+      "execute at {actor} run summon minecraft:zombie ~ ~-10 ~-6.07 {Tags:[\"adapt-qa-kinetic-foe\"],IsBaby:0b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}",
+      "attribute @e[tag=adapt-qa-kinetic-foe,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=adapt-qa-kinetic-foe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=adapt-qa-kinetic-foe,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=adapt-qa-kinetic-foe,limit=1] minecraft:max_health base set 60",
+      "data merge entity @e[tag=adapt-qa-kinetic-foe,limit=1] {Health:60f}",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
       "target": "tag:adapt-qa-kinetic-foe"
@@ -1056,55 +1141,40 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 44,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=adapt-qa-kinetic-foe,limit=1] ~ ~-10 ~-6.07 0 0"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 34,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-kinetic-foe",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 15
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:adapt-qa-kinetic-foe",
-          "within": 3.6
+          "point": [
+            0.5,
+            0,
+            -2.3
+          ],
+          "within": 3.0
         },
-        "timeout": 24
+        "timeout": 40
       },
       {
         "verb": "click",
@@ -1115,33 +1185,37 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 24,
+        "ticks": 12,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:adapt-qa-kinetic-foe",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 16,
+        "style": "pursuit",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -1167,29 +1241,36 @@
       }
     ],
     "expect": {
-      "visual": "A zombie in full diamond walks to the foot of a stone tower; the actor drops off the edge and smashes it with the mace, and its armor is shredded for a few seconds."
+      "visual": "A zombie in full diamond armor stands at the foot of a stone tower; the actor drops off the edge and smashes it with the mace, and iron plate chips are knocked off its struck side and fall at its feet, with an orange flash where the mace hits."
     },
     "camera": {
       "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "x": 3.7,
+      "y": 1.9,
+      "z": -3.2,
+      "yaw": 90,
+      "pitch": -1
     }
   },
   "adapt:kinetics/windburst": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
+    "expect": {
+      "visual": "Three husks gather under a stone tower; the actor drops onto the middle one with the mace and a ground shockwave throws the other two out across the flowers."
+    },
     "site": "meadow-flower",
     "view": "hill-foot",
-    "shot": "both",
     "set": "kinetics-rebound",
-    "level": 5,
     "start": [
       0.5,
       10,
-      1.5,
+      0.5,
       180,
-      40
+      44
     ],
     "pre": [
       "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
@@ -1197,15 +1278,23 @@
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin wbA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin wbB 6.38 0 -7.8 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin wbC -6.18 0 -7.24 minecraft:husk {IsBaby:0b}"
+      "adaptqa demo walkin wbA 0.5 0 -3.6 minecraft:husk {IsBaby:0b}",
+      "adaptqa demo walkin wbB 1.3 0 -4.8 minecraft:husk {IsBaby:0b}",
+      "adaptqa demo walkin wbC -0.3 0 -4.8 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=wbA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=wbB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=wbC,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=wbA,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=wbB,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=wbC,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=wbB,limit=1] minecraft:knockback_resistance base set 0.8",
+      "attribute @e[tag=wbC,limit=1] minecraft:knockback_resistance base set 0.8"
     ],
     "subject": {
       "point": [
         0.5,
-        0.5,
-        -2.4
+        0.8,
+        -3.6
       ]
     },
     "interest": [
@@ -1219,69 +1308,62 @@
     ],
     "camera": {
       "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "x": 4.3,
+      "y": 2.2,
+      "z": -3.1,
+      "yaw": 102.0,
+      "pitch": 0.0
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 44,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=wbB,limit=1] ~0.8 ~-10 ~-5.3"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=wbC,limit=1] ~-0.8 ~-10 ~-5.3"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=wbA,limit=1] ~ ~-10 ~-4.1"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:wbA",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 52,
+        "ticks": 16,
+        "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:wbA",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:wbA",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:wbA",
-          "within": 3.6
+          "point": [
+            0.5,
+            0,
+            -1.9
+          ],
+          "within": 4.4
         },
-        "timeout": 24
+        "timeout": 40
       },
       {
         "verb": "click",
@@ -1292,30 +1374,26 @@
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 37,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:wbC",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 22,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -1337,36 +1415,55 @@
         "control": true,
         "text": "the smash released a Windburst, which braces the smasher against blasts for a second; a vanilla smash never does"
       }
-    ],
-    "expect": {
-      "visual": "Three husks gather under a stone tower; the actor drops onto the middle one with the mace and a ground shockwave throws the other two out across the flowers."
-    }
+    ]
   },
   "adapt:kinetics/quake_guard": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
+    "expect": {
+      "visual": "The actor drops off a stone tower and smashes a penned husk with the mace; seen from outside, a pair of pale greaves folds in round the actor's heels at the smash, and the second husk's swing then barely shifts the actor."
+    },
     "site": "meadow-flower",
     "view": "hill-foot",
-    "shot": "both",
     "set": "kinetics-rebound",
-    "level": 5,
     "start": [
       0.5,
       10,
-      1.5,
+      0.7,
       180,
-      40
+      50
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+      "execute at {actor} run fill ~-5 ~-9.9 ~-12.2 ~3 ~-6.9 ~-1.2 minecraft:dirt",
+      "execute at {actor} run fill ~-5 ~-5.9 ~-12.2 ~3 ~-5.9 ~-1.2 minecraft:grass_block",
+      "execute at {actor} run fill ~-5 ~-4.9 ~-12.2 ~3 ~-0.9 ~-1.2 minecraft:air",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
-      "adaptqa demo walkin qgA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
-      "adaptqa demo walkin qgB 4.71 0 -8.66 minecraft:husk {IsBaby:0b}"
+      "adaptqa demo walkin qgA 0.5 5 -4.5 minecraft:husk {IsBaby:0b}",
+      "adaptqa demo walkin qgB -4.5 5 -4.2 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=qgA,limit=1] minecraft:movement_speed base set 0.005",
+      "execute at {actor} run tp @e[tag=qgA,limit=1] ~ ~-5 ~-4.9",
+      "execute at {actor} run fill ~-1 ~-4.9 ~-6.2 ~1 ~-4.9 ~-6.2 minecraft:oak_fence",
+      "execute at {actor} run setblock ~-1 ~-4.9 ~-5.2 minecraft:oak_fence",
+      "execute at {actor} run setblock ~1 ~-4.9 ~-5.2 minecraft:oak_fence",
+      "attribute @e[tag=qgA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=qgA,limit=1] minecraft:max_health base set 100",
+      "data merge entity @e[tag=qgA,limit=1] {Health:100f}",
+      "attribute @e[tag=qgA,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=qgB,limit=1] minecraft:movement_speed base set 0.179",
+      "attribute @e[tag=qgB,limit=1] minecraft:knockback_resistance base set 1",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
-      "target": "actor"
+      "target": "tag:qgA"
     },
     "interest": [
       "subject",
@@ -1375,71 +1472,53 @@
       }
     ],
     "camera": {
-      "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "mode": "pan",
+      "panFrom": [
+        5.7,
+        -2.5,
+        -4.0
+      ],
+      "fit": 1.8
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "hurt": "the second husk swings at the braced actor right after the smash",
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
+        "pitch": 50,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=qgA,limit=1] ~ ~-5 ~-4.9"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:qgA",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 32,
+        "style": "pursuit",
+        "ticks": 16
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:qgA",
-          "within": 10.8
-        },
-        "timeout": 70
-      },
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:qgA",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:qgA",
-          "within": 3.6
+          "point": [
+            0.5,
+            5,
+            -1.8
+          ],
+          "within": 2.4
         },
-        "timeout": 24
+        "timeout": 30
       },
       {
         "verb": "click",
@@ -1451,32 +1530,41 @@
       },
       {
         "verb": "track",
-        "target": "tag:qgB",
+        "point": [
+          0.5,
+          5,
+          -3.16
+        ],
         "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "lag": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:qgA",
+        "ticks": 6,
+        "lag": 2
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:qgB",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 14,
+        "style": "pursuit",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -1499,11 +1587,8 @@
         "text": "landing the smash braces the actor at 0.8 knockback resistance for four seconds"
       }
     ],
-    "expect": {
-      "visual": "The actor drops off a stone tower onto a husk with the mace; greaves fold in round the planted heels and the second husk swing does not move them."
-    },
     "povSubject": {
-      "target": "tag:qgB"
+      "target": "tag:qgA"
     }
   },
   "adapt:kinetics/rebound_anvil": {
@@ -1515,92 +1600,83 @@
     "start": [
       0.5,
       10,
-      1.5,
+      0.7,
       180,
-      40
+      53
     ],
     "pre": [
-      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+      "execute at {actor} run fill ~-5 ~-9.9 ~-12.2 ~5 ~-8.9 ~-1.2 minecraft:dirt",
+      "execute at {actor} run fill ~-5 ~-7.9 ~-12.2 ~5 ~-7.9 ~-1.2 minecraft:grass_block",
+      "execute at {actor} run fill ~-5 ~-6.9 ~-12.2 ~5 ~-0.9 ~-1.2 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-6.9 ~-7.2 ~1 ~-5.9 ~-5.2 minecraft:stone_bricks",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
       "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-      "adaptqa demo walkin raFoe 0.5 0 -8.5 minecraft:husk {IsBaby:0b}"
+      "adaptqa demo walkin raFoe 0.5 5 -4.5 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=raFoe,limit=1] minecraft:movement_speed base set 0.005",
+      "attribute @e[tag=raFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=raFoe,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=raFoe,limit=1] minecraft:max_health base set 100",
+      "data merge entity @e[tag=raFoe,limit=1] {Health:100f}",
+      "execute at {actor} run tp @e[tag=raFoe,limit=1] ~ ~-5 ~-4.9",
+      "kill @e[type=minecraft:item,distance=..24]"
     ],
     "subject": {
-      "target": "actor"
+      "target": "tag:raFoe"
     },
     "interest": [
       "subject",
       {
-        "target": "tag:raFoe"
+        "target": "actor"
       }
     ],
     "camera": {
       "mode": "tripod",
-      "x": 7.0,
-      "y": 2.0,
-      "z": -7.5,
-      "yaw": 47.0,
-      "pitch": -14.0
+      "x": 4.0,
+      "y": 5.3,
+      "z": -2.6,
+      "yaw": 90.0,
+      "pitch": 0.0
     },
     "control": {
       "expect": "absent"
     },
     "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
-    "prelude": [
+    "beats": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "track",
-        "target": "tag:raFoe",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "pitch": 44,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:raFoe",
-          "within": 10.8
-        },
-        "timeout": 70
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 32,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          9.0,
-          -0.9
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2,
-        "face": false
-      },
-      {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 8
-      },
-      {
-        "verb": "track",
-        "target": "tag:raFoe",
-        "ticks": 20,
-        "lag": 1,
-        "wait": false
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:raFoe",
-          "within": 3.6
+          "point": [
+            0.5,
+            5,
+            -1.8
+          ],
+          "within": 3.0
         },
-        "timeout": 24
+        "timeout": 30
       },
       {
         "verb": "click",
@@ -1611,9 +1687,22 @@
         "name": "trigger"
       },
       {
-        "verb": "waitFor",
-        "state": "airborne",
-        "timeout": 10
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -1621,21 +1710,14 @@
       },
       {
         "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
         "ticks": 8,
-        "drift": 1
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.6,
-          -2.6
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 6,
-        "drift": 1
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -1662,66 +1744,76 @@
       "visual": "The actor drops off a stone tower onto a husk with the mace, lands, and springs straight back up off the grass instead of thudding down."
     },
     "povSubject": {
-      "target": "tag:raFoe"
+      "point": [
+        0.5,
+        5.2,
+        -4.2
+      ]
     }
   },
   "adapt:kinetics/phalanx_reach": {
-    "site": "meadow-flower",
-    "view": "home",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      3.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin prFoe 0.5 0 -4.6 minecraft:zombie {IsBaby:0b}"
-    ],
-    "subject": {
-      "target": "tag:prFoe"
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "A zombie walks in across the meadow; while it is still more than five blocks off, the actor jabs the spear, a white arc sweeps out in front of the actor, and the distant zombie flashes red and is knocked up and back by the hit."
+    },
+    "level": 5,
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=prFoe,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the jab connects with a zombie about six blocks out, past the reach of a vanilla spear"
       }
     ],
     "beats": [
       {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 5,
+        "ticks": 8
+      },
+      {
         "verb": "track",
         "target": "tag:prFoe",
-        "ticks": 50,
-        "lag": 3,
+        "ticks": 80,
+        "lag": 2,
         "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 4
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:prFoe",
-          "within": 6.2
+          "within": 6.4
         },
-        "timeout": 60
+        "timeout": 70
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
       },
       {
         "verb": "waitFor",
-        "crosshair": "entity",
+        "state": "airborne",
         "timeout": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "click",
@@ -1732,9 +1824,16 @@
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 13
+      },
+      {
         "verb": "track",
         "target": "tag:prFoe",
-        "ticks": 6,
+        "ticks": 12,
         "lag": 3,
         "wait": true
       },
@@ -1743,109 +1842,93 @@
         "name": "result"
       },
       {
-        "target": "tag:prFoe",
-        "ticks": 10,
-        "verb": "watch"
+        "verb": "idle",
+        "ticks": 10
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -5.0
-        ]
+        "verb": "look",
+        "yaw": 7,
+        "pitch": 13,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "interest": [
+      "subject",
+      "hand"
+    ],
     "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=prFoe,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the jab connects with a zombie about six blocks out, past the reach of a vanilla spear"
-      }
-    ],
-    "expect": {
-      "visual": "A zombie walks in across the meadow; while it is still six blocks off the actor jabs the spear and a streak runs out to it as it flinches."
-    }
-  },
-  "adapt:kinetics/charge_lance": {
-    "site": "meadow-flower",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      7.5,
-      180,
-      8
-    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin adapt-qa-kinetic-lance 0.5 0 -4.0 minecraft:zombie {IsBaby:0b}",
-      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin prFoe 0.5 0 7.5 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=prFoe,limit=1] minecraft:attack_damage base set 0"
     ],
-    "subject": {
-      "target": "tag:adapt-qa-kinetic-lance"
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 5,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": -8,
+        "pitch": 10,
         "style": "instant"
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      -0.6,
+      0,
+      8
+    ],
+    "subject": {
+      "target": "tag:prFoe"
+    },
+    "view": "home"
+  },
+  "adapt:kinetics/charge_lance": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor sprints across the meadow at a waiting zombie and jabs it with the spear on the run; a short slip of pale wind peels off the leading arm, and the zombie flashes red and is knocked back."
+    },
+    "level": 5,
+    "shot": "both",
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-lance,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the running jab takes six or more health off the zombie, more than a standing iron spear jab"
       }
     ],
     "beats": [
       {
         "verb": "track",
         "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 30,
-        "lag": 3,
+        "ticks": 48,
+        "lag": 1,
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:adapt-qa-kinetic-lance",
-          "within": 10
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 40,
-        "lag": 2,
-        "wait": false
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
       },
       {
         "verb": "press",
@@ -1853,12 +1936,19 @@
           "forward",
           "sprint"
         ],
-        "ticks": 24
+        "ticks": 30
       },
       {
         "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 24
+        "near": {
+          "point": [
+            0.5,
+            0,
+            1.5
+          ],
+          "within": 3.6
+        },
+        "timeout": 45
       },
       {
         "verb": "click",
@@ -1869,9 +1959,16 @@
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 10
+      },
+      {
         "verb": "track",
         "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 6,
+        "ticks": 15,
         "lag": 3,
         "wait": true
       },
@@ -1880,49 +1977,76 @@
         "name": "result"
       },
       {
-        "target": "tag:adapt-qa-kinetic-lance",
-        "ticks": 8,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -4.0
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 8,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        5.2,
+        1.9,
+        -7.3
+      ],
+      "fit": 2.5
+    },
+    "interest": [
+      "subject"
+    ],
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[minecraft:enchantments={\"minecraft:sharpness\":3}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "adaptqa demo walkin adapt-qa-kinetic-lance 0.5 0 1.5 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=adapt-qa-kinetic-lance,limit=1] minecraft:movement_speed base set 0.005",
+      "execute at {actor} run tp @e[tag=adapt-qa-kinetic-lance,limit=1] ~ ~ ~-9.2 0 0"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-lance,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the running jab takes six or more health off the zombie, more than a standing iron spear jab"
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       }
     ],
-    "expect": {
-      "visual": "The actor sprints across the meadow at an oncoming zombie and runs it through with the spear; a slip of wind peels off the arm and the zombie is thrown back hard."
-    }
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      10.7,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "tag:adapt-qa-kinetic-lance"
+    },
+    "view": "home"
   },
   "adapt:kinetics/impale_pin": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A zombie closes in; at spear's length, a little over three blocks away, the actor jabs it with the spear, a chain clinks, and the zombie keeps coming at a crawl."
+    },
+    "level": 5,
     "site": "meadow-flower",
     "view": "lakeside",
     "set": "arena",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -1935,8 +2059,9 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin ipFoe 0.5 0 -3.4 minecraft:zombie {IsBaby:0b}",
-      "attribute @e[tag=ipFoe,limit=1] minecraft:attack_damage base set 0"
+      "adaptqa demo walkin ipFoe 0.5 0 -4.0 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=ipFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=ipFoe,limit=1] minecraft:movement_speed base set 0.15"
     ],
     "subject": {
       "target": "tag:ipFoe"
@@ -1944,9 +2069,6 @@
     "interest": [
       "subject"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -1957,24 +2079,41 @@
     ],
     "beats": [
       {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} ipFoe actor"
+      },
+      {
         "verb": "track",
         "target": "tag:ipFoe",
-        "ticks": 50,
+        "ticks": 60,
         "lag": 3,
         "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:ipFoe",
-          "within": 4.6
+          "within": 3.65
         },
-        "timeout": 60
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 10
+        "timeout": 80
       },
       {
         "verb": "click",
@@ -1987,7 +2126,7 @@
       {
         "verb": "track",
         "target": "tag:ipFoe",
-        "ticks": 8,
+        "ticks": 16,
         "lag": 3,
         "wait": true
       },
@@ -1996,22 +2135,14 @@
         "name": "result"
       },
       {
-        "target": "tag:ipFoe",
-        "ticks": 10,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -3.6
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 12,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -2029,17 +2160,21 @@
         "control": true,
         "text": "the jab at four blocks pins the zombie with heavy slowness, which a vanilla spear never applies"
       }
-    ],
-    "expect": {
-      "visual": "A zombie closes in; at four blocks the actor jabs it with the spear, a chain clinks, and the zombie keeps coming at a crawl."
-    }
+    ]
   },
   "adapt:kinetics/lunge_conductor": {
+    "shot": "both",
+    "level": 3,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor jabs a zombie a few blocks ahead with a spear: the zombie is knocked back and the lunge carries the actor several blocks across the grass after it, behind a pale unwinding coil."
+    },
+    "length": "one jab and the lunge it sends; the take ends as the actor arrives",
     "site": "meadow-flower",
     "view": "south-rise",
-    "shot": "both",
     "set": "arena",
-    "level": 3,
     "start": [
       0.5,
       0,
@@ -2048,11 +2183,13 @@
       8
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[minecraft:enchantments={\"minecraft:lunge\":1}]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[minecraft:enchantments={\"minecraft:lunge\":1,\"minecraft:knockback\":3}]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "adaptqa demo walkin lcFoe 0.5 0 -6.5 minecraft:zombie {IsBaby:0b}"
+      "adaptqa demo walkin lcFoe 0.5 0 1.6 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=lcFoe,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=lcFoe,limit=1] minecraft:movement_speed base set 0.1"
     ],
     "subject": {
       "target": "actor"
@@ -2065,35 +2202,39 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": 0
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        3.5,
+        2.2,
+        3.5
+      ],
+      "fit": 3
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 172,
         "pitch": 8,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:lcFoe",
-        "ticks": 40,
-        "lag": 3,
-        "wait": false
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 2,
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:lcFoe",
-          "within": 8.5
-        },
-        "timeout": 60
+        "verb": "track",
+        "target": "tag:lcFoe",
+        "ticks": 9,
+        "lag": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 6
       },
       {
         "verb": "click",
@@ -2106,31 +2247,22 @@
       {
         "verb": "track",
         "target": "tag:lcFoe",
-        "ticks": 8,
-        "lag": 3,
-        "wait": true
+        "ticks": 15,
+        "lag": 3
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:lcFoe",
-        "ticks": 10,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.6,
-          0.4,
-          -8.5
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 6
+      },
+      {
+        "verb": "track",
+        "target": "tag:lcFoe",
+        "ticks": 16,
+        "lag": 3
       },
       {
         "verb": "mark",
@@ -2152,89 +2284,63 @@
         "text": "the Lunge I jab carries the actor almost five blocks toward the zombie, where a plain Lunge I jab moves them a block or two"
       }
     ],
-    "expect": {
-      "visual": "With a zombie still out of reach, the actor jabs and the lunge carries them several blocks across the grass behind a pale unwinding coil, right up to it."
-    },
-    "length": "one jab and the lunge it sends; the take ends as the actor arrives",
     "povSubject": {
       "target": "tag:lcFoe"
     }
   },
   "adapt:kinetics/mounted_shock": {
-    "site": "meadow-flower",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      6.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
-      "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"msHorse\"],Tame:1b,Variant:1,PersistenceRequired:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.3d}]}",
-      "ride {actor} mount @e[tag=msHorse,limit=1]",
-      "adaptqa demo walkin adapt-qa-kinetic-rider -0.4 0 -8.0 minecraft:zombie {IsBaby:0b}"
-    ],
-    "rig": "the summoned horse gets a fixed gallop speed so every take charges at the same pace",
-    "subject": {
-      "target": "tag:adapt-qa-kinetic-rider"
-    },
-    "interest": [
-      "subject",
+    "assert": [
       {
-        "target": "actor"
-      }
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 5,
-      "angle": -90
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-rider,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the jab from the galloping horse takes six or more health, more than the same jab standing"
       }
     ],
     "beats": [
       {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.2,
+          -3.8
+        ],
+        "ticks": 5
+      },
+      {
         "verb": "track",
         "target": "tag:adapt-qa-kinetic-rider",
-        "ticks": 80,
-        "lag": 3,
+        "ticks": 44,
+        "lag": 1,
         "wait": false
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:adapt-qa-kinetic-rider",
-          "within": 14
+          "within": 4.6
         },
-        "timeout": 60
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sprint"
-        ],
-        "ticks": 30
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
         "timeout": 30
       },
       {
@@ -2242,59 +2348,108 @@
         "key": "attack"
       },
       {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:adapt-qa-kinetic-rider",
-        "ticks": 6,
-        "lag": 3,
-        "wait": true
+        "verb": "idle",
+        "ticks": 16
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "watch",
-        "ticks": 8,
-        "target": "tag:adapt-qa-kinetic-rider"
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.6,
-          0.4,
-          -9.0
-        ]
+          -0.6,
+          0.9,
+          -7.6
+        ],
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        6.0,
+        2.2,
+        -13.7
+      ],
+      "fit": 3
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor gallops a horse down the meadow at a zombie and spears it from the saddle; a low burst of dust kicks up at the zombie's feet at the hit, and the zombie flashes red and is knocked back off its feet."
+    },
+    "interest": [
+      "subject",
       {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=adapt-qa-kinetic-rider,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-3])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the jab from the galloping horse takes six or more health, more than the same jab standing"
+        "target": "actor"
       }
     ],
-    "expect": {
-      "visual": "The actor gallops a horse down the meadow at a zombie and spears it in passing; a hoof-beat shock bursts at the hit and the zombie is flung aside."
+    "length": "one gallop and one jab in passing; the take ends right after the hit",
+    "level": 5,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_spear",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"msHorse\"],Tame:1b,Variant:1,PersistenceRequired:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},attributes:[{id:\"minecraft:movement_speed\",base:0.2d},{id:\"minecraft:scale\",base:0.55d}]}",
+      "ride {actor} mount @e[tag=msHorse,limit=1]",
+      "adaptqa demo walkin adapt-qa-kinetic-rider -0.4 0 -7.0 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=adapt-qa-kinetic-rider,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=adapt-qa-kinetic-rider,limit=1] minecraft:movement_speed modifier add adaptqa:shamble -0.7 add_multiplied_total"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "rig": "the summoned horse gets a fixed gallop speed so every take charges at the same pace, and a pony-sized body so its head does not hide the zombie's feet and the dust from the rider; the zombie shambles at under a third of its usual speed attribute so it is still far enough away for a full run-up when the gallop starts",
+    "set": "arena",
+    "shot": "both",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      8.5,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "tag:adapt-qa-kinetic-rider"
     },
-    "length": "one gallop and one jab in passing; the take ends right after the hit"
+    "view": "home"
   },
   "adapt:kinetics/dead_zone": {
     "site": "meadow-flower",
@@ -2305,7 +2460,7 @@
     "start": [
       0.5,
       0,
-      2.5,
+      7,
       180,
       9
     ],
@@ -2315,7 +2470,9 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
       "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
-      "adaptqa demo walkin dzFoe 0.5 0 0.9 minecraft:zombie {IsBaby:0b}"
+      "adaptqa demo walkin dzFoe 0.5 0 2.9 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=dzFoe,limit=1] minecraft:movement_speed base set 0.19",
+      "execute at {actor} run tp @e[tag=dzFoe,limit=1] ~ ~ ~-10.1 0 0"
     ],
     "subject": {
       "target": "tag:dzFoe"
@@ -2328,8 +2485,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -90
+      "panFrom": [
+        5.2,
+        1.9,
+        -2.8
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -2345,19 +2506,27 @@
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:dzFoe",
-        "ticks": 60,
-        "lag": 3,
-        "wait": false
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 4
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:dzFoe",
-          "within": 3.0
-        },
-        "timeout": 60
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 9,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 10,
+        "ticks": 8
       },
       {
         "verb": "waitFor",
@@ -2365,34 +2534,40 @@
         "timeout": 40
       },
       {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "ticks": 18
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "target": "tag:dzFoe",
-        "ticks": 12,
-        "verb": "watch"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.4,
-          0.4,
-          -1.2
-        ]
-      },
-      {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 16,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -2412,7 +2587,7 @@
       }
     ],
     "expect": {
-      "visual": "A zombie walks right up and punches the actor; with the spear in hand it is shoved straight back out with a sweep burst and a crescent opens ahead of the spear for the riposte."
+      "visual": "A zombie walks right up and punches the actor; with the spear in hand it is shoved straight back out in a burst of dust, and a white crescent opens ahead of the spear for the riposte."
     }
   }
 }

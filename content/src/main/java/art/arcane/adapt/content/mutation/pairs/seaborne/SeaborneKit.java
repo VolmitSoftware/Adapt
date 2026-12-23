@@ -53,6 +53,8 @@ public final class SeaborneKit {
   /** Speed in blocks per tick a sneak while swimming must leave the player with to count as a jet. */
   public static final double JET_SPEED = 0.5D;
   private static final int MAX_AROUND = 32;
+  /** How far above or below the player the feet of a creature are looked for whose body is still within reach. */
+  private static final double TALLEST = 4D;
 
   private SeaborneKit() {
   }
@@ -305,5 +307,19 @@ public final class SeaborneKit {
     }
     found.sort(Comparator.comparingDouble((LivingRef living) -> living.location().position().distanceSquared(at)));
     return found.size() > MAX_AROUND ? List.copyOf(found.subList(0, MAX_AROUND)) : found;
+  }
+
+  /**
+   * The living creatures the player passes right now: those whose body comes within {@code reach} of the player's, so a
+   * move just over a head or under a pair of feet counts as well. Nearest first, at most 32.
+   */
+  public static List<LivingRef> passed(PlayerRef player, double reach) {
+    Vec3 feet = player.location().position();
+    return around(player, player.location(), reach + TALLEST).stream()
+        .filter((LivingRef living) -> {
+          Vec3 at = living.location().position();
+          double level = Math.max(at.y() - player.height(), Math.min(feet.y(), at.y() + living.height()));
+          return feet.distanceSquared(at.withY(level)) <= reach * reach;
+        }).toList();
   }
 }

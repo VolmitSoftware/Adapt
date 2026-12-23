@@ -190,6 +190,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     return window;
   }
 
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void raise(PlayerInteractEvent e) {
     if (parries()) {

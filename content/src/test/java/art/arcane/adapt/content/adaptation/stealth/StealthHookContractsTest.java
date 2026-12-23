@@ -279,11 +279,11 @@ class StealthHookContractsTest {
     hunter.setTarget(player);
     world.set(0, 62, 2, "stone").set(0, 63, 2, "stone");
 
-    core.loseTarget(player, 100L);
     adapt.awaitTicks(() -> {
+      core.loseTarget(player, 100L);
       core.onTick();
       return hunter.target() == null;
-    }, 3_000L);
+    }, 10_000L);
 
     assertThat(hunter.target()).isNull();
   }

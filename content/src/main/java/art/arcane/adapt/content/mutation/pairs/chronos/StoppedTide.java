@@ -19,6 +19,7 @@ import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
+import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
@@ -67,6 +69,19 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
     if (owner != null && inWater(field.center())) {
       fire(owner, null, field.center(), false, field);
     }
+  }
+
+  @Override
+  public void unregister() {
+    for (Tide tide : tides) {
+      // Disable cancels scheduled work, so held tridents are let go here and now where this thread may.
+      if (AdaptApi.scheduler().owns(tide.field.center())) {
+        tide.stop();
+      } else {
+        AdaptApi.scheduler().runAt(tide.field.center(), tide::stop);
+      }
+    }
+    super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -148,11 +163,14 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
           continue;
         }
         ProjectileRef trident = crossing.projectile();
-        Vec3 velocity = trident.velocity();
+        // One the base field stopped first is at rest here; the shared snapshot has the speed it came in at.
+        Vec3 velocity = TemporalFreezeRegistry.isFrozen(trident) ? null : trident.velocity();
         crossing.pullInside();
-        boolean frozen = ChronosFidelity.hang(trident, ticksLeft);
-        tridents.put(trident.uuid(), new Held(trident, velocity, trident.hasGravity(), frozen));
-        if (!frozen) {
+        TemporalFreezeRegistry.Lease lease = ChronosFidelity.hang(trident, ticksLeft) ? null
+            : TemporalFreezeRegistry.acquire(trident);
+        tridents.put(trident.uuid(), new Held(trident, velocity, lease));
+        if (lease != null) {
+          TemporalFreezeRegistry.stamp(trident, lease);
           trident.setGravity(false);
           trident.setVelocity(Vec3.ZERO);
         }
@@ -171,7 +189,8 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
         ProjectileRef trident = held.trident();
         if (!trident.isValid() || trident.isDead()) {
           tridents.remove(trident.uuid(), held);
-        } else if (!held.frozen() && AdaptApi.scheduler().owns(trident) && field.contains(trident.location())) {
+          TemporalFreezeRegistry.forget(trident.uuid());
+        } else if (held.lease() != null && AdaptApi.scheduler().owns(trident) && field.contains(trident.location())) {
           trident.setVelocity(Vec3.ZERO);
         }
       }
@@ -190,22 +209,21 @@ public final class StoppedTide extends PairAbility<StoppedTide.Config> {
         running.cancel();
       }
       for (Held held : tridents.values()) {
-        if (!held.trident().isValid() || held.trident().isDead()) {
-          continue;
-        }
-        if (held.frozen()) {
-          ProjectileRef trident = held.trident();
+        ProjectileRef trident = held.trident();
+        if (!trident.isValid() || trident.isDead()) {
+          TemporalFreezeRegistry.forget(trident.uuid());
+        } else if (held.lease() == null) {
           AdaptApi.scheduler().runEntity(trident, () -> ChronosTime.release(trident));
         } else {
-          held.trident().setGravity(held.gravity());
-          held.trident().setVelocity(held.velocity());
+          TemporalFreezeRegistry.release(trident, held.lease(), held.velocity());
         }
       }
       tridents.clear();
     }
   }
 
-  private record Held(ProjectileRef trident, Vec3 velocity, boolean gravity, boolean frozen) {
+  /** {@code velocity} is null when the base field held the trident first, {@code lease} where its ticks are stopped. */
+  private record Held(ProjectileRef trident, @Nullable Vec3 velocity, TemporalFreezeRegistry.@Nullable Lease lease) {
   }
 
   @ConfigDescription("A stasis field opened in water stops the water inside it for part of the field's time.")

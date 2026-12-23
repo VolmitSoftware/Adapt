@@ -3,6 +3,7 @@ package art.arcane.adapt.client.fx.cues;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.ui.UiCamera;
 import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -46,6 +47,12 @@ class HunterCuesTest {
         private Vec3 look;
         private boolean ownEyes;
         private boolean self;
+        private CueKit.Camera camera;
+
+        @Override
+        public CueKit.Camera camera() {
+            return camera;
+        }
 
         @Override
         public void mesh(Object key, WorldMeshes.Mesh mesh) {
@@ -434,5 +441,65 @@ class HunterCuesTest {
         }
         assertTrue(sink.at(HunterHitCues.POUNCE_TICKS - 1).stream().allMatch((Surface s) -> s.alpha() < 0x80));
         assertEquals(List.of(Id.minecraft("entity.fox.bite")), sink.sounds);
+    }
+
+    private static Recorder corneredQuarry(boolean ownEyes) {
+        Recorder sink = new Recorder();
+        sink.ownEyes = ownEyes;
+        return run(sink, HunterPairCuesD::corneredQuarry, 1, false, FxArgs.builder().vector("direction", SOUTH).build());
+    }
+
+    @Test
+    void theDefenderSeesTheSparksOfAStoppedBlowBeyondTheNearCameraLimit() {
+        Vec3 eye = ANCHOR.add(0.25D, 0.47D, -0.45D);
+        Recorder own = corneredQuarry(true);
+        assertEquals(5, own.of(Id.adapt("steel_spark")).size());
+        for (Drawn spark : own.drawn) {
+            assertTrue(spark.at().subtract(eye).length() > CueKit.NEAR_CAMERA, "" + spark.at());
+        }
+        for (Drawn spark : corneredQuarry(false).drawn) {
+            assertTrue(spark.at().subtract(ANCHOR).length() < 0.6D, "onlookers see the sparks on the shield: " + spark.at());
+        }
+    }
+
+    private static Recorder bracedFury(boolean ownEyes) {
+        Recorder sink = new Recorder();
+        sink.ownEyes = ownEyes;
+        sink.camera = new CueKit.Camera(new UiCamera(ANCHOR.x(), ANCHOR.y() + 0.5D, ANCHOR.z() - 0.5D, 0.0F, 0.0F, 70.0D), 1920, 1080, ownEyes);
+        return run(sink, HunterPairCuesD::bracedFury, HunterPairCuesD.RING_TICKS, false,
+                FxArgs.builder().vector("direction", SOUTH).flag("frenzied", true).build());
+    }
+
+    private static void ringRound(Recorder sink, Vec3 centre, double radius, double width) {
+        assertFalse(sink.at(3).isEmpty());
+        eachPoint(sink, (Vec3 point) -> assertEquals(radius, point.distance(centre), width * 0.5D + 0.005D, "" + point));
+    }
+
+    @Test
+    void theBlockerSeesTheBracedFuryRingSmallBesideTheRaisedShield() {
+        Recorder own = bracedFury(true);
+        Vec3 rim = BlockingCues.innerRim(new CueKit(own, 0, HunterPairCuesD.RING_TICKS, false, ANCHOR, FxArgs.EMPTY, 7, Id.adapt("hunter"), new Random(3)));
+        ringRound(own, rim, 0.168D, 0.025D);
+        assertTrue(own.drawn.isEmpty());
+    }
+
+    @Test
+    void theBracedFuryRingStaysFullSizeOnTheShieldForEveryoneElse() {
+        Recorder other = bracedFury(false);
+        ringRound(other, ANCHOR.add(SOUTH.multiply(0.25D)), 0.42D, 0.04D);
+        assertTrue(other.drawn.stream().anyMatch((Drawn dust) -> dust.tick() == 0));
+        assertTrue(other.drawn.stream().anyMatch((Drawn dust) -> dust.tick() == 2));
+    }
+
+    @Test
+    void theRunDownThreadStaysReadableWhileTheHunterStepsBack() {
+        Recorder sink = run(new Recorder(), HunterPairCuesA::runDownCarry, 24, false,
+                FxArgs.builder().vector("to", ANCHOR.add(4.0D, 0.0D, 0.0D)).build());
+        assertEquals(230, sink.at(0).getFirst().alpha());
+        assertEquals(230, sink.at(12).getFirst().alpha());
+        assertTrue(sink.at(16).getFirst().alpha() < 200);
+        assertTrue(sink.at(20).isEmpty());
+        assertTrue(sink.at(12).getFirst().points().stream().anyMatch((Vec3 point) -> Math.abs(point.x() - ANCHOR.x() - 2.0D) < 0.1D
+                && Math.abs(point.z() - ANCHOR.z()) + Math.abs(point.y() - ANCHOR.y() + 0.15D) > 0.03D));
     }
 }

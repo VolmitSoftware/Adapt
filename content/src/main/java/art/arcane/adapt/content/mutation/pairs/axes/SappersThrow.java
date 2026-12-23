@@ -23,6 +23,7 @@ import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.AxesDeclarations;
@@ -336,7 +337,7 @@ public final class SappersThrow extends PairAbility<SappersThrow.Config> {
         .vector("to", player.location().add(0D, AxesKit.RETURN_HEIGHT, 0D).position()).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter plain) -> {
           plain.burst(Particles.blockCrack(under.state()), clods > 0 ? 14 : 6, 0.35D).sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.9F, 0.6F);
-          AxesKit.returnArc(this, player, axe, from, ticks, () -> {
+          AxesKit.returnArc(this, player, axe, from, ticks, GearRigs.FALLBACK, () -> {
           });
         });
   }

@@ -21,6 +21,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeBarkHide;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -47,6 +48,8 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
   }
 
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
+  private static final Id BARK = Id.minecraft("oak_wood");
+  private static final int SHATTER_TICKS = 16;
   private static final Id BONE_PLACE = Id.minecraft("block.bone_block.place");
 
   public BoneBark(MutationSlot slot) {
@@ -115,7 +118,8 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
     if (e == null) {
       return Outcome.MISSED;
     }
-    if (plated(player)) {
+    boolean bone = plated(player);
+    if (bone) {
       Plate previous = plates.get(player.uuid());
       if (previous.count() == 1) {
         plates.remove(player.uuid());
@@ -131,6 +135,8 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
         player, () -> fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
             .burst(Particles.CRIT, 8, 0.4D)
             .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 0.9F));
+    GearRigs.crown(this, player.location(), 0.5D, 1.3D, 0.9D, bone ? BONE_BLOCK : BARK, SHATTER_TICKS, FxKind.AESTHETIC, player,
+        GearRigs.EVERYONE);
     return Outcome.INSTANT;
   }
 

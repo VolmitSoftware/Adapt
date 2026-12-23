@@ -336,7 +336,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       if (getConfig().useVelocityDash) {
         Loc launch = p.location();
         applyVelocityDash(p, direction, level);
-        dashWake(p, launch, direction);
+        dashWake(p, direction);
         finishSuccessfulDash(p, wasSwimming, level);
         crossed(p, launch, launch.add(direction.multiply(dashDistance)));
         return;
@@ -414,7 +414,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
     Loc actualTarget = p.location();
     applyDashMomentum(p, origin, actualTarget);
-    dashWake(p, origin, actualTarget.position().subtract(origin.position()).normalize());
+    dashWake(p, actualTarget.position().subtract(origin.position()).normalize());
     finishSuccessfulDash(p, wasSwimming, level);
     crossed(p, origin, actualTarget);
   }
@@ -456,8 +456,8 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     return cells;
   }
 
-  private void dashWake(PlayerRef player, Loc origin, Vec3 direction) {
-    cue(origin, new FxCue(SeaborneDeclarations.Cues.TIDE_DASH, FxArgs.builder().vector("direction", direction).build()),
+  private void dashWake(PlayerRef player, Vec3 direction) {
+    cue(player, new FxCue(SeaborneDeclarations.Cues.TIDE_DASH, FxArgs.builder().vector("direction", direction).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter wake) -> {
           Vec3 side = new Vec3(-direction.z(), 0, direction.x());
           for (int i = 0; i < 7; i++) {

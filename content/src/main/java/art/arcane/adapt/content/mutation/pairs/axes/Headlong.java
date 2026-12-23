@@ -143,18 +143,18 @@ public final class Headlong extends PairAbility<Headlong.Config> {
    * melee hit. Where the platform has no attack call the axe's melee damage lands through the Axes strike instead.
    */
   private static boolean swing(PlayerRef player, LivingRef target, double bonus) {
-    player.setAttackStrength(1F);
-    boolean raised = ARRIVAL.setTransient(player, Attributes.ATTACK_DAMAGE, bonus, AttributeOperation.ADD_MULTIPLIED_TOTAL);
-    boolean hit;
-    try {
-      hit = player.attack(target);
-    } finally {
-      if (raised) {
-        ARRIVAL.remove(player, Attributes.ATTACK_DAMAGE);
+    // The click that started this emptied the swing, and Bukkit cannot refill it.
+    if (player.setAttackStrength(1F)) {
+      boolean raised = ARRIVAL.setTransient(player, Attributes.ATTACK_DAMAGE, bonus, AttributeOperation.ADD_MULTIPLIED_TOTAL);
+      try {
+        if (player.attack(target)) {
+          return true;
+        }
+      } finally {
+        if (raised) {
+          ARRIVAL.remove(player, Attributes.ATTACK_DAMAGE);
+        }
       }
-    }
-    if (hit) {
-      return true;
     }
     ItemRef axe = player.inventory().mainHand().copy();
     if (!AxesKit.strikeWith(player, axe, target, AxeThrow.meleeBaseDamage(axe.type()) * (1D + bonus))) {

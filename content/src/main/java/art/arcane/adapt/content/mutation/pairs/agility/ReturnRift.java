@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -24,7 +23,6 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -34,10 +32,12 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * Agility leading Rift, third ability: a shot Untouchable makes miss while you sprint goes through a rift and comes out
- * behind its shooter, flying at its back with its damage multiplied. The same projectile is moved, never a copy.
+ * behind its shooter, flying at its back with its damage multiplied.
  */
 public final class ReturnRift extends PairAbility<ReturnRift.Config> {
   static final Id CUE = Id.adapt("agility/return_rift");
+  /** The game grows a creature's box by 0.3 when it looks for a projectile's hit. */
+  private static final double BODY_CLEARANCE = 0.5D;
   private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
 
   public ReturnRift(MutationSlot slot) {
@@ -89,14 +89,11 @@ public final class ReturnRift extends PairAbility<ReturnRift.Config> {
     double factor = byPlayer ? getConfig().playerMultiplier : byLevel(getConfig().damageMultiplierByLevel, use.level());
     Loc from = shot.location();
     Loc behind = behind(shooter);
-    if (!SafeTeleport.admits(this, player, shot, behind)) {
+    if (!SafeTeleport.admits(this, player, shot, behind)
+        || !ProjectileReturn.reverse(this, shot, player, shooter, factor, behind, (ProjectileRef copy) -> {
+        })) {
       return Outcome.MISSED;
     }
-    shot.teleport(behind, TeleportCause.PLUGIN).thenAccept((Boolean moved) -> {
-      if (Boolean.TRUE.equals(moved)) {
-        AdaptApi.scheduler().runEntity(shot, () -> ProjectileReturn.reverse(this, shot, player, shooter, factor));
-      }
-    });
     Vec3 crossed = behind.position().subtract(from.position());
     cue(from, new FxCue(CUE, AgilityMoves.args(this).number("dx", crossed.x()).number("dy", crossed.y())
             .number("dz", crossed.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
@@ -105,11 +102,13 @@ public final class ReturnRift extends PairAbility<ReturnRift.Config> {
     return Outcome.QUIET;
   }
 
-  /** The spot {@code behindBlocks} straight behind the shooter's facing, at its feet. */
+  /** The spot {@code behindBlocks} straight behind the shooter's facing, further for one too wide to clear, at its feet. */
   private Loc behind(EntityRef shooter) {
     Loc at = shooter.location();
     Vec3 facing = at.direction().withY(0D);
-    Vec3 back = facing.lengthSquared() < 1.0E-6D ? Vec3.ZERO : facing.normalize().multiply(-getConfig().behindBlocks);
+    // A shot that starts inside a creature's box never hits it; the corner is the furthest point of the box.
+    double blocks = Math.max(getConfig().behindBlocks, shooter.width() * Math.sqrt(0.5D) + BODY_CLEARANCE);
+    Vec3 back = facing.lengthSquared() < 1.0E-6D ? Vec3.ZERO : facing.normalize().multiply(-blocks);
     return new Loc(at.world(), at.x() + back.x(), at.y(), at.z() + back.z(), at.yaw(), at.pitch());
   }
 

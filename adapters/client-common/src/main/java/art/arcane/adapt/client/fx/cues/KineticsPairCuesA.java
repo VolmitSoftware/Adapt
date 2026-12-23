@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -13,6 +14,8 @@ final class KineticsPairCuesA {
     /** Blocks a first-person drainer's thread stops short of the camera. */
     static final double DRAIN_CLEAR = 1.5D;
     private static final double DRAIN_WIDTH = 0.04D;
+    static final double BURST_AHEAD = 1.9D;
+    static final double BURST_ASIDE = 0.8D;
 
     private KineticsPairCuesA() {
     }
@@ -78,7 +81,7 @@ final class KineticsPairCuesA {
                 knots[j] = reach.multiply(u).add(side.multiply(.24 * Math.sin(9 * u) * (1 - u)))
                         .add(0, .055 + (.32 + .23 * u) * skip, 0);
             }
-            MeshArt.taper(k, i, 0xF2E1BC, .073, Shells.ease((1 - t) * 3), knots);
+            MeshArt.taper(k, i, 0xF2E1BC, .12, Shells.ease((1 - t) * 3), knots);
         }
     }
 
@@ -93,12 +96,13 @@ final class KineticsPairCuesA {
         Rgb third = k.color("tint3", second);
         Vec3 given = k.vector("direction", Vec3.UP);
         Vec3 axis = given.lengthSquared() > 1.0E-6D ? given.normalize() : Vec3.UP;
-        MotionArt.thrust(k, 0, k.anchor(), k.anchor().add(axis.multiply(1.4D)), 0.18D, 0, 8, tint.packed());
-        MotionArt.thrust(k, 2, k.anchor().add(0.12D, 0.0D, -0.12D), k.anchor().add(axis.multiply(1.4D)).add(-0.12D, 0.0D, 0.12D),
+        Vec3 foot = burstFoot(k, axis);
+        MotionArt.thrust(k, 0, foot, foot.add(axis.multiply(1.4D)), 0.18D, 0, 8, tint.packed());
+        MotionArt.thrust(k, 2, foot.add(0.12D, 0.0D, -0.12D), foot.add(axis.multiply(1.4D)).add(-0.12D, 0.0D, 0.12D),
                 0.1D, 0, 8, second.packed());
-        MotionArt.impact(k, 1, k.anchor().add(axis.multiply(1.4D)), 0.9D, 6, 6, third.packed());
+        MotionArt.impact(k, 1, foot.add(axis.multiply(1.4D)), 0.9D, 6, 6, third.packed());
         if (k.at(6)) {
-            Vec3 flick = k.anchor().add(axis.multiply(1.4D));
+            Vec3 flick = foot.add(axis.multiply(1.4D));
             k.cone(k.dust(tint, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
             k.cone(k.dust(second, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
             k.cone(k.dust(third, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
@@ -109,6 +113,18 @@ final class KineticsPairCuesA {
         if (k.at(6)) {
             k.sound("minecraft:entity.splash_potion.break", 0.5D, 1.3D);
         }
+    }
+
+    /** The foot of the corkscrew: on the ground ahead and aside for a smasher in first person, who stands inside it. */
+    private static Vec3 burstFoot(CueKit k, Vec3 axis) {
+        Vec3 look = CueKit.flat(k.args().vector(FxFrame.CAUSE_LOOK, Vec3.ZERO));
+        if (axis.y() < 0.99D || look.lengthSquared() < 1.0E-6D || !k.firstPersonSelf("owner")) {
+            return k.anchor();
+        }
+        Vec3 ahead = look.normalize();
+        Vec3 spot = k.anchor().add(ahead.multiply(BURST_AHEAD)).add(CueKit.side(ahead).multiply(BURST_ASIDE));
+        Vec3 ground = k.groundAt(spot);
+        return ground == null ? spot : ground;
     }
 
     /** Two currents peel apart at depth. A delayed crest breaks at the surface. */

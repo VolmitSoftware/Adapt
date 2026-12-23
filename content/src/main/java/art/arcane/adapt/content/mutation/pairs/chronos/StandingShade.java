@@ -169,9 +169,9 @@ public final class StandingShade extends PairAbility<StandingShade.Config> {
     AbilityDamage.deal(target, amount, player);
     Vec3 toward = target.location().add(0D, target.height() * 0.5D, 0D).position()
         .subtract(player.location().add(0D, player.height() * 0.8D, 0D).position());
-    cue(player.location().add(0D, 1D, 0D), new FxCue(CUE, FxArgs.builder().vector("dir", toward.normalize()).build()),
+    cue(player, new FxCue(CUE, FxArgs.builder().vector("dir", toward.normalize()).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.dust(SkillMaterial.CHRONOS_AMETHYST, 0.8F), 5, toward.x() * 0.4D, toward.y() * 0.4D,
+        .particle(Particles.dust(SkillMaterial.CHRONOS_AMETHYST, 0.8F), 5, toward.x() * 0.4D, 1D + toward.y() * 0.4D,
             toward.z() * 0.4D, 0.15D, 0D)
         .sound(ATTACK_WEAK, 0.5F, 0.8F)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.25F, 1.2F));

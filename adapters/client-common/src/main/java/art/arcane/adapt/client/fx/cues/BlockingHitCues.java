@@ -16,6 +16,7 @@ final class BlockingHitCues {
     private static final Rgb FOG = new Rgb(120, 122, 128);
     private static final Id GLASS_TEXTURE = TradeArt.blockTexture(Id.minecraft("glass"));
     private static final Id DRAPE = Shells.texture("veil");
+    private static final int SNARE_TICKS = 16;
     /** The holder's last eased ghost board fill, so a refill rises instead of jumping. Only this client's player draws one. */
     private static volatile GhostFill lastGhostFill;
 
@@ -50,7 +51,7 @@ final class BlockingHitCues {
         cues.cue("marrow_rim", 12, BlockingHitCues::marrowRim);
         cues.cue("hunker", 1, BlockingHitCues::hunker);
         cues.cue("ricochet", 10, BlockingHitCues::ricochet);
-        cues.cue("snare", 12, BlockingHitCues::snare);
+        cues.cue("snare", SNARE_TICKS, BlockingHitCues::snare);
     }
 
     /** Attached to the braced player: sparks off the shield, a ward ring that tightens and sinks into the ground. */
@@ -410,7 +411,7 @@ final class BlockingHitCues {
     static void marrowRim(CueKit k) {
         Vec3 facing = level(k);
         boolean firstPerson = k.firstPersonActor();
-        Vec3 point = firstPerson ? BlockingCues.lowHand(k) : BlockingCues.shieldPoint(k, facing);
+        Vec3 point = firstPerson ? BlockingCues.innerRim(k) : BlockingCues.shieldPoint(k, facing);
         double scale = firstPerson ? 0.4D : 1.0D;
         Vec3 side = CueKit.side(facing);
         Quat along = DisplayRig.basis(side, Vec3.UP, side.cross(Vec3.UP).normalize());
@@ -499,15 +500,15 @@ final class BlockingHitCues {
         Vec3 ankle = new Vec3(0, .32, 0).subtract(forward.multiply(.36));
         double pull = Math.min(1, k.age() / 6.0);
         double slack = (1 - pull) * (1 - pull);
-        double fade = Math.min(1, (11 - k.age()) / 4.0);
-        MeshArt.taper(k, 0, 0xE7BF80, .068, fade,
+        double fade = Math.min(1, (SNARE_TICKS - 1 - k.age()) / 4.0);
+        MeshArt.taper(k, 0, 0xE7BF80, .12, fade,
                 ankle.add(side.multiply(-.83)).add(0, -.27, 0),
                 ankle.add(side.multiply(-.44)).add(0, -.16 + .48 * slack, 0),
                 ankle.add(forward.multiply(-.18 * slack)),
                 ankle.add(side.multiply(.32)).add(0, .14 + .22 * slack, 0),
                 ankle.add(side.multiply(.42 + .4 * slack)).add(forward.multiply(.48)).add(0, .1, 0));
         if (k.age() >= 2) {
-            MeshArt.taper(k, 1, 0xAB7242, .063, fade,
+            MeshArt.taper(k, 1, 0xAB7242, .11, fade,
                     ankle.add(side.multiply(.67)).add(0, -.28, 0),
                     ankle.add(side.multiply(.21)).add(0, -.09, 0),
                     ankle.subtract(forward.multiply(.05)),

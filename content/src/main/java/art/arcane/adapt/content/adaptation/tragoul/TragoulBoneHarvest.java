@@ -282,7 +282,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   }
 
   private void playBloodPickup(PlayerRef p) {
-    Looks.gatherRig(this, p.location(), 1.2D, 1.4D, 8, new Rgb(230, 60, 90), FxKind.AESTHETIC, p);
+    Looks.gatherUncued(this, p.location(), 1.2D, 1.4D, 8, new Rgb(230, 60, 90), FxKind.AESTHETIC, p);
     fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.7F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F);
 

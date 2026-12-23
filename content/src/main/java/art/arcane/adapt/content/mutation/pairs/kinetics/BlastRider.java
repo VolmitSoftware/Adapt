@@ -47,7 +47,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BlastRider extends PairAbility<BlastRider.Config> {
   static final Id CUE = Id.adapt("kinetics/blast_rider");
   private static final Id MACE_SMASH = Id.minecraft("mace_smash");
-  private static final Id PLAYER_EXPLOSION = Id.minecraft("player_explosion");
   private static final Id BAD_RESPAWN = Id.minecraft("bad_respawn_point");
   private static final Id CRYSTAL = Id.minecraft("end_crystal");
   private static final Id CREEPER = Id.minecraft("creeper");
@@ -80,7 +79,7 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
     EntityRef cause = e instanceof EntityDamageByEntityEvent by ? by.causingEntity() : null;
     boolean crystal = damager != null && CRYSTAL.equals(damager.type());
     boolean bed = BAD_RESPAWN.equals(e.damageType());
-    boolean played = cause instanceof PlayerRef || crystal || bed || PLAYER_EXPLOSION.equals(e.damageType());
+    boolean played = cause instanceof PlayerRef || crystal || bed;
     boolean ownReturn = damager != null && FIREBALLS.contains(damager.type()) && cause instanceof PlayerRef c
         && c.uuid().equals(p.uuid());
     boolean hurts = played && !ownReturn;

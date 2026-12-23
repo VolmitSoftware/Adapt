@@ -70,7 +70,7 @@ public final class WatchfulFrames extends PairAbility<WatchfulFrames.Config> {
   private final Map<UUID, Map<UUID, LivingRef>> tracked = new ConcurrentHashMap<>();
 
   public WatchfulFrames(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("spyglass"));
+    super(slot, Config.class, Id.minecraft("ender_eye"));
     requires(DiscoveryInsight.ID);
     setInterval(200);
   }

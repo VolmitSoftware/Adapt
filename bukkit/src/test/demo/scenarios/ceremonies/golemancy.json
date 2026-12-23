@@ -1,8 +1,17 @@
 {
   "level_up": {
+    "shot": "both",
+    "grants": [],
+    "levelUp": {
+      "skill": "adapt:golemancy",
+      "level": 15,
+      "short": 1.0
+    },
+    "expect": {
+      "visual": "The actor walks up to an iron body in the meadow and sets the carved pumpkin on top; the golem stands up, that build carries Golemancy to rank 15 and the level-up bursts round the actor, who glances up at it."
+    },
     "site": "meadow-plains",
     "view": "home",
-    "shot": "both",
     "set": "arena",
     "start": [
       0.5,
@@ -11,14 +20,17 @@
       180,
       8
     ],
-    "grants": [],
     "pre": [
       "gamerule locator_bar false",
       "gamerule show_advancement_messages false",
       "kill @e[type=minecraft:marker,tag=ceremonyMark]",
-      "execute at {actor} run setblock ~ ~ ~-4.5 minecraft:iron_block",
-      "execute at {actor} run fill ~-1 ~1 ~-4.5 ~1 ~1 ~-4.5 minecraft:iron_block",
-      "execute at {actor} run summon minecraft:marker ~ ~ ~-4.5 {Tags:[\"ceremonyMark\"]}",
+      "execute at {actor} run fill ~-2 ~ ~-8 ~2 ~3 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-4 ~ ~-9 ~-4 ~5 ~2 minecraft:blue_concrete",
+      "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~ ~-1 minecraft:spruce_slab[type=bottom]",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~1 ~ ~-2 minecraft:spruce_planks",
+      "execute at {actor} run setblock ~ ~ ~-5 minecraft:iron_block",
+      "execute at {actor} run fill ~-1 ~1 ~-5 ~1 ~1 ~-5 minecraft:iron_block",
+      "execute at {actor} run summon minecraft:marker ~ ~ ~-5 {Tags:[\"ceremonyMark\"]}",
       "item replace entity {actor} hotbar.0 with minecraft:carved_pumpkin 1",
       "adaptqa demo give {actor} 1 crook 1",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
@@ -41,10 +53,10 @@
         "verb": "approach",
         "to": [
           0.5,
-          0,
+          1,
           -4.5
         ],
-        "stop": 2.4,
+        "stop": 2.6,
         "face": [
           0.5,
           2.0,
@@ -56,9 +68,10 @@
         "offset": [
           0.5,
           2.0,
-          -4.1
+          -4.5
         ],
-        "aimError": 1
+        "ticks": 14,
+        "aimError": 0.3
       },
       {
         "verb": "click",
@@ -70,7 +83,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 15
       },
       {
         "verb": "mark",
@@ -81,13 +94,14 @@
         "ticks": 8
       },
       {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": -4
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.65,
+          -4.5
+        ],
+        "ticks": 12,
+        "aimError": 0.3
       },
       {
         "verb": "mark",
@@ -98,19 +112,18 @@
     "subject": {
       "point": [
         0.5,
-        1.6,
-        -3.92
+        2.0,
+        -4.5
       ]
     },
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": 80
-    },
-    "levelUp": {
-      "skill": "adapt:golemancy",
-      "level": 15,
-      "short": 1.0
+      "panFrom": [
+        4.6,
+        2.8,
+        -3.6
+      ],
+      "fit": 2.6
     },
     "assert": [
       {
@@ -120,10 +133,7 @@
         "pattern": "Test passed",
         "text": "the pumpkin completes the iron body and an iron golem stands up"
       }
-    ],
-    "expect": {
-      "visual": "The actor walks up to an iron body in the meadow and sets the carved pumpkin on top; the golem stands up, that build carries Golemancy to rank 15 and the level-up bursts round the actor, who glances up at it."
-    }
+    ]
   },
   "masterwork": {
     "site": "meadow-plains",

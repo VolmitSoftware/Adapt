@@ -259,11 +259,11 @@ final class DiscoveryPairCues {
             return;
         }
         along = along.normalize();
-        Vec3 across = CueKit.side(along).multiply(-1.0D);
+        Vec3 across = CueKit.side(along);
         int width = Math.max(1, k.integer("width", 1));
         int height = Math.max(1, k.integer("height", 2));
         int depth = Math.max(1, Math.min(DOOR_MAX_DEPTH, k.integer("depth", 1)));
-        Vec3 face = k.anchor().subtract(across.multiply(0.5D)).add(across.multiply(width * 0.5D));
+        Vec3 face = k.anchor();
         int mortar = SkillMaterial.ARCHITECT_MORTAR.packed();
         boolean closing = k.flag("closing");
         CueKit.Brush crumbs = k.block(k.id("block", Id.minecraft("stone_bricks")));

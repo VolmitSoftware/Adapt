@@ -5,6 +5,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.TestCores;
+import art.arcane.adapt.api.AdaptClock;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxKind;
@@ -60,6 +61,7 @@ class PackSceneTest {
   private PlayerRef plain;
   private ContentComponent owner;
   private AdaptCore core;
+  private AdaptClock clock;
   private final Set<UUID> loaded = new HashSet<>();
   private final List<ItemDisplayRef> displays = new ArrayList<>();
   private final List<Runnable> scheduled = new ArrayList<>();
@@ -68,6 +70,8 @@ class PackSceneTest {
   @BeforeEach
   void install() {
     core = TestCores.install();
+    clock = mock(AdaptClock.class);
+    TestCores.setField(core, "systemClock", clock);
     ItemOps ops = mock(ItemOps.class);
     when(ops.create(any(Id.class), anyInt())).thenAnswer(call -> {
       ItemRef item = mock(ItemRef.class);
@@ -182,7 +186,8 @@ class PackSceneTest {
     });
 
     ItemDisplayRef display = displays.get(0);
-    verify(display).setInterpolationDuration(12);
+    // The end replaces the move that still waited, starts on the second tick and arrives on the eighth.
+    verify(display).setInterpolationDuration(6);
     ArgumentCaptor<Transform> poses = ArgumentCaptor.forClass(Transform.class);
     verify(display, atLeastOnce()).setTransform(poses.capture());
     assertThat(poses.getAllValues()).anyMatch((Transform pose) -> pose.scale().x() == 3D && pose.translation().y() == 2D);
@@ -217,6 +222,7 @@ class PackSceneTest {
       PackScene scene = PackScene.open(owner, new Loc(world, 0D, 64D, 0D), 16D, 40, FxKind.AESTHETIC, null, 0.6D);
       scene.part(PackLook.SAND, null, Vec3.ZERO, new Vec3(4, 4, 4), Quat.IDENTITY, 0);
       scene.start(6, 10);
+      when(clock.tick()).thenReturn(2L);
       scheduled.get(1).run();
       loaded.add(plain.uuid());
       scheduled.get(2).run();

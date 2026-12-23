@@ -6,9 +6,11 @@ import art.arcane.adapt.api.field.AnchorSpec;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
@@ -16,16 +18,21 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /** Taming's modded visuals: what a pet carries in its mouth, collars and role marks, and the recall at both ends. */
@@ -33,6 +40,12 @@ public final class PetFx {
   private static final Id RECALL_CHANNEL = Id.adapt("taming/recall");
   private static final int RECALL_TICKS = 20;
   private static final double RING_HEIGHT = 0.2D;
+  private static final double WOLF_HEIGHT = 0.85D;
+  private static final double CARRY_REACH = 48D;
+  /** Longer than any trip home; {@link #release} ends it sooner. */
+  private static final int CARRY_TICKS = 1_200;
+  private static final int CARRY_EASE = 3;
+  private static final Map<UUID, DisplayRig> MOUTHS = new ConcurrentHashMap<>();
 
   private PetFx() {
   }
@@ -42,9 +55,60 @@ public final class PetFx {
     return GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_MOUTH).item(item.copyWithAmount(1)));
   }
 
+  /** As {@link #carry(EntityRef, ItemRef)}; where layers are not drawn the item itself rides at the pet's muzzle. */
+  public static void carry(ContentComponent owner, EntityRef pet, ItemRef item) {
+    if (carry(pet, item)) {
+      return;
+    }
+    Loc at = pet.location();
+    DisplayRig rig = DisplayRig.open(owner, at, CARRY_REACH, CARRY_TICKS, FxKind.FUNCTIONAL, null, (PlayerRef viewer) -> true);
+    ItemDisplayRef held = rig == null ? null : rig.item(item, muzzle(pet, at), Billboard.FIXED, null);
+    if (held == null) {
+      if (rig != null) {
+        rig.close();
+      }
+      return;
+    }
+    DisplayRig before = MOUTHS.put(pet.uuid(), rig);
+    if (before != null) {
+      before.close();
+    }
+    rig.reveal();
+    hold(rig, held, pet);
+  }
+
+  private static void hold(DisplayRig rig, ItemDisplayRef held, EntityRef pet) {
+    rig.later(1, () -> {
+      if (!pet.isValid() || !pet.location().sameWorld(rig.anchor())) {
+        MOUTHS.remove(pet.uuid(), rig);
+        rig.close();
+        return;
+      }
+      rig.pose(held, muzzle(pet, rig.anchor()), CARRY_EASE);
+      hold(rig, held, pet);
+    });
+  }
+
+  /** The item laid crosswise at the pet's muzzle, seen from {@code anchor}; sized for a wolf and scaled to the pet. */
+  static Transform muzzle(EntityRef pet, Loc anchor) {
+    Loc at = pet.location();
+    double size = pet.height() / WOLF_HEIGHT;
+    Vec3 forward = Vec3.fromRotation(at.yaw(), 0F);
+    Vec3 up = new Vec3(0D, 1D, 0D);
+    Vec3 tilt = up.subtract(forward).normalize();
+    Vec3 face = up.add(forward).normalize();
+    Quat turn = DisplayRig.multiply(DisplayRig.basis(tilt.cross(face), tilt, face), Quat.axisAngle(0F, 0F, 1F, (float) (-Math.PI / 4D)));
+    Vec3 spot = at.position().subtract(anchor.position()).add(forward.multiply(0.72D * size)).add(0D, 0.46D * size, 0D);
+    return new Transform(spot, turn, new Vec3(0.5D * size, 0.5D * size, 0.5D * size), Quat.IDENTITY);
+  }
+
   /** Clears whatever the pet was shown carrying. */
   public static void release(EntityRef pet) {
     GuardFx.hide(pet, TamingDeclarations.LAYER_MOUTH);
+    DisplayRig held = MOUTHS.remove(pet.uuid());
+    if (held != null) {
+      held.close();
+    }
   }
 
   /**

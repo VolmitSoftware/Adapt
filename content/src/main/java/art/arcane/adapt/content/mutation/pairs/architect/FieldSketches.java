@@ -196,7 +196,7 @@ public final class FieldSketches extends PairAbility<FieldSketches.Config> {
       window.set((shown % MenuSheet.WIDTH) - (MenuSheet.WIDTH / 2), shown / MenuSheet.WIDTH, MenuEntry.of(Id.minecraft("paper"))
           .name(TextFormat.WHITE + label(sketch.structure()) + " " + (sectionNumber(sketches, index) + 1))
           .lore(TextFormat.GRAY + message("load").resolve(player))
-          .role(MenuRole.ACTION)
+          .role(MenuRole.ENTRY)
           .on(ClickKind.LEFT, (MenuClick click) -> {
             MenuSheet.close(click);
             load(player, chosen);
@@ -219,8 +219,7 @@ public final class FieldSketches extends PairAbility<FieldSketches.Config> {
     if (pattern == null || !skyhook.loadCopy(player, held, pattern)) {
       return false;
     }
-    BlockRef feet = player.world().blockAt(player.location());
-    cue(feet.center(), new FxCue(ArchitectDeclarations.Cues.FIELD_SKETCHES, FxArgs.builder().text("mode", "load")
+    cue(player.location().add(0D, 0.5D, 0D), new FxCue(ArchitectDeclarations.Cues.FIELD_SKETCHES, FxArgs.builder().text("mode", "load")
             .vector("size", new Vec3(pattern.width(), pattern.height(), pattern.depth())).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.only(player).particle(Particles.dust(SkillMaterial.ARCHITECT_CHALK, 0.5F), 6, 0D,

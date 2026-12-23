@@ -23,6 +23,7 @@ import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.SmokePellet;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -40,6 +41,8 @@ import java.util.List;
  */
 public final class SmokeHem extends PairAbility<SmokeHem.Config> {
   private static final Id BREEZE_DEFLECT = Id.minecraft("entity.breeze.deflect");
+  private static final Id SMOKE = Id.minecraft("black_concrete_powder");
+  private static final int SMOKE_TICKS = 18;
   private final List<Subscription> hooks = new ArrayList<>();
 
   public SmokeHem(MutationSlot slot) {
@@ -97,6 +100,7 @@ public final class SmokeHem extends PairAbility<SmokeHem.Config> {
             .particle(Particles.LARGE_SMOKE, 6, 0D, 0.2D, 0D, 0.35D, 0.01D)
             .particle(Particles.SMOKE, 10, 0D, 0.1D, 0D, 0.5D, 0.02D)
             .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.4F, BREEZE_DEFLECT, 0.3F, 1.2F));
+    GearRigs.shock(this, feet, 0.5D, 2.3D, SMOKE, SMOKE_TICKS, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
     return Outcome.QUIET;
   }
 

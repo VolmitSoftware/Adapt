@@ -395,7 +395,7 @@ public final class PatternBook extends PairAbility<PatternBook.Config> {
         String kind = pattern.kind();
         window.set(MenuSheet.centeredPosition(index, Math.min(kept.size(), MenuSheet.WIDTH)), 0,
             entry.lore(TextFormat.GRAY + message("drop").resolve(player))
-                .role(MenuRole.ACTION)
+                .role(MenuRole.ENTRY)
                 .on(ClickKind.RIGHT, (MenuClick click) -> {
                   List<Pattern> now = read(player);
                   now.removeIf((Pattern p) -> p.kind().equals(kind));

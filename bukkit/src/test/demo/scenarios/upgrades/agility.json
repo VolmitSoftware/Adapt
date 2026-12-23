@@ -1,17 +1,11 @@
 {
   "adapt:agility/upgrade/slipstream": {
-    "site": "road",
-    "view": "home",
-    "shot": "both",
-    "set": "runway",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the road the actor sprints, then crouches and drops into a long low slide that carries the run several blocks on before they rise and look down the road."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill agility 30 player={actor}",
@@ -19,58 +13,67 @@
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3"
     ],
+    "level": 3,
+    "shot": "both",
+    "site": "road",
+    "view": "home",
+    "set": "runway",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 8",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20",
+      "execute at {actor} run fill ~4 ~0.5 ~-19 ~4 ~0.5 ~-9 minecraft:cobblestone",
+      "execute at {actor} run fill ~4 ~1.5 ~-19 ~4 ~1.5 ~-9 minecraft:cobblestone_slab[type=bottom]",
+      "execute at {actor} run fill ~4 ~0.5 ~-10 ~4 ~1.5 ~-10 minecraft:oak_log",
+      "execute at {actor} run fill ~4 ~0.5 ~-14 ~4 ~1.5 ~-14 minecraft:oak_log",
+      "execute at {actor} run fill ~4 ~0.5 ~-18 ~4 ~1.5 ~-18 minecraft:oak_log"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        2.6,
+        0.5,
+        -17.2
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
       "panFrom": [
-        8,
-        3,
-        -17
-      ]
-    },
-    "control": {
-      "expect": "absent"
+        -0.3,
+        2.6,
+        -21.6
+      ],
+      "fit": 1.8
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 186,
         "pitch": 8,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 183,
-        "pitch": 10
-      },
-      {
         "verb": "approach",
         "to": [
-          0.5,
+          1.9,
           0,
           -11.5
         ],
-        "stop": 0.1,
+        "stop": 3.0,
         "sprint": true,
         "carry": true
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
       },
       {
         "verb": "press",
@@ -81,11 +84,15 @@
           "forward",
           "sprint"
         ],
-        "ticks": 3
+        "ticks": 34
       },
       {
-        "verb": "idle",
-        "ticks": 20
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
       },
       {
         "verb": "mark",
@@ -93,12 +100,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 4
       },
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 12
+        "yaw": 194,
+        "pitch": 13
       },
       {
         "verb": "idle",
@@ -134,30 +141,17 @@
         "text": "the crouch out of the sprint is a Slipstream slide"
       }
     ],
-    "expect": {
-      "visual": "On the road the actor sprints, lets go of everything and drops into a long low slide that carries the run several blocks on before they rise and look down the road."
-    },
     "povSubject": {
       "point": [
-        -0.5,
+        2.6,
         0.08,
-        -25.5
+        -21.8
       ]
     }
   },
   "adapt:agility/upgrade/skyrunner": {
-    "site": "cliff",
-    "view": "home",
     "shot": "both",
-    "set": "arena",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      -5.5,
-      0,
-      -8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill agility 30 player={actor}",
@@ -165,35 +159,56 @@
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "the hook goes into the lip of the cliff above; the take ends looking level from the top",
+    "expect": {
+      "visual": "At the foot of the cliff the actor aims the Grappling Line at a timber beam standing on the lip eight blocks up and hops; the hook strikes the beam (a small white burst on the wood, seen in the first person view) and the actor is yanked through the air up the rock face to the beam, then drops onto the clifftop, lands and looks over at the timber post there. No rope is drawn between the actor and the beam."
+    },
+    "site": "cliff",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      -9.0,
+      0,
+      -12
+    ],
     "pre": [
       "adapt give agility/tool/grappling_line amount=1 player={actor}",
       "item replace entity {actor} hotbar.1 with minecraft:bread 8",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 24"
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 24",
+      "execute at {actor} run fill ~-1 ~8.5 ~10.5 ~-1 ~12.5 ~10.5 minecraft:oak_log",
+      "execute at {actor} run fill ~ ~11.5 ~10.5 ~2 ~13.5 ~10.5 minecraft:oak_log[axis=x]",
+      "execute at {actor} run fill ~3 ~8.5 ~13.5 ~3 ~12.5 ~13.5 minecraft:spruce_log"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        8.6,
+        -0.4
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "x": 8.5,
-      "y": 3.0,
-      "z": -9.5,
-      "yaw": 40,
-      "pitch": -8
+      "panFrom": [
+        7.2,
+        9.4,
+        6.1
+      ],
+      "fit": 2.0
     },
-    "control": {
-      "expect": "absent"
-    },
-    "downward": "the hook goes into the lip of the cliff above; the take ends looking level from the top",
     "prelude": [
       {
         "verb": "look",
         "yaw": 0,
-        "pitch": -8,
+        "pitch": -12,
         "style": "instant"
       }
     ],
@@ -202,14 +217,11 @@
         "verb": "lookAt",
         "offset": [
           0.5,
-          7.6,
-          -1.2
+          10.8,
+          1.0
         ],
-        "aimError": 1
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "ticks": 22,
+        "aimError": 0.3
       },
       {
         "verb": "tap",
@@ -217,26 +229,41 @@
         "ticks": 2
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "press",
         "hold": [
-          "use"
+          "forward"
         ],
-        "ticks": 26
+        "ticks": 16
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "point": [
+          26.0,
+          36.5,
+          54.4
+        ],
+        "ticks": 24,
+        "wait": false
       },
       {
         "verb": "waitFor",
-        "near": {
-          "point": [
-            0.5,
-            8.0,
-            0.0
-          ],
-          "within": 2.5
-        },
+        "state": "onGround",
         "timeout": 40
       },
       {
@@ -245,16 +272,15 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 6
       },
       {
-        "verb": "look",
-        "yaw": 20,
-        "pitch": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "lookAt",
+        "offset": [
+          3.3,
+          11.9,
+          4.1
+        ]
       },
       {
         "verb": "mark",
@@ -286,30 +312,21 @@
         "text": "one grapple was spent"
       }
     ],
-    "expect": {
-      "visual": "At the foot of the cliff the actor aims the Grappling Line at the lip eight blocks up, hops, and the line hooks and swings them up the rock face onto the top, where they turn and look out over the valley."
-    },
     "povSubject": {
       "point": [
-        0.5,
-        8.1,
-        2.5
+        3.5,
+        11.6,
+        3.9
       ]
     }
   },
   "adapt:agility/upgrade/untouchable": {
-    "site": "cliff",
-    "view": "home",
-    "shot": "both",
-    "set": "ledge",
-    "level": 3,
-    "start": [
-      0.5,
-      8,
-      1.5,
-      180,
-      14
-    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor walks straight off the cliff top without crouching, drops eight blocks and rolls out of the landing on the grass below with every heart still full."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill agility 30 player={actor}",
@@ -317,53 +334,42 @@
       "adaptqa demo mutate {actor} agility brewing",
       "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3"
     ],
-    "pre": [
-      "execute at {actor} run gamerule fall_damage true",
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 24"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "camera": {
-      "mode": "pan",
-      "panFrom": [
-        -8.0,
-        1.6,
-        -13.5
-      ]
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "level": 3,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 14,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "health"
+        ],
+        "probe": "snapshot",
+        "text": "the eight block drop costs no health at all; without the upgrade it costs five",
+        "value": 0
+      },
+      {
+        "op": "delta>",
+        "path": [
+          "stats",
+          "agility.untouchable.fall-damage-prevented"
+        ],
+        "probe": "snapshot",
+        "text": "the landing's damage was rolled out",
+        "value": 0
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 34,
-        "ticks": 16,
-        "style": "pursuit"
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 22
+        "ticks": 31
       },
       {
         "verb": "waitFor",
@@ -373,9 +379,18 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 48,
-        "ticks": 7,
-        "style": "pursuit"
+        "pitch": 42,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -384,9 +399,9 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 27,
-        "ticks": 14,
-        "style": "pursuit"
+        "pitch": 31,
+        "style": "pursuit",
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -394,57 +409,77 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 171,
-        "pitch": 16,
-        "ticks": 13,
-        "style": "pursuit"
+        "yaw": 174,
+        "pitch": 22,
+        "style": "pursuit",
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": 0,
-        "at": "result",
-        "control": true,
-        "text": "the eight block drop costs no health at all; without the upgrade it costs five"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "agility.untouchable.fall-damage-prevented"
-        ],
-        "op": "delta>",
-        "value": 0,
-        "text": "the landing's damage was rolled out"
-      }
-    ],
-    "expect": {
-      "visual": "The actor walks straight off the cliff top without crouching, drops eight blocks and rolls out of the landing on the grass below with every heart still full."
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        -4.6,
+        -5.8,
+        -7.0
+      ],
+      "fit": 1.8
     },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "maxTicks": 200,
     "povSubject": {
       "point": [
         0.5,
         0.1,
-        -5.5
+        -7.6
       ]
-    }
+    },
+    "pre": [
+      "execute at {actor} run gamerule fall_damage true",
+      "execute at {actor} run fill ~-3 ~-8 ~-7 ~1 ~-7 ~-2 minecraft:air replace #minecraft:replaceable",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 24"
+    ],
+    "prelude": [
+      {
+        "pitch": 28,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "ledge",
+    "site": "cliff",
+    "start": [
+      0.5,
+      8,
+      0.8,
+      180,
+      28
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.2,
+        -4.9
+      ]
+    },
+    "view": "home"
   }
 }

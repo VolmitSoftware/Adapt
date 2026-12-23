@@ -145,17 +145,100 @@
     }
   },
   "site_stores": {
-    "site": "lot",
-    "view": "home",
-    "shot": "pov",
-    "set": "architect-yard",
-    "start": [
-      0.5,
-      0,
-      1.0,
-      180,
-      14
+    "assert": [
+      {
+        "at": "placed",
+        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the actor finishes the row of brick, plank and brick"
+      },
+      {
+        "at": "result",
+        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:air",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "one tap on the plank takes the whole fresh row, the brick at the end too, whatever the block; Demolition alone takes only the plank"
+      }
     ],
+    "beats": [
+      {
+        "ticks": 8,
+        "verb": "idle"
+      },
+      {
+        "aimError": 0,
+        "offset": [
+          1.5,
+          -0.05,
+          -1.5
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "key": "use",
+        "verb": "click"
+      },
+      {
+        "name": "placed",
+        "verb": "mark"
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ],
+        "verb": "lookAt"
+      },
+      {
+        "key": "attack",
+        "verb": "click"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 14,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 6,
+        "verb": "idle"
+      },
+      {
+        "pitch": 30,
+        "verb": "look",
+        "yaw": 166
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "the row is laid on the ground within arm's reach, so the actor looks down at it",
+    "expect": {
+      "visual": "A brick and a plank already lie on the ground; the actor lays a second brick against the plank, sees the plank was wrong, taps it, and the whole fresh row comes back into the hotbar at once."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill architect 30 player={actor}",
@@ -164,130 +247,78 @@
       "adaptqa proof masterwork {actor} architect on mw",
       "adaptqa proof mastery {actor} architect/site_stores grant ms"
     ],
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "maxTicks": 200,
     "pre": [
       "gamerule locator_bar false",
       "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 24",
       "item replace entity {actor} hotbar.1 with minecraft:oak_planks 24",
       "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
-      "execute as {actor} at @s run summon minecraft:marker ~0.5 ~0.5 ~-2.5 {Tags:[\"rowEnd\"]}"
+      "execute as {actor} at @s run fill ~-1 ~-1 ~-3 ~1 ~-1 ~-3 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~-1 ~-3 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~1 ~ ~-3 minecraft:short_grass",
+      "execute as {actor} at @s run summon minecraft:marker ~1 ~0 ~-2.5 {Tags:[\"rowEnd\"]}"
     ],
-    "downward": "the row is laid on the ground within arm's reach, so the actor looks down at it",
     "prelude": [
       {
-        "verb": "look",
-        "yaw": 180,
         "pitch": 30,
-        "style": "instant"
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       },
       {
-        "verb": "lookAt",
         "offset": [
           -0.5,
-          0.0,
-          -2.5
-        ]
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "slot",
-        "index": 1
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.0,
-          0.5,
-          -2.6
-        ]
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "look",
-        "yaw": 175,
-        "pitch": 28,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.0,
-          0.5,
-          -2.6
+          -0.05,
+          -1.5
         ],
-        "aimError": 1
+        "verb": "lookAt"
       },
       {
-        "verb": "click",
-        "key": "use"
+        "key": "use",
+        "verb": "click"
       },
       {
-        "verb": "mark",
-        "name": "placed"
+        "index": 1,
+        "verb": "slot"
       },
       {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "lookAt",
         "offset": [
           0.5,
-          0.6,
-          -2.0
-        ]
+          -0.05,
+          -1.5
+        ],
+        "verb": "lookAt"
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "key": "use",
+        "verb": "click"
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "index": 0,
+        "verb": "slot"
       },
       {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
+        "pitch": 28,
+        "style": "instant",
         "verb": "look",
-        "yaw": 190,
-        "pitch": 20
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
+        "yaw": 175
       }
     ],
-    "maxTicks": 200,
+    "set": "architect-yard",
+    "shot": "pov",
+    "site": "lot",
+    "start": [
+      0.5,
+      0,
+      1.0,
+      180,
+      14
+    ],
     "subject": {
       "point": [
         0.5,
@@ -295,34 +326,6 @@
         -1.5
       ]
     },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "placed",
-        "text": "the actor finishes the row of brick, plank and brick"
-      },
-      {
-        "probe": "command",
-        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:air",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "one tap on the plank takes the whole fresh row, the brick at the end too, whatever the block; Demolition alone takes only the plank"
-      }
-    ],
-    "expect": {
-      "visual": "A brick and a plank already lie on the ground; the actor lays a second brick against the plank, sees the plank was wrong, taps it, and the whole fresh row comes back into the hotbar at once."
-    }
+    "view": "home"
   }
 }

@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -179,6 +180,17 @@ class HellroadTest {
     assertThat(held.type()).isEqualTo(Id.minecraft("iron_pickaxe"));
     assertThat(held.damage()).isGreaterThan(247).isLessThan(250);
     assertThat(type(19, Y, 0)).isEqualTo(NETHERRACK);
+  }
+
+  @Test
+  void theBoreGoesOnAfterThePickaxeWearsWhenEveryReadIsANewReference() {
+    setUp(1, 20);
+    ((FakeInventory) bench.player.inventory()).mirroringReads();
+
+    bore();
+
+    assertThat(bench.world.blockAt(19, Y, 0).isAir()).isTrue();
+    assertThat(bench.player.inventory().offHand().damage()).isEqualTo(20);
   }
 
   @Test

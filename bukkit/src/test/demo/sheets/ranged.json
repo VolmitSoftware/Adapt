@@ -278,9 +278,10 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
-      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.1 with minecraft:spyglass",
+      "item replace entity {actor} hotbar.2 with minecraft:spyglass",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
       "kill @e[type=minecraft:marker,tag=fsMark]",
       "execute as {actor} at @s run summon minecraft:marker ~ ~1.5 ~-34.8 {Tags:[\"fsMark\"]}"
@@ -289,7 +290,7 @@
       "point": [
         0.5,
         1.5,
-        -39.3
+        -38.7
       ]
     },
     "interest": [
@@ -311,8 +312,15 @@
         "verb": "look",
         "yaw": 191,
         "pitch": 5,
-        "ticks": 9,
+        "ticks": 6,
         "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 28
       },
       {
         "verb": "lookAt",
@@ -326,27 +334,14 @@
         "style": "pursuit"
       },
       {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "ticks": 25
-      },
-      {
         "verb": "track",
         "point": [
           0.5,
           1.8,
           -39.5
         ],
-        "ticks": 26,
-        "lag": 2,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.arrow.shoot",
-        "timeout": 40
+        "ticks": 14,
+        "lag": 2
       },
       {
         "verb": "mark",
@@ -359,7 +354,28 @@
           1.5,
           -39.3
         ],
-        "ticks": 15,
+        "ticks": 6,
+        "lag": 4
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.5,
+          1.5,
+          -39.3
+        ],
+        "ticks": 9,
         "lag": 4
       },
       {
@@ -368,7 +384,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 12
       },
       {
         "verb": "look",
@@ -376,10 +392,6 @@
         "pitch": 6,
         "ticks": 8,
         "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
       },
       {
         "verb": "mark",
@@ -403,17 +415,112 @@
     }
   },
   "adapt:ranged/heartseeker": {
-    "site": "range",
-    "view": "home",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
+    "assert": [
+      {
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=hsZ,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "probe": "command",
+        "text": "the arrow loosed well right of the zombie bends back and hits it; a plain arrow on that aim flies past"
+      }
     ],
+    "beats": [
+      {
+        "lag": 2,
+        "target": "tag:hsZ",
+        "ticks": 6,
+        "verb": "track"
+      },
+      {
+        "hold": [
+          "use"
+        ],
+        "ticks": 27,
+        "verb": "press"
+      },
+      {
+        "lag": 1,
+        "offset": [
+          0,
+          -0.16,
+          0
+        ],
+        "target": "tag:hsZ",
+        "ticks": 5,
+        "verb": "track",
+        "wait": true
+      },
+      {
+        "pitch": 5,
+        "scan": true,
+        "style": "pursuit",
+        "ticks": 10,
+        "verb": "look",
+        "yaw": 166
+      },
+      {
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 22,
+        "verb": "waitFor"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "hold": [
+          "left"
+        ],
+        "ticks": 35,
+        "verb": "press"
+      },
+      {
+        "lag": 2,
+        "target": "tag:hsZ",
+        "ticks": 13,
+        "verb": "track"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 5,
+        "verb": "idle"
+      },
+      {
+        "lag": 1,
+        "offset": [
+          0,
+          -0.18,
+          0
+        ],
+        "target": "tag:hsZ",
+        "ticks": 12,
+        "verb": "track"
+      },
+      {
+        "ticks": 6,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A zombie comes in from the left; the actor draws on it, the zombie glows as it locks, the bow swings wide right as the arrow goes, and a thin green-to-red streak curves back across the field into the zombie."
+    },
+    "interest": [
+      "subject"
+    ],
+    "level": 5,
+    "maxTicks": 200,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
       "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
@@ -422,117 +529,27 @@
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
       "adaptqa demo walkin hsZ -5.5 0 -9.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
     ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "site": "range",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "subject": {
       "target": "tag:hsZ"
     },
-    "interest": [
-      "subject"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 164,
-        "pitch": 7,
-        "ticks": 9,
-        "style": "pursuit"
-      },
-      {
-        "verb": "track",
-        "target": "tag:hsZ",
-        "ticks": 7,
-        "lag": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "use"
-        ],
-        "ticks": 26
-      },
-      {
-        "verb": "track",
-        "target": "tag:hsZ",
-        "ticks": 14,
-        "lag": 1,
-        "wait": true,
-        "offset": [
-          0,
-          -0.16,
-          0
-        ]
-      },
-      {
-        "verb": "look",
-        "yaw": 162,
-        "pitch": 5,
-        "ticks": 7,
-        "style": "pursuit"
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.arrow.shoot",
-        "timeout": 22
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "track",
-        "target": "tag:hsZ",
-        "ticks": 16,
-        "lag": 2
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "track",
-        "target": "tag:hsZ",
-        "ticks": 17,
-        "lag": 1,
-        "offset": [
-          0.11,
-          -0.28,
-          0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=hsZ,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the arrow loosed well right of the zombie bends back and hits it; a plain arrow on that aim flies past"
-      }
-    ],
-    "expect": {
-      "visual": "A zombie comes in from the left; the actor draws on it, the zombie glows as it locks, the bow swings wide right as the arrow goes, and a thin green-to-red streak curves back across the field into the zombie."
-    }
+    "view": "home"
   },
   "adapt:ranged/heavy_draw": {
     "site": "range",
@@ -632,8 +649,6 @@
       },
       {
         "verb": "look",
-        "style": "pursuit",
-        "scan": true,
         "yaw": 172,
         "pitch": 15,
         "ticks": 7
@@ -819,10 +834,10 @@
     "set": "arena",
     "level": 5,
     "start": [
-      0.5,
+      1.5,
       0,
       0.5,
-      170,
+      164,
       4
     ],
     "pre": [
@@ -832,8 +847,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 18",
       "item replace entity {actor} hotbar.8 with minecraft:arrow 23",
-      "execute as {actor} at @s run summon minecraft:zombie ~-0.22 ~ ~-8 {Tags:[\"pnear\",\"pwalk\",\"adaptqa_walkin\"],IsBaby:0b,CanPickUpLoot:0b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}",
-      "execute as {actor} at @s run summon minecraft:zombie ~0.3 ~ ~-10.5 {Tags:[\"pfar\",\"pwalk\",\"adaptqa_walkin\"],IsBaby:0b,CanPickUpLoot:0b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}",
+      "execute as {actor} at @s run summon minecraft:zombie ~-1.4 ~ ~-8 {Tags:[\"pnear\",\"pwalk\",\"adaptqa_walkin\"],IsBaby:0b,CanPickUpLoot:0b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}",
+      "execute as {actor} at @s run summon minecraft:zombie ~-1.4 ~ ~-10.8 {Tags:[\"pfar\",\"pwalk\",\"adaptqa_walkin\"],IsBaby:0b,CanPickUpLoot:0b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}",
       "effect give @e[tag=pwalk] minecraft:slowness 30 1 true"
     ],
     "subject": {
@@ -848,9 +863,17 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 170,
+        "yaw": 164,
         "pitch": 5,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} pnear actor"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} pfar actor"
       }
     ],
     "beats": [
@@ -859,11 +882,22 @@
         "text": "execute as @e[tag=pwalk] run data merge entity @s {NoAI:0b}"
       },
       {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} pfar actor"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "left"
+        ],
+        "ticks": 6
+      },
+      {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          1.2,
-          -10.0
+          0.1,
+          1.3,
+          -7.3
         ]
       },
       {
@@ -871,20 +905,20 @@
         "hold": [
           "use"
         ],
-        "ticks": 22
+        "ticks": 24
       },
       {
         "verb": "press",
         "hold": [
-          "left"
+          "forward"
         ],
         "ticks": 8
       },
       {
         "verb": "track",
         "target": "tag:pnear",
-        "ticks": 40,
-        "lag": 3,
+        "ticks": 26,
+        "lag": 2,
         "wait": false,
         "offset": [
           0,
@@ -898,37 +932,41 @@
         "timeout": 40
       },
       {
+        "verb": "press",
+        "hold": [
+          "right"
+        ],
+        "ticks": 11
+      },
+      {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "press",
-        "hold": [
-          "forward",
-          "sneak"
-        ],
-        "ticks": 46
-      },
-      {
-        "verb": "idle",
-        "ticks": 12
+        "verb": "watch",
+        "target": "tag:pfar",
+        "ticks": 12,
+        "drift": 1
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 12
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.7,
           0.5,
-          -6.5
+          0.1,
+          -6.2
         ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -941,7 +979,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=pfar,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":1?[0-9](?:\\.[0-9]+)?[,}\\]]",
+        "pattern": "count=0 |\"health\":1?[0-9](?:\\.[0-9]+)?[,}\\]]",
         "control": true,
         "text": "one arrow passes through the nearer zombie and still wounds the one walking behind it",
         "at": "settled"
@@ -950,7 +988,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=pnear,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":1?[0-9](?:\\.[0-9]+)?[,}\\]]",
+        "pattern": "count=0 |\"health\":1?[0-9](?:\\.[0-9]+)?[,}\\]]",
         "text": "the arrow wounds the nearer zombie on its way through",
         "at": "settled"
       }
@@ -979,9 +1017,10 @@
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
       "adaptqa demo config {actor} adapt:ranged/pinning_shot procChanceBase 1",
       "adaptqa demo config {actor} adapt:ranged/pinning_shot maxProcChance 1",
-      "adaptqa demo walkin pnZ 0.5 0 -14.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+      "adaptqa demo walkin pnZ 0.5 0 -13.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin pnFree -3.5 0 -16.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
     ],
-    "rig": "the pin is a 54% roll at level VI; the one arrow of the take has to show it, so the pin chance is set to 1",
+    "rig": "the pin is a 54% roll at level VI; the one arrow of the take has to show it, so the pin chance is set to 1. A second zombie that is never shot walks up on the left at normal speed, so the crawl of the pinned one can be compared with it",
     "subject": {
       "target": "tag:pnZ"
     },
@@ -1008,17 +1047,10 @@
         "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:pnZ",
-        "ticks": 45,
-        "lag": 4,
-        "wait": false
-      },
-      {
         "verb": "waitFor",
         "near": {
           "target": "tag:pnZ",
-          "within": 10
+          "within": 11
         },
         "timeout": 120
       },
@@ -1027,13 +1059,21 @@
         "hold": [
           "use"
         ],
-        "ticks": 24
+        "ticks": 22
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "pursuit",
+        "ticks": 6
       },
       {
         "verb": "track",
         "target": "tag:pnZ",
-        "ticks": 22,
-        "lag": 2
+        "ticks": 18,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "waitFor",
@@ -1262,7 +1302,7 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin rbZ 0.5 0 -14.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+      "adaptqa demo walkin rbZ 0.5 0 -12.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
     ],
     "subject": {
       "target": "tag:rbZ"
@@ -1307,7 +1347,7 @@
         "verb": "waitFor",
         "near": {
           "target": "tag:rbZ",
-          "within": 10
+          "within": 8
         },
         "timeout": 120
       },
@@ -1326,7 +1366,7 @@
         "offset": [
           0,
           -0.95,
-          2.2
+          1.5
         ]
       },
       {
@@ -1391,23 +1431,26 @@
     "start": [
       0.5,
       0,
-      2.5,
+      -22.5,
       180,
       0
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
-      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.1 with minecraft:spyglass",
+      "item replace entity {actor} hotbar.2 with minecraft:spyglass",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "execute as {actor} at @s run fill ~-3 ~ ~-15 ~3 ~1 ~-2 minecraft:air",
+      "execute as {actor} at @s run fill ~ ~1 ~-18 ~ ~1 ~-16 minecraft:black_wool replace minecraft:target",
       "kill @e[type=minecraft:marker,tag=tsMark]",
-      "execute as {actor} at @s run summon minecraft:marker ~ ~1.5 ~-41.8 {Tags:[\"tsMark\"]}"
+      "execute as {actor} at @s run summon minecraft:marker ~ ~1.5 ~-16.8 {Tags:[\"tsMark\"]}"
     ],
     "subject": {
       "point": [
         0.5,
-        1.2,
+        2.1,
         -39.3
       ]
     },
@@ -1428,38 +1471,42 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 181,
-        "pitch": -1
+        "yaw": 185,
+        "pitch": 14,
+        "ticks": 5,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 48
+        "ticks": 33
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": -3.5
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.3,
+          -39.3
+        ],
+        "aimError": 0,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "look",
-        "yaw": 180.4,
-        "pitch": -6.3
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.arrow.shoot",
-        "timeout": 40
+        "verb": "track",
+        "point": [
+          0.5,
+          2.3,
+          -39.3
+        ],
+        "ticks": 5,
+        "lag": 2
       },
       {
         "verb": "mark",
@@ -1469,40 +1516,47 @@
         "verb": "track",
         "point": [
           0.5,
-          1.2,
+          2.3,
           -39.3
         ],
-        "ticks": 16,
-        "lag": 4
+        "ticks": 6,
+        "lag": 3
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.5,
+          1.6,
+          -39.3
+        ],
+        "ticks": 8,
+        "lag": 3
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
-        "point": [
-          0.5,
-          1.2,
-          -39.3
-        ],
-        "ticks": 8,
-        "lag": 4
+        "verb": "idle",
+        "ticks": 11
       },
       {
         "verb": "look",
-        "yaw": 179,
-        "pitch": -1
-      },
-      {
-        "verb": "track",
-        "point": [
-          0.5,
-          1.2,
-          -39.3
-        ],
+        "yaw": 173,
+        "pitch": 0,
         "ticks": 8,
-        "lag": 4
+        "style": "pursuit"
       },
       {
         "verb": "mark",

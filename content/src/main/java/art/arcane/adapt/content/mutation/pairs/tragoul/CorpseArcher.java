@@ -76,8 +76,9 @@ public final class CorpseArcher extends LanceAbility<CorpseArcher.Config> {
     if (shot == null) {
       return;
     }
-    shot.teleport(from, TeleportCause.PLUGIN);
-    shot.setVelocity(velocity);
+    // A teleport clears the arrow's speed on arrival.
+    shot.teleport(from, TeleportCause.PLUGIN)
+        .thenAccept((Boolean moved) -> AdaptApi.scheduler().runEntity(shot, () -> shot.setVelocity(velocity)));
     TragoulCues.play(this, from, TragOulDeclarations.CUE_GHOST_BOW, TragoulCues.toward(from, to).build(),
         FxPriority.COMBAT, player, (FxEmitter fx) -> fx
             .burst(Particles.SCULK_SOUL, 6, 0.3D)

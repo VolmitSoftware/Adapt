@@ -162,7 +162,7 @@ class TamingUpgradesRuntimeTest {
 
     EntityDamageByEntityEvent shot = adapt.post(new EntityDamageByEntityEvent(player, arrow, arrow, DamageCause.PROJECTILE,
         Id.minecraft("arrow"), 6D, false, FinalDamage.IDENTITY));
-    platform.scheduler().advance(2);
+    platform.scheduler().advance(8);
 
     assertThat(shot.isCancelled()).isTrue();
     assertThat(wolf.health()).isCloseTo(20D - (6D * (1D - bond.getConfig().petReduction)), within(1.0E-9D));

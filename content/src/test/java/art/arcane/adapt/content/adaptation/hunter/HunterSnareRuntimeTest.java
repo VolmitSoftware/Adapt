@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.declare.CustomBlock;
 import art.arcane.adapt.api.internal.DeclaredContent;
 import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.MobOrigin;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -136,6 +138,19 @@ class HunterSnareRuntimeTest {
 
     assertThat(death.drops()).isEmpty();
     assertThat(XpPaid.by(profile, skinner)).isZero();
+  }
+
+  @Test
+  void whereTheMarkCueIsNotAttachedAClientWithTheModSeesTheGather() {
+    learn(HunterTrophySkinner.class, 5);
+    player.setSneaking(true);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+
+    adapt.post(new EntityDeathEvent(zombie(1.5D, 0.5D), player, player, player, DamageCause.ENTITY_ATTACK,
+        new ArrayList<>(), 0));
+
+    assertThat(clients.cues(player)).containsOnlyOnce(Looks.GATHER);
   }
 
   @Test

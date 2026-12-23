@@ -108,7 +108,7 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   private final List<RecipeSpec> recipes = new ArrayList<>();
   private final Set<Id> crafterRecipes = new HashSet<>();
   private final Map<Id, Supplier<Text>> recipeConditions = new HashMap<>();
-  private final List<BrewingRecipe> brewingRecipes = new ArrayList<>();
+  private final List<Supplier<BrewingRecipe>> brewingRecipes = new ArrayList<>();
   private final List<Supplier<List<StationRecipe>>> stationRecipes = new ArrayList<>();
   private final List<CustomItem.Definition<?>> items = new ArrayList<>();
   private final List<GiveItem> giveItems = new ArrayList<>();
@@ -261,12 +261,26 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
 
   /** Registers a brewing recipe of this adaptation. */
   public final void registerBrewingRecipe(BrewingRecipe recipe) {
+    Objects.requireNonNull(recipe, "recipe");
+    brewingRecipes.add(() -> recipe);
+  }
+
+  /**
+   * Registers a brewing recipe of this adaptation that follows the current config. {@code recipe} runs each time the
+   * recipes are listed and must keep the recipe's id.
+   */
+  @ApiStatus.Experimental
+  public final void registerBrewingRecipe(Supplier<BrewingRecipe> recipe) {
     brewingRecipes.add(Objects.requireNonNull(recipe, "recipe"));
   }
 
   @Override
   public final List<BrewingRecipe> getBrewingRecipes() {
-    return Collections.unmodifiableList(brewingRecipes);
+    List<BrewingRecipe> listed = new ArrayList<>(brewingRecipes.size());
+    for (Supplier<BrewingRecipe> recipe : brewingRecipes) {
+      listed.add(recipe.get());
+    }
+    return Collections.unmodifiableList(listed);
   }
 
   /**

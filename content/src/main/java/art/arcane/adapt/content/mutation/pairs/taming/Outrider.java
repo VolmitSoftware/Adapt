@@ -22,6 +22,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.taming.TameBonds;
+import art.arcane.adapt.content.mutation.pairs.MountPace;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.mutation.pairs.axes.AxesKit;
@@ -50,12 +51,11 @@ import java.util.UUID;
  * of Sundering Cleave's forward cone, and the mount's speed adds to the swing and every flank hit.
  */
 public final class Outrider extends PairAbility<Outrider.Config> {
-  private static final int SAMPLES = 5;
   private static final double TICKS_PER_SECOND = 20D;
   private static final double FLANK_HEIGHT = 2.5D;
 
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> false);
-  private final Map<UUID, Pace> paces = playerState();
+  private final MountPace pace = new MountPace(playerState());
   private final Map<UUID, Swing> swings = playerState();
 
   public Outrider(MutationSlot slot) {
@@ -94,11 +94,9 @@ public final class Outrider extends PairAbility<Outrider.Config> {
   }
 
   private void sample(PlayerRef player) {
-    if (getActiveLevel(player) <= 0 || !(player.vehicle() instanceof LivingRef mount) || !ownsMount(player, mount)) {
-      paces.remove(player.uuid());
-      return;
+    if (getActiveLevel(player) > 0) {
+      pace.sample(player);
     }
-    paces.computeIfAbsent(player.uuid(), (UUID id) -> new Pace()).add(flatSpeed(mount));
   }
 
   /** A horse, donkey, mule, camel or strider the player rides and owns: their bonded mount or one tamed by them. */
@@ -106,21 +104,15 @@ public final class Outrider extends PairAbility<Outrider.Config> {
     return TameBonds.bondedTo(player, mount) || TameBonds.bondable(player, mount);
   }
 
-  /** The mount's speed in blocks per second, averaged over the last few ticks with the current reading. */
+  /** The mount's speed in blocks per second. */
   double speed(PlayerRef player, LivingRef mount) {
-    Pace pace = paces.get(player.uuid());
-    double now = flatSpeed(mount);
-    return pace == null ? now : pace.average(now);
+    return pace.speed(player, mount) * TICKS_PER_SECOND;
   }
 
   /** Damage the mount's speed adds, as a share of the swing, capped by level. */
   double speedBonus(double blocksPerSecond, int level) {
     double over = Math.max(0D, blocksPerSecond - getConfig().speedFloorBps);
     return Math.min(byLevel(getConfig().speedCapByLevel, level), over * getConfig().speedBonusPerBps);
-  }
-
-  private static double flatSpeed(LivingRef mount) {
-    return mount.velocity().withY(0D).length() * TICKS_PER_SECOND;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -141,7 +133,7 @@ public final class Outrider extends PairAbility<Outrider.Config> {
       return;
     }
     Swing swing = swings.remove(player.uuid());
-    if (swing == null || swing.hit() != e || e.isCancelled()) {
+    if (swing == null || swing.hit().dispatchId() != e.dispatchId() || e.isCancelled()) {
       return;
     }
     cleave(player, swing, e.damage());
@@ -254,27 +246,6 @@ public final class Outrider extends PairAbility<Outrider.Config> {
 
   private record Swing(EntityDamageByEntityEvent hit, SunderingCleave cleave, LivingRef primary, LivingRef mount,
                        int level, boolean gallop) {
-  }
-
-  /** The mount's last few speed readings, oldest dropped first. */
-  private static final class Pace {
-    private final double[] readings = new double[SAMPLES];
-    private int count;
-    private int next;
-
-    synchronized void add(double speed) {
-      readings[next] = speed;
-      next = (next + 1) % SAMPLES;
-      count = Math.min(SAMPLES, count + 1);
-    }
-
-    synchronized double average(double now) {
-      double sum = now;
-      for (int i = 0; i < count; i++) {
-        sum += readings[i];
-      }
-      return sum / (count + 1);
-    }
   }
 
   @ConfigDescription("Riding a mount you own, axe swings cleave both of its flanks, harder the faster it runs.")

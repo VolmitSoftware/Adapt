@@ -466,7 +466,6 @@ public final class ChronosStasis {
         continue;
       }
       if (dispatched >= HARD_MAX_BUBBLE_REGION_DISPATCHES_PER_TICK
-          || now < bubble.nextPulseAt
           || !bubble.pulsePending.compareAndSet(false, true)) {
         continue;
       }
@@ -491,12 +490,16 @@ public final class ChronosStasis {
         return;
       }
 
-      bubble.nextPulseAt = now + getPulseIntervalMillis();
+      // A shot crosses the field within a few ticks, so shots are looked for on every one; the rest waits for the pulse.
+      boolean pulse = now >= bubble.nextPulseAt;
+      if (pulse) {
+        bubble.nextPulseAt = now + getPulseIntervalMillis();
+      }
       if (bubble.real != null) {
         return;
       }
-      collectBubbleCandidatesRegionOwned(bubble);
-      if (now >= bubble.nextVisualAt) {
+      collectBubbleCandidatesRegionOwned(bubble, pulse);
+      if (pulse && now >= bubble.nextVisualAt) {
         spawnOutlineRegionOwned(bubble, now);
         bubble.nextVisualAt = now + getOutlineRefreshMillis();
       }
@@ -505,7 +508,7 @@ public final class ChronosStasis {
     }
   }
 
-  private void collectBubbleCandidatesRegionOwned(StasisBubble bubble) {
+  private void collectBubbleCandidatesRegionOwned(StasisBubble bubble, boolean living) {
     Loc center = bubble.center;
     double radius = bubble.radius;
     if (!isAreaLoaded(center, radius)) {
@@ -518,7 +521,7 @@ public final class ChronosStasis {
     for (EntityRef entity : world.entitiesIn(
         Box.around(center.position(), radius, radius, radius),
         candidate -> candidate instanceof ProjectileRef
-            || (candidate instanceof LivingRef && !candidate.uuid().equals(bubble.ownerId)))) {
+            || (living && candidate instanceof LivingRef && !candidate.uuid().equals(bubble.ownerId)))) {
       if (inspected >= HARD_MAX_INSPECTIONS_PER_BUBBLE
           || handoffs >= HARD_MAX_INITIAL_HANDOFFS_PER_BUBBLE
           || !workBudget.tryInspection()) {

@@ -150,7 +150,7 @@ final class WalkIns {
             elapsed[0] += GOAL_PERIOD_TICKS;
             boolean together = mob.isValid() && actor.isOnline() && mob.getWorld().equals(actor.getWorld());
             boolean arrived = together && mob.getLocation().distanceSquared(actor.getLocation()) <= ARRIVE_BLOCKS * ARRIVE_BLOCKS;
-            if (!together || elapsed[0] > GOAL_TIMEOUT_TICKS || arrived && goal.equals(GOAL_WALK)) {
+            if (!together || elapsed[0] > GOAL_TIMEOUT_TICKS || arrived) {
                 BukkitTask task = goals.remove(id);
                 if (task != null) {
                     task.cancel();

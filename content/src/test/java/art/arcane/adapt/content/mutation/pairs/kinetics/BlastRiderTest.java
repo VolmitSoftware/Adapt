@@ -224,9 +224,10 @@ class BlastRiderTest {
     return k.bench.world.add(new FakeLiving(Id.minecraft(type), new Loc(k.bench.world, x, Y, 0.5D)));
   }
 
+  /** Vanilla names every blast with a known source player_explosion, a creeper's own included. */
   private EntityDamageEvent explosion(FakeLiving damager, EntityRef causing, double amount) {
     return k.bench.adapt.post(new EntityDamageByEntityEvent(k.bench.player, damager, causing,
-        DamageCause.ENTITY_EXPLOSION, Id.minecraft("explosion"), amount, false, FinalDamage.IDENTITY));
+        DamageCause.ENTITY_EXPLOSION, Id.minecraft("player_explosion"), amount, false, FinalDamage.IDENTITY));
   }
 
   private FakeProjectile fireball(String type, FakeLiving shooter, double x, double y, double z) {

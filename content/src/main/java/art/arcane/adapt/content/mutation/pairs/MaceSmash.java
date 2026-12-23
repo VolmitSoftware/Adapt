@@ -173,11 +173,13 @@ public final class MaceSmash {
       e.setDamage(e.damage() + Math.max(0D, bonus(Math.max(fall, request.blocks()), density) - scored));
     }
 
+    /** A mace hit that lands keeps the height: vanilla reads it once more for the smash itself, then resets it. */
     @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
     public void after(EntityDamageByEntityEvent e) {
       if (e.damager() instanceof PlayerRef player) {
         Request request = REQUESTS.get(player.uuid());
-        if (request != null && request.raised()) {
+        if (request != null && request.raised()
+            && (e.isCancelled() || !ItemKinds.isMace(player.inventory().mainHand()))) {
           settle(player, request);
         }
       }

@@ -39,8 +39,13 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -155,6 +160,16 @@ public final class FoundationPour extends PairAbility<FoundationPour.Config> {
     }
     fire(player, null, player.location(), false, new Plan(player.world(), tops));
     return true;
+  }
+
+  /** The client uses the off hand after every stake click, which would set one more block at the stake. */
+  @Handle(priority = EventPriority.LOW)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    if (e.hand() == Hand.OFF_HAND && e.action().isRightClick() && GradingStakes.ITEM.is(player.inventory().mainHand())
+        && getActiveLevel(player) > 0 && ArchitectBuilds.placedState(player.inventory().offHand()) != null) {
+      e.setUseItem(UseResult.DENY);
+    }
   }
 
   /** The columns of the player's finished chalk guide: a box fills its whole square, a line or circle its cells. */

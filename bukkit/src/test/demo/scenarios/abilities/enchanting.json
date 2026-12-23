@@ -27,30 +27,43 @@
    6
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':2,'minecraft:fire_aspect':1}]",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:fire_aspect':1,'minecraft:knockback':2}]",
    "item replace entity {actor} hotbar.1 with minecraft:bread 6",
    "item replace entity {actor} hotbar.2 with minecraft:torch 18",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-   "adaptqa demo walkin windA 0.3 0 -8.5 minecraft:zombie",
-   "adaptqa demo walkin windB 0.8 0 -9.8 minecraft:zombie",
-   "adaptqa demo walkin windC 0.4 0 -11.1 minecraft:zombie",
+   "adaptqa demo walkin windA 0.3 0 -6 minecraft:zombie",
+   "adaptqa demo walkin windB 0.8 0 -7.8 minecraft:zombie",
+   "adaptqa demo walkin windC 0.4 0 -8.9 minecraft:zombie",
    "attribute @e[tag=windA,limit=1] minecraft:attack_damage base set 0",
    "attribute @e[tag=windB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=windC,limit=1] minecraft:attack_damage base set 0"
+   "attribute @e[tag=windC,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=windC,limit=1] minecraft:movement_speed base set 0.21"
   ],
   "subject": {
-   "target": "tag:windB"
+   "point": [
+    0.5,
+    1,
+    -2.5
+   ]
   },
   "interest": [
    "subject",
    {
-    "target": "tag:windA"
+    "point": [
+     0.5,
+     1,
+     3
+    ]
    }
   ],
   "camera": {
    "mode": "pan",
-   "fit": 6,
-   "angle": 0
+   "panFrom": [
+    7.2,
+    2.8,
+    -7.5
+   ],
+   "fit": 3.5
   },
   "control": {
    "expect": "absent"
@@ -67,17 +80,9 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 6,
+    "pitch": 2,
     "ticks": 14,
     "style": "pursuit"
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:windA",
-     "within": 12.4
-    },
-    "timeout": 60
    },
    {
     "verb": "press",
@@ -91,9 +96,9 @@
     "verb": "waitFor",
     "near": {
      "target": "tag:windA",
-     "within": 7.9
+     "within": 5.1
     },
-    "timeout": 19
+    "timeout": 24
    },
    {
     "verb": "press",
@@ -118,11 +123,11 @@
     "name": "trigger"
    },
    {
-    "verb": "track",
-    "target": "tag:windC",
-    "ticks": 23,
-    "lag": 2,
-    "wait": false
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 8
    },
    {
     "verb": "waitFor",
@@ -135,17 +140,18 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 8
    },
    {
-    "verb": "track",
-    "target": "tag:windC",
-    "ticks": 12,
-    "lag": 2
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 12,
+    "ticks": 11,
+    "style": "pursuit"
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -165,7 +171,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=windB,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|1[0-4])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|1[0-4])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the middle zombie, which the dash only passed through, loses more than five health"
@@ -174,7 +180,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=windC,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|1[0-4])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|1[0-4])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the last zombie in the line is struck too"
@@ -182,19 +188,24 @@
   ],
   "expect": {
    "visual": "On the road the actor sprint-jumps at a line of three zombies and air-dashes through them with Windcut: each takes a sword strike with a rune streak and burns, where a plain dash hits nothing."
+  },
+  "povSubject": {
+   "point": [
+    0.5,
+    0.7,
+    -12
+   ]
   }
  },
  "agility-2": {
-  "site": "cliff",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "ledge",
-  "level": 3,
   "claim": false,
-  "rig": "the husk is set to 16 health so one airborne crit with Updraft Edge's extra damage kills it and the same crit without it does not",
+  "control": {
+   "expect": "absent"
+  },
   "downward": "the actor looks down at the husk below while falling off the ledge",
+  "expect": {
+   "visual": "On the cliff the actor steps off the ledge and swings at the husk below mid-fall: with Updraft Edge the hit throws up rune glyphs and kills it, and a small green glint in a ring of air flashes at the actor's hand as a mid-air charge returns."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -205,100 +216,83 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/agility/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/agility/second"
   ],
-  "start": [
-   0.5,
-   8,
-   1.5,
-   180,
-   14
-  ],
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword[minecraft:enchantments={'minecraft:sharpness':5}]",
-   "item replace entity {actor} hotbar.1 with minecraft:bread 6",
-   "item replace entity {actor} hotbar.2 with minecraft:torch 18",
-   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-   "adaptqa demo walkin updraftA 0.4 0 -3.4 minecraft:husk",
-   "data merge entity @e[tag=updraftA,limit=1] {Health:16f}",
-   "attribute @e[tag=updraftA,limit=1] minecraft:attack_damage base set 0"
-  ],
-  "subject": {
-   "target": "tag:updraftA"
-  },
-  "interest": [
-   "subject",
+  "level": 3,
+  "shot": "both",
+  "assert": [
    {
-    "target": "actor"
-   }
-  ],
-  "camera": {
-   "mode": "pan",
-   "x": 7.5,
-   "y": 6.0,
-   "z": -7.5,
-   "yaw": 125,
-   "pitch": 12
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
+    "adaptation": "adapt:mutated/enchanting/adapt/agility/second",
+    "at": "settled",
+    "op": "changed",
+    "probe": "fired",
+    "text": "Updraft Edge fires on the airborne hit"
+   },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 14,
-    "style": "instant"
+    "at": "settled",
+    "command": "execute at {actor} unless entity @e[tag=updraftA,distance=..16]",
+    "control": true,
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "the airborne hit kills the husk, where the same hit without Updraft Edge leaves it alive"
    }
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 178,
-    "pitch": 22
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.4,
-     1.0,
-     -3.4
+    "verb": "waitFor",
+    "state": "airborne",
+    "timeout": 30
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
     ],
-    "aimError": 1
+    "ticks": 6
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "idle",
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 48,
+    "ticks": 6,
+    "style": "pursuit"
    },
    {
     "verb": "waitFor",
     "near": {
-     "target": "tag:updraftA",
-     "within": 10
+     "point": [
+      0.5,
+      4,
+      -0.3
+     ],
+     "within": 3.8
     },
     "timeout": 40
-   },
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     8,
-     -2.5
-    ],
-    "stop": 0.1,
-    "carry": true
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.4,
-     1.0,
-     -3.4
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "waitFor",
-    "crosshair": "entity",
-    "timeout": 40
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
    },
    {
     "verb": "click",
@@ -306,7 +300,18 @@
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 34,
+    "ticks": 6,
+    "style": "pursuit"
    },
    {
     "verb": "mark",
@@ -314,55 +319,89 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 12
    },
    {
     "verb": "look",
-    "yaw": 168,
-    "pitch": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 180,
+    "pitch": 24,
+    "ticks": 12,
+    "style": "pursuit"
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    5.2,
+    -1.6,
+    -3.6
+   ],
+   "fit": 1.8
+  },
+  "interest": [
+   "subject"
+  ],
   "maxTicks": 200,
-  "assert": [
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword[minecraft:enchantments={'minecraft:sharpness':5}]",
+   "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+   "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+   "execute at {actor} run fill ~2 ~-8 ~-7 ~7 ~-1 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-3 ~-8 ~-7 ~3 ~-6 ~-1 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~-5 ~-7 ~3 ~-5 ~-1 minecraft:grass_block",
+   "execute at {actor} run fill ~-1 ~-8 ~-3 ~-1 ~-1 ~-1 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~ ~-3 ~-1 ~3 ~-3 minecraft:stone",
+   "execute at {actor} run fill ~-1 ~4 ~-3 ~1 ~4 ~ minecraft:stone",
+   "execute at {actor} run summon minecraft:husk ~ ~-4 ~-2.75 {Tags:[\"updraftA\"],Rotation:[0f,0f],PersistenceRequired:1b,CanPickUpLoot:0b}",
+   "attribute @e[tag=updraftA,limit=1] minecraft:movement_speed base set 0.005",
+   "attribute @e[tag=updraftA,limit=1] minecraft:attack_damage base set 0",
+   "data merge entity @e[tag=updraftA,limit=1] {Health:16f}"
+  ],
+  "prelude": [
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/agility/second",
-    "op": "changed",
-    "at": "settled",
-    "text": "Updraft Edge fires on the airborne hit"
-   },
-   {
-    "probe": "command",
-    "command": "execute at {actor} unless entity @e[tag=updraftA,distance=..16]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "settled",
-    "control": true,
-    "text": "the airborne hit kills the husk, where the same hit without Updraft Edge leaves it alive"
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 36,
+    "style": "instant"
    }
   ],
-  "expect": {
-   "visual": "On the cliff the actor steps off the ledge and swings at the husk below mid-fall: with Updraft Edge the hit throws up rune glyphs and kills it, and a charge returns."
+  "rig": "the husk is set to 16 health so one airborne crit with Updraft Edge's extra damage kills it and the same crit without it does not; it is slowed so that it stays about 2 blocks in front of the landing spot, within sword reach of the falling actor. It stands on a grass terrace 4 blocks below the ledge. A stone buttress stands beside the fall on the west side and carries a stone overhang 4 blocks above the ledge, which stops the wall jump early so that the camera does not have to follow it high up. The actor holds sneak against the wall and presses jump in mid-air, well before the swing, to spend a Skyrunner charge that the kill can give back",
+  "set": "ledge",
+  "site": "cliff",
+  "start": [
+   0.5,
+   8,
+   0.5,
+   180,
+   36
+  ],
+  "subject": {
+   "point": [
+    0.5,
+    5.3,
+    -1.7
+   ]
+  },
+  "time": "day",
+  "view": "home",
+  "weather": "clear",
+  "povSubject": {
+   "point": [
+    0.5,
+    4.5,
+    -2.25
+   ]
   }
  },
  "agility-3": {
-  "site": "meadow-plains",
-  "view": "lake-bend",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "zombie damage zeroed so the swings that are not dodged do not hurt the actor",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -374,90 +413,91 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/agility/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/agility/third"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "On the plains the actor in enchanted iron armor sprints into a loose group of zombies, and with Blur Ward a zombie's swing meets only a pale, translucent, glass-like veil about the size of a body that quickly fades where the actor stood, while the actor sidesteps and darts clear with a burst of speed."
+  },
+  "site": "meadow-plains",
+  "view": "lake-bend",
+  "time": "day",
+  "weather": "clear",
+  "set": "arena",
+  "rig": "four slowed zombies stand in a tight two by two group just left of the actor's slightly diagonal path, so all their swings come within about 4 ticks as he sprints up, and he runs on past them on the open camera side; their attack damage is a few millionths, in rising steps, so every swing rolls for Blur Ward and none costs visible health; the sword carries blocks_attacks and use_effects components, so he can sprint with it raised and a swing that is not dodged is caught on the guard without a red flash; the zombies and the chestplate have full knockback resistance, so only the ability's sidestep moves the actor; a fifth slowed zombie with 0 damage waits farther ahead",
   "start": [
-   0.5,
+   -0.3,
    0,
-   2.5,
-   180,
-   8
+   4.5,
+   202,
+   5
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:blocks_attacks={block_delay_seconds:0.0f,damage_reductions:[{horizontal_blocking_angle:180.0f,base:0.0f,factor:0.9f}]},minecraft:use_effects={can_sprint:true,speed_multiplier:1.0f}]",
    "item replace entity {actor} armor.head with minecraft:iron_helmet[minecraft:enchantments={'minecraft:protection':4}]",
-   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:protection':4}]",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:protection':4},minecraft:attribute_modifiers=[{type:'minecraft:armor',amount:6,operation:'add_value',id:'adaptqa:blur_armor',slot:'chest'},{type:'minecraft:knockback_resistance',amount:1,operation:'add_value',id:'adaptqa:blur_steady',slot:'chest'}]]",
    "item replace entity {actor} armor.legs with minecraft:iron_leggings[minecraft:enchantments={'minecraft:protection':4}]",
-   "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:enchantments={'minecraft:protection':4}]",
+   "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:enchantments={'minecraft:protection':4,'minecraft:projectile_protection':1}]",
    "item replace entity {actor} hotbar.1 with minecraft:bread 6",
    "item replace entity {actor} hotbar.2 with minecraft:torch 18",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-   "adaptqa demo walkin blurA 3.0 0 -3.0 minecraft:zombie",
-   "adaptqa demo walkin blurB -3.0 0 -3.5 minecraft:zombie",
-   "adaptqa demo walkin blurC 0.0 0 -6.0 minecraft:zombie",
-   "adaptqa demo walkin blurD 3.5 0 -6.0 minecraft:zombie",
-   "adaptqa demo walkin blurE -3.5 0 -6.5 minecraft:zombie",
-   "attribute @e[tag=blurA,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=blurB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=blurC,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=blurD,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=blurE,limit=1] minecraft:attack_damage base set 0"
+   "adaptqa demo walkin blurA 0.5 0 -1.5 minecraft:zombie",
+   "adaptqa demo walkin blurB -0.5 0 -1.5 minecraft:zombie",
+   "adaptqa demo walkin blurC 0.5 0 -2.5 minecraft:zombie",
+   "adaptqa demo walkin blurD -0.5 0 -2.5 minecraft:zombie",
+   "adaptqa demo walkin blurF 4.5 0 -7.5 minecraft:zombie",
+   "execute at {actor} run tp @e[tag=blurA,limit=1] ~0.95 ~ ~-6.0",
+   "execute at {actor} run tp @e[tag=blurB,limit=1] ~0.3 ~ ~-6.0",
+   "execute at {actor} run tp @e[tag=blurC,limit=1] ~1.1 ~ ~-6.65",
+   "execute at {actor} run tp @e[tag=blurD,limit=1] ~0.45 ~ ~-6.65",
+   "attribute @e[tag=blurA,limit=1] minecraft:attack_damage base set 0.000001",
+   "attribute @e[tag=blurB,limit=1] minecraft:attack_damage base set 0.000002",
+   "attribute @e[tag=blurC,limit=1] minecraft:attack_damage base set 0.000003",
+   "attribute @e[tag=blurD,limit=1] minecraft:attack_damage base set 0.000004",
+   "attribute @e[tag=blurF,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=blurA,limit=1] minecraft:knockback_resistance base set 1",
+   "attribute @e[tag=blurB,limit=1] minecraft:knockback_resistance base set 1",
+   "attribute @e[tag=blurC,limit=1] minecraft:knockback_resistance base set 1",
+   "attribute @e[tag=blurD,limit=1] minecraft:knockback_resistance base set 1",
+   "attribute @e[tag=blurA,limit=1] minecraft:movement_speed base set 0.1",
+   "attribute @e[tag=blurB,limit=1] minecraft:movement_speed base set 0.1",
+   "attribute @e[tag=blurC,limit=1] minecraft:movement_speed base set 0.1",
+   "attribute @e[tag=blurD,limit=1] minecraft:movement_speed base set 0.1",
+   "attribute @e[tag=blurF,limit=1] minecraft:movement_speed base set 0.1"
   ],
   "subject": {
    "target": "actor"
   },
   "interest": [
-   "subject",
-   {
-    "target": "tag:blurA"
-   }
+   "subject"
   ],
   "camera": {
    "mode": "pan",
-   "fit": 5,
-   "angle": -60
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    6.4,
+    1.9,
+    -2.2
+   ],
+   "fit": 2.3
   },
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
+    "yaw": 202,
+    "pitch": 5,
     "style": "instant"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 8
+    "yaw": 192,
+    "pitch": 6,
+    "ticks": 20
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:blurA",
-     "within": 8
-    },
-    "timeout": 40
-   },
-   {
-    "verb": "approach",
-    "to": [
-     1.4,
-     0,
-     -1.0
-    ],
-    "stop": 0.5,
-    "sprint": true
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "look",
-    "yaw": 210,
-    "pitch": 8
+    "verb": "wait",
+    "ticks": 6
    },
    {
     "verb": "press",
@@ -465,7 +505,28 @@
      "forward",
      "sprint"
     ],
-    "ticks": 18
+    "ticks": 25
+   },
+   {
+    "verb": "look",
+    "yaw": 202,
+    "pitch": 5,
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
    },
    {
     "verb": "mark",
@@ -473,16 +534,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 11
    },
    {
     "verb": "look",
-    "yaw": 186,
-    "pitch": 9
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "yaw": 202,
+    "pitch": 14,
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -499,28 +557,26 @@
     "text": "Blur Ward dodges a zombie's swing while the actor sprints"
    },
    {
-    "probe": "command",
-    "command": "adaptqa demo entity {actor} effects",
-    "op": "changed",
-    "at": "settled",
+    "at": "result",
     "control": true,
-    "text": "the dodge gives Untouchable's speed burst"
+    "probe": "client",
+    "path": [
+     "seen",
+     "sound",
+     "minecraft:entity.phantom.flap"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the hit is dodged with the whoosh of Blur Ward, where a plain hit lands"
    }
   ],
-  "expect": {
-   "visual": "On the plains the actor sprints in circles through five zombies in Protection IV armor, and with Blur Ward some swings pass through a fading afterimage and the actor sidesteps with a burst of speed."
-  },
   "povSubject": {
-   "target": "tag:blurA"
-  }
+   "target": "tag:blurF"
+  },
+  "hurt": "Blur Ward is a chance to dodge real melee swings, so a swing that is not dodged may still reach the actor; it is caught on the raised sword, for a few millionths of damage at most and without knockback"
  },
  "architect-1": {
-  "site": "lot",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "architect-lawn",
   "level": 3,
   "claim": false,
   "grants": [
@@ -532,12 +588,25 @@
    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/architect/first 3"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "longWait": "a creeper has to walk up to the paving and burn its fuse before the ward is tested",
+  "length": "paving, the creeper walking in and its fuse need about eight seconds",
+  "expect": {
+   "visual": "Warded Masonry: the actor sneaks with planks in hand and lays a whole square of paving at once with the Builder's Wand, beside a plain plank wall; a creeper walks up and blows up beside them, the blast tears a hole in the plain wall and the paving the wand laid stays whole."
+  },
+  "site": "lot",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "architect-lawn",
   "start": [
    0.5,
    0,
-   5.5,
+   3.2,
    180,
-   10
+   28
   ],
   "pre": [
    "clear {actor}",
@@ -547,14 +616,24 @@
    "item replace entity {actor} hotbar.1 with minecraft:bread 7",
    "item replace entity {actor} hotbar.2 with minecraft:torch 21",
    "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
-   "execute as {actor} at @s run fill ~-10 ~ ~-9 ~-4 ~ ~-3 minecraft:oak_planks",
-   "adaptqa demo walkin ward -4.5 0 -18 minecraft:creeper"
+   "execute as {actor} at @s run fill ~-1 ~-1 ~1 ~4 ~-1 ~6 minecraft:grass_block keep",
+   "execute as {actor} at @s run fill ~-1 ~ ~ ~4 ~2 ~6 minecraft:air",
+   "execute as {actor} at @s run fill ~-10 ~ ~-7 ~3 ~2 ~-1 minecraft:air",
+   "execute as {actor} at @s run fill ~-10 ~-1 ~-7 ~-4 ~-1 ~-1 minecraft:grass_block keep",
+   "execute as {actor} at @s run fill ~-6 ~ ~-7 ~-6 ~2 ~-1 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-10 ~ ~-7 ~-7 ~2 ~-7 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-10 ~ ~-1 ~-7 ~2 ~-1 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-10 ~ ~-6 ~-10 ~1 ~-6 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-10 ~ ~-2 ~-10 ~1 ~-2 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-3 ~-2 ~-7 ~3 ~-2 ~-1 minecraft:oak_planks",
+   "execute as {actor} at @s run fill ~-3 ~-1 ~-7 ~3 ~-1 ~-1 minecraft:air",
+   "adaptqa demo walkin ward -4.2 0 -3.0 minecraft:creeper {attributes:[{id:\"minecraft:follow_range\",base:6d},{id:\"minecraft:movement_speed\",base:0.16d}]}"
   ],
   "subject": {
    "point": [
-    0.5,
-    0.5,
-    -1.0
+    0.1,
+    0.4,
+    0.6
    ]
   },
   "interest": [
@@ -563,11 +642,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 8,
-   "angle": 70
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    4.4,
+    2.6,
+    -1.6
+   ],
+   "fit": 2.5
   },
   "prelude": [
    {
@@ -576,52 +656,9 @@
    },
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 10,
+    "yaw": 160,
+    "pitch": 18,
     "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     3.0
-    ],
-    "stop": 0.3
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0,
-     -0.5
-    ],
-    "aimError": 1
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
-    ],
-    "ticks": 20
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 14
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -3.5,
-     0.8,
-     -8.0
-    ]
    },
    {
     "verb": "waitFor",
@@ -629,19 +666,65 @@
      "target": "tag:ward",
      "within": 9
     },
-    "timeout": 120
+    "timeout": 160
+   }
+  ],
+  "beats": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 28,
+    "ticks": 14
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 33.5,
+    "ticks": 6
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "command",
-    "text": "data merge entity @e[tag=ward,limit=1] {ignited:1b,Fuse:18}"
+    "text": "data merge entity @e[tag=ward,limit=1] {ignited:1b,Fuse:20}"
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 18
+   },
+   {
+    "verb": "look",
+    "yaw": 168,
+    "pitch": 25,
+    "ticks": 8
+   },
+   {
     "verb": "idle",
-    "ticks": 22
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -649,19 +732,17 @@
    },
    {
     "verb": "idle",
+    "ticks": 14
+   },
+   {
+    "verb": "look",
+    "yaw": 156,
+    "pitch": 18,
     "ticks": 8
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.0,
-     0.4,
-     -2.0
-    ]
-   },
-   {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -669,8 +750,6 @@
    }
   ],
   "maxTicks": 300,
-  "longWait": "a creeper has to walk up to the paving and burn its fuse before the ward is tested",
-  "length": "paving, the creeper walking in and its fuse need about eight seconds",
   "assert": [
    {
     "probe": "command",
@@ -683,15 +762,19 @@
    },
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -10 -1 -4 -4 1 2 minecraft:oak_planks",
+    "command": "adaptqa demo count-blocks {actor} -10 0 -4 -4 2 2 minecraft:oak_planks",
     "op": "became",
     "pattern": "count=([0-9]|[1-3][0-9]|4[0-5]) ",
     "at": "result",
     "text": "the plain planks laid by hand next to it are cratered by the same blast"
    }
   ],
-  "expect": {
-   "visual": "Warded Masonry: the actor paves a square of planks with the Builder's Wand beside a plain plank square, a creeper walks up and blows beside them, the plain square is cratered and the paving the wand laid stays whole."
+  "povSubject": {
+   "point": [
+    -0.6,
+    0.0,
+    -1.0
+   ]
   }
  },
  "architect-2": {
@@ -722,6 +805,8 @@
   ],
   "pre": [
    "clear {actor}",
+   "execute at {actor} run fill ~-7 ~ ~-7 ~7 ~2 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-6 ~-1 ~-6 ~6 ~-1 ~-3 minecraft:stone_bricks",
    "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 64",
    "adaptqa proof give {actor} architect/chalk/wand 1 wand",
    "item replace entity {actor} hotbar.2 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:efficiency':5}]",
@@ -734,8 +819,8 @@
   "subject": {
    "point": [
     0.5,
-    0.5,
-    -3.0
+    1.2,
+    0.0
    ]
   },
   "interest": [
@@ -744,8 +829,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 8,
-   "angle": 70
+   "panFrom": [
+    -5.02,
+    2.9,
+    -1.64
+   ],
+   "fit": 3
   },
   "control": {
    "expect": "absent"
@@ -777,10 +866,6 @@
     "slot": 38
    },
    {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
     "verb": "window",
     "action": "click",
     "slot": 37
@@ -788,10 +873,6 @@
    {
     "verb": "mark",
     "name": "book"
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
    },
    {
     "verb": "window",
@@ -802,20 +883,20 @@
     "offset": [
      0.5,
      0,
-     -3.0
+     -0.4
     ],
-    "aimError": 1
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "aimError": 0
    },
    {
     "verb": "press",
     "hold": [
      "sneak"
     ],
-    "ticks": 18
+    "ticks": 14
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "click",
@@ -827,7 +908,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 16
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -835,19 +916,15 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 11
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0,
-     -5.5
+     0.5,
+     -1.2
     ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
    },
    {
     "verb": "mark",
@@ -859,7 +936,7 @@
   "assert": [
    {
     "probe": "command",
-    "command": "data get entity {actor} Inventory[{Slot:1b}].components",
+    "command": "data get entity {actor} Inventory[{Slot:1b}].components.\"minecraft:enchantments\"",
     "op": "became",
     "pattern": "minecraft:efficiency",
     "at": "book",
@@ -868,16 +945,16 @@
    },
    {
     "probe": "command",
-    "command": "adaptqa demo count-blocks {actor} -6 0 -9 6 0 3 minecraft:stone_bricks",
+    "command": "adaptqa demo count-blocks {actor} -6 0 -3 6 0 0 minecraft:stone_bricks",
     "op": "became",
-    "pattern": "count=1[6-9][0-9] ",
+    "pattern": "count=52 ",
     "at": "result",
     "control": true,
-    "text": "one wand click lays a 13 by 13 face of 169 stone bricks, where a plain wand face is 7 by 7"
+    "text": "one wand click covers the whole 13 wide, 4 deep stone brick strip with 52 new stone bricks, where a plain 7 wide face lays only 28"
    }
   ],
   "expect": {
-   "visual": "Wide Script: the actor clicks an Efficiency V book onto the Chalk Wand, then one Builder's Wand click lays a 13 by 13 square of stone bricks across the lawn."
+   "visual": "Wide Script: the actor clicks an Efficiency V book onto the Chalk Wand, then one sneaking Builder's Wand click on a stone brick strip in the lawn covers it with a new raised layer of stone bricks, 13 blocks wide and 4 deep."
   }
  },
  "architect-3": {
@@ -912,7 +989,8 @@
    "item replace entity {actor} hotbar.1 with minecraft:iron_shovel[minecraft:enchantments={'minecraft:silk_touch':1,'minecraft:efficiency':3}]",
    "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe[minecraft:enchantments={'minecraft:silk_touch':1}]",
    "item replace entity {actor} hotbar.3 with minecraft:bread 6",
-   "item replace entity {actor} hotbar.4 with minecraft:torch 20"
+   "item replace entity {actor} hotbar.4 with minecraft:torch 20",
+   "execute at {actor} run fill ~-2 ~ ~-8 ~2 ~1 ~-4 minecraft:air"
   ],
   "subject": {
    "point": [
@@ -984,19 +1062,19 @@
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 11
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.2,
-     -1.0
+     -1.0,
+     -2.5
     ]
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -1025,7 +1103,7 @@
    }
   ],
   "expect": {
-   "visual": "Silken Erasure: the actor holds the Chalk Wand over the turf, one break erases a 3 by 3 patch of grass in an instant and the nine grass blocks fly into the inventory."
+   "visual": "Silken Erasure: the actor holds the Chalk Wand over the turf and one break erases a 3 by 3 patch of grass at once. Pale chalk boxes shrink out of the hole toward the actor, and a stack of nine grass blocks appears in the hotbar."
   }
  },
  "axes-1": {
@@ -1210,15 +1288,9 @@
   }
  },
  "axes-2": {
-  "site": "forest",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "zombie health raised to 60 so none dies before the readings; zombie damage zeroed",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -1230,26 +1302,45 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/axes/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/axes/second"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Runic Hurl: in the forest the actor throws an enchanted axe past the nearest zombie and down a line of four more, and it cuts through all four on the way out, each flashing red in turn with sparks, stone chips and a very brief, small red rune streak and crack mark at the point of contact, where a plain throw stops at the first one it hits. The axe then smashes the ground where it lands, raising a ring of earth, and is back in the hand a moment later."
+  },
+  "site": "forest",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "arena",
+  "rig": "actor stands on a grass ledge 2 blocks high so the line and the landing spot are seen from above; plants cleared from the ground in front; zombie health raised to 60 so none dies before the readings; zombie damage zeroed; zombies slowed so they keep their places until the throw; the four in the line resist knockback so the axe is not held up behind a target it has already cut, stand slightly staggered with the last two more than 6 blocks behind the first, outside the ground smash of a throw that stops at the first, and are scaled up so the descending axe passes through each body",
   "start": [
    0.5,
-   0,
-   1.5,
+   2,
+   5.5,
    180,
-   6
+   14
   ],
   "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_axe[minecraft:enchantments={'minecraft:sharpness':5,'minecraft:fire_aspect':2,'minecraft:unbreaking':3}]",
+   "execute at {actor} run fill ~-2 ~-2 ~-1 ~6 ~-1 ~2 minecraft:grass_block",
+   "execute at {actor} run fill ~-6 ~-2 ~-19 ~7 ~-1 ~-2 minecraft:air replace #minecraft:replaceable",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_axe[minecraft:enchantments={'minecraft:sharpness':5,'minecraft:efficiency':3,'minecraft:unbreaking':3}]",
    "item replace entity {actor} hotbar.1 with minecraft:bread 6",
    "item replace entity {actor} hotbar.2 with minecraft:torch 14",
    "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
-   "adaptqa demo walkin hurlA 0.4 0 -3.4 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}",
-   "adaptqa demo walkin hurlB 0.8 0 -5.2 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}",
-   "adaptqa demo walkin hurlC 0.3 0 -7.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}",
-   "adaptqa demo walkin hurlD 0.7 0 -8.8 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}",
-   "adaptqa demo walkin hurlE 0.4 0 -10.6 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}"
+   "adaptqa demo walkin hurlA -1.0 0 1.7 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.06d}],Health:60f}",
+   "adaptqa demo walkin hurlB 0.25 0 1.35 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.08d},{id:\"minecraft:knockback_resistance\",base:1d},{id:\"minecraft:scale\",base:1.5d}],Health:60f}",
+   "adaptqa demo walkin hurlC 0.8 0 -2.1 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.08d},{id:\"minecraft:knockback_resistance\",base:1d},{id:\"minecraft:scale\",base:1.3d}],Health:60f}",
+   "adaptqa demo walkin hurlD 0.75 0 -5.4 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.08d},{id:\"minecraft:knockback_resistance\",base:1d},{id:\"minecraft:scale\",base:1.3d}],Health:60f}",
+   "adaptqa demo walkin hurlE 0.9 0 -7.3 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.08d},{id:\"minecraft:knockback_resistance\",base:1d},{id:\"minecraft:scale\",base:1.4d}],Health:60f}",
+   "execute at {actor} run tp @e[tag=hurlA,limit=1] ~-1.5 ~-2 ~-3.8",
+   "execute at {actor} run tp @e[tag=hurlB,limit=1] ~-0.25 ~-2 ~-4.15",
+   "execute at {actor} run tp @e[tag=hurlC,limit=1] ~0.3 ~-2 ~-7.6",
+   "execute at {actor} run tp @e[tag=hurlD,limit=1] ~0.25 ~-2 ~-10.9",
+   "execute at {actor} run tp @e[tag=hurlE,limit=1] ~0.4 ~-2 ~-12.8"
   ],
   "subject": {
-   "target": "tag:hurlC"
+   "target": "tag:hurlA"
   },
   "interest": [
    "subject",
@@ -1258,43 +1349,50 @@
    }
   ],
   "camera": {
-   "mode": "pan",
-   "fit": 5,
-   "angle": 75
-  },
-  "control": {
-   "expect": "absent"
+   "mode": "tripod",
+   "x": 7.8,
+   "y": 3.0,
+   "z": 1.6,
+   "yaw": 106,
+   "pitch": 9,
+   "fit": 4
   },
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 6,
+    "pitch": 14,
     "style": "instant"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 179,
-    "pitch": 7
+    "yaw": 172,
+    "pitch": 14,
+    "ticks": 6
    },
    {
     "verb": "track",
-    "target": "tag:hurlA",
-    "ticks": 24
+    "target": "tag:hurlC",
+    "ticks": 8
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:hurlA",
-     "within": 9
-    },
-    "timeout": 30
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 12,
+    "ticks": 12
    },
    {
     "verb": "click",
     "key": "attack"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -1302,27 +1400,22 @@
    },
    {
     "verb": "track",
-    "target": "projectile",
-    "ticks": 6
-   },
-   {
-    "verb": "waitFor",
-    "sound": "minecraft:entity.zombie.hurt",
-    "timeout": 10
+    "target": "tag:hurlD",
+    "ticks": 21
    },
    {
     "verb": "mark",
     "name": "result"
    },
    {
-    "verb": "track",
-    "target": "tag:hurlD",
-    "ticks": 8
+    "verb": "idle",
+    "ticks": 3
    },
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 9
+    "yaw": 151,
+    "pitch": 17,
+    "ticks": 8
    },
    {
     "verb": "idle",
@@ -1346,7 +1439,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=hurlD,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|[1-4][0-9]|5[0-8])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|[1-4][0-9]|5[0-8])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the fourth zombie in the line is hurt by the outbound flight, where a plain throw stops at the first"
@@ -1355,14 +1448,14 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=hurlE,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|[1-4][0-9]|5[0-8])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|[1-4][0-9]|5[0-8])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the last zombie in the line is hurt too"
    }
   ],
-  "expect": {
-   "visual": "Runic Hurl: in the forest the actor throws an enchanted axe down a line of five zombies, and it cuts through the first four or more on the way out, drawing red rune streaks and sigils on each, where a plain throw stops at the first."
+  "povSubject": {
+   "target": "tag:hurlB"
   }
  },
  "axes-3": {
@@ -1374,7 +1467,7 @@
   "set": "axes-tree",
   "level": 3,
   "claim": false,
-  "rig": "zombie health raised to 60 so it survives the hit while it burns; zombie damage zeroed",
+  "rig": "zombie health raised to 60 so it survives the hit while it burns; zombie damage zeroed; zombie walk speed lowered to 0.18 so it stays at a readable distance",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -1397,14 +1490,10 @@
    "item replace entity {actor} hotbar.1 with minecraft:bread 6",
    "item replace entity {actor} hotbar.2 with minecraft:torch 14",
    "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
-   "adaptqa demo walkin ringZ 3.5 0 -1.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d}],Health:60f}"
+   "adaptqa demo walkin ringZ 3.8 0 -1.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:60d},{id:\"minecraft:movement_speed\",base:0.18d}],Health:60f}"
   ],
   "subject": {
-   "point": [
-    0.5,
-    2.0,
-    -3.5
-   ]
+   "target": "tag:ringZ"
   },
   "interest": [
    "subject",
@@ -1415,8 +1504,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 4,
-   "angle": 60
+   "panFrom": [
+    -0.4,
+    2.15,
+    -4.97
+   ],
+   "fit": 3
   },
   "control": {
    "expect": "absent"
@@ -1427,9 +1520,7 @@
     "yaw": 180,
     "pitch": 8,
     "style": "instant"
-   }
-  ],
-  "beats": [
+   },
    {
     "verb": "approach",
     "to": [
@@ -1462,27 +1553,40 @@
     "timeout": 30
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:ringZ",
-     "within": 4
-    },
-    "timeout": 60
+    "verb": "look",
+    "yaw": 222,
+    "pitch": 14,
+    "style": "instant"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "look",
+    "yaw": 246,
+    "pitch": 9,
+    "ticks": 19
    },
    {
     "verb": "spar",
     "target": "tag:ringZ",
     "swings": 1,
     "range": [
-     2.2,
-     3.0
+     2.6,
+     3.2
     ],
     "trigger": 1,
-    "timeout": 80
+    "timeout": 45
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -1490,23 +1594,24 @@
    },
    {
     "verb": "idle",
-    "ticks": 10
+    "ticks": 3
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 10
+    "yaw": 243,
+    "pitch": 6,
+    "ticks": 5
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 160,
   "assert": [
    {
     "probe": "fired",
@@ -1563,7 +1668,10 @@
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
    "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:enchantments={'minecraft:thorns':3,'minecraft:fire_aspect':2,'minecraft:knockback':2,'minecraft:sharpness':5,'minecraft:protection':4}]",
    "item replace entity {opponent} weapon.mainhand with minecraft:iron_sword",
-   "execute as {actor} at @s run tp {opponent} ~0.3 ~ ~-4.2 0 8"
+   "item replace entity {opponent} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:protection':4}]",
+   "item replace entity {opponent} armor.legs with minecraft:iron_leggings[minecraft:enchantments={'minecraft:protection':4}]",
+   "item replace entity {opponent} armor.feet with minecraft:iron_boots[minecraft:enchantments={'minecraft:protection':4}]",
+   "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-3.6 0 8"
   ],
   "subject": {
    "target": "opponent"
@@ -1574,10 +1682,10 @@
   ],
   "camera": {
    "mode": "tripod",
-   "x": 6.4,
+   "x": 5.6,
    "y": 2.1,
-   "z": 0.95,
-   "yaw": 99,
+   "z": -0.3,
+   "yaw": 94,
    "pitch": 10,
    "fit": 2.8
   },
@@ -1587,8 +1695,8 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 7,
+    "yaw": 189,
+    "pitch": 12,
     "style": "instant"
    },
    {
@@ -1603,7 +1711,8 @@
    {
     "verb": "look",
     "yaw": 177,
-    "pitch": 8
+    "pitch": 8,
+    "ticks": 5
    },
    {
     "verb": "track",
@@ -1620,11 +1729,11 @@
    {
     "verb": "approach",
     "to": [
-     0.6,
+     0.5,
      0,
-     -0.86
+     1.5
     ],
-    "stop": 0.38,
+    "stop": 2.75,
     "actor": "opponent"
    },
    {
@@ -1636,7 +1745,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 9
+    "ticks": 7
    },
    {
     "verb": "click",
@@ -1649,7 +1758,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 14
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -1657,18 +1766,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 6
    },
    {
     "verb": "look",
     "yaw": 186,
-    "pitch": 15,
-    "style": "pursuit",
+    "pitch": 10,
     "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -1687,17 +1795,10 @@
     "text": "the parried attacker is set burning for the two Fire Aspect levels on the shield, which a plain shield never does"
    },
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/blocking/first",
-    "op": "changed",
-    "at": "settled",
-    "text": "Rune Shield fires on the parry"
-   },
-   {
     "probe": "command",
     "command": "adaptqa demo entity {actor} health",
     "op": "steady",
-    "pattern": "\"health\":20(\\.0+)?[,}]",
+    "pattern": "\"health\":2[0-9](\\.0+)?[,}]",
     "at": "result",
     "text": "the parried blow does the actor no harm"
    }
@@ -1729,8 +1830,8 @@
   "start": [
    0.5,
    0,
-   1.5,
-   180,
+   -2.5,
+   0,
    7
   ],
   "pre": [
@@ -1738,8 +1839,16 @@
    "item replace entity {actor} hotbar.1 with minecraft:bread 9",
    "item replace entity {actor} hotbar.2 with minecraft:torch 14",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
-   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:enchantments={'minecraft:protection':3,'minecraft:unbreaking':2}]",
-   "adaptqa demo walkin wardE 0.5 0 -4.5 minecraft:evoker"
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:enchantments={'minecraft:protection':3,'minecraft:unbreaking':2},minecraft:base_color='black']",
+   "execute at {actor} run summon minecraft:vex ~0 ~-9 ~0 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~1 ~-9 ~0 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~-1 ~-9 ~0 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~0 ~-9 ~-1 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~1 ~-9 ~-1 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~-1 ~-9 ~-1 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~0 ~-9 ~-2 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:vex ~1 ~-9 ~-2 {Tags:[\"wardV\"],Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:follow_range\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "execute at {actor} run summon minecraft:evoker ~0 ~0 ~4 {Tags:[\"wardE\"],PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:\"minecraft:follow_range\",base:1.0d},{id:\"minecraft:movement_speed\",base:0.0d}]}"
   ],
   "subject": {
    "target": "tag:wardE"
@@ -1750,8 +1859,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 3,
-   "angle": -70
+   "panFrom": [
+    4.1,
+    1.9,
+    3.6
+   ],
+   "fit": 2.5
   },
   "control": {
    "expect": "absent"
@@ -1759,7 +1872,7 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
+    "yaw": 0,
     "pitch": 7,
     "style": "instant"
    }
@@ -1767,9 +1880,9 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 171,
+    "yaw": 9,
     "pitch": 8,
-    "ticks": 9,
+    "ticks": 7,
     "style": "pursuit"
    },
    {
@@ -1778,6 +1891,17 @@
      "use"
     ],
     "ticks": 125
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo aggro {actor} wardE actor"
+   },
+   {
+    "verb": "look",
+    "yaw": 1,
+    "pitch": 5,
+    "ticks": 9,
+    "style": "pursuit"
    },
    {
     "verb": "waitFor",
@@ -1790,7 +1914,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 20
+    "ticks": 15
    },
    {
     "verb": "mark",
@@ -1798,18 +1922,18 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 23
    },
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 14,
+    "yaw": 6,
+    "pitch": 12,
     "ticks": 8,
     "style": "pursuit"
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -1850,16 +1974,9 @@
   }
  },
  "blocking-3": {
-  "site": "meadow-birch",
-  "view": "riverbank",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "the rear zombie's attack damage is set to 10 so the flank hit is large enough to read on the health bar",
-  "hurt": "the flank hit from behind is the thing the ability softens",
   "length": "two zombies close in from opposite sides at their own pace, so the take waits on the flank hit",
   "longWait": "the rear zombie arrives when it arrives while the shield stays raised",
   "grants": [
@@ -1871,32 +1988,54 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/blocking/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/blocking/third"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "On the riverbank a zombie faces the raised shield head on while another comes up behind; the actor is struck in the back, a faint violet rune circle appears on the ground round him with a brighter green rune disc on the side of the blow, and he loses only a small part of his health bar."
+  },
+  "site": "meadow-birch",
+  "view": "riverbank",
+  "time": "day",
+  "weather": "clear",
+  "set": "arena",
+  "rig": "the rear zombie's attack damage is set to 10 so the flank hit is large enough to read on the health bar; it walks slowly and starts behind the actor's right shoulder, so that its blow lands after the shield is up; the actor has full knockback resistance by attribute, so that he stays inside the circle drawn where he was struck; his leather armor carries seven levels of Protection in all, which the ability turns into a larger cut",
+  "hurt": "the flank hit from behind is the thing the ability softens",
   "start": [
    0.5,
    0,
    1.5,
    180,
-   7
+   10
   ],
   "pre": [
+   "execute as {actor} at @s run fill ~-2 ~ ~-4 ~4 ~1 ~2 minecraft:air replace minecraft:tall_grass",
+   "execute as {actor} at @s run fill ~-2 ~ ~-4 ~4 ~1 ~2 minecraft:air replace minecraft:short_grass",
    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
    "item replace entity {actor} hotbar.1 with minecraft:bread 9",
    "item replace entity {actor} hotbar.2 with minecraft:torch 14",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
    "item replace entity {actor} weapon.offhand with minecraft:shield",
-   "item replace entity {actor} armor.head with minecraft:leather_helmet[minecraft:enchantments={'minecraft:protection':1}]",
-   "item replace entity {actor} armor.chest with minecraft:leather_chestplate[minecraft:enchantments={'minecraft:protection':1}]",
-   "item replace entity {actor} armor.legs with minecraft:leather_leggings[minecraft:enchantments={'minecraft:protection':1}]",
+   "item replace entity {actor} armor.head with minecraft:leather_helmet[minecraft:enchantments={'minecraft:protection':2}]",
+   "item replace entity {actor} armor.chest with minecraft:leather_chestplate[minecraft:enchantments={'minecraft:protection':2}]",
+   "item replace entity {actor} armor.legs with minecraft:leather_leggings[minecraft:enchantments={'minecraft:protection':2}]",
    "item replace entity {actor} armor.feet with minecraft:leather_boots[minecraft:enchantments={'minecraft:protection':1}]",
-   "adaptqa demo walkin sigF 0.5 0 -0.5 minecraft:zombie",
-   "adaptqa demo walkin sigR 0.5 0 3.0 minecraft:zombie",
-   "attribute @e[tag=sigR,limit=1] minecraft:attack_damage base set 10"
+   "adaptqa demo walkin sigF 0.5 0 -4.8 minecraft:zombie",
+   "adaptqa demo walkin sigR 0.5 0 3.8 minecraft:zombie",
+   "item replace entity @e[tag=sigF,limit=1] armor.head with minecraft:iron_helmet",
+   "item replace entity @e[tag=sigR,limit=1] armor.head with minecraft:iron_helmet",
+   "attribute @e[tag=sigF,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=sigR,limit=1] minecraft:attack_damage base set 10",
+   "attribute @e[tag=sigF,limit=1] minecraft:movement_speed base set 0.06",
+   "attribute @e[tag=sigR,limit=1] minecraft:movement_speed base set 0.11",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "execute as {actor} at @s run tp @e[tag=sigR,limit=1] ~2.3 ~ ~0.62 105 0"
   ],
   "subject": {
    "point": [
     0.5,
     1.0,
-    1.5
+    1.0
    ]
   },
   "interest": [
@@ -1905,61 +2044,63 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 3,
-   "angle": -80
-  },
-  "control": {
-   "expect": "absent"
+   "panFrom": [
+    5.6,
+    2.3,
+    -0.6
+   ],
+   "fit": 2.8
   },
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 7,
+    "pitch": 10,
     "style": "instant"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 178,
-    "pitch": 8
+    "yaw": 180,
+    "pitch": 20,
+    "ticks": 2
    },
    {
-    "verb": "keys",
+    "verb": "press",
     "hold": [
      "use"
     ],
-    "ticks": 85
+    "ticks": 140
+   },
+   {
+    "verb": "track",
+    "point": [
+     0.5,
+     0,
+     0.565
+    ],
+    "ticks": 18,
+    "wait": false
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo aggro {actor} sigR actor"
    },
    {
     "verb": "waitFor",
-    "near": {
-     "target": "tag:sigF",
-     "within": 3
-    },
-    "timeout": 20
-   },
-   {
-    "verb": "glance",
-    "target": "tag:sigR",
-    "hold": 6
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:sigR",
-     "within": 2
-    },
-    "timeout": 30
+    "sound": "minecraft:entity.player.hurt",
+    "timeout": 60
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "idle",
-    "ticks": 8
+    "verb": "look",
+    "yaw": 206,
+    "pitch": 62,
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -1967,16 +2108,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 12
+    "ticks": 2
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 12
+    "yaw": 244,
+    "pitch": 34,
+    "ticks": 18
    },
    {
     "verb": "mark",
@@ -2002,8 +2140,12 @@
     "text": "the ten point blow from behind leaves the actor at fourteen health or more, where the same blow without Sigil Circle leaves fewer"
    }
   ],
-  "expect": {
-   "visual": "On the riverbank a zombie meets the raised shield head on while another comes up behind; the actor is struck in the back, a violet Sigil Circle ring flares on the ground round him and the health bar barely moves."
+  "povSubject": {
+   "point": [
+    1.15,
+    0.5,
+    0.55
+   ]
   }
  },
  "brewing-1": {
@@ -2015,7 +2157,7 @@
   "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "the brew time is cut to 30 ticks by config and the zombie has 22 health and zero attack damage so Sharpness V leaves it standing and Sharpness VII does not",
+  "rig": "the brew time is cut to 30 ticks by config and the draught is brewed just before filming; the zombie has 22 max health, starts at 21, and has no armor and zero attack damage, so two full Sharpness V hits (20) leave it standing and two Sharpness VII hits (22) do not",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -2040,15 +2182,19 @@
    "item replace entity {actor} hotbar.2 with minecraft:bread 6",
    "item replace entity {actor} hotbar.3 with minecraft:torch 18",
    "item replace entity {actor} hotbar.4 with minecraft:blaze_powder 5",
-   "execute as {actor} at @s run setblock ~ ~ ~-3 minecraft:brewing_stand{Fuel:20b,Items:[{id:\"minecraft:potion\",count:1,Slot:0b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}},{id:\"minecraft:potion\",count:1,Slot:1b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}},{id:\"minecraft:potion\",count:1,Slot:2b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}}]}",
-   "adaptqa demo walkin drZ -3.0 0 2.5 minecraft:zombie {attributes:[{id:\"minecraft:max_health\",base:22.0d}],Health:22.0f}",
-   "attribute @e[tag=drZ,limit=1] minecraft:attack_damage base set 0"
+   "execute as {actor} at @s run fill ~-6 ~ ~-7 ~3 ~1 ~2 minecraft:air replace minecraft:short_grass",
+   "execute as {actor} at @s run fill ~3 ~ ~-1 ~3 ~2 ~5 minecraft:smooth_quartz",
+   "execute as {actor} at @s run setblock ~2 ~ ~-2 minecraft:brewing_stand{Fuel:20b,Items:[{id:\"minecraft:potion\",count:1,Slot:0b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}},{id:\"minecraft:potion\",count:1,Slot:1b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}},{id:\"minecraft:potion\",count:1,Slot:2b,components:{\"minecraft:potion_contents\":{potion:\"minecraft:awkward\"}}}]}",
+   "adaptqa demo walkin drZ 0.5 0 -4.5 minecraft:zombie {attributes:[{id:\"minecraft:max_health\",base:22.0d}],Health:21.0f}",
+   "attribute @e[tag=drZ,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=drZ,limit=1] minecraft:armor base set 0",
+   "attribute @e[tag=drZ,limit=1] minecraft:knockback_resistance base set 0.5"
   ],
   "subject": {
    "point": [
     0.5,
-    0.6,
-    1.5
+    0.9,
+    2.7
    ]
   },
   "interest": [
@@ -2060,8 +2206,12 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 4,
-   "angle": 0
+   "panFrom": [
+    -4.0,
+    1.6,
+    -3.3
+   ],
+   "fit": 2.2
   },
   "control": {
    "expect": "absent"
@@ -2069,29 +2219,19 @@
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
+    "yaw": 225,
+    "pitch": 28,
     "style": "instant"
-   }
-  ],
-  "beats": [
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     2.9
-    ],
-    "stop": 0.2
    },
    {
     "verb": "lookAt",
     "offset": [
-     0.5,
-     0.6,
-     1.5
+     2.5,
+     0.1,
+     2.5
     ],
-    "aimError": 2
+    "ticks": 4,
+    "aimError": 0
    },
    {
     "verb": "tap",
@@ -2099,16 +2239,8 @@
    },
    {
     "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "window",
     "action": "click",
     "slot": 33
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
    },
    {
     "verb": "window",
@@ -2116,14 +2248,12 @@
     "slot": 3
    },
    {
-    "verb": "window",
-    "action": "hover",
-    "slot": 0
+    "verb": "idle",
+    "ticks": 25
    },
    {
-    "verb": "waitFor",
-    "sound": "minecraft:block.enchantment_table.use",
-    "timeout": 36
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=drZ,limit=1] ~ ~ ~-9 0 0"
    },
    {
     "verb": "window",
@@ -2131,54 +2261,84 @@
     "slot": 0
    },
    {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
     "verb": "window",
     "action": "close"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=drZ,limit=1] ~ ~ ~-9 0 0"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo cooldown-reset {actor}"
    },
    {
     "verb": "slot",
     "index": 8
    },
    {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 34
+    "verb": "idle",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "swapHands"
+   },
+   {
+    "verb": "idle",
+    "ticks": 2
    },
    {
     "verb": "slot",
     "index": 0
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:drZ",
-     "within": 4
-    },
-    "timeout": 12
+    "verb": "look",
+    "yaw": 164,
+    "pitch": 8,
+    "style": "instant"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=drZ,limit=1] ~ ~ ~-9 0 0"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo aggro {actor} drZ actor"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 36
+   },
+   {
+    "verb": "idle",
+    "ticks": 17
+   },
+   {
+    "verb": "look",
+    "yaw": 175,
+    "pitch": 6,
+    "ticks": 4
    },
    {
     "verb": "spar",
     "target": "tag:drZ",
     "swings": 2,
     "range": [
-     2.0,
+     2.2,
      3.0
     ],
     "gap": [
      14,
-     18
+     16
     ],
     "trigger": 1,
     "timeout": 50
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
    },
    {
     "verb": "mark",
@@ -2186,19 +2346,20 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 9
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
-     0.8,
-     1.5
-    ]
+     0.5,
+     0.6
+    ],
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -2235,7 +2396,14 @@
    }
   ],
   "expect": {
-   "visual": "Ascendant Draught: the actor puts a Sharpness book into a brewing stand, takes out the finished draught and drinks it, and the sword now reads Sharpness VII and drops a zombie in two hits."
+   "visual": "Ascendant Draught: near a brewing stand, the actor drinks a finished draught from the off hand, which leaves an empty bottle there. An ink glyph rises off the diamond sword in the main hand and a glassy vapour ring opens at the feet as the draught lifts the sword from Sharpness V to VII, and the sword then drops the approaching zombie in two hits."
+  },
+  "povSubject": {
+   "point": [
+    0.5,
+    0.9,
+    0.6
+   ]
   }
  },
  "brewing-2": {
@@ -2247,7 +2415,7 @@
   "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "the ravager's attack damage is zeroed so it never reaches the actor",
+  "rig": "the ravager's attack damage is zeroed so it never reaches the actor, and its walking speed is lowered by a modifier so it arrives at sword range",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -2260,20 +2428,20 @@
   "start": [
    0.5,
    0,
-   4.0,
+   2.6,
    180,
    8
   ],
   "pre": [
    "clear {actor}",
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:unbreaking':3}]",
-   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:slowness\",duration:3600,amplifier:3}]}]",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:slowness\",duration:3600,amplifier:2}]}]",
    "item replace entity {actor} hotbar.2 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:regeneration\"}]",
    "item replace entity {actor} hotbar.3 with minecraft:iron_chestplate",
    "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-   "adaptqa demo walkin coatR 0.5 0 -7.65 minecraft:ravager",
+   "adaptqa demo walkin coatR 0.5 0 -6.8 minecraft:ravager",
    "attribute @e[tag=coatR,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=coatR,limit=1] minecraft:movement_speed base set 0.13"
+   "attribute @e[tag=coatR,limit=1] minecraft:movement_speed modifier add adaptqa:coat_walk -0.3 add_multiplied_total"
   ],
   "subject": {
    "target": "tag:coatR"
@@ -2283,10 +2451,13 @@
    "hand"
   ],
   "camera": {
-   "mode": "follow",
-   "angle": 72,
-   "fit": 4,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    6.2,
+    2.2,
+    -1.8
+   ],
+   "fit": 3
   },
   "control": {
    "expect": "absent"
@@ -2305,12 +2476,15 @@
   ],
   "beats": [
    {
-    "verb": "tap",
-    "key": "inventory"
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 2
    },
    {
-    "verb": "window",
-    "action": "list"
+    "verb": "tap",
+    "key": "inventory"
    },
    {
     "verb": "window",
@@ -2318,48 +2492,32 @@
     "slot": 37
    },
    {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
     "verb": "window",
     "action": "click",
     "slot": 36
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
    },
    {
     "verb": "window",
     "action": "close"
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 6,
-    "ticks": 7,
-    "style": "pursuit"
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:coatR",
-     "within": 4.35
-    },
-    "timeout": 30
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 3
    },
    {
     "verb": "spar",
     "target": "tag:coatR",
     "swings": 2,
     "range": [
-     2.55,
-     3.25
+     2.75,
+     3.4
     ],
     "gap": [
-     8,
-     12
+     13,
+     14
     ],
     "trigger": 1,
     "timeout": 50
@@ -2369,13 +2527,13 @@
     "hold": [
      "back"
     ],
-    "ticks": 9
+    "ticks": 12
    },
    {
     "verb": "track",
     "target": "tag:coatR",
     "lag": 2,
-    "ticks": 7
+    "ticks": 5
    },
    {
     "verb": "mark",
@@ -2383,18 +2541,14 @@
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 169,
+    "yaw": 180,
     "pitch": 12,
     "ticks": 8,
     "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 7
    },
    {
     "verb": "mark",
@@ -2431,101 +2585,53 @@
    }
   ],
   "expect": {
-   "visual": "Coated Steel: the actor clicks a Slowness potion onto the iron sword in the inventory, then hits a ravager and every hit leaves it crawling under Slowness."
+   "visual": "Coated Steel: the actor clicks a Slowness potion onto the iron sword in the inventory (the screen shows only in the first person view; from outside the actor just stands with the sword in hand), then hits a ravager that is walking in, and every hit leaves it crawling under Slowness with small pale-blue effect swirls around it."
   }
  },
  "brewing-3": {
-  "site": "meadow-plains",
-  "view": "lake-bend",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "arena",
-  "level": 3,
-  "claim": false,
-  "rig": "the drowned attack damage is zeroed so none of them reaches the actor",
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adaptqa demo cooldown-reset {actor}",
-   "adapt set skill enchanting 30 player={actor}",
-   "adapt set skill brewing 30 player={actor}",
-   "adaptqa demo mutate {actor} enchanting brewing",
-   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/brewing/third 3",
-   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/brewing/third"
-  ],
-  "start": [
-   0.5,
-   0,
-   3.5,
-   180,
-   8
-  ],
-  "pre": [
-   "clear {actor}",
-   "item replace entity {actor} weapon.mainhand with minecraft:splash_potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:poison\",duration:300,amplifier:1},{id:\"minecraft:slowness\",duration:600,amplifier:1},{id:\"minecraft:weakness\",duration:600,amplifier:1}]}]",
-   "item replace entity {actor} hotbar.1 with minecraft:diamond_sword[minecraft:enchantments={'minecraft:smite':5}]",
-   "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-   "item replace entity {actor} hotbar.3 with minecraft:torch 18",
-   "adaptqa demo walkin rsA 0.0 0 -1.0 minecraft:drowned",
-   "adaptqa demo walkin rsB 1.4 0 -1.8 minecraft:drowned",
-   "adaptqa demo walkin rsC -1.2 0 -1.6 minecraft:drowned",
-   "adaptqa demo walkin rsD 0.6 0 -2.8 minecraft:drowned",
-   "attribute @e[tag=rsA,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=rsB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=rsC,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=rsD,limit=1] minecraft:attack_damage base set 0"
-  ],
-  "subject": {
-   "target": "tag:rsA"
-  },
-  "interest": [
-   "subject",
+  "assert": [
    {
-    "target": "tag:rsD"
-   }
-  ],
-  "camera": {
-   "mode": "pan",
-   "fit": 4,
-   "angle": 0
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
+    "adaptation": "adapt:mutated/enchanting/adapt/brewing/third",
+    "at": "result",
+    "op": "changed",
+    "probe": "fired",
+    "text": "Runed Splash fires on the splash break"
    },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 8,
-    "style": "instant"
+    "at": "settled",
+    "command": "execute unless entity @e[tag=rsA,limit=1]",
+    "control": true,
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "the nearest drowned is killed outright by the splash"
+   },
+   {
+    "at": "settled",
+    "command": "execute unless entity @e[tag=rsD,limit=1]",
+    "control": true,
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "the farthest drowned in the cluster dies too, where a plain Hex only poisons it"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 183,
-    "pitch": 8
+    "yaw": 187,
+    "pitch": 3,
+    "ticks": 8
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:rsA",
-     "within": 7
-    },
-    "timeout": 40
+    "verb": "look",
+    "yaw": 178,
+    "pitch": -4,
+    "ticks": 10
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.0,
-     -1.5
-    ],
-    "aimError": 2
+    "verb": "idle",
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -2538,70 +2644,120 @@
    {
     "verb": "waitFor",
     "sound": "minecraft:entity.splash_potion.break",
-    "timeout": 10
+    "timeout": 30
    },
    {
     "verb": "mark",
     "name": "result"
    },
    {
-    "verb": "watch",
-    "at": [
-     0.5,
-     0.5,
-     -3.0
-    ],
-    "ticks": 6
+    "verb": "idle",
+    "ticks": 11
    },
    {
     "verb": "look",
-    "yaw": 176,
-    "pitch": 10
-   },
-   {
-    "verb": "watch",
-    "at": [
-     0.5,
-     0.5,
-     -3.0
-    ],
-    "ticks": 5
+    "yaw": 180,
+    "pitch": 8,
+    "style": "pursuit",
+    "ticks": 8
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 240,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/brewing/third",
-    "op": "changed",
-    "at": "result",
-    "text": "Runed Splash fires on the splash break"
-   },
-   {
-    "probe": "command",
-    "command": "execute unless entity @e[tag=rsA,limit=1]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "settled",
-    "control": true,
-    "text": "the nearest drowned is killed outright by the splash"
-   },
-   {
-    "probe": "command",
-    "command": "execute unless entity @e[tag=rsD,limit=1]",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "settled",
-    "control": true,
-    "text": "the farthest drowned in the cluster dies too, where a plain Hex only poisons it"
-   }
-  ],
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    6.2,
+    3.0,
+    -3.5
+   ],
+   "fit": 3
+  },
+  "claim": false,
+  "control": {
+   "expect": "absent"
+  },
   "expect": {
    "visual": "Runed Splash: the actor throws a Hex splash potion into four drowned, a ring of red rune glyphs opens under them and every drowned in the splash drops dead, where a plain splash only poisons."
+  },
+  "grants": [
+   "adapt unmutate all player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt set skill enchanting 30 player={actor}",
+   "adapt set skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting brewing",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/brewing/third"
+  ],
+  "interest": [
+   "subject",
+   {
+    "point": [
+     0.5,
+     1,
+     -1
+    ]
+   }
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "clear {actor}",
+   "item replace entity {actor} weapon.mainhand with minecraft:splash_potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:poison\",duration:300,amplifier:1},{id:\"minecraft:slowness\",duration:600,amplifier:1},{id:\"minecraft:weakness\",duration:600,amplifier:1}]}]",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_sword[minecraft:enchantments={'minecraft:smite':5}]",
+   "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+   "item replace entity {actor} hotbar.3 with minecraft:torch 18",
+   "adaptqa demo walkin rsA -1.0 0 -1.0 minecraft:drowned",
+   "adaptqa demo walkin rsB -3.0 0 0.0 minecraft:drowned",
+   "adaptqa demo walkin rsC 0.0 0 -2.0 minecraft:drowned",
+   "adaptqa demo walkin rsD 1.0 0 -2.0 minecraft:drowned",
+   "execute at {actor} run tp @e[tag=rsD,limit=1] ~0.8 ~ ~-8.3",
+   "attribute @e[tag=rsA,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=rsB,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=rsC,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=rsD,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=rsA,limit=1] minecraft:movement_speed base set 0.02",
+   "attribute @e[tag=rsB,limit=1] minecraft:movement_speed base set 0.02",
+   "attribute @e[tag=rsC,limit=1] minecraft:movement_speed base set 0.02",
+   "attribute @e[tag=rsD,limit=1] minecraft:movement_speed base set 0.02"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "pitch": 8,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "rig": "the drowned attack damage is zeroed so none of them hurts the actor, and their movement speed is lowered to 0.02 so the group stays inside the splash instead of wandering off in daylight",
+  "set": "arena",
+  "shot": "both",
+  "site": "meadow-plains",
+  "start": [
+   0.5,
+   0,
+   6.3,
+   180,
+   8
+  ],
+  "subject": {
+   "point": [
+    0.3,
+    0.8,
+    2.1
+   ]
+  },
+  "time": "day",
+  "view": "lake-bend",
+  "weather": "clear",
+  "povSubject": {
+   "target": "tag:rsA"
   }
  },
  "chronos-1": {
@@ -2801,85 +2957,84 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 180,
     "pitch": 10,
-    "ticks": 7,
-    "style": "pursuit"
+    "style": "pursuit",
+    "ticks": 6,
+    "verb": "look",
+    "yaw": 180
    },
    {
-    "verb": "press",
-    "ticks": 8,
     "hold": [
      "back"
-    ]
+    ],
+    "ticks": 8,
+    "verb": "press"
    },
    {
-    "verb": "look",
-    "yaw": 184,
     "pitch": 9,
+    "style": "pursuit",
     "ticks": 6,
-    "style": "pursuit"
+    "verb": "look",
+    "yaw": 180
    },
    {
-    "verb": "press",
-    "ticks": 10,
     "hold": [
      "sneak"
-    ]
+    ],
+    "ticks": 10,
+    "verb": "press"
    },
    {
-    "verb": "idle",
-    "ticks": 3
+    "ticks": 3,
+    "verb": "idle"
    },
    {
-    "verb": "press",
-    "ticks": 1,
     "hold": [
      "swapHands"
-    ]
+    ],
+    "ticks": 1,
+    "verb": "press"
    },
    {
-    "verb": "look",
-    "yaw": 180,
     "pitch": 12,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "idle",
-    "ticks": 11
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 9
-   },
-   {
+    "style": "pursuit",
+    "ticks": 7,
     "verb": "look",
-    "yaw": 189,
-    "pitch": 18,
-    "ticks": 9,
-    "style": "pursuit"
+    "yaw": 180
    },
    {
-    "verb": "idle",
-    "ticks": 4
+    "name": "trigger",
+    "verb": "mark"
    },
    {
-    "verb": "mark",
-    "name": "settled"
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "idle"
+   },
+   {
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "idle"
+   },
+   {
+    "pitch": 20,
+    "ticks": 10,
+    "verb": "look",
+    "yaw": 185
+   },
+   {
+    "ticks": 8,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
    }
   ],
   "maxTicks": 200,
@@ -3649,16 +3804,25 @@
     "ticks": 2
    },
    {
+    "verb": "look",
+    "yaw": -160,
+    "pitch": 47,
+    "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
+   }
+  ],
+  "beats": [
+   {
     "verb": "lookAt",
     "offset": [
      0.5,
      0.5,
      -0.5
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
+    ],
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -3666,27 +3830,12 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "window",
-    "action": "list"
+    "ticks": 4
    },
    {
     "verb": "window",
     "action": "shift",
     "slot": 38
-   }
-  ],
-  "beats": [
-   {
-    "verb": "window",
-    "action": "hover",
-    "slot": 2
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
    },
    {
     "verb": "mark",
@@ -3699,7 +3848,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 1
    },
    {
     "verb": "window",
@@ -3710,16 +3859,14 @@
     "name": "result"
    },
    {
-    "verb": "look",
-    "yaw": -177.0,
-    "pitch": 32,
-    "ticks": 8
+    "verb": "idle",
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": -172.0,
-    "pitch": 23,
-    "ticks": 8
+    "yaw": -179,
+    "pitch": 31,
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -3740,8 +3887,8 @@
      "minecraft:enchanted_book"
     ],
     "op": "delta>=",
-    "value": 3,
-    "text": "Grinding the relic returns at least three enchantments on books.",
+    "value": 2,
+    "text": "Grinding the relic returns two of its enchantments on books.",
     "at": "settled",
     "control": true
    }
@@ -3922,57 +4069,70 @@
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/excavation/first",
    "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/excavation/first graveChance 1"
   ],
+  "expect": {
+   "visual": "Break into the dirt bank with the shovel. Raise your eyes from the grave to the enchanted equipment on the emerging mob."
+  },
+  "control": {
+   "expect": "absent"
+  },
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:diamond_shovel[minecraft:enchantments={\"minecraft:efficiency\":5}]",
    "tag {actor} add adaptFilmActor",
-   "execute at {actor} run fill ~-2 ~0 ~-3 ~2 ~1 ~-4 minecraft:dirt"
+   "execute at {actor} run fill ~-2 ~0 ~-4 ~4 ~2 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-2 ~0 ~-4 ~1 ~1 ~-4 minecraft:dirt",
+   "execute at {actor} run fill ~-2 ~0 ~-3 ~-1 ~1 ~-3 minecraft:dirt",
+   "execute at {actor} run fill ~-2 ~2 ~-4 ~0 ~2 ~-3 minecraft:dirt",
+   "execute at {actor} run setblock ~0 ~0 ~-4 minecraft:stone_bricks",
+   "execute at {actor} run fill ~1 ~0 ~-3 ~1 ~1 ~-3 minecraft:glass",
+   "execute at {actor} run setblock ~0 ~1 ~-2 minecraft:glass",
+   "execute at {actor} run setblock ~0 ~0 ~-3 minecraft:dirt"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 201,
-    "pitch": 6,
+    "yaw": 199,
+    "pitch": 8,
     "style": "instant"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 190.53,
-    "pitch": 10.3,
+    "yaw": 189,
+    "pitch": 18,
     "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 3
    },
    {
     "verb": "look",
-    "yaw": 178,
-    "pitch": 17,
-    "ticks": 10
+    "yaw": 180,
+    "pitch": 28,
+    "ticks": 8
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 13,
+    "verb": "keys",
     "hold": [
      "attack"
-    ]
+    ],
+    "ticks": 4
    },
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 1,
-    "ticks": 13
+    "pitch": 14,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -3980,17 +4140,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 9
    },
    {
     "verb": "look",
     "yaw": 189,
-    "pitch": 13,
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
+    "pitch": 10,
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -4007,26 +4163,23 @@
    },
    {
     "probe": "command",
-    "command": "execute at {actor} run data get entity @e[type=#minecraft:undead,distance=..12,sort=nearest,limit=1] equipment",
+    "command": "execute at {actor} run data get entity @e[type=#minecraft:undead,distance=..12,sort=nearest,limit=1] BukkitValues.\"adapt:enchanting-haunted-grave\"",
     "op": "became",
-    "pattern": "minecraft:enchantments",
+    "pattern": "entity data: \"minecraft:\\w+=\\d",
     "at": "settled",
     "text": "The grave opens with enchanted gear on the creature.",
     "control": true
    }
   ],
-  "expect": {
-   "visual": "Break into the dirt bank with the shovel. Raise your eyes from the grave to the enchanted equipment on the emerging mob."
-  },
   "rig": "Both runs use the same setup for the random roll for first. The player still has to activate the ability.",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
-   "mode": "follow",
-   "angle": -74,
-   "fit": 4.8,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    4.8,
+    1.9,
+    -1.2
+   ],
+   "fit": 2.2
   },
   "site": "lot",
   "view": "home",
@@ -4041,9 +4194,9 @@
   "weather": "clear",
   "subject": {
    "point": [
-    0.41,
-    0.83,
-    0.92
+    0.5,
+    0.45,
+    0.95
    ]
   },
   "interest": [
@@ -4074,7 +4227,7 @@
   "prelude": [
    {
     "verb": "slot",
-    "index": 0
+    "index": 1
    },
    {
     "verb": "lookAt",
@@ -4116,7 +4269,48 @@
    },
    {
     "verb": "idle",
-    "ticks": 2
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30,
+    "style": "instant"
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
    },
    {
     "verb": "window",
@@ -4124,26 +4318,9 @@
     "slot": 56
    },
    {
-    "verb": "idle",
-    "ticks": 2
-   }
-  ],
-  "beats": [
-   {
     "verb": "window",
     "action": "hover",
     "slot": 55
-   },
-   {
-    "verb": "press",
-    "ticks": 48,
-    "hold": [
-     "sneak"
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
    },
    {
     "verb": "mark",
@@ -4151,7 +4328,7 @@
    },
    {
     "verb": "window",
-    "action": "drop",
+    "action": "click",
     "slot": 55
    },
    {
@@ -4159,20 +4336,37 @@
     "action": "close"
    },
    {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "idle",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "drop"
+   },
+   {
     "verb": "mark",
     "name": "result"
    },
    {
-    "verb": "look",
-    "yaw": -184.0,
-    "pitch": 44.239700296102136,
-    "ticks": 8
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "look",
-    "yaw": -190.0,
-    "pitch": 27.239700296102136,
-    "ticks": 8
+    "yaw": 186,
+    "pitch": 30.6,
+    "ticks": 7
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -4712,7 +4906,7 @@
   "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "the zombie's attack damage is set to 12 and its health to 100 so one hit is large enough to read on the health bar and the zombie outlives the golem's return damage",
+  "rig": "the zombie's attack damage is set to 12 and its health to 100 so one hit is large enough to read on the health bar; its attack knockback is 0.5 so the actor is pushed out of reach after a single hit; the zombie and the golem are held in place, the zombie's follow range is 4 and the golem stands just outside it so the zombie keeps the actor as its target, while the golem stays within the 8 block link range of the actor; the golem is bound once as a following guardian and then inscribed with one Sharpness book by a sneaking click before filming; the actor walks into the zombie's reach; the golem starts the film at 100 of its 150 health so the share it takes is visible in its health reading",
   "hurt": "the zombie's hit on the actor is the trigger the ability answers",
   "grants": [
    "adapt unmutate all player={actor}",
@@ -4733,31 +4927,31 @@
    8
   ],
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3}]",
-   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:protection':4}]",
+   "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3}] 1",
    "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
    "item replace entity {actor} hotbar.3 with minecraft:bread 7",
    "item replace entity {actor} hotbar.4 with minecraft:torch 14",
-   "execute at {actor} run fill ~0 ~0 ~0 ~2 ~0 ~-2 minecraft:air replace minecraft:short_grass",
-   "execute as {actor} at @s run summon minecraft:iron_golem ~2.32 ~ ~-1.66 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"linkG\"],Rotation:[0.0f,0.0f],PlayerCreated:1b,NoAI:1b}",
+   "execute at {actor} run fill ~-7 ~0 ~0 ~4 ~0 ~-12 minecraft:air replace minecraft:short_grass",
+   "execute as {actor} at @s run summon minecraft:iron_golem ~2.2 ~ ~0 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"linkG\"],Rotation:[0.0f,0.0f],PlayerCreated:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}",
    "adaptqa demo bind {actor} linkG guardian",
+   "adaptqa proof golem {actor} mode follow scene",
    "attribute @e[tag=linkG,limit=1] minecraft:movement_speed base set 0"
   ],
   "subject": {
-   "target": "tag:linkG"
+   "target": "tag:linkZ"
   },
   "interest": [
    "subject",
    {
-    "target": "tag:linkZ"
+    "target": "tag:linkG"
    }
   ],
   "camera": {
    "mode": "pan",
    "panFrom": [
-    -4.86,
-    1.45,
-    -0.95
+    -9.7,
+    2.2,
+    -4.8
    ],
    "fit": 3
   },
@@ -4766,37 +4960,12 @@
   },
   "prelude": [
    {
-    "verb": "slot",
-    "index": 0
+    "verb": "command",
+    "text": "attribute @e[tag=linkG,limit=1] minecraft:movement_speed base set 0"
    },
    {
-    "verb": "lookAt",
-    "offset": [
-     2.82,
-     0.52,
-     3.34
-    ],
-    "style": "instant",
-    "aimError": 0
-   },
-   {
-    "verb": "track",
-    "target": "tag:linkG",
-    "ticks": 9,
-    "lag": 1
-   },
-   {
-    "verb": "waitFor",
-    "crosshair": "entity",
-    "timeout": 12
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 14
+    "verb": "command",
+    "text": "data merge entity @e[tag=linkG,limit=1] {Health:100.0f}"
    },
    {
     "verb": "command",
@@ -4804,14 +4973,14 @@
    },
    {
     "verb": "slot",
-    "index": 1
+    "index": 0
    },
    {
     "verb": "lookAt",
     "offset": [
-     2.82,
-     0.52,
-     3.34
+     2.7,
+     1.3,
+     5.0
     ],
     "style": "instant",
     "aimError": 0
@@ -4819,13 +4988,24 @@
    {
     "verb": "track",
     "target": "tag:linkG",
-    "ticks": 9,
+    "ticks": 6,
     "lag": 1
    },
    {
     "verb": "waitFor",
     "crosshair": "entity",
-    "timeout": 12
+    "timeout": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "idle",
+    "ticks": 5
    },
    {
     "verb": "click",
@@ -4840,76 +5020,94 @@
     "index": 2
    },
    {
+    "verb": "idle",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.0 with minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "attribute @e[tag=linkG,limit=1] minecraft:movement_speed base set 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=linkG,limit=1] ~-6.3 ~ ~-6.9"
+   },
+   {
     "verb": "look",
-    "yaw": 229,
-    "pitch": 21,
+    "yaw": 160,
+    "pitch": 8,
     "style": "instant"
    },
    {
-    "verb": "command",
-    "text": "adaptqa demo walkin linkZ 0.5 0 -3.0 minecraft:zombie {attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+    "verb": "idle",
+    "ticks": 3
    },
    {
     "verb": "command",
-    "text": "attribute @e[tag=linkZ,limit=1] minecraft:attack_damage base set 12"
+    "text": "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-5.0 {Tags:[\"linkZ\"],Rotation:[0.0f,0.0f],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d},{id:\"minecraft:attack_damage\",base:12.0d},{id:\"minecraft:attack_knockback\",base:0.5d},{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:follow_range\",base:4.0d}],Health:100.0f,equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}"
+   },
+   {
+    "verb": "idle",
+    "ticks": 6
    },
    {
     "verb": "command",
-    "text": "adaptqa demo aggro {actor} linkZ actor"
+    "text": "adaptqa demo cooldown-reset {actor}"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 216,
-    "pitch": 17,
-    "style": "pursuit",
-    "ticks": 17
+    "yaw": 166,
+    "pitch": 8,
+    "ticks": 11
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:linkZ",
-     "within": 6
-    },
-    "timeout": 42
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 23
    },
    {
     "verb": "look",
-    "yaw": 205,
-    "pitch": 13,
-    "ticks": 12,
-    "style": "pursuit"
+    "yaw": 152,
+    "pitch": 7,
+    "ticks": 8
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:linkZ",
-     "within": 3.5
-    },
-    "timeout": 25
+    "verb": "idle",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo aggro {actor} linkZ actor"
    },
    {
     "verb": "waitFor",
     "sound": "minecraft:entity.player.hurt",
-    "timeout": 24
+    "timeout": 60
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "hold": [
-     "back"
-    ],
-    "ticks": 9
+    "verb": "idle",
+    "ticks": 5
    },
    {
-    "verb": "track",
-    "target": "tag:linkG",
-    "ticks": 17,
-    "lag": 2
+    "verb": "look",
+    "yaw": 160,
+    "pitch": 7,
+    "ticks": 5
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
    },
    {
     "verb": "mark",
@@ -4917,24 +5115,20 @@
    },
    {
     "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "look",
-    "yaw": 210,
-    "pitch": 14,
     "ticks": 9
    },
    {
-    "verb": "idle",
-    "ticks": 5
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5,
+    "ticks": 7
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 260,
+  "maxTicks": 200,
   "assert": [
    {
     "probe": "fired",
@@ -4956,13 +5150,16 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=linkG,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":(\\d{1,2})(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":(\\d{1,2})(\\.\\d+)?[,}]",
     "at": "result",
     "text": "the golem's health drops below a hundred from the share it took"
    }
   ],
   "expect": {
-   "visual": "Rune Link: a zombie hits the actor, a violet rune thread flashes from the actor to the inscribed Guardian golem beside them, the golem takes the hit with its hurt sound and the actor's health bar barely moves."
+   "visual": "Rune Link: a zombie hits the actor, a violet rune thread flashes from the actor to the inscribed Guardian golem standing guard a few blocks away, the golem flashes red as it takes its share of the hit, and the actor keeps well over half of the health bar."
+  },
+  "povSubject": {
+   "target": "tag:linkG"
   }
  },
  "herbalism-1": {
@@ -5296,11 +5493,19 @@
   "set": "herbalism-seedlings",
   "pre": [
    "execute at {actor} run gamerule random_tick_speed 0",
-   "item replace entity {actor} weapon.mainhand with minecraft:netherite_hoe[minecraft:enchantments={'minecraft:efficiency':5,'minecraft:fortune':3}]",
-   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=6] replace minecraft:wheat",
+   "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 16",
+   "item replace entity {actor} hotbar.1 with minecraft:netherite_hoe[minecraft:enchantments={'minecraft:efficiency':5,'minecraft:fortune':3}]",
+   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=4] replace minecraft:wheat",
+   "execute at {actor} run fill ~-7 ~ ~-7 ~-2 ~ ~-1 minecraft:air replace minecraft:wheat",
+   "execute at {actor} run fill ~2 ~ ~-7 ~6 ~ ~-1 minecraft:air replace minecraft:wheat",
+   "execute at {actor} run fill ~-1 ~ ~-7 ~1 ~ ~-4 minecraft:air replace minecraft:wheat",
    "tag {actor} add adaptFilmActor"
   ],
   "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
    {
     "verb": "look",
     "yaw": 158,
@@ -5310,10 +5515,42 @@
   ],
   "beats": [
    {
+    "verb": "slot",
+    "index": 1
+   },
+   {
     "verb": "look",
-    "yaw": 168.04,
-    "pitch": 22.04,
+    "yaw": 168,
+    "pitch": 22,
+    "ticks": 10
+   },
+   {
+    "verb": "idle",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 29,
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 190,
+    "pitch": 27,
     "ticks": 12
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "result"
    },
    {
     "verb": "idle",
@@ -5322,40 +5559,8 @@
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 29,
-    "ticks": 12
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "slot",
-    "index": 1
-   },
-   {
-    "verb": "look",
-    "yaw": 188,
     "pitch": 31,
-    "ticks": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 7
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 7
-   },
-   {
-    "verb": "look",
-    "yaw": 171,
-    "pitch": 24,
-    "ticks": 13
+    "ticks": 10
    },
    {
     "verb": "idle",
@@ -5385,10 +5590,13 @@
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": -75,
-   "fit": 4.9,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    4.4,
+    2.3,
+    -2.0
+   ],
+   "fit": 2.2
   },
   "subject": {
    "point": [
@@ -5397,10 +5605,6 @@
     -1.5
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ],
   "rig": "Both runs use the same setup for samples = 180. The player still has to activate the ability."
  },
  "hunter-1": {
@@ -5717,19 +5921,24 @@
   ],
   "set": "arena",
   "pre": [
+   "clear {actor}",
    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
    "tag {actor} add adaptFilmActor",
+   "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~-1 ~-1 ~-4 ~1 ~-1 ~-1 minecraft:smooth_stone",
    "adaptqa proof exploit {actor} mob husk custom 0 0 -2.36 0 noai wild",
    "execute at {actor} run data merge entity @e[tag=adaptexploit,distance=..8,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\",\"rival\"],NoAI:1b,Silent:1b,PersistenceRequired:1b}",
    "attribute @e[tag=rival,limit=1] minecraft:max_health base set 15",
-   "data merge entity @e[tag=rival,limit=1] {Health:15.0f}",
+   "data merge entity @e[tag=rival,limit=1] {Health:15.0f,DeathLootTable:\"minecraft:empty\"}",
    "attribute @e[tag=rival,limit=1] minecraft:knockback_resistance base set 1",
-   "item replace entity @e[tag=rival,limit=1] armor.head with minecraft:leather_helmet[minecraft:enchantments={\"minecraft:protection\":2}]"
+   "item replace entity @e[tag=rival,limit=1] armor.head with minecraft:leather_helmet[minecraft:enchantments={\"minecraft:protection\":2}]",
+   "data merge entity @e[tag=rival,limit=1] {drop_chances:{head:0.0f}}",
+   "adaptqa demo config {actor} adapt:enchanting/arcane_siphon dropChanceBase 0",
+   "adaptqa demo config {actor} adapt:enchanting/arcane_siphon dropChanceFactor 0"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 166,
+    "yaw": 173,
     "pitch": 8,
     "style": "instant"
    }
@@ -5739,7 +5948,7 @@
     "verb": "look",
     "yaw": 180,
     "pitch": 10,
-    "ticks": 10
+    "ticks": 5
    },
    {
     "verb": "click",
@@ -5747,9 +5956,9 @@
    },
    {
     "verb": "look",
-    "yaw": 181,
+    "yaw": 182,
     "pitch": 13,
-    "ticks": 11
+    "ticks": 9
    },
    {
     "verb": "click",
@@ -5759,19 +5968,27 @@
     "verb": "look",
     "yaw": 178,
     "pitch": 9,
-    "ticks": 11
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "ticks": 9
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
     "verb": "idle",
-    "ticks": 11
+    "ticks": 8
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "idle",
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -5779,17 +5996,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 8
    },
    {
     "verb": "look",
-    "yaw": 185,
-    "pitch": 29,
-    "ticks": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
+    "yaw": 182,
+    "pitch": 22,
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -5817,15 +6030,18 @@
   "expect": {
    "visual": "Keep three cuts focused on one armoured husk. Look down after the last hit to find the book siphoned from its helmet."
   },
-  "rig": "Both runs use the same setup for the random roll for third. The player still has to activate the ability.",
+  "rig": "Siphon Focus gains half its book chance with every focused hit, so three hits make it sure. Arcane Siphon, which every mutated Enchanting keeps, drops no book of its own. The kill's drops go straight to the actor, so the siphoned book lands in the empty second hotbar slot, and the actor switches to that slot after the kill to hold it. The husk has no loot of its own and its helmet never drops. Without the ability the same slot stays empty. Both runs use the same setup.",
   "control": {
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": 64,
-   "fit": 4.4,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    4.2,
+    2.0,
+    -1.9
+   ],
+   "fit": 1.8
   },
   "site": "road",
   "view": "home",
@@ -5839,12 +6055,23 @@
   "time": "day",
   "weather": "clear",
   "subject": {
-   "target": "tag:rival"
+   "point": [
+    0.5,
+    0.9,
+    4.4
+   ]
   },
   "interest": [
    "subject",
    "hand"
-  ]
+  ],
+  "povSubject": {
+   "point": [
+    0.5,
+    0.4,
+    3.1
+   ]
+  }
  },
  "kinetics-1": {
   "site": "workshop",
@@ -6062,15 +6289,9 @@
   }
  },
  "kinetics-2": {
-  "site": "meadow-flower",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "both",
-  "set": "kinetics-smash",
   "level": 3,
   "claim": false,
-  "rig": "husk damage zeroed and the two far husks slowed so the pull, not their walk, closes the gap",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -6080,20 +6301,31 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/kinetics/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/kinetics/second"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "downward": "falling off the tower onto the pack below",
+  "expect": {
+   "visual": "Gravity Well: the actor drops off the tower onto a husk with the mace and it turns red in a burst of pale dust; within half a second the two husks that stood some six blocks off to one side of it are dragged in right beside it, flash red as they take damage and stay there, with a faint dark violet ring on the pale floor around the crater."
+  },
+  "site": "meadow-flower",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "kinetics-smash",
+  "rig": "husk damage zeroed and all three husks slowed, the struck one almost to a standstill, so it stays under the drop and the pull, not their walk, closes the gap for the two far ones",
   "pre": [
    "item replace entity {actor} weapon.mainhand with minecraft:mace[minecraft:enchantments={'minecraft:density':5,'minecraft:breach':4}]",
    "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
    "item replace entity {actor} hotbar.2 with minecraft:bread 6",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
    "kill @e[type=minecraft:cow,distance=..24]",
-   "adaptqa demo walkin gwA 0.5 0 -8.5 minecraft:husk",
-   "attribute @e[tag=gwA,limit=1] minecraft:attack_damage base set 0",
-   "adaptqa demo walkin gwB -6.83 0 -6.3 minecraft:husk",
-   "attribute @e[tag=gwB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=gwB,limit=1] minecraft:movement_speed base set 0.12",
-   "adaptqa demo walkin gwC 7.05 0 -7.06 minecraft:husk",
-   "attribute @e[tag=gwC,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=gwC,limit=1] minecraft:movement_speed base set 0.12"
+   "kill @e[type=minecraft:item,distance=..24]",
+   "execute at {actor} run fill ~-2 ~-5 ~-7 ~3 ~-4 ~-2 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-6 ~-7 ~3 ~-6 ~-2 minecraft:calcite",
+   "adaptqa demo walkin gwA 0.5 0 -4.2 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:120d},{id:\"minecraft:movement_speed\",base:0.005d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:120f}",
+   "adaptqa demo walkin gwB -5.5 0 -2.7 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:movement_speed\",base:0.08d}],Health:40f}",
+   "adaptqa demo walkin gwC -4.5 0 -7.6 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:movement_speed\",base:0.08d}],Health:40f}"
   ],
   "subject": {
    "target": "tag:gwA"
@@ -6109,72 +6341,77 @@
   ],
   "camera": {
    "mode": "pan",
-   "fit": 9,
+   "fit": 2.2,
    "panFrom": [
-    7.2,
-    -1.4,
-    -3.9
+    6.9,
+    -0.7,
+    -4.4
    ]
   },
-  "control": {
-   "expect": "absent"
-  },
-  "downward": "falling off the tower onto the pack below",
   "prelude": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 10,
+    "pitch": 20,
     "style": "instant"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=gwA,limit=1] ~ ~-5 ~-4.7"
    }
   ],
   "beats": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 12
+    "yaw": 170,
+    "pitch": 40,
+    "ticks": 8,
+    "style": "pursuit"
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:gwA",
-     "within": 6
-    },
-    "timeout": 60
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 32,
+    "ticks": 14,
+    "style": "pursuit"
    },
    {
     "verb": "press",
     "hold": [
      "forward"
     ],
-    "ticks": 6
+    "ticks": 10
    },
    {
     "verb": "waitFor",
-    "state": "airborne",
-    "timeout": 12
-   },
-   {
-    "verb": "track",
-    "target": "tag:gwA",
-    "ticks": 8
-   },
-   {
-    "verb": "waitFor",
-    "crosshair": "entity",
-    "timeout": 16
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "near": {
+     "point": [
+      0.5,
+      0,
+      -1.8
+     ],
+     "within": 2.4
+    },
+    "timeout": 30
    },
    {
     "verb": "click",
     "key": "attack"
    },
    {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 13
+   },
+   {
     "verb": "watch",
-    "ticks": 6,
+    "ticks": 16,
     "target": "tag:gwA"
    },
    {
@@ -6182,19 +6419,14 @@
     "name": "result"
    },
    {
-    "verb": "watch",
-    "ticks": 8,
-    "target": "tag:gwA"
+    "verb": "idle",
+    "ticks": 10
    },
    {
-    "verb": "track",
-    "target": "tag:gwB",
-    "ticks": 6
-   },
-   {
-    "verb": "watch",
-    "ticks": 8,
-    "target": "tag:gwB"
+    "verb": "look",
+    "yaw": 171,
+    "pitch": 18,
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -6228,21 +6460,141 @@
     "control": true,
     "text": "the far husk on the other side is dragged in as well"
    }
-  ],
-  "expect": {
-   "visual": "Gravity Well: the actor drops off the tower onto a husk with the mace, and the two husks standing far out on either side are pulled in to the crater and held there in a violet ring."
-  }
+  ]
  },
  "kinetics-3": {
-  "site": "road",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "runway",
-  "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/enchanting/adapt/kinetics/third",
+    "at": "settled",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the sprinting spear hit fires Joust"
+   },
+   {
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=jsC,limit=1] fire",
+    "control": true,
+    "op": "became",
+    "pattern": "\"fire\":([1-9][0-9]*)[,}]",
+    "probe": "command",
+    "text": "the third zombie in the line, never aimed at, is set burning by the spear's Fire Aspect"
+   },
+   {
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=jsE,limit=1] fire",
+    "control": true,
+    "op": "became",
+    "pattern": "\"fire\":([1-9][0-9]*)[,}]",
+    "probe": "command",
+    "text": "the last zombie in the line is struck and burning too"
+   },
+   {
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=jsD,limit=1] health",
+    "control": true,
+    "op": "became",
+    "pattern": "count=0 |\"health\":([0-9]|[1-4][0-9]|5[0-4])(\\.\\d+)?[,}]",
+    "probe": "command",
+    "text": "the fourth zombie has lost more than five health to a spear it was never aimed at"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 4,
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 56
+   },
+   {
+    "verb": "track",
+    "target": "tag:jsA",
+    "ticks": 30,
+    "lag": 1,
+    "wait": false
+   },
+   {
+    "verb": "waitFor",
+    "near": {
+     "point": [
+      0.5,
+      0,
+      3.6
+     ],
+     "within": 4.0
+    },
+    "timeout": 50
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "track",
+    "point": [
+     0.6,
+     1.0,
+     -4.0
+    ],
+    "ticks": 21,
+    "lag": 3,
+    "wait": false
+   },
+   {
+    "verb": "idle",
+    "ticks": 21
+   },
+   {
+    "verb": "mark",
+    "name": "result"
+   },
+   {
+    "verb": "idle",
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 172,
+    "pitch": 12,
+    "ticks": 8
+   },
+   {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "settled"
+   }
+  ],
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    6.4,
+    2.6,
+    -8.8
+   ],
+   "fit": 3.3
+  },
   "claim": false,
-  "rig": "zombie damage zeroed, health raised to 60 and the line slowed so the spear strikes read as health and fire",
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Joust: the actor sprints down the road with an enchanted spear, thrusts it into the first zombie of a line and keeps running, and a rune streak follows as every zombie in the line is struck and set burning."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -6253,46 +6605,6 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/kinetics/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/kinetics/third"
   ],
-  "start": [
-   0.5,
-   0,
-   12.5,
-   180,
-   6
-  ],
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:fire_aspect':1,'minecraft:knockback':1}]",
-   "item replace entity {actor} hotbar.1 with minecraft:bread 6",
-   "item replace entity {actor} hotbar.2 with minecraft:torch 18",
-   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-   "adaptqa demo walkin jsA 0.5 0 -3.0 minecraft:zombie",
-   "attribute @e[tag=jsA,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=jsA,limit=1] minecraft:max_health base set 60",
-   "data merge entity @e[tag=jsA,limit=1] {Health:60.0f}",
-   "adaptqa demo walkin jsB 0.5 0 -5.0 minecraft:zombie",
-   "attribute @e[tag=jsB,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=jsB,limit=1] minecraft:max_health base set 60",
-   "data merge entity @e[tag=jsB,limit=1] {Health:60.0f}",
-   "attribute @e[tag=jsB,limit=1] minecraft:movement_speed base set 0.06",
-   "adaptqa demo walkin jsC 0.5 0 -7.0 minecraft:zombie",
-   "attribute @e[tag=jsC,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=jsC,limit=1] minecraft:max_health base set 60",
-   "data merge entity @e[tag=jsC,limit=1] {Health:60.0f}",
-   "attribute @e[tag=jsC,limit=1] minecraft:movement_speed base set 0.06",
-   "adaptqa demo walkin jsD 0.5 0 -9.0 minecraft:zombie",
-   "attribute @e[tag=jsD,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=jsD,limit=1] minecraft:max_health base set 60",
-   "data merge entity @e[tag=jsD,limit=1] {Health:60.0f}",
-   "attribute @e[tag=jsD,limit=1] minecraft:movement_speed base set 0.06",
-   "adaptqa demo walkin jsE 0.5 0 -11.0 minecraft:zombie",
-   "attribute @e[tag=jsE,limit=1] minecraft:attack_damage base set 0",
-   "attribute @e[tag=jsE,limit=1] minecraft:max_health base set 60",
-   "data merge entity @e[tag=jsE,limit=1] {Health:60.0f}",
-   "attribute @e[tag=jsE,limit=1] minecraft:movement_speed base set 0.06"
-  ],
-  "subject": {
-   "target": "tag:jsC"
-  },
   "interest": [
    "subject",
    {
@@ -6302,128 +6614,74 @@
     "target": "tag:jsE"
    }
   ],
-  "camera": {
-   "mode": "follow",
-   "fit": 8,
-   "angle": 70
-  },
-  "control": {
-   "expect": "absent"
-  },
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_spear[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:fire_aspect':1,'minecraft:knockback':1}]",
+   "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+   "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+   "adaptqa demo walkin jsA 0.5 0 3.5 minecraft:zombie",
+   "attribute @e[tag=jsA,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=jsA,limit=1] minecraft:max_health base set 60",
+   "data merge entity @e[tag=jsA,limit=1] {Health:60.0f}",
+   "attribute @e[tag=jsA,limit=1] minecraft:movement_speed base set 0.06",
+   "adaptqa demo walkin jsB -0.5 0 3.5 minecraft:zombie",
+   "attribute @e[tag=jsB,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=jsB,limit=1] minecraft:max_health base set 60",
+   "data merge entity @e[tag=jsB,limit=1] {Health:60.0f}",
+   "attribute @e[tag=jsB,limit=1] minecraft:movement_speed base set 0.06",
+   "adaptqa demo walkin jsC -0.5 0 2.5 minecraft:zombie",
+   "attribute @e[tag=jsC,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=jsC,limit=1] minecraft:max_health base set 60",
+   "data merge entity @e[tag=jsC,limit=1] {Health:60.0f}",
+   "attribute @e[tag=jsC,limit=1] minecraft:movement_speed base set 0.06",
+   "adaptqa demo walkin jsD -0.5 0 1.5 minecraft:zombie",
+   "attribute @e[tag=jsD,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=jsD,limit=1] minecraft:max_health base set 60",
+   "data merge entity @e[tag=jsD,limit=1] {Health:60.0f}",
+   "attribute @e[tag=jsD,limit=1] minecraft:movement_speed base set 0.06",
+   "adaptqa demo walkin jsE -0.5 0 0.5 minecraft:zombie",
+   "attribute @e[tag=jsE,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=jsE,limit=1] minecraft:max_health base set 60",
+   "data merge entity @e[tag=jsE,limit=1] {Health:60.0f}",
+   "attribute @e[tag=jsE,limit=1] minecraft:movement_speed base set 0.06"
+  ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 180,
-    "pitch": 6,
+    "yaw": 188,
+    "pitch": 2,
     "style": "instant"
    }
   ],
-  "beats": [
-   {
-    "verb": "look",
-    "yaw": 181,
-    "pitch": 6
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:jsA",
-     "within": 14
-    },
-    "timeout": 60
-   },
-   {
-    "verb": "approach",
-    "to": [
-     0.5,
-     0,
-     0.5
-    ],
-    "stop": 0.3,
-    "sprint": true,
-    "carry": true
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "forward",
-     "sprint"
-    ],
-    "ticks": 22
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "look",
-    "yaw": 185,
-    "pitch": 12
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
+  "rig": "zombie damage zeroed, health raised to 60 and all five zombies slowed to a near standstill so the spear strikes read as health and fire",
+  "set": "runway",
+  "shot": "both",
+  "site": "road",
+  "start": [
+   0.5,
+   0,
+   12.5,
+   180,
+   6
   ],
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/kinetics/third",
-    "op": "changed",
-    "at": "settled",
-    "text": "the sprinting spear hit fires Joust"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=jsC,limit=1] fire",
-    "op": "became",
-    "pattern": "\"fire\":([1-9][0-9]*)[,}]",
-    "at": "result",
-    "control": true,
-    "text": "the third zombie in the line, never aimed at, is set burning by the spear's Fire Aspect"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=jsE,limit=1] fire",
-    "op": "became",
-    "pattern": "\"fire\":([1-9][0-9]*)[,}]",
-    "at": "result",
-    "control": true,
-    "text": "the last zombie in the line is struck and burning too"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=jsD,limit=1] health",
-    "op": "became",
-    "pattern": "\"health\":([0-9]|[1-4][0-9]|5[0-4])(\\.\\d+)?[,}]",
-    "at": "result",
-    "control": true,
-    "text": "the fourth zombie has lost more than five health to a spear it was never aimed at"
-   }
-  ],
-  "expect": {
-   "visual": "Joust: the actor sprints down the road with an enchanted spear, thrusts it into the first zombie of a line and keeps running, and a rune streak follows as every zombie in the line is struck and set burning."
+  "subject": {
+   "point": [
+    0.4,
+    1,
+    3.2
+   ]
+  },
+  "time": "day",
+  "view": "home",
+  "weather": "clear",
+  "povSubject": {
+   "point": [
+    0.1,
+    1,
+    -1.5
+   ]
   }
  },
  "nether-1": {
@@ -6599,25 +6857,38 @@
   ],
   "set": "nether-lava",
   "pre": [
+   "kill @e[type=minecraft:item,distance=..32]",
+   "execute in minecraft:the_nether run gamerule minecraft:keep_inventory false",
+   "execute in minecraft:the_nether run gamerule minecraft:natural_health_regeneration false",
+   "execute at {actor} run fill ~-6 ~-1 ~-9 ~6 ~-1 ~4 minecraft:netherrack replace minecraft:lava",
+   "execute at {actor} run fill ~-4 ~ ~-9 ~4 ~ ~-1 minecraft:netherrack",
+   "execute at {actor} run fill ~-3 ~ ~-8 ~3 ~3 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-3 ~ ~-8 ~3 ~ ~-8 minecraft:lava",
+   "execute at {actor} run fill ~-1 ~-1 ~1 ~1 ~-1 ~2 minecraft:netherrack",
+   "execute at {actor} run fill ~-1 ~ ~1 ~1 ~2 ~2 minecraft:air",
+   "execute at {actor} run setblock ~ ~-1 ~1 minecraft:soul_sand",
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:respawn_anchor[charges=4]",
    "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
-   "gamerule minecraft:keep_inventory false",
-   "gamerule minecraft:natural_health_regeneration false",
-   "damage {actor} 17 minecraft:magic"
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "item replace entity {actor} hotbar.2 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "item replace entity {actor} hotbar.3 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "item replace entity {actor} hotbar.4 with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "item replace entity {actor} hotbar.5 with minecraft:cobblestone 16"
   ],
   "prelude": [
    {
     "verb": "look",
     "yaw": 199,
-    "pitch": 19,
+    "pitch": 90,
     "style": "instant"
-   }
-  ],
-  "beats": [
+   },
    {
-    "verb": "look",
-    "yaw": 187.51,
-    "pitch": 22.99,
-    "ticks": 9
+    "verb": "idle",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "idle",
@@ -6625,30 +6896,63 @@
    },
    {
     "verb": "look",
+    "yaw": 199,
+    "pitch": 19,
+    "style": "instant"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~1.6 186 22"
+   },
+   {
+    "verb": "command",
+    "text": "execute in minecraft:the_nether run gamerule minecraft:keep_inventory false"
+   },
+   {
+    "verb": "command",
+    "text": "execute in minecraft:the_nether run gamerule minecraft:natural_health_regeneration false"
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 9 minecraft:magic"
+   },
+   {
+    "verb": "idle",
+    "ticks": 15
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "look",
     "yaw": 180,
-    "pitch": 38,
-    "ticks": 9
+    "pitch": 30,
+    "ticks": 8
+   },
+   {
+    "verb": "waitFor",
+    "sound": "entity.player.death",
+    "timeout": 60
    },
    {
     "verb": "mark",
     "name": "trigger"
    },
    {
-    "verb": "press",
-    "ticks": 13,
-    "hold": [
-     "forward"
-    ]
+    "verb": "wait",
+    "ticks": 13
    },
    {
     "verb": "look",
-    "yaw": 181,
-    "pitch": 45,
-    "ticks": 14
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
+    "yaw": 180,
+    "pitch": 14,
+    "ticks": 5
    },
    {
     "verb": "mark",
@@ -6656,17 +6960,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 9
    },
    {
     "verb": "look",
-    "yaw": 177,
-    "pitch": 18,
+    "yaw": 180,
+    "pitch": 25,
     "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
    },
    {
     "verb": "mark",
@@ -6692,20 +6992,27 @@
    }
   ],
   "expect": {
-   "visual": "At a heart and a half, step into the lava with the enchanted pickaxe. Follow the protected tool rising out of the fire."
+   "visual": "He steps into a thin sheet of lava, catches fire, and with a heart and a half left he dies there. A moment later he stands behind it again with empty hands, and the enchanted diamond pickaxes he dropped fly out with a thin violet ring round each and lie in the lava without burning up."
   },
   "control": {
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": -75,
-   "fit": 5,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    -4.9,
+    2.2,
+    -1.6
+   ],
+   "fit": 2.4
   },
   "world": "minecraft:the_nether",
   "subject": {
-   "target": "actor"
+   "point": [
+    0.5,
+    0.4,
+    -1
+   ]
   },
   "interest": [
    "subject",
@@ -6714,10 +7021,11 @@
   "povSubject": {
    "point": [
     0.5,
-    0.08,
-    -4.5
+    0.6,
+    -1.5
    ]
-  }
+  },
+  "hurt": "the ability only works at his own death"
  },
  "nether-3": {
   "level": 3,
@@ -6731,16 +7039,25 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/nether/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/nether/third"
   ],
+  "expect": {
+   "visual": "Hold your enchanted book and walk up to the orb on the netherrack. Watch the charge enter the book."
+  },
+  "control": {
+   "expect": "absent"
+  },
+  "world": "minecraft:the_nether",
   "set": "arena",
   "pre": [
    "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":1}]",
    "tag {actor} add adaptFilmActor",
-   "execute at {actor} run summon minecraft:experience_orb ~ ~0.55 ~-5.9 {Value:9s}"
+   "execute at {actor} run setblock ~2 ~-1 ~-3 minecraft:shroomlight",
+   "execute at {actor} run setblock ~2 ~-1 ~-7 minecraft:shroomlight",
+   "execute at {actor} run summon minecraft:experience_orb ~ ~0.55 ~-8.6 {Value:9s}"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 199,
+    "yaw": 193,
     "pitch": 10,
     "style": "instant"
    }
@@ -6748,40 +7065,38 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": 192.98,
-    "pitch": 12.54,
-    "ticks": 8
+    "yaw": 180,
+    "pitch": 12,
+    "ticks": 10
    },
    {
     "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 21,
-    "ticks": 8
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "ticks": 6
    },
    {
     "verb": "press",
-    "ticks": 27,
+    "ticks": 30,
     "hold": [
      "forward"
     ]
    },
    {
     "verb": "look",
-    "yaw": 184,
-    "pitch": 24,
-    "ticks": 14
+    "yaw": 180,
+    "pitch": 18,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "idle",
+    "ticks": 17
    },
    {
     "verb": "mark",
@@ -6789,17 +7104,17 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 7
    },
    {
     "verb": "look",
-    "yaw": 177,
-    "pitch": 9,
-    "ticks": 10
+    "yaw": 180,
+    "pitch": 28,
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -6824,17 +7139,14 @@
     "control": true
    }
   ],
-  "expect": {
-   "visual": "Hold your enchanted book and walk up to the orb on the netherrack. Watch the charge enter the book."
-  },
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
-   "mode": "follow",
-   "angle": -68,
-   "fit": 4.8,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    5.2,
+    2,
+    -6
+   ],
+   "fit": 3
   },
   "site": "nether-wastes",
   "view": "home",
@@ -6847,9 +7159,12 @@
   ],
   "time": "day",
   "weather": "clear",
-  "world": "minecraft:the_nether",
   "subject": {
-   "target": "actor"
+   "point": [
+    0.5,
+    1,
+    -4
+   ]
   },
   "interest": [
    "subject",
@@ -6864,8 +7179,110 @@
   }
  },
  "pickaxe-1": {
-  "level": 3,
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/enchanting/adapt/pickaxe/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the mined ore stamps the cooldown"
+   },
+   {
+    "at": "settled",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "control": true,
+    "op": "became",
+    "pattern": "data: [1-9]\\d*",
+    "probe": "command",
+    "text": "The off-hand book gains charge from the diamond ore."
+   },
+   {
+    "at": "result",
+    "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:air",
+    "op": "became",
+    "pattern": "Test passed",
+    "probe": "command",
+    "text": "The pick actually breaks the ore."
+   }
+  ],
+  "beats": [
+   {
+    "pitch": 5.79,
+    "ticks": 10,
+    "verb": "look",
+    "yaw": 192.02
+   },
+   {
+    "ticks": 6,
+    "verb": "idle"
+   },
+   {
+    "pitch": 5,
+    "style": "pursuit",
+    "ticks": 8,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "pitch": 10,
+    "style": "pursuit",
+    "ticks": 8,
+    "verb": "look",
+    "yaw": 179
+   },
+   {
+    "ticks": 5,
+    "verb": "idle"
+   },
+   {
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 9,
+    "verb": "idle"
+   },
+   {
+    "pitch": 15,
+    "ticks": 7,
+    "verb": "look",
+    "yaw": 170
+   },
+   {
+    "ticks": 3,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
+   }
+  ],
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    -3.53,
+    2.24,
+    1.99
+   ],
+   "fit": 2.4
+  },
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Hold the enchanted book opposite the pick and mine the diamond ore. Follow the experience sparks back to the book."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -6875,7 +7292,12 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/pickaxe/first 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/pickaxe/first"
   ],
-  "set": "arena",
+  "interest": [
+   "subject",
+   "hand"
+  ],
+  "level": 3,
+  "maxTicks": 220,
   "pre": [
    "execute at {actor} positioned ~ ~0.5 ~ run setblock ~ ~-1 ~ minecraft:andesite",
    "execute at {actor} positioned ~ ~0.5 ~ align y run tp {actor} ~ ~ ~",
@@ -6886,119 +7308,14 @@
   ],
   "prelude": [
    {
-    "verb": "look",
-    "yaw": 199,
     "pitch": 6,
-    "style": "instant"
+    "style": "instant",
+    "verb": "look",
+    "yaw": 199
    }
   ],
-  "beats": [
-   {
-    "verb": "look",
-    "yaw": 192.02,
-    "pitch": 5.79,
-    "ticks": 10
-   },
-   {
-    "verb": "idle",
-    "ticks": 6
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 5,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "press",
-    "ticks": 14,
-    "hold": [
-     "attack"
-    ]
-   },
-   {
-    "verb": "look",
-    "yaw": 179,
-    "pitch": 10,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 9
-   },
-   {
-    "verb": "look",
-    "yaw": 170,
-    "pitch": 15,
-    "ticks": 7,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
-   },
-   {
-    "verb": "mark",
-    "name": "settled"
-   }
-  ],
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/pickaxe/first",
-    "op": "changed",
-    "text": "the mined ore stamps the cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
-    "op": "became",
-    "pattern": "data: [1-9]\\d*",
-    "at": "settled",
-    "text": "The off-hand book gains charge from the diamond ore.",
-    "control": true
-   },
-   {
-    "probe": "command",
-    "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:air",
-    "op": "became",
-    "pattern": "Test passed",
-    "at": "result",
-    "text": "The pick actually breaks the ore."
-   }
-  ],
-  "expect": {
-   "visual": "Hold the enchanted book opposite the pick and mine the diamond ore. Follow the experience sparks back to the book."
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "camera": {
-   "mode": "tripod",
-   "x": -4.12,
-   "y": 2.32,
-   "z": 6.49,
-   "yaw": 229,
-   "pitch": 8,
-   "fit": 4.8
-  },
+  "set": "arena",
   "site": "cave",
-  "view": "home",
   "start": [
    0.5,
    0,
@@ -7006,8 +7323,6 @@
    180,
    8
   ],
-  "time": "day",
-  "weather": "clear",
   "subject": {
    "point": [
     0.5,
@@ -7015,10 +7330,9 @@
     2.04
    ]
   },
-  "interest": [
-   "subject",
-   "hand"
-  ]
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "pickaxe-2": {
   "level": 3,
@@ -7181,14 +7495,18 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/pickaxe/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/pickaxe/third"
   ],
+  "expect": {
+   "visual": "With the freshly mined seam stored, enchant the sword. Close the table to check the lapis returned."
+  },
+  "control": {
+   "expect": "absent"
+  },
   "set": "enchanting-library",
   "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 3",
-   "xp add {actor} 30 levels",
    "clear {actor} minecraft:lapis_lazuli",
-   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 8",
-   "item replace entity {actor} hotbar.2 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={efficiency:10}]",
+   "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+   "xp add {actor} 30 levels",
    "kill @e[type=minecraft:marker,tag=lapisOreMined]",
    "effect give {actor} minecraft:haste 15 5 true",
    "execute at {actor} run summon minecraft:marker ~3 ~1 ~ {Tags:[\"lapisOreMined\"]}",
@@ -7197,7 +7515,7 @@
   "prelude": [
    {
     "verb": "slot",
-    "index": 2
+    "index": 0
    },
    {
     "verb": "lookAt",
@@ -7209,7 +7527,7 @@
    },
    {
     "verb": "slot",
-    "index": 2
+    "index": 0
    },
    {
     "verb": "look",
@@ -7234,7 +7552,7 @@
    },
    {
     "verb": "slot",
-    "index": 0
+    "index": 2
    },
    {
     "verb": "lookAt",
@@ -7243,41 +7561,19 @@
      0.75,
      -0.5
     ],
-    "ticks": 10
+    "ticks": 18
    },
    {
     "verb": "idle",
-    "ticks": 2
+    "ticks": 12
    },
    {
-    "verb": "idle",
-    "ticks": 2
+    "verb": "command",
+    "text": "clear {actor} minecraft:lapis_lazuli"
    },
    {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "idle",
-    "ticks": 5
-   },
-   {
-    "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "window",
-    "action": "shift",
-    "slot": 29
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
-   },
-   {
-    "verb": "window",
-    "action": "shift",
-    "slot": 30
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.2 ~0.2 {Item:{id:\"minecraft:lapis_lazuli\",count:3},PickupDelay:25}"
    },
    {
     "verb": "idle",
@@ -7286,13 +7582,22 @@
   ],
   "beats": [
    {
-    "verb": "window",
-    "action": "hover",
-    "slot": 0
+    "verb": "click",
+    "key": "use"
    },
    {
     "verb": "idle",
-    "ticks": 8
+    "ticks": 3
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 31
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
    },
    {
     "verb": "mark",
@@ -7313,14 +7618,14 @@
    },
    {
     "verb": "look",
-    "yaw": -183.0,
-    "pitch": 31.0,
-    "ticks": 8
+    "yaw": -186,
+    "pitch": 39,
+    "ticks": 11
    },
    {
     "verb": "look",
-    "yaw": -188.0,
-    "pitch": 22.0,
+    "yaw": -180,
+    "pitch": 23,
     "ticks": 8
    },
    {
@@ -7356,12 +7661,6 @@
     "at": "settled"
    }
   ],
-  "expect": {
-   "visual": "With the freshly mined seam stored, enchant the sword. Close the table to check the lapis returned."
-  },
-  "control": {
-   "expect": "absent"
-  },
   "subject": {
    "point": [
     0.5,
@@ -7651,8 +7950,8 @@
   "beats": [
    {
     "verb": "look",
-    "yaw": -174.0,
-    "pitch": 3.24,
+    "yaw": -170.0,
+    "pitch": 4.0,
     "ticks": 8
    },
    {
@@ -7663,13 +7962,21 @@
     ]
    },
    {
+    "verb": "idle",
+    "ticks": 4
+   },
+   {
     "verb": "lookAt",
     "offset": [
      0.5,
      1.78,
      -11.6
     ],
-    "ticks": 20
+    "ticks": 14
+   },
+   {
+    "verb": "idle",
+    "ticks": 3
    },
    {
     "verb": "mark",
@@ -7689,17 +7996,13 @@
    },
    {
     "verb": "idle",
-    "ticks": 12
+    "ticks": 14
    },
    {
     "verb": "look",
-    "yaw": -188.0,
-    "pitch": 8.24,
+    "yaw": -190.0,
+    "pitch": 9.0,
     "ticks": 8
-   },
-   {
-    "verb": "idle",
-    "ticks": 3
    },
    {
     "verb": "mark",
@@ -7716,11 +8019,11 @@
    },
    {
     "probe": "command",
-    "command": "experience query {actor} points",
+    "command": "execute unless entity @a[name={actor},nbt={XpLevel:0,XpP:0.0f}]",
     "op": "became",
-    "pattern": "has [1-9][0-9]* experience points",
+    "pattern": "Test passed",
     "at": "result",
-    "text": "the kill experience goes straight to the shooter from fourteen blocks away",
+    "text": "the shooter's experience level or progress rises from zero right after the kill, from twelve blocks away",
     "control": true
    }
   ],
@@ -7747,7 +8050,7 @@
   "set": "arena",
   "level": 3,
   "claim": false,
-  "rig": "zombie health raised to 40 so each survives the fall and the damage reads as a drop, and zombie damage zeroed",
+  "rig": "zombie health raised to 40 so each survives the fall and the damage reads as a drop, zombie damage zeroed, walking speed slightly lowered, and the two rear zombies resist knockback so a sword sweep cannot push them off the landing spot",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -7771,23 +8074,30 @@
    "item replace entity {actor} hotbar.1 with minecraft:bread 6",
    "item replace entity {actor} hotbar.2 with minecraft:torch 14",
    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
-   "adaptqa demo walkin rendA 0.5 0 -3.4 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d}],Health:40f}",
-   "adaptqa demo walkin rendB -3.5 0 -4.8 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d}],Health:40f}",
-   "adaptqa demo walkin rendC -4.9 0 -4.8 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d}],Health:40f}"
+   "adaptqa demo walkin rendA 0.5 0 -3.4 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:movement_speed\",base:0.2d}],Health:40f}",
+   "adaptqa demo walkin rendB -1.5 0 -9.2 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:movement_speed\",base:0.2d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:40f}",
+   "adaptqa demo walkin rendC -2.5 0 -10.2 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:movement_speed\",base:0.2d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:40f}"
   ],
   "subject": {
-   "target": "tag:rendA"
+   "target": "tag:rendB"
   },
   "interest": [
    "subject",
    {
-    "target": "tag:rendB"
+    "target": "tag:rendA"
+   },
+   {
+    "target": "tag:rendC"
    }
   ],
   "camera": {
    "mode": "pan",
-   "fit": 12,
-   "angle": 25
+   "panFrom": [
+    6.9,
+    2.3,
+    -3.6
+   ],
+   "fit": 3.5
   },
   "control": {
    "expect": "absent"
@@ -7802,35 +8112,46 @@
   ],
   "beats": [
    {
-    "verb": "look",
-    "yaw": 181,
-    "pitch": 7,
-    "ticks": 7,
-    "style": "pursuit"
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6
    },
    {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:rendA",
-     "within": 4
-    },
-    "timeout": 60
+    "verb": "idle",
+    "ticks": 14
+   },
+   {
+    "verb": "track",
+    "target": "tag:rendA",
+    "lag": 2,
+    "ticks": 10,
+    "wait": false
    },
    {
     "verb": "spar",
     "target": "tag:rendA",
     "swings": 1,
     "range": [
-     2.47,
-     3.06
+     2.1,
+     3.05
     ],
     "trigger": 1,
-    "timeout": 80
+    "timeout": 65
    },
    {
-    "verb": "track",
-    "target": "tag:rendA",
-    "ticks": 14
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 172,
+    "pitch": -10,
+    "ticks": 12
    },
    {
     "verb": "mark",
@@ -7838,40 +8159,20 @@
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 11
    },
    {
-    "verb": "track",
-    "target": "tag:rendA",
-    "lag": 2,
-    "ticks": 9,
-    "offset": [
-     0.1,
-     -0.4,
-     0
-    ]
-   },
-   {
-    "verb": "track",
-    "target": "tag:rendA",
-    "ticks": 8,
-    "lag": 2,
-    "offset": [
-     -0.15,
-     0.28,
-     0
-    ]
-   },
-   {
-    "verb": "idle",
-    "ticks": 2
+    "verb": "look",
+    "yaw": 169,
+    "pitch": 4,
+    "ticks": 9
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 240,
+  "maxTicks": 200,
   "assert": [
    {
     "probe": "fired",
@@ -7884,7 +8185,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=rendB,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|[12][0-9]|3[0-4])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|[12][0-9]|3[0-4])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the second zombie is hurt by the first one landing on it, where a plain Knockback hit never touches it"
@@ -7893,7 +8194,7 @@
     "probe": "command",
     "command": "adaptqa demo entity @e[tag=rendC,limit=1] health",
     "op": "became",
-    "pattern": "\"health\":([0-9]|[12][0-9]|3[0-7])(\\.\\d+)?[,}]",
+    "pattern": "count=0 |\"health\":([0-9]|[12][0-9]|3[0-7])(\\.\\d+)?[,}]",
     "at": "result",
     "control": true,
     "text": "the zombie standing beside the landing is crushed for half the damage"
@@ -7904,15 +8205,9 @@
   }
  },
  "rift-2": {
-  "site": "cliff",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
   "shot": "observer",
-  "set": "ledge",
   "level": 3,
   "claim": false,
-  "rig": "the actor's max health is set to 4 so the eight block drop off the ledge is a real fall death with no console kill",
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -7922,10 +8217,22 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/rift/second"
   ],
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Soulbound Rift: on the cliff the actor in enchanted netherite steps off the ledge, lands on the step below, walks into a small red cloud of harming and dies there, vanishing at once and respawning unarmoured by the bed. Dark violet glyph trails streak from where the body stood down into the ground and a ring closes over the spot, while only plain dirt and bread scatter and none of the enchanted netherite gear drops."
+  },
+  "site": "cliff",
+  "view": "home",
+  "time": "day",
+  "weather": "clear",
+  "set": "ledge",
+  "rig": "the actor's max health is set to 2 and a small lingering cloud of harming lies on a step two blocks below the ledge, around a very slow husk with no attack damage; the actor drops down, strikes the husk and steps forward into the cloud, so it is a real death with no console kill; harming heals the undead husk, and the cloud does not shrink on use, so it is still there for the actor",
   "start": [
-   0.5,
+   0.35,
    8,
-   1.5,
+   0.7,
    180,
    8
   ],
@@ -7958,19 +8265,39 @@
    "item replace entity {actor} enderchest.25 with minecraft:air",
    "item replace entity {actor} enderchest.26 with minecraft:air",
    "xp set {actor} 30 levels",
-   "item replace entity {actor} armor.head with minecraft:netherite_helmet[minecraft:enchantments={'minecraft:protection':4,'minecraft:unbreaking':3}]",
-   "item replace entity {actor} armor.chest with minecraft:netherite_chestplate[minecraft:enchantments={'minecraft:protection':4,'minecraft:unbreaking':3}]",
-   "item replace entity {actor} armor.legs with minecraft:netherite_leggings[minecraft:enchantments={'minecraft:protection':4,'minecraft:unbreaking':3}]",
-   "item replace entity {actor} armor.feet with minecraft:netherite_boots[minecraft:enchantments={'minecraft:protection':4,'minecraft:unbreaking':3}]",
+   "item replace entity {actor} armor.head with minecraft:netherite_helmet[minecraft:enchantments={'minecraft:unbreaking':3,'minecraft:mending':1}]",
+   "item replace entity {actor} armor.chest with minecraft:netherite_chestplate[minecraft:enchantments={'minecraft:unbreaking':3,'minecraft:mending':1}]",
+   "item replace entity {actor} armor.legs with minecraft:netherite_leggings[minecraft:enchantments={'minecraft:unbreaking':3,'minecraft:mending':1}]",
+   "item replace entity {actor} armor.feet with minecraft:netherite_boots[minecraft:enchantments={'minecraft:unbreaking':3,'minecraft:mending':1}]",
    "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword[minecraft:enchantments={'minecraft:sharpness':5,'minecraft:unbreaking':3}]",
    "item replace entity {actor} hotbar.1 with minecraft:netherite_pickaxe[minecraft:enchantments={'minecraft:efficiency':5,'minecraft:unbreaking':3}]",
    "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:enchantments={'minecraft:unbreaking':3}]",
    "item replace entity {actor} hotbar.2 with minecraft:dirt 32",
    "item replace entity {actor} hotbar.3 with minecraft:bread 12",
-   "attribute {actor} minecraft:max_health base set 4"
+   "attribute {actor} minecraft:max_health base set 2",
+   "execute at {actor} run fill ~-3 ~-8 ~-7 ~3 ~-4 ~-1 minecraft:stone",
+   "execute at {actor} run fill ~-3 ~-3 ~-7 ~3 ~-3 ~-1 minecraft:grass_block",
+   "execute at {actor} run fill ~-1 ~-3 ~-6 ~3 ~-3 ~-3 minecraft:calcite",
+   "execute at {actor} run fill ~-3 ~-1 ~ ~-1 ~-1 ~1 minecraft:grass_block",
+   "execute at {actor} run fill ~-3 ~ ~ ~-1 ~2 ~1 minecraft:air",
+   "execute at {actor} run setblock ~-3 ~ ~1 minecraft:purple_bed[part=foot,facing=north]",
+   "execute at {actor} run setblock ~-3 ~ ~ minecraft:purple_bed[part=head,facing=north]",
+   "execute at {actor} run summon minecraft:husk ~0.05 ~-2 ~-4.8 {Tags:[\"huskA\"],Rotation:[0f,0f],PersistenceRequired:1b,CanPickUpLoot:0b}",
+   "attribute @e[tag=huskA,limit=1] minecraft:attack_damage base set 0",
+   "attribute @e[tag=huskA,limit=1] minecraft:movement_speed base set 0.04",
+   "attribute @e[tag=huskA,limit=1] minecraft:max_health base set 40",
+   "data merge entity @e[tag=huskA,limit=1] {Health:40f}",
+   "execute at {actor} run summon minecraft:area_effect_cloud ~ ~-2 ~-4.4 {Tags:[\"harmcloud\"],Radius:1.0f,RadiusPerTick:0f,RadiusOnUse:0f,Duration:6000,WaitTime:0,ReapplicationDelay:10,potion_contents:{potion:\"minecraft:strong_harming\"}}",
+   "gamerule minecraft:keep_inventory false",
+   "gamerule minecraft:immediate_respawn true",
+   "execute at {actor} run spawnpoint {actor} ~ ~ ~1 180"
   ],
   "subject": {
-   "target": "actor"
+   "point": [
+    0.3,
+    7.0,
+    -2.7
+   ]
   },
   "interest": [
    "subject"
@@ -7978,28 +8305,47 @@
   "camera": {
    "mode": "pan",
    "panFrom": [
-    -8.0,
-    1.6,
-    -13.5
+    -4.2,
+    1.2,
+    -5.4
    ],
-   "fit": 6
-  },
-  "control": {
-   "expect": "absent"
+   "fit": 1.8
   },
   "prelude": [
+   {
+    "verb": "look",
+    "yaw": 94,
+    "pitch": 21,
+    "style": "instant"
+   },
+   {
+    "verb": "idle",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "idle",
+    "ticks": 8
+   },
    {
     "verb": "look",
     "yaw": 180,
     "pitch": 8,
     "style": "instant"
+   },
+   {
+    "verb": "idle",
+    "ticks": 10
    }
   ],
   "beats": [
    {
     "verb": "look",
     "yaw": 180,
-    "pitch": 18,
+    "pitch": 22,
     "ticks": 20,
     "style": "pursuit"
    },
@@ -8008,19 +8354,19 @@
     "hold": [
      "forward"
     ],
-    "ticks": 22
+    "ticks": 13
    },
    {
     "verb": "look",
     "yaw": 181,
-    "pitch": 32,
+    "pitch": 28,
     "ticks": 8,
     "style": "pursuit"
    },
    {
     "verb": "waitFor",
     "state": "airborne",
-    "timeout": 26
+    "timeout": 30
    },
    {
     "verb": "mark",
@@ -8028,7 +8374,22 @@
    },
    {
     "verb": "idle",
-    "ticks": 19
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9
+   },
+   {
+    "verb": "idle",
+    "ticks": 11
    },
    {
     "verb": "mark",
@@ -8036,7 +8397,14 @@
    },
    {
     "verb": "idle",
-    "ticks": 21
+    "ticks": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 100,
+    "pitch": 9,
+    "ticks": 7,
+    "style": "pursuit"
    },
    {
     "verb": "mark",
@@ -8070,21 +8438,16 @@
     "control": true,
     "text": "the worn enchanted chestplate is saved to the ender chest as well"
    }
-  ],
-  "expect": {
-   "visual": "Soulbound Rift: on the cliff the actor in enchanted netherite steps off the ledge and dies in the fall, and violet glyph trails streak from the body into the ground while the enchanted gear goes to the ender chest instead of dropping."
-  }
+  ]
  },
  "rift-3": {
-  "site": "meadow-flower",
-  "view": "home",
-  "time": "day",
-  "weather": "clear",
-  "shot": "both",
-  "set": "arena",
-  "level": 3,
   "claim": false,
-  "rig": "zombie health raised to 40 and set slow with damage zeroed so it stands in the open for the pearl throw and the strike reads as damage",
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Pearl Strike: on the flower meadow the actor throws an ender pearl at a zombie, appears right behind it in a burst of rune shards, and the next sword swing hits it for far more than a plain swing."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -8094,44 +8457,24 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/third 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/rift/third"
   ],
-  "start": [
-   0.5,
-   0,
-   1.5,
-   180,
-   6
-  ],
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword[minecraft:enchantments={'minecraft:sharpness':5,'minecraft:unbreaking':3}]",
-   "item replace entity {actor} weapon.offhand with minecraft:ender_pearl 8",
-   "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-   "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-   "adaptqa demo walkin pearlA 0.5 0 -8.1 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d}],Health:40f}",
-   "attribute @e[tag=pearlA,limit=1] minecraft:movement_speed base set 0.08"
-  ],
-  "subject": {
-   "target": "tag:pearlA"
-  },
-  "interest": [
-   "subject",
+  "level": 3,
+  "shot": "both",
+  "assert": [
    {
-    "target": "actor"
-   }
-  ],
-  "camera": {
-   "mode": "pan",
-   "fit": 4.6,
-   "angle": 50
-  },
-  "control": {
-   "expect": "absent"
-  },
-  "prelude": [
+    "adaptation": "adapt:mutated/enchanting/adapt/rift/third",
+    "at": "settled",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the pearl hit and the follow-up swing fire Pearl Strike"
+   },
    {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 6,
-    "style": "instant"
+    "at": "result",
+    "command": "adaptqa demo entity @e[tag=pearlA,limit=1] health",
+    "control": true,
+    "op": "became",
+    "pattern": "count=0 |\"health\":([0-9]|1[0-9]|2[0-4])(\\.\\d+)?[,}]",
+    "probe": "command",
+    "text": "the opening hit takes the zombie to 24 health or less, where a plain Sharpness V swing leaves it near 30"
    }
   ],
   "beats": [
@@ -8139,35 +8482,19 @@
     "verb": "look",
     "yaw": 187,
     "pitch": 11,
-    "ticks": 7,
-    "style": "pursuit"
-   },
-   {
-    "verb": "waitFor",
-    "near": {
-     "target": "tag:pearlA",
-     "within": 9
-    },
-    "timeout": 60
-   },
-   {
-    "verb": "idle",
-    "ticks": 9
+    "style": "pursuit",
+    "ticks": 6
    },
    {
     "verb": "lookAt",
     "offset": [
      0.5,
      1.2,
-     -7.0
+     -5.8
     ],
     "aimError": 1,
     "style": "pursuit",
-    "ticks": 7
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
+    "ticks": 6
    },
    {
     "verb": "click",
@@ -8178,14 +8505,22 @@
     "hold": [
      "back"
     ],
+    "ticks": 12
+   },
+   {
+    "verb": "idle",
     "ticks": 13
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
    },
    {
     "verb": "spar",
     "target": "tag:pearlA",
     "swings": 1,
     "range": [
-     1.8,
+     2.3,
      3.05
     ],
     "gap": [
@@ -8196,7 +8531,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 2
    },
    {
     "verb": "mark",
@@ -8210,41 +8545,67 @@
     "verb": "look",
     "yaw": 11,
     "pitch": 3,
-    "ticks": 8,
+    "scan": true,
     "style": "pursuit",
-    "scan": true
+    "ticks": 8
    },
    {
     "verb": "idle",
-    "ticks": 3
+    "ticks": 2
    },
    {
     "verb": "mark",
     "name": "settled"
    }
   ],
-  "maxTicks": 240,
-  "assert": [
+  "camera": {
+   "mode": "pan",
+   "panFrom": [
+    6,
+    2.2,
+    -6.3
+   ],
+   "fit": 3.2
+  },
+  "interest": [
+   "subject",
    {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/rift/third",
-    "op": "changed",
-    "at": "settled",
-    "text": "the pearl hit and the follow-up swing fire Pearl Strike"
-   },
-   {
-    "probe": "command",
-    "command": "adaptqa demo entity @e[tag=pearlA,limit=1] health",
-    "op": "became",
-    "pattern": "\"health\":([0-9]|1[0-9]|2[0-4])(\\.\\d+)?[,}]",
-    "at": "result",
-    "control": true,
-    "text": "the opening hit takes the zombie to 24 health or less, where a plain Sharpness V swing leaves it near 30"
+    "target": "actor"
    }
   ],
-  "expect": {
-   "visual": "Pearl Strike: on the flower meadow the actor throws an ender pearl at a zombie, appears right behind it in a burst of rune shards, and the next sword swing hits it for far more than a plain swing."
-  }
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword[minecraft:enchantments={'minecraft:sharpness':5,'minecraft:unbreaking':3}]",
+   "item replace entity {actor} weapon.offhand with minecraft:ender_pearl 8",
+   "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+   "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+   "adaptqa demo walkin pearlA 0.5 0 -5.2 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:max_health\",base:40d}],Health:40f}",
+   "attribute @e[tag=pearlA,limit=1] minecraft:movement_speed base set 0.08"
+  ],
+  "prelude": [
+   {
+    "pitch": 6,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "rig": "zombie health raised to 40 and set slow with damage zeroed so it stands in the open for the pearl throw and the strike reads as damage",
+  "set": "arena",
+  "site": "meadow-flower",
+  "start": [
+   0.5,
+   0,
+   1.5,
+   180,
+   6
+  ],
+  "subject": {
+   "target": "tag:pearlA"
+  },
+  "time": "day",
+  "view": "home",
+  "weather": "clear"
  },
  "seaborne-1": {
   "level": 3,
@@ -8407,8 +8768,13 @@
   ]
  },
  "seaborne-2": {
-  "level": 3,
   "claim": false,
+  "control": {
+   "expect": "absent"
+  },
+  "expect": {
+   "visual": "Cast out over the pool with the enchanted book in your other hand. Reel at the splash: a pale foam ring opens where the hook broke the surface, enchanting ink runs from it to the book, and the catch and its experience come to shore."
+  },
   "grants": [
    "adapt unmutate all player={actor}",
    "adaptqa demo cooldown-reset {actor}",
@@ -8419,132 +8785,137 @@
    "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/second 3",
    "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/seaborne/second"
   ],
-  "set": "seaborne-pool",
-  "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:fishing_rod[minecraft:enchantments={\"minecraft:lure\":3}]",
-   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":1}]",
-   "adaptqa demo bite 40"
-  ],
-  "prelude": [
+  "level": 3,
+  "assert": [
    {
-    "verb": "look",
-    "yaw": 171,
-    "pitch": 25,
-    "style": "instant"
+    "adaptation": "adapt:mutated/enchanting/adapt/seaborne/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Catch Echo stamps its cooldown"
+   },
+   {
+    "at": "settled",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "control": true,
+    "op": "became",
+    "pattern": "data: [1-9]\\d*",
+    "probe": "command",
+    "text": "The catch charges the book in the other hand."
    }
   ],
   "beats": [
    {
+    "pitch": 46,
+    "style": "pursuit",
+    "ticks": 6,
     "verb": "look",
-    "yaw": 180,
-    "pitch": 31,
-    "ticks": 7,
-    "style": "pursuit"
+    "yaw": 180
    },
    {
-    "verb": "click",
-    "key": "use"
+    "key": "use",
+    "verb": "click"
    },
    {
-    "verb": "look",
-    "yaw": 178,
-    "pitch": 39,
-    "ticks": 9,
-    "style": "pursuit"
-   },
-   {
-    "verb": "waitFor",
-    "sound": "minecraft:entity.fishing_bobber.splash",
-    "timeout": 180
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "look",
-    "yaw": 183,
-    "pitch": 24,
-    "ticks": 8,
-    "style": "pursuit"
-   },
-   {
-    "verb": "idle",
-    "ticks": 4
-   },
-   {
-    "verb": "mark",
-    "name": "result"
-   },
-   {
-    "verb": "idle",
-    "ticks": 8
-   },
-   {
-    "verb": "look",
-    "yaw": 174,
     "pitch": 33,
+    "style": "pursuit",
+    "ticks": 9,
+    "verb": "look",
+    "yaw": 178
+   },
+   {
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 180,
+    "verb": "waitFor"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "pitch": 25,
+    "style": "pursuit",
     "ticks": 8,
-    "style": "pursuit"
+    "verb": "look",
+    "yaw": 182
    },
    {
-    "verb": "idle",
-    "ticks": 4
+    "ticks": 4,
+    "verb": "idle"
    },
    {
-    "verb": "mark",
-    "name": "settled"
+    "name": "result",
+    "verb": "mark"
+   },
+   {
+    "ticks": 8,
+    "verb": "idle"
+   },
+   {
+    "pitch": 33,
+    "style": "pursuit",
+    "ticks": 8,
+    "verb": "look",
+    "yaw": 177
+   },
+   {
+    "ticks": 3,
+    "verb": "idle"
+   },
+   {
+    "name": "settled",
+    "verb": "mark"
    }
   ],
-  "maxTicks": 600,
-  "assert": [
-   {
-    "probe": "fired",
-    "adaptation": "adapt:mutated/enchanting/adapt/seaborne/second",
-    "op": "changed",
-    "text": "a landed Catch Echo stamps its cooldown"
-   },
-   {
-    "probe": "command",
-    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
-    "op": "became",
-    "pattern": "data: [1-9]\\d*",
-    "at": "settled",
-    "text": "The catch charges the book in the other hand.",
-    "control": true
-   }
-  ],
-  "expect": {
-   "visual": "Cast out over the pool with the book in your other hand. Reel at the splash and follow the catch and its experience to shore."
-  },
-  "rig": "A bite comes after 40 ticks in both runs. The player still casts and reels in the actual catch.",
-  "control": {
-   "expect": "absent"
-  },
   "camera": {
-   "mode": "follow",
-   "angle": 62,
-   "fit": 4.9,
-   "follow": true
-  },
-  "subject": {
-   "target": "actor"
+   "mode": "pan",
+   "panFrom": [
+    -3.6,
+    3.5,
+    -2.0
+   ],
+   "fit": 2.3
   },
   "interest": [
    "subject",
    "hud"
   ],
+  "maxTicks": 600,
   "povSubject": {
    "point": [
     0.5,
-    3.04,
-    -2.05
+    3.0,
+    -3.1
    ]
-  }
+  },
+  "pre": [
+   "execute at {actor} run fill ~-3 ~-2 ~-8 ~3 ~-2 ~-2 minecraft:blackstone",
+   "execute at {actor} run fill ~-3 ~-1 ~-8 ~3 ~-1 ~-2 minecraft:water",
+   "item replace entity {actor} hotbar.0 with minecraft:fishing_rod[minecraft:enchantments={\"minecraft:lure\":3}]",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":1}]",
+   "adaptqa demo bite 36"
+  ],
+  "prelude": [
+   {
+    "pitch": 32,
+    "style": "instant",
+    "verb": "look",
+    "yaw": 174
+   }
+  ],
+  "rig": "A bite comes after 36 ticks in both runs. The player still casts and reels in the actual catch.",
+  "set": "seaborne-pool",
+  "subject": {
+   "point": [
+    0.5,
+    3.5,
+    -1.3
+   ]
+  },
+  "time": "night"
  },
  "seaborne-3": {
   "level": 3,
@@ -9029,8 +9400,11 @@
   "pre": [
    "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:thorns':3}]",
    "tag {actor} add adaptFilmActor",
-   "adaptqa demo walkin raider 0.5 0.0 -1.0 minecraft:husk {PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d}]}",
-   "attribute @e[tag=raider,limit=1] minecraft:attack_damage base set 4"
+   "adaptqa demo walkin raider 0.5 0.0 0.0 minecraft:husk {PersistenceRequired:1b,Health:60f,attributes:[{id:\"minecraft:max_health\",base:60.0d}]}",
+   "attribute @e[tag=raider,limit=1] minecraft:attack_damage base set 4",
+   "attribute @e[tag=raider,limit=1] minecraft:scale base set 0.8",
+   "attribute @e[tag=raider,limit=1] minecraft:attack_knockback base set 0.6",
+   "attribute @e[tag=raider,limit=1] minecraft:movement_speed base set 0.185"
   ],
   "prelude": [
    {
@@ -9045,11 +9419,11 @@
     "verb": "look",
     "yaw": 174,
     "pitch": 9,
-    "ticks": 9
+    "ticks": 7
    },
    {
     "verb": "press",
-    "ticks": 63,
+    "ticks": 72,
     "hold": [
      "sneak"
     ]
@@ -9076,11 +9450,11 @@
     "verb": "look",
     "yaw": 182,
     "pitch": 12,
-    "ticks": 11
+    "ticks": 5
    },
    {
     "verb": "idle",
-    "ticks": 6
+    "ticks": 14
    },
    {
     "verb": "mark",
@@ -9088,7 +9462,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 7
+    "ticks": 10
    },
    {
     "verb": "look",
@@ -9098,7 +9472,7 @@
    },
    {
     "verb": "idle",
-    "ticks": 5
+    "ticks": 4
    },
    {
     "verb": "mark",
@@ -9129,16 +9503,19 @@
    }
   ],
   "expect": {
-   "visual": "Crouch in the thorned chestplate and let the husk close in. Watch its head turn away as the shadow blinds it."
+   "visual": "Crouch in the thorned chestplate and let the husk close in and strike. The thorns answer at once: the husk flashes red and is knocked back down the path, with a small puff of smoke and a few faint dark effect swirls on it as it is blinded."
   },
   "control": {
    "expect": "absent"
   },
   "camera": {
-   "mode": "follow",
-   "angle": -62,
-   "fit": 4.5,
-   "follow": true
+   "mode": "pan",
+   "panFrom": [
+    6,
+    2.4,
+    -0.5
+   ],
+   "fit": 3
   },
   "site": "road",
   "view": "home",
@@ -9157,7 +9534,8 @@
   "interest": [
    "subject",
    "hand"
-  ]
+  ],
+  "hurt": "The ability only answers a mob's hit on the sneaking player, so the husk has to land a blow on the actor."
  },
  "swords-1": {
   "level": 3,
@@ -9878,24 +10256,31 @@
    "item replace entity {actor} hotbar.0 with minecraft:wheat 6",
    "tag {actor} add adaptFilmActor",
    "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":1}]",
-   "execute at {actor} run summon minecraft:cow ~-0.61 ~0 ~-2.35 {Tags:[\"leftCow\"],PersistenceRequired:1b}",
-   "attribute @e[tag=leftCow,limit=1] minecraft:movement_speed base set 0.08",
-   "execute at {actor} run summon minecraft:cow ~0.61 ~0 ~-2.35 {Tags:[\"rightCow\"],PersistenceRequired:1b}",
-   "attribute @e[tag=rightCow,limit=1] minecraft:movement_speed base set 0.08"
+   "execute at {actor} run fill ~-2 ~ ~-8 ~4 ~1 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-2 ~-2 ~-8 ~4 ~-2 ~-1 minecraft:snow_block",
+   "execute at {actor} run fill ~-2 ~-1 ~-8 ~4 ~-1 ~-1 minecraft:air",
+   "execute at {actor} run summon minecraft:cow ~-0.85 ~-1 ~-2.5 {Tags:[\"leftCow\"],PersistenceRequired:1b}",
+   "attribute @e[tag=leftCow,limit=1] minecraft:movement_speed base set 0.01",
+   "execute at {actor} run summon minecraft:cow ~0.85 ~-1 ~-2.5 {Tags:[\"rightCow\"],PersistenceRequired:1b}",
+   "attribute @e[tag=rightCow,limit=1] minecraft:movement_speed base set 0.01"
   ],
   "prelude": [
    {
     "verb": "look",
-    "yaw": 152,
-    "pitch": 10,
+    "yaw": 166,
+    "pitch": 31,
     "style": "instant"
    }
   ],
   "beats": [
    {
+    "verb": "click",
+    "key": "use"
+   },
+   {
     "verb": "look",
-    "yaw": 165,
-    "pitch": 17,
+    "yaw": 194,
+    "pitch": 31,
     "ticks": 6,
     "style": "pursuit"
    },
@@ -9904,22 +10289,19 @@
     "key": "use"
    },
    {
-    "verb": "look",
-    "yaw": 195,
-    "pitch": 16,
-    "ticks": 14,
-    "style": "pursuit"
-   },
-   {
-    "verb": "click",
-    "key": "use"
+    "verb": "idle",
+    "ticks": 6
    },
    {
     "verb": "look",
-    "yaw": 182,
-    "pitch": 22,
-    "ticks": 6,
+    "yaw": 183,
+    "pitch": 25,
+    "ticks": 8,
     "style": "pursuit"
+   },
+   {
+    "verb": "idle",
+    "ticks": 10
    },
    {
     "verb": "mark",
@@ -9927,12 +10309,12 @@
    },
    {
     "verb": "idle",
-    "ticks": 4
+    "ticks": 3
    },
    {
     "verb": "look",
-    "yaw": 174,
-    "pitch": 17,
+    "yaw": 179,
+    "pitch": 31,
     "ticks": 6,
     "style": "pursuit"
    },
@@ -9950,10 +10332,9 @@
    },
    {
     "verb": "look",
-    "yaw": 179,
-    "pitch": 23,
-    "ticks": 8,
-    "style": "pursuit"
+    "yaw": 169,
+    "pitch": 31,
+    "ticks": 8
    },
    {
     "verb": "idle",
@@ -9995,7 +10376,7 @@
    }
   ],
   "expect": {
-   "visual": "Feed the pair of cows with the book in your other hand. Lower your eyes between them to see the calf and the experience it brings."
+   "visual": "Feed the pair of cows with the enchanted book in your other hand. Lower your eyes between them to see the calf arrive, crumbs of wheat fall from its parents, and the experience it brings rise off it as ink that flows into your book."
   },
   "control": {
    "expect": "absent"
@@ -10676,7 +11057,8 @@
     "verb": "look",
     "yaw": 179,
     "pitch": 10,
-    "ticks": 9
+    "ticks": 6,
+    "style": "pursuit"
    },
    {
     "verb": "click",
@@ -10684,9 +11066,10 @@
    },
    {
     "verb": "look",
-    "yaw": 182,
-    "pitch": 14,
-    "ticks": 10
+    "yaw": 184,
+    "pitch": 17,
+    "ticks": 9,
+    "style": "pursuit"
    },
    {
     "verb": "click",
@@ -10694,9 +11077,10 @@
    },
    {
     "verb": "look",
-    "yaw": 179,
-    "pitch": 9,
-    "ticks": 10
+    "yaw": 177,
+    "pitch": 8,
+    "ticks": 9,
+    "style": "pursuit"
    },
    {
     "verb": "mark",

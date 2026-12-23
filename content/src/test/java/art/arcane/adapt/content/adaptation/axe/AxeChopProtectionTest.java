@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -53,7 +54,9 @@ class AxeChopProtectionTest {
     when(block.z()).thenReturn(3);
     when(block.type()).thenReturn(Id.minecraft("oak_log"));
     when(block.location()).thenReturn(location);
+    when(block.center()).thenReturn(new Loc(world, 2.5D, 64.5D, 3.5D));
     when(world.blockAt(2, 64, 3)).thenReturn(block);
+    when(world.blockAt(nullable(Loc.class))).thenReturn(block);
     doReturn(true).when(adaptation).canBlockBreak(player, location);
     List<Boolean> flaggedDuringBreak = new ArrayList<>();
     when(platform.protection().attemptBreak(player, block)).thenAnswer(invocation -> {

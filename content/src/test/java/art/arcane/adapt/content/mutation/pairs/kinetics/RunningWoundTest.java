@@ -1,12 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,6 +20,7 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.AfterEach;
@@ -94,7 +97,7 @@ class RunningWoundTest {
   void aStaleChargeCannotBeSavedForAnotherHit() {
     learn(3);
     move(0.36D);
-    k.bench.player.setTicksLived(k.bench.player.ticksLived() + 2);
+    k.bench.player.setTicksLived(k.bench.player.ticksLived() + 3);
     strike();
     k.bench.advance(120);
     assertThat(target.damageTaken()).isZero();
@@ -268,6 +271,16 @@ class RunningWoundTest {
     k.bench.upgrade("swords", Witherblade.class, 0);
     k.bench.advance(100);
     assertThat(target.damageTaken()).isEqualTo(1D);
+  }
+
+  @Test
+  void theDropOfAPulseIsShownToAModdedPackHolderWhereTheCutIsNotAttached() {
+    CueClients clients = CueClients.install(k.bench.adapt, k.bench.player).pack(k.bench.player);
+    clients.plain(2.5D, SignatureBench.Y, 2.5D);
+
+    firstPulse();
+
+    assertThat(clients.shown(k.bench.player)).contains(PackLook.BLOOD_SMALL.model(0));
   }
 
   private void firstPulse() {

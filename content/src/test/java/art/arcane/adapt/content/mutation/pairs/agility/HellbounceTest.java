@@ -2,12 +2,14 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ExplosionPrimeEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -60,6 +62,26 @@ class HellbounceTest {
     EntityDamageByEntityEvent back = landOn(ghast, fireball);
     assertThat(back.damage()).isCloseTo(HIT * 1.5D, within(1.0E-9D));
     assertThat(ghast.fireTicks()).isPositive();
+  }
+
+  @Test
+  void aFireballSpentOnTheHitComesBackAsALiveOneThatHurtsTheGhast() {
+    learn(1);
+    sprint();
+    AgilityMob ghast = AgilityMob.at(bench, "ghast", 0.5D, 10.5D);
+    FakeProjectile fireball = shot(ghast, "fireball");
+
+    hit(fireball, ghast);
+    ExplosionPrimeEvent onThePlayer = AfterHit.burst(bench, fireball);
+    bench.advance(1);
+
+    assertThat(onThePlayer.isCancelled()).as("no blast on the player who sidestepped").isTrue();
+    FakeProjectile back = AfterHit.only(bench, "fireball");
+    assertThat(back.shooter()).isSameAs(bench.player);
+    assertThat(back.velocity().z()).isGreaterThan(1D);
+    assertThat(landOn(ghast, back).damage()).isCloseTo(HIT * 1.5D, within(1.0E-9D));
+    assertThat(ghast.fireTicks()).isPositive();
+    assertThat(AfterHit.burst(bench, back).isCancelled()).as("the returned fireball bursts").isFalse();
   }
 
   @Test

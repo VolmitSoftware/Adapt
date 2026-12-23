@@ -31,6 +31,7 @@ public final class TemporalFreezeRegistry {
       current.owners.add(leaseId);
       return current;
     });
+    FrozenFuse.hold(entity, 0);
     return new Lease(leaseId, state.snapshot);
   }
 

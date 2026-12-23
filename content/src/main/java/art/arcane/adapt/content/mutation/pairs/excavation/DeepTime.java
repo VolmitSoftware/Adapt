@@ -3,8 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -21,7 +23,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -101,8 +102,8 @@ public final class DeepTime extends PairAbility<DeepTime.Config> {
     FxArgs args = FxArgs.builder().flag("chance", chance > 0L).flag("shard", shard).flag("bottle", bottle > 0D)
         .integer("ticks", c.cueTicks).build();
     if (!ExcavationFidelity.playOwn(this, player, "deep_time", args, c.cueTicks)) {
-      player.playSound(FxAnchors.hand(player, Hand.MAIN_HAND), Sounds.BLOCK_AMETHYST_BLOCK_CHIME,
-          SoundCategory.PLAYERS, 0.4F, 1.2F);
+      Fx.sound(this, player, FxAnchors.hand(player, Hand.MAIN_HAND), Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F,
+          FxKind.AESTHETIC);
     }
     return Outcome.INSTANT;
   }

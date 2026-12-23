@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.internal.LevelGate;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
+import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.invocation.InvocationOnMock;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
@@ -25,13 +27,16 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -348,6 +353,50 @@ class ChronosBorrowedTimeDamageTest {
     @Override
     void emitPaybackFeedback(PlayerRef player, double damage, boolean cleared) {
     }
+  }
+
+  @Test
+  void twoDebtsDueInTheSameTickBothPay() {
+    AtomicInteger cooldown = new AtomicInteger();
+    PlayerRef player = damagePlayer();
+    when(player.isOnline()).thenReturn(true);
+    when(player.health()).thenReturn(16D);
+    when(player.maxNoDamageTicks()).thenReturn(20);
+    when(player.noDamageTicks()).thenAnswer((InvocationOnMock call) -> cooldown.get());
+    when(player.lastHurtAmount()).thenReturn(0.5D);
+    doAnswer((InvocationOnMock call) -> {
+      cooldown.set(call.<Integer>getArgument(0));
+      return null;
+    }).when(player).setNoDamageTicks(anyInt());
+    List<Double> first = new ArrayList<>();
+    List<Double> second = new ArrayList<>();
+
+    settleOne(player, "first_debt", first);
+    settleOne(player, "second_debt", second);
+
+    assertThat(first).containsExactly(0.5D);
+    assertThat(second).containsExactly(0.5D);
+  }
+
+  private static void settleOne(PlayerRef player, String key, List<Double> paid) {
+    Map<UUID, Deque<ChronosDebt.DeferredDamage>> owed = new ConcurrentHashMap<>();
+    Deque<ChronosDebt.DeferredDamage> queue = new ConcurrentLinkedDeque<>(List.of(new ChronosDebt.DeferredDamage(0.5D, 10)));
+    owed.put(player.uuid(), queue);
+    ChronosDebt.Hooks hooks = new ChronosDebt.Hooks() {
+      @Override
+      public void pay(PlayerRef target, double damage) {
+        paid.add(damage);
+      }
+
+      @Override
+      public void deferred(PlayerRef target, double amount) {
+      }
+
+      @Override
+      public void paid(PlayerRef target, double damage, boolean cleared) {
+      }
+    };
+    new ChronosDebt(DataKey.adapt(key, DataCodecs.STRING), owed, new ConcurrentHashMap<>(), hooks).settle(player, queue);
   }
 
   private static PlayerRef damagePlayer() {

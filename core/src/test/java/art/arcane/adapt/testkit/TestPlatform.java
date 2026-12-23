@@ -35,7 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * A complete {@link HostPlatform} for unit tests: fake host and worlds, a manual scheduler, recording FX and log, an
  * allow-all protection host that breaks blocks naturally, a permission host that asks the player, a recording recipe
- * host, and no-op viewer, menu and advancement hosts (the menu host can be replaced). Build one with {@link #builder(Path)}.
+ * host, {@link FakeViewers}, and no-op menu and advancement hosts (the menu host can be replaced). Build one with
+ * {@link #builder(Path)}.
  */
 public final class TestPlatform {
   private final ManualScheduler scheduler;
@@ -157,7 +158,7 @@ public final class TestPlatform {
     private ManualScheduler scheduler = new ManualScheduler();
     private RecordingFx fx = new RecordingFx();
     private FakeItems items = new FakeItems();
-    private ViewerHost viewers = noop(ViewerHost.class);
+    private ViewerHost viewers = new FakeViewers();
     private HostPermissions permissions = new Permissions();
     private HostMenus menus = noop(HostMenus.class);
 

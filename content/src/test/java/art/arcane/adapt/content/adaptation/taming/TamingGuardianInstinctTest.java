@@ -122,6 +122,8 @@ class TamingGuardianInstinctTest {
   void aShotThatStaysInTheWorldOnlyMakesThePetYelp() {
     try (TamingCueSpy cues = new TamingCueSpy()) {
       shot(platform.player("Archer", 0.5D, 61D, 8.5D));
+      assertThat(cues.named("guard_hit")).as("still leaping").isEmpty();
+      platform.scheduler().advance(6);
 
       assertThat(cues.named("guard_hit")).hasSize(1);
       assertThat(cues.named("guard_hit").getFirst().entity()).isEqualTo(wolf);

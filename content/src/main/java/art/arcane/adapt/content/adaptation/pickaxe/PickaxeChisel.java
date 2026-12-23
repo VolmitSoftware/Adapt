@@ -279,7 +279,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
         if (seal.active()) {
           AdaptApi.scheduler().runEntity(p, seal::end, 6L);
         } else {
-          TradeLooks.frameRig(this, c, p.location().direction().multiply(-1D), TradeLooks.Frame.GEM, 0.6D, 0.12D, 0D, 8,
+          TradeLooks.frameUncued(this, c, p.location().direction().multiply(-1D), TradeLooks.Frame.GEM, 0.6D, 0.12D, 0D, 8,
               SEAL, FxKind.AESTHETIC, p);
           timeline(c, FxKind.AESTHETIC, p)
               .duration(6)

@@ -25,12 +25,12 @@
       }
     ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={custom_color:3484199,custom_effects:[{id:\"minecraft:wither\",duration:800,amplifier:1}]},minecraft:item_name=\"Splash Potion of Decay\"] 2",
+      "item replace entity {actor} hotbar.0 with minecraft:splash_potion[minecraft:potion_contents={custom_color:3484199,custom_effects:[{id:\"minecraft:wither\",duration:800,amplifier:1}]},minecraft:item_name=\"Splash Potion of Decay\"]",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin rackFoe 0.5 0 -18 minecraft:husk",
+      "adaptqa demo walkin rackFoe 0.5 0 -10.5 minecraft:husk",
       "attribute @e[tag=rackFoe,limit=1] minecraft:attack_damage base set 0"
     ],
     "subject": {
@@ -64,50 +64,32 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8
+        "yaw": 173,
+        "pitch": 8,
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:rackFoe",
-        "ticks": 40,
-        "offset": [
-          0,
-          -0.6,
-          0
-        ],
-        "wait": false
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} rackFoe actor"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:rackFoe",
-          "within": 13
-        },
-        "timeout": 70
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:rackFoe",
-        "ticks": 5,
-        "offset": [
-          0,
-          -0.9,
-          0
-        ]
+        "verb": "wait",
+        "ticks": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
         "verb": "track",
         "target": "tag:rackFoe",
-        "ticks": 30,
+        "ticks": 45,
         "offset": [
           0,
           -0.4,
@@ -116,12 +98,23 @@
         "wait": false
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:rackFoe",
-          "within": 7
-        },
-        "timeout": 45
+        "verb": "wait",
+        "ticks": 8
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -129,12 +122,12 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 10
+        "yaw": 183,
+        "pitch": 14
       },
       {
         "verb": "idle",
@@ -158,7 +151,7 @@
       }
     ],
     "expect": {
-      "visual": "A husk comes across the plains; the actor throws a Splash Potion of Decay on the grass ahead of it, a low dark cloud stays where it broke, and the husk walks into it and blackens with Wither."
+      "visual": "A husk comes across the plains; the actor throws a Splash Potion of Decay that bursts in a dark splash on the grass ahead of it, short of the husk. When the husk walks on into that spot it takes Wither: dark effect particles rise from it and it flashes red with damage."
     }
   },
   "tonic_rack": {
@@ -221,21 +214,37 @@
     ],
     "beats": [
       {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 12
+        "yaw": 190,
+        "pitch": 12,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
       },
       {
         "verb": "look",
         "yaw": 179,
-        "pitch": 14
+        "pitch": 15,
+        "style": "pursuit",
+        "ticks": 7
       },
       {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 34
+        "verb": "wait",
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -243,7 +252,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -251,7 +260,7 @@
       },
       {
         "verb": "wait",
-        "ticks": 10
+        "ticks": 8
       },
       {
         "verb": "mark",

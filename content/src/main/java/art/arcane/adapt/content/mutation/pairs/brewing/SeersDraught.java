@@ -142,7 +142,8 @@ public final class SeersDraught extends PairAbility<SeersDraught.Config> {
     int level = use.level();
     Sight sight = new Sight(level, AdaptApi.clock().tick() + ticks);
     sights.put(player.uuid(), sight);
-    sight.task = AdaptApi.scheduler().repeatEntity(player, () -> refresh(player, sight), 0L,
+    // The potion gives its effect only after this event.
+    sight.task = AdaptApi.scheduler().repeatEntity(player, () -> refresh(player, sight), 1L,
         getConfig().refreshTicks, () -> sights.remove(player.uuid(), sight));
     HudStatus.duration(player.uuid(), this, AdaptApi.clock().millis(), ticks * 50L);
     Rgb color = BrewFx.color(e.item());

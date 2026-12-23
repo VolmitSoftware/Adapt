@@ -55,6 +55,7 @@ class CorpseArcherTest {
     MutationKit.zombie(bench.world, 7.5D, SignatureBench.Y, 0.5D);
 
     LanceTestKit.kill(bench, corpse, 2D);
+    bench.advance(3);
 
     assertThat(bench.count(ARROW)).isEqualTo(1);
     FakeProjectile shot = bench.player.launched().get(0);

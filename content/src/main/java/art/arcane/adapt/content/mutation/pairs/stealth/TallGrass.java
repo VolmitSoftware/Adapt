@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -117,6 +119,18 @@ public final class TallGrass extends PairAbility<TallGrass.Config> {
     boolean covered = PlantCover.covered(player);
     remembered.put(player.uuid(), new CoverMemory(now, covered));
     return covered;
+  }
+
+  /** Silent Step refuses targets only while sneaking or veiled, so a walker in cover is refused here. A creature that was hurt still turns on its attacker. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityTargetEvent e) {
+    if (e.isCancelled() || !(e.target() instanceof PlayerRef player) || !(e.entity() instanceof MobRef mob)
+        || e.reason() == EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY
+        || e.reason() == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY
+        || LoseTarget.seesThrough(mob) || detectionScale(player, mob) > 0D) {
+      return;
+    }
+    e.setCancelled(true);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -449,7 +449,7 @@ final class TamingPairCues {
                 points[point] = span.multiply(t).add(0.0D, -Math.sin(t * Math.PI) * sag, 0.0D);
                 widths[point] = 0.08D;
             }
-            k.mesh(0, WorldMeshes.ribbon(FOAM, pet, points, widths).tint(FOAM_WHITE).alpha(0.6D * fade));
+            k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, pet, points, widths).tint(FOAM_WHITE).alpha(0.6D * fade));
             if (k.during(2, 11) && k.every(2)) {
                 double t = (k.age() - 2.0D) / 8.0D;
                 k.point(k.brush("bubble_stream"), pet.add(span.multiply(t)), new Vec3(0.0D, 0.05D, 0.0D));

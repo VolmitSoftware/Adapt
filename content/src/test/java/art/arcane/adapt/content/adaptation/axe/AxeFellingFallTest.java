@@ -10,6 +10,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -32,6 +33,8 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /** Trees felled on a server with no client ports: the tree topples as displays and its drops land where it fell. */
 class AxeFellingFallTest {
@@ -109,6 +112,43 @@ class AxeFellingFallTest {
         .satisfies((FakeWorld.DisplayRequest request) -> assertThat(request.block().type()).isEqualTo(OAK_LOG));
     platform.scheduler().advance(AxeTopple.FALL_TICKS + AxeTopple.APART_TICKS + 4);
     assertThat(world.items()).singleElement().satisfies((FakeItemEntity drop) -> assertThat(along(drop)).isGreaterThan(0.6D));
+  }
+
+  @Test
+  void theFallingPiecesTakeTheLightWhereTheFellerStands() {
+    BlockRef shaded = mock(BlockRef.class);
+    when(shaded.lightLevel()).thenReturn(12);
+    when(shaded.skyLight()).thenReturn(12);
+    BlockRef torchlit = mock(BlockRef.class);
+    when(torchlit.lightLevel()).thenReturn(14);
+    when(torchlit.skyLight()).thenReturn(4);
+
+    assertThat(AxeTopple.light(shaded)).isEqualTo(new Brightness(0, 12));
+    assertThat(AxeTopple.light(torchlit)).isEqualTo(new Brightness(14, 4));
+  }
+
+  @Test
+  void aTrunkTwoBlocksThickFallsFlat() {
+    learn(AxeWoodVeinminer.ID, 1);
+    for (int x = 0; x <= 5; x++) {
+      for (int y = 61; y <= 68; y++) {
+        for (int z = 3; z <= 4; z++) {
+          world.set(x, y, z, x < 2 ? "oak_log" : "air");
+        }
+      }
+    }
+    Adaptation<?> owner = registry.getAdaptation(AxeWoodVeinminer.ID);
+    BlockRef origin = world.blockAt(0, 61, 3);
+    world.set(0, 61, 3, "air");
+    Set<BlockRef> logs = AxeFelling.scanWood(owner, player, world.blockAt(0, 62, 3), 8, 64);
+
+    AxeFelling.fell(owner, player, origin, OAK_LOG, logs, Map.of());
+    platform.scheduler().advance(AxeTopple.FALL_TICKS + AxeTopple.APART_TICKS + 4);
+
+    assertThat(world.items()).hasSize(logs.size());
+    assertThat(world.items()).allMatch((FakeItemEntity drop) -> drop.location().y() < 63.1D);
+    assertThat(world.items().stream().mapToDouble((FakeItemEntity drop) -> drop.location().z()).max().orElse(0D))
+        .isGreaterThan(11D);
   }
 
   @Test

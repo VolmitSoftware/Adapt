@@ -110,7 +110,7 @@ public final class Uproot extends PairAbility<Uproot.Config> {
       sink(player, target, ticks);
     }
     cue(target.location(), new FxCue(AxesDeclarations.CUE_UPROOT, FxArgs.builder().id("block", block)
-        .number("width", target.width()).integer("ticks", ticks).flag("sunk", mob).build()),
+        .number("width", target.width()).integer("ticks", ticks).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter plain) -> plain
             .ring(Particles.blockCrack(target.world().blockAt(target.location().add(0D, -0.5D, 0D)).state()),
                 Math.max(0.6D, target.width()), 12, 0.1D)

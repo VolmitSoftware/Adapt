@@ -3,6 +3,7 @@ package art.arcane.adapt.client.fx.cues;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -34,6 +35,7 @@ class DiscoveryPairCuesTest {
         private final Map<Integer, Set<Object>> keys = new HashMap<>();
         private final List<Id> sounds = new ArrayList<>();
         private final List<ParticleSpec> particles = new ArrayList<>();
+        private final Map<Object, WorldMeshes.Mesh> meshes = new HashMap<>();
         private int plays;
         private int age;
         private UUID self;
@@ -41,7 +43,9 @@ class DiscoveryPairCuesTest {
         @Override
         public void mesh(Object key, WorldMeshes.Mesh mesh) {
             Matcher slot = SLOT.matcher(String.valueOf(key));
-            keys.computeIfAbsent(age, (Integer ignored) -> new HashSet<>()).add(slot.find() ? (Object) Integer.parseInt(slot.group(1)) : key);
+            Object shown = slot.find() ? (Object) Integer.parseInt(slot.group(1)) : key;
+            keys.computeIfAbsent(age, (Integer ignored) -> new HashSet<>()).add(shown);
+            meshes.put(shown, mesh);
         }
 
         @Override
@@ -153,6 +157,24 @@ class DiscoveryPairCuesTest {
                 .id("sound", Id.minecraft("block.wood.place")).build());
         assertEquals(List.of(Id.minecraft("block.wood.place")), sink.sounds);
         assertEquals(5, sink.at(9).size());
+        for (int seat = 0; seat < 5; seat++) {
+            assertEquals(seat < 2 ? 0.3D : 0.54D, reach(sink.meshes.get(seat)), 1.0E-3D, "seat " + seat);
+        }
+    }
+
+    /** How far from the upright line through the anchor the nearest point of {@code mesh} lies. */
+    private static double reach(WorldMeshes.Mesh mesh) {
+        WorldMeshes.clear();
+        WorldMeshes.show("probe", mesh);
+        double nearest = Double.MAX_VALUE;
+        for (WorldMeshes.Batch batch : WorldMeshes.frame(ANCHOR.x(), ANCHOR.y(), ANCHOR.z(), 1.0F)) {
+            float[] vertices = BatchPoints.fromCamera(batch, ANCHOR.x(), ANCHOR.y(), ANCHOR.z());
+            for (int at = 0; at < vertices.length; at += WorldMeshes.STRIDE) {
+                nearest = Math.min(nearest, Math.hypot(vertices[at], vertices[at + 2]));
+            }
+        }
+        WorldMeshes.clear();
+        return nearest;
     }
 
     @Test
@@ -200,6 +222,48 @@ class DiscoveryPairCuesTest {
         assertTrue(closing.at(0).containsAll(Set.of(0, 1, 2, 3)));
         assertEquals(List.of(Id.minecraft("block.stone.place")), closing.sounds);
         assertFalse(opening.particles.isEmpty());
+    }
+
+    @Test
+    void falseDoorDrawsItsFrameAndSlabsAroundTheOpeningInEveryFacing() {
+        for (Vec3 facing : List.of(new Vec3(1D, 0D, 0D), new Vec3(-1D, 0D, 0D), new Vec3(0D, 0D, 1D), new Vec3(0D, 0D, -1D))) {
+            for (int width = 1; width <= 2; width++) {
+                Recorder open = play(DiscoveryPairCues::falseDoor, 31, FxArgs.builder().vector("direction", facing)
+                        .integer("width", width).integer("height", 3).integer("depth", 4)
+                        .id("block", Id.minecraft("stone_bricks")).integer("ticks", 60).build());
+                Vec3 side = CueKit.side(facing);
+                double[] frame = {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE};
+                for (int edge = 0; edge < 3; edge++) {
+                    span(open.meshes.get(DiscoveryPairCues.DOOR_MAX_DEPTH + edge), side, frame);
+                }
+                double[] slab = {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE};
+                span(open.meshes.get(0), side, slab);
+                String door = "width " + width + " facing " + facing;
+                assertEquals(-width / 2.0D, frame[0], 0.05D, door);
+                assertEquals(width / 2.0D, frame[1], 0.05D, door);
+                assertEquals(0.0D, frame[2], 0.05D, door);
+                assertEquals(3.0D, frame[3], 0.05D, door);
+                assertEquals(-width / 2.0D, slab[0], 0.05D, door);
+                assertEquals(width / 2.0D, slab[1], 0.05D, door);
+            }
+        }
+    }
+
+    /** Widens {@code bounds} (least and most along {@code side}, least and most height) by {@code mesh}, from the anchor. */
+    private static void span(WorldMeshes.Mesh mesh, Vec3 side, double[] bounds) {
+        WorldMeshes.clear();
+        WorldMeshes.show("span", mesh);
+        for (WorldMeshes.Batch batch : WorldMeshes.frame(ANCHOR.x(), ANCHOR.y(), ANCHOR.z(), 1.0F)) {
+            float[] vertices = BatchPoints.fromCamera(batch, ANCHOR.x(), ANCHOR.y(), ANCHOR.z());
+            for (int at = 0; at < vertices.length; at += WorldMeshes.STRIDE) {
+                double across = vertices[at] * side.x() + vertices[at + 2] * side.z();
+                bounds[0] = Math.min(bounds[0], across);
+                bounds[1] = Math.max(bounds[1], across);
+                bounds[2] = Math.min(bounds[2], vertices[at + 1]);
+                bounds[3] = Math.max(bounds[3], vertices[at + 1]);
+            }
+        }
+        WorldMeshes.clear();
     }
 
     @Test

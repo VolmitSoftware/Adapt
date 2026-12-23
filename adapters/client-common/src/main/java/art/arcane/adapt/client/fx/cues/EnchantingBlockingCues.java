@@ -113,7 +113,7 @@ final class EnchantingBlockingCues {
     /** A faint rune circle on the ground round the shield bearer, and the segment of it a flank hit struck flashing brighter. */
     static void sigilCircle(CueKit k) {
         Vec3 ground = k.ground();
-        double fade = GearMeshes.life(k, 3, 6) * k.nearCamera(ground, 6.0D);
+        double fade = GearMeshes.life(k, 3, 6) * k.nearCamera(ground);
         Vec3 out = EnchantingPairCues.level(k.vector("dir", null), k.heading());
         if (fade > 0.0D) {
             double strength = Math.max(0.2D, Math.min(1.0D, k.number("cut", 0.3D) * 2.0D));

@@ -53,6 +53,10 @@ import java.util.UUID;
  */
 public final class Catwalk extends PairAbility<Catwalk.Config> {
   private static final Id WALKWAY = Id.minecraft("oak_planks");
+  /** Enough to pass a dash's fastest tick, about 1.4 blocks, and still gain on it. */
+  private static final int BLOCKS_PER_TICK = 3;
+  /** Half a block plus half a player's width. */
+  private static final double BODY_CLEARANCE = 0.8D;
   private final TemporaryTerrain terrain = new TemporaryTerrain(this, "crafting-catwalk");
   private final Map<UUID, Walk> walks = playerState();
   private final Map<UUID, Long> readyAt = playerState();
@@ -133,6 +137,7 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
     PlayerRef player = use.player();
     Loc feet = player.location();
     Walk walk = new Walk(player.uuid(), feet.world(), use.level(), feet.blockX(), feet.blockY() - 1, feet.blockZ());
+    walk.heading = levelLook(player, walk.heading);
     if (!lay(player, walk)) {
       return Outcome.MISSED;
     }
@@ -155,10 +160,13 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
           step.lease.extend(1);
         }
       }
-      if (!player.isSprinting() || walk.laid >= byLevel(getConfig().maxBlocksByLevel, walk.level)
+      int cap = byLevel(getConfig().maxBlocksByLevel, walk.level);
+      if (!player.isSprinting() || walk.laid >= cap
           || (player.isOnGround() && floor.isSolid() && !terrain.owns(floor))) {
         end(walk, player);
-      } else if (ahead(player, walk) < getConfig().leadBlocks) {
+      }
+      for (int block = 0; block < BLOCKS_PER_TICK && !walk.ended && walk.laid < cap
+          && ahead(player, walk) < getConfig().leadBlocks; block++) {
         advance(player, walk);
         if (!lay(player, walk)) {
           end(walk, player);
@@ -173,7 +181,7 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
     }
   }
 
-  /** Horizontal blocks from the player to the newest walkway block. */
+  /** Horizontal blocks from the player to the newest walkway block along its heading; negative when it is behind them. */
   private static double ahead(PlayerRef player, Walk walk) {
     if (walk.steps.isEmpty()) {
       return 0D;
@@ -181,7 +189,21 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
     Loc feet = player.location();
     double dx = walk.x + 0.5D - feet.x();
     double dz = walk.z + 0.5D - feet.z();
-    return Math.sqrt(dx * dx + dz * dz);
+    return dx * walk.heading.x() + dz * walk.heading.z();
+  }
+
+  /** Whether the walkway's head is in front of the player and outside their body. */
+  private static boolean clear(PlayerRef player, Walk walk) {
+    Loc feet = player.location();
+    double dx = Math.abs(walk.x + 0.5D - feet.x());
+    double dz = Math.abs(walk.z + 0.5D - feet.z());
+    return ahead(player, walk) > 0D && Math.max(dx, dz) >= BODY_CLEARANCE;
+  }
+
+  /** The player's look without its tilt, or {@code fallback} when they look straight up or down. */
+  private static Vec3 levelLook(PlayerRef player, Vec3 fallback) {
+    Vec3 look = player.location().direction().withY(0D);
+    return look.lengthSquared() <= 1.0E-6D ? fallback : look.normalize();
   }
 
   /** Lays the block at the walk's head, paid in boot durability; false when the walkway has to end there. */
@@ -215,8 +237,7 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
    * last, and one block up or down per two forward at the steepest look.
    */
   private void advance(PlayerRef player, Walk walk) {
-    Vec3 look = player.location().direction().withY(0D);
-    Vec3 flat = look.lengthSquared() <= 1.0E-6D ? walk.heading : look.normalize();
+    Vec3 flat = levelLook(player, walk.heading);
     walk.heading = flat;
     walk.errorX += Math.abs(flat.x());
     walk.errorZ += Math.abs(flat.z());
@@ -228,7 +249,10 @@ public final class Catwalk extends PairAbility<Catwalk.Config> {
       walk.errorZ -= 1D;
     }
     double tilt = Math.max(-1D, Math.min(1D, -player.location().pitch() / getConfig().maxPitchDegrees));
-    walk.errorY += tilt * getConfig().risePerBlock;
+    // A plank rising into the player's own body is refused, which would end the walkway.
+    if (tilt <= 0D || clear(player, walk)) {
+      walk.errorY += tilt * getConfig().risePerBlock;
+    }
     if (walk.errorY >= 1D) {
       walk.y++;
       walk.errorY -= 1D;

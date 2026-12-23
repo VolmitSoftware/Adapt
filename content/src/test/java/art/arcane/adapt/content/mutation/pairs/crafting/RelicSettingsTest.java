@@ -2,7 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,10 +28,13 @@ import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeMob;
@@ -79,6 +84,54 @@ class RelicSettingsTest {
     ItemRef helmet = takenOf("iron_helmet");
     assertThat(helmet.data().get(RelicSettings.RELIC)).isEqualTo("echo_shard");
     assertThat(table.item(0).isEmpty()).isTrue();
+  }
+
+  @Test
+  void theSmithingTableTakesTheRelicsThatAreNoTemplate() {
+    learn(1, true);
+
+    RecipeSpec.Smithing recipe = (RecipeSpec.Smithing) craft.bench.platform.recipes().spec(RelicSettings.RECIPE);
+
+    assertThat(((Ingredient.AnyOf) recipe.template()).types()).containsExactlyInAnyOrder(Id.minecraft("echo_shard"),
+        Id.minecraft("heart_of_the_sea"), Id.minecraft("heavy_core"), Id.minecraft("dragon_head"));
+    assertThat(((Ingredient.AnyOf) recipe.base()).types()).contains(Id.minecraft("iron_boots"))
+        .doesNotContain(Id.minecraft("iron_sword"));
+    assertThat(((Ingredient.AnyOf) recipe.addition()).types()).contains(IRON);
+  }
+
+  @Test
+  void withoutTheAbilityTheRelicRecipeMakesNothing() {
+    craft.mutateOnly();
+
+    PrepareResultEvent prepared = craft.bench.adapt.post(new PrepareResultEvent(craft.bench.player, InventoryKind.SMITHING,
+        List.of(FakeItem.of("heavy_core"), own("iron_boots"), new FakeItem(IRON, 1)), FakeItem.of("heart_of_the_sea")));
+
+    assertThat(prepared.result().isEmpty()).isTrue();
+  }
+
+  @Test
+  void takingASetPieceFiresThoughTheTablePreparesAgainWhileItsSlotsEmpty() {
+    FakeContainer smithing = new FakeContainer(4) {
+      @Override
+      public void setItem(int slot, ItemRef item) {
+        super.setItem(slot, item);
+        if (slot < 3) {
+          craft.bench.adapt.post(new PrepareResultEvent(craft.bench.player, InventoryKind.SMITHING,
+              List.of(item(0), item(1), item(2)), null));
+        }
+      }
+    };
+    craft.bench.player.openMenu(smithing, craft.bench.player.location());
+    learn(1, true);
+    List<AdaptEffectEvent> cues = craft.cues(CraftingPairCues.RELIC_SETTINGS);
+    smithing.setItem(0, FakeItem.of("heavy_core"));
+    smithing.setItem(1, own("iron_boots"));
+    smithing.setItem(2, new FakeItem(IRON, 1));
+
+    take();
+
+    assertThat(takenOf("iron_boots").data().get(RelicSettings.RELIC)).isEqualTo("heavy_core");
+    assertThat(cues).hasSize(1);
   }
 
   @Test

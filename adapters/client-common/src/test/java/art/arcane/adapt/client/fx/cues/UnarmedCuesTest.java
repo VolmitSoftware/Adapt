@@ -7,6 +7,7 @@ import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -151,6 +152,16 @@ class UnarmedCuesTest {
     }
 
     @Test
+    void theComboMarkStandsClearOfTheBodyOnTheAttackersSide() {
+        Vec3 belly = FEET.add(0.0D, 0.9D, 0.0D);
+        FxArgs args = FxArgs.builder().vector("direction", SOUTH).build();
+        List<Vec3> points = drawn(third(), belly, 2, 7, args, (CueKit k) -> UnarmedCues.meter(k, new Rgb(230, 200, 120), 36.0D));
+        assertFalse(points.isEmpty());
+        assertTrue(points.stream().allMatch((Vec3 point) -> point.z() > FEET.z() + 0.35D && point.z() < FEET.z() + 0.55D));
+        assertTrue(points.stream().allMatch((Vec3 point) -> Math.abs(point.x() - FEET.x()) < 0.3D));
+    }
+
+    @Test
     void thePlagueSeedThrowsThreeDropsAndNoParticles() {
         Recorder sink = third();
         Vec3 chest = FEET.add(0.0D, 1.1D, -0.3D);
@@ -245,6 +256,25 @@ class UnarmedCuesTest {
         assertNotEquals(small, large);
         assertTrue(drawn(sink, FEET, 0, 8, low, UnarmedPairCues::runningCount).size() > 0);
         assertEquals(List.of("minecraft:ui.button.click"), sink.sounds);
+    }
+
+    @Test
+    void theRunningCountRingFacesAnOnlookerAndStaysSmallForTheActor() {
+        FxArgs full = FxArgs.builder().integer("stacks", 7).integer("cap", 7).build();
+        Vec3 beside = FEET.add(4.0D, 1.0D, 0.5D);
+        Recorder onlooker = new Recorder(false, new CueKit.Camera(
+                new UiCamera(beside.x(), beside.y(), beside.z(), 90.0F, 0.0F, 70.0D), 1920, 1080, false));
+        assertEquals(0.9D, spanAcross(drawn(onlooker, FEET, 2, 8, full, UnarmedPairCues::runningCount), SOUTH), 0.02D);
+
+        List<Vec3> own = drawn(new Recorder(true, null), FEET, 2, 8, full, UnarmedPairCues::runningCount);
+        assertEquals(0.36D, spanAcross(own, new Vec3(1.0D, 0.0D, 0.0D)), 0.02D);
+    }
+
+    /** How far the drawn points spread along {@code direction}. */
+    private static double spanAcross(List<Vec3> points, Vec3 direction) {
+        double low = points.stream().mapToDouble((Vec3 point) -> point.dot(direction)).min().orElseThrow();
+        double high = points.stream().mapToDouble((Vec3 point) -> point.dot(direction)).max().orElseThrow();
+        return high - low;
     }
 
     @Test

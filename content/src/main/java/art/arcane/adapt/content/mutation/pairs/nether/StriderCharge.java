@@ -17,12 +17,14 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
+import art.arcane.adapt.content.mutation.pairs.MountPace;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -35,6 +37,8 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
   /** Stands in for entity.breeze.wind_burst, which 1.20.1 does not have. */
   private static final Id RUSH = Id.minecraft("block.piston.extend");
 
+  private final MountPace pace = new MountPace(playerState());
+
   public StriderCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));
   }
@@ -42,6 +46,13 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().fireDamageByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    if (e.player().vehicle() != null && getActiveLevel(e.player()) > 0) {
+      pace.sample(e.player());
+    }
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -64,11 +75,11 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
       return Outcome.MISSED;
     }
     LivingRef strider = NetherKit.strider(use.player());
-    double speed = strider == null ? 0D
-        : Math.min(getConfig().maxSpeedShare, strider.velocity().withY(0D).length() / getConfig().fullSpeed);
+    Vec3 stride = strider == null ? null : pace.velocity(use.player(), strider).withY(0D);
+    double speed = stride == null ? 0D : Math.min(getConfig().maxSpeedShare, stride.length() / getConfig().fullSpeed);
     e.setDamage((e.damage() * (1D + (speed * getConfig().speedDamageShare))) + byLevel(getConfig().fireDamageByLevel, use.level()));
     NetherMagmaRetort.burn(target, getConfig().burnTicks);
-    Vec3 direction = chargeDirection(strider == null ? null : strider.velocity(), use.player().eyeLocation().direction());
+    Vec3 direction = chargeDirection(stride, use.player().eyeLocation().direction());
     cue(target.location(), new FxCue(NetherDeclarations.Cues.STRIDER_CHARGE, FxArgs.builder()
             .number("speed", speed).vector("direction", direction).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
         use.player(), (FxEmitter fx) -> {

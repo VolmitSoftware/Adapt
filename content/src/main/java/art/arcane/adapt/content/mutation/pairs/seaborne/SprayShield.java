@@ -3,7 +3,6 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -29,6 +28,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -45,6 +45,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Seaborne leading Blocking, second ability: each hit blocked from a natural mob or a player soaks the blocker for a
@@ -205,8 +206,10 @@ public final class SprayShield extends PairAbility<SprayShield.Config> {
   private void dripFallback(PlayerRef player) {
     Loc body = player.location().add(0D, player.height() * 0.6D, 0D);
     double reach = getConfig().plainReach;
+    FxAttach attach = drips.get(player.uuid());
+    Predicate<PlayerRef> audience = GearRigs.audience(attach != null && attach.active());
     for (PlayerRef viewer : body.world().players()) {
-      if (DisplayRig.fallbackViewer(viewer) && viewer.location().distanceSquared(body) <= reach * reach) {
+      if (audience.test(viewer) && viewer.location().distanceSquared(body) <= reach * reach) {
         fx(body, FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(viewer)
             .particle(Particles.dust(SkillMaterial.SEABORNE_WATER, 0.6F), 3, 0D, 0D, 0D, 0.3D, 0D);
       }

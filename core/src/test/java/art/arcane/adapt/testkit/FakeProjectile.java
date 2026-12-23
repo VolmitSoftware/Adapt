@@ -1,5 +1,6 @@
 package art.arcane.adapt.testkit;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -43,11 +44,17 @@ public final class FakeProjectile extends FakeEntity implements ProjectileRef {
     super(type, location);
   }
 
-  /** Model Paper's projectile teleport, which clears motion on arrival. */
+  /** Model Paper's projectile teleport, which clears motion again when the move completes a tick later. */
   @Override
   public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause) {
+    CompletableFuture<Boolean> arrived = new CompletableFuture<>();
     setVelocity(Vec3.ZERO);
-    return super.teleport(destination, cause);
+    moveTo(destination);
+    AdaptApi.scheduler().runEntity(this, () -> {
+      setVelocity(Vec3.ZERO);
+      arrived.complete(true);
+    }, 1L);
+    return arrived;
   }
 
   public boolean isArrow() {
@@ -206,6 +213,8 @@ public final class FakeProjectile extends FakeEntity implements ProjectileRef {
         copy.pierceLevel = source.pierceLevel;
         copy.arrowPotion = source.arrowPotion;
         copy.glowingTicks = source.glowingTicks;
+        copy.setFireTicks(source.fireTicks());
+        ((MemoryData) source.data()).copyInto((MemoryData) copy.data());
         copy.setVelocity(velocity);
         if (beforeAdd != null) {
           beforeAdd.accept(copy);

@@ -256,7 +256,8 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
       }
       if (accruedTicks != null && accruedTicks > 0D && ringCd.isReady(ownerId, 4000L)) {
         ringCd.mark(ownerId);
-        NatureLooks.pawsRig(this, ownerLocation, 0.8D, 1.8D + (amplifier * 0.4D), 24, FxKind.FUNCTIONAL, owner);
+        NatureLooks.pawsRig(this, ownerLocation, 0.8D, 1.8D + (amplifier * 0.4D), 24, FxKind.FUNCTIONAL, owner,
+            (PlayerRef viewer) -> true);
       }
     } finally {
       pendingOwnerRefreshes.remove(ownerId);

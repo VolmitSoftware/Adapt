@@ -61,13 +61,15 @@ public final class HorizonLeap extends PairAbility<HorizonLeap.Config> {
   private static final Id CUE = Id.adapt("rift/horizon_leap");
   private static final String PEARLS = "leap";
   private static final long MILLIS_PER_TICK = 50L;
+  /** The client needs a moment to draw the far land the ring opens on. */
+  private static final long LAND_CUE_TICKS = 5L;
 
   private final Map<UUID, Leap> pending = playerState();
   private final Map<UUID, Long> previewed = playerState();
   private Subscription intercept = Subscription.NONE;
 
   public HorizonLeap(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("ender_eye"));
+    super(slot, Config.class, Id.minecraft("chorus_fruit"));
     requires(PhaseStep.ID);
   }
 
@@ -260,7 +262,7 @@ public final class HorizonLeap extends PairAbility<HorizonLeap.Config> {
   private void arrived(PlayerRef player, Loc landing) {
     player.setFallDistance(0F);
     fire(player, null, landing, false);
-    landCue(landing, player);
+    AdaptApi.scheduler().runEntity(player, () -> landCue(landing, player), LAND_CUE_TICKS);
   }
 
   private void departCue(Loc at, PlayerRef player) {

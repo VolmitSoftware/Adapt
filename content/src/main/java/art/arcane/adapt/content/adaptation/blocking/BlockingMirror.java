@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.mutation.pairs.ProjectileReturn;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +32,7 @@ import java.util.function.BiConsumer;
 public final class BlockingMirror {
   private static final DataKey<Byte> REFLECTED_KEY = DataKey.adapt("mirror-reflected", DataCodecs.BYTE);
   private static final Map<Id, BiConsumer<PlayerRef, ProjectileRef>> REFLECT_LISTENERS = new ConcurrentHashMap<>();
+  private static final double EXIT_REACH = 0.55D;
   private final Adaptation<?> owner;
   private final DataKey<Double> damageFactorKey;
   private final BiConsumer<PlayerRef, Reflection> onReflected;
@@ -115,6 +117,10 @@ public final class BlockingMirror {
         bounced = defender.eyeLocation().direction().normalize().multiply(shot.fallbackSpeed());
       }
       Reflection inPlace = new Reflection(defenderId, bounced, shot.damageFactor(), shot.cooldownMillis());
+      if (ProjectileReturn.spentByHit(projectile)) {
+        relaunch(defender, projectile, projectile.location(), inPlace);
+        return true;
+      }
       if (!schedule(defender, projectile, inPlace)) {
         pendingDefenders.remove(defenderId);
         return false;
@@ -126,9 +132,12 @@ public final class BlockingMirror {
       reflected = defender.eyeLocation().direction().normalize().multiply(shot.fallbackSpeed());
     }
 
-    Loc destination = defender.eyeLocation()
-        .add(defender.eyeLocation().direction().multiply(0.55D));
+    Loc destination = exit(defender.eyeLocation(), reflected);
     Reflection reflection = new Reflection(defenderId, reflected, shot.damageFactor(), shot.cooldownMillis());
+    if (ProjectileReturn.spentByHit(projectile)) {
+      relaunch(defender, projectile, destination, reflection);
+      return true;
+    }
     CompletableFuture<Boolean> teleport;
     try {
       teleport = projectile.teleport(destination, TeleportCause.PLUGIN);
@@ -171,6 +180,34 @@ public final class BlockingMirror {
     }
   }
 
+  /** The game uses the shot up when it strikes, so a copy of it flies back. */
+  private void relaunch(PlayerRef defender, ProjectileRef projectile, Loc exit, Reflection reflection) {
+    ProjectileReturn.relaunch(projectile, exit, reflection.velocity(),
+        (ProjectileRef copy) -> hand(defender, copy, reflection), (ProjectileRef copy) -> {
+          if (copy == null || !acceptingReflections.get()) {
+            pendingDefenders.remove(reflection.defenderId());
+            return;
+          }
+          sent(defender, copy, reflection);
+        });
+  }
+
+  private void hand(PlayerRef defender, ProjectileRef projectile, Reflection reflection) {
+    RangedProjectiles.redirect(projectile, defender);
+    markReflected(projectile);
+    projectile.data().set(damageFactorKey, reflection.damageFactor());
+  }
+
+  private void sent(PlayerRef defender, ProjectileRef projectile, Reflection reflection) {
+    BlockingMirrorBlock.reflectTrail(owner, projectile, defender);
+    for (BiConsumer<PlayerRef, ProjectileRef> listener : REFLECT_LISTENERS.values()) {
+      listener.accept(defender, projectile);
+    }
+    if (!AdaptApi.scheduler().runEntity(defender, () -> commitReflection(defender, reflection))) {
+      pendingDefenders.remove(reflection.defenderId());
+    }
+  }
+
   /**
    * Hands the projectile to the defender and sends it on with the reflection's velocity on the projectile's thread;
    * false when that thread could not be reached.
@@ -182,21 +219,13 @@ public final class BlockingMirror {
         return;
       }
 
-      RangedProjectiles.redirect(projectile, defender);
+      hand(defender, projectile, reflection);
       projectile.setVelocity(reflection.velocity());
-      markReflected(projectile);
-      projectile.data().set(damageFactorKey, reflection.damageFactor());
-      BlockingMirrorBlock.reflectTrail(owner, projectile, defender);
-      for (BiConsumer<PlayerRef, ProjectileRef> listener : REFLECT_LISTENERS.values()) {
-        listener.accept(defender, projectile);
-      }
-      boolean scheduled = AdaptApi.scheduler().runEntity(defender, () ->
-          commitReflection(defender, reflection));
-      if (!scheduled) {
-        pendingDefenders.remove(reflection.defenderId());
-      }
+      RangedProjectiles.resend(projectile, defender);
+      sent(defender, projectile, reflection);
     };
-    boolean scheduled = AdaptApi.scheduler().runEntity(projectile, completion);
+    boolean scheduled = AdaptApi.scheduler().runEntity(projectile, completion,
+        () -> pendingDefenders.remove(reflection.defenderId()));
     if (!scheduled) {
       if (!AdaptApi.scheduler().owns(projectile)) {
         return false;
@@ -204,6 +233,11 @@ public final class BlockingMirror {
       completion.run();
     }
     return true;
+  }
+
+  /** Where the shot leaves: on the side it flies off to, so it never crosses the defender. */
+  static Loc exit(Loc eye, Vec3 velocity) {
+    return eye.add(velocity.normalize().multiply(EXIT_REACH));
   }
 
   /**

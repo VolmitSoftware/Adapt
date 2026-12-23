@@ -11,6 +11,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.content.adaptation.chronos.BurningCreeper;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRecallHistory;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -296,6 +297,21 @@ class ChronosUpgradesRuntimeTest {
     assertThat(player.inventory().mainHand().amount()).isEqualTo(3);
     assertThat(zombie.effect(SLOWNESS)).isNotNull();
     assertThat(zombie.effect(SLOWNESS).amplifier()).isEqualTo(upgrade(FrozenMoment.class).getConfig().rootAmplifier);
+  }
+
+  /** One pulse of the field holds what is inside for 20 ticks. */
+  @Test
+  void aFieldKeepsALitCreeperInsideFromExploding() {
+    mutate();
+    FrozenMoment moment = learn(FrozenMoment.class, 1);
+    BurningCreeper creeper = BurningCreeper.at(platform.world(), 6.5D, 61D, 0.5D, 15);
+    long now = System.currentTimeMillis();
+
+    moment.stasis.open(player, new Loc(platform.world(), 6.5D, 61D, 0.5D), 4D, now, now + 10_000L);
+    moment.onTick();
+    creeper.burn(() -> platform.scheduler().advance(1), 18);
+
+    assertThat(creeper.exploded()).isFalse();
   }
 
   @Test

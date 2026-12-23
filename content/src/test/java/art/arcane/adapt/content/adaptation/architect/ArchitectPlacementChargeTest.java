@@ -76,13 +76,35 @@ class ArchitectPlacementChargeTest {
     assertThat(player.inventory().mainHand().amount()).isEqualTo(7);
   }
 
+  @Test
+  void aBlockPlacedBeforeAnyPreviewFillsItsFace() {
+    placeCenter(32);
+
+    assertThat(filled()).isEqualTo(9);
+    assertThat(player.inventory().mainHand().amount()).isEqualTo(32 - 9);
+  }
+
+  @Test
+  void aBlockPlacedOnAnotherFaceThanThePreviewFillsItsOwnFace() {
+    wand.runPlayerViewport(BlockFace.DOWN, world.blockAt(0, FLOOR, 0), STONE, player);
+
+    placeCenter(32);
+
+    assertThat(filled()).isEqualTo(9);
+    assertThat(world.blockAt(1, FLOOR - 1, 1).type().isAir()).isTrue();
+  }
+
+  private void place(int held) {
+    wand.runPlayerViewport(BlockFace.UP, world.blockAt(0, FLOOR, 0), STONE, player);
+    placeCenter(held);
+  }
+
   /**
    * Places the center block as the game does: the held stack keeps its count through the place event, and the game
    * takes the placed block afterwards only when no handler changed the count.
    */
-  private void place(int held) {
+  private void placeCenter(int held) {
     BlockRef source = world.blockAt(0, FLOOR, 0);
-    wand.runPlayerViewport(BlockFace.UP, source, STONE, player);
     BlockRef placed = world.set(0, FLOOR + 1, 0, "stone").blockAt(0, FLOOR + 1, 0);
     player.holding(new FakeItem(STONE, held));
     adapt.post(new BlockPlaceEvent(player, placed, FakeBlockState.of("air"), source, player.inventory().mainHand(),

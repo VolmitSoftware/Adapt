@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -79,6 +80,7 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  @ReceiveCancelledEvents
   public void draw(PlayerInteractEvent event) {
     PlayerRef player = event.player();
     if (!event.startsItemUse() || !ItemKinds.isRanged(event.item()) || getActiveLevel(player) <= 0) {

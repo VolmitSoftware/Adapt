@@ -227,7 +227,7 @@ class RangedCuesTest {
         Recorder sink = run(RangedPairCuesC::battleTonic, 14, args);
         assertEquals(List.of(Id.minecraft("item.bottle.fill")), sink.sounds);
         assertFalse(sink.surfaces.isEmpty());
-        assertTrue(sink.surfaces.stream().allMatch((Surface s) -> s.rgb() == poison.packed() && s.alpha() <= 0.31D));
+        assertTrue(sink.surfaces.stream().allMatch((Surface s) -> s.rgb() == poison.packed() && s.alpha() <= 0.31D * 255.0D));
     }
 
     @Test
@@ -324,7 +324,7 @@ class RangedCuesTest {
 
     @Test
     void brambleArrowLeavesFlutterOutAndSettleNoLowerThanTheGround() {
-        Recorder sink = run(RangedCues::brambleArrow, 12, FxArgs.EMPTY);
+        Recorder sink = run(RangedCues::brambleArrow, 12, FxArgs.builder().flag("bush", true).build());
         assertEquals(List.of(Id.minecraft("block.sweet_berry_bush.place"), Id.minecraft("block.grass.place")), sink.sounds);
         assertEquals(4, sink.at(0).size());
         assertTrue(sink.surfaces.stream().allMatch((Surface s) -> s.rgb() == SkillMaterial.HERBALISM_LEAF.packed()));

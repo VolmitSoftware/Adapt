@@ -102,7 +102,7 @@ public final class SalvageSunder extends PairAbility<SalvageSunder.Config> {
     AdaptApi.scheduler().runEntity(player, () -> fade(player, generation), getConfig().durationTicks,
         () -> plates.remove(player.uuid()));
     if (gained > 0) {
-      show(player, target, next);
+      show(player, target);
     }
   }
 
@@ -126,10 +126,10 @@ public final class SalvageSunder extends PairAbility<SalvageSunder.Config> {
   }
 
   /** Flakes of the struck gear fly to the player and settle as a plating shimmer. */
-  private void show(PlayerRef player, LivingRef target, double armor) {
+  private void show(PlayerRef player, LivingRef target) {
     Vec3 from = target.location().position().add(0D, target.height() * 0.6D, 0D);
     Fx.cue(this, player, new FxCue(AxesDeclarations.CUE_SALVAGE_PLATE, FxArgs.builder().vector("from", from)
-        .number("armor", armor).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(Particles.CRIT, 4, 0D, 1D, 0D, 0.3D, 0.02D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.3F, 1.2F));
   }

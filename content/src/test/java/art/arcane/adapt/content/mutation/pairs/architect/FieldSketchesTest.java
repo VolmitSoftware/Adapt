@@ -7,6 +7,7 @@ import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.item.MasonsTemplate;
+import art.arcane.adapt.content.mutation.pairs.herbalism.HerbalismCueSpy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.data.WorldDataPort;
@@ -173,6 +174,25 @@ class FieldSketchesTest {
     List<Id> types = types(held().pattern);
     assertThat(types).doesNotContain(Id.minecraft("spawner"), Id.minecraft("reinforced_deepslate"), Id.minecraft("chest"));
     assertThat(types).filteredOn(BRICKS::equals).hasSize(SHELL);
+  }
+
+  @Test
+  void theLoadedFrameLiesAtTheSolesOnADirtPath() {
+    FieldSketches sketches = learn(1);
+    structure("igloo");
+    walk();
+    template();
+    double soles = Y - 0.0625D;
+    rig.bench.world.set(6, Y - 1, 6, "dirt_path");
+    rig.bench.player.teleport(new Loc(rig.bench.world, 6.3D, soles, 6.5D), TeleportCause.PLUGIN);
+    try (HerbalismCueSpy cues = new HerbalismCueSpy()) {
+      assertThat(sketches.load(rig.bench.player, 0)).isTrue();
+
+      assertThat(cues.named("architect/field_sketches")).singleElement().satisfies((HerbalismCueSpy.Sent sent) -> {
+        assertThat(sent.at().y()).isEqualTo(soles + 0.5D);
+        assertThat(sent.at().x()).isEqualTo(6.3D);
+      });
+    }
   }
 
   @Test

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.RigTimeline;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.golem.GolemRings;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -27,11 +28,13 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /**
  * The ground ring under a statue that closes in while the plates gather; the edge ring from the slam is
  * {@link GolemRings#edge}. A modded client draws it from its cue as a rune mesh; a client with the resource pack sees
- * the pack's ring model on an item display; a plain client sees neither.
+ * the pack's ring model on an item display, and so does a modded one while the cue is not attached; a plain client sees
+ * neither.
  */
 final class StasisRings {
   static final int ABORT_TICKS = 8;
@@ -67,10 +70,12 @@ final class StasisRings {
     FxAttach cue = Fx.attach(owner, golem, new FxCue(GolemancyDeclarations.CUE_PACK_CHANNEL, FxArgs.builder()
         .integer("grow", beats.grow()).integer("gathered", beats.gathered()).integer("fading", beats.fading())
         .integer("slam", beats.slam()).build()), FxKind.AESTHETIC, cause);
-    if (!DisplayRig.anyViewer(anchor, REACH, PackLook::viewer)) {
+    Predicate<PlayerRef> audience = GearRigs.audience(cue.active());
+    Predicate<PlayerRef> packed = (PlayerRef viewer) -> audience.test(viewer) && PackLook.loaded(viewer);
+    if (!DisplayRig.anyViewer(anchor, REACH, packed)) {
       return new StasisRings(owner, anchor, cause, beats, cue, null, null);
     }
-    DisplayRig rig = DisplayRig.open(owner, anchor, REACH, lifetime, FxKind.AESTHETIC, cause, PackLook::viewer);
+    DisplayRig rig = DisplayRig.open(owner, anchor, REACH, lifetime, FxKind.AESTHETIC, cause, packed);
     ItemRef look = PackLook.RUNE_RING.item(GolemRings.ANIMUS, 0);
     ItemDisplayRef ring = rig == null || look == null ? null : rig.item(look, flat(GONE, 0D), Billboard.FIXED, LIT);
     if (rig == null || ring == null) {
@@ -98,11 +103,15 @@ final class StasisRings {
   /** The gather broke at {@code tick}: the ring widens and fades. */
   void abort(int tick) {
     double radius = beats.ring(Math.max(0, tick));
+    boolean cued = cue.active();
     cue.end();
-    Fx.cue(owner, anchor, new FxCue(GolemancyDeclarations.CUE_PACK_CHANNEL, FxArgs.builder().flag("abort", true)
-            .number("radius", radius).integer("turn", tick).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter ignored) -> {
-        });
+    // With no cue attached, modded clients watched the display close, and it widens for them below.
+    if (cued || ring == null) {
+      Fx.cue(owner, anchor, new FxCue(GolemancyDeclarations.CUE_PACK_CHANNEL, FxArgs.builder().flag("abort", true)
+              .number("radius", radius).integer("turn", tick).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
+          (FxEmitter ignored) -> {
+          });
+    }
     if (timeline == null || ring == null || !timeline.running()) {
       return;
     }

@@ -1,71 +1,93 @@
 {
   "adapt:agility/wind_up": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the country road the actor sprints toward the village, and over three seconds the run keeps speeding up while the runner's own view widens. Seen from outside, a thin pale ring closes in low around the feet at each step of the build-up and is quickly left behind on the road, and road grit kicks up behind the heels."
+    },
     "site": "road",
     "view": "home",
-    "shot": "both",
     "set": "runway",
-    "level": 5,
     "start": [
-      0.5,
+      1.0,
       0,
       0.5,
-      180,
-      8
+      185,
+      14
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 18",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24"
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "execute at {actor} run fill ~-2 ~ ~-32 ~8 ~3 ~-2 minecraft:air replace minecraft:tall_grass"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        2.7,
+        1.0,
+        -16.7
+      ]
     },
     "interest": [
       "subject"
     ],
     "camera": {
-      "mode": "follow",
-      "follow": true,
-      "fit": 3,
-      "angle": -40
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": 8.4,
+      "y": 4.3,
+      "z": -16.4,
+      "yaw": 94,
+      "pitch": 28,
+      "fit": 2.5
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 185,
+        "pitch": 14,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -14.5
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
         ],
-        "sprint": true,
-        "carry": true
+        "ticks": 72
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 14,
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 4,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.3,
-          0,
-          -20.5
-        ],
-        "stop": 1.4,
-        "sprint": true,
-        "face": false
+        "verb": "idle",
+        "ticks": 25
       },
       {
         "verb": "mark",
@@ -73,16 +95,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 2
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 11
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "yaw": 186,
+        "pitch": 18,
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -104,67 +123,55 @@
         "text": "after three seconds of sprinting the actor's movement speed has climbed past a vanilla sprint (+0.03); Wind Up V adds about 0.009"
       }
     ],
-    "expect": {
-      "visual": "On the country road the actor sprints toward the village; after three seconds the view widens as the run keeps speeding up, and pale torn-air streaks peel off alternating heels with a kick of road grit."
-    },
     "povSubject": {
       "point": [
-        0.5,
-        0.08,
-        -23.5
+        3.25,
+        1.0,
+        -23.2
       ]
     }
   },
   "adapt:agility/wall_jump": {
-    "site": "cave",
-    "view": "cleft",
-    "shot": "both",
-    "set": "corridor",
-    "level": 3,
-    "start": [
-      1.0,
-      0,
-      1.5,
-      180,
-      -8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:stone_pickaxe",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 20",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "pan",
-      "x": 1.0,
-      "y": 2.5,
-      "z": 9.5,
-      "yaw": 180,
-      "pitch": -16
-    },
     "control": {
       "expect": "absent"
     },
     "downward": "the climb is upward by nature: the actor looks up the rock cleft it is climbing",
-    "prelude": [
+    "expect": {
+      "visual": "In a narrow rock cleft by the cave the actor jumps, grabs the east wall, kicks across to the west wall, kicks back and hangs on the east wall more than six blocks up, then looks down the cleft."
+    },
+    "level": 3,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": -8,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "location",
+          "y"
+        ],
+        "probe": "snapshot",
+        "text": "two wall kicks carry the actor more than four blocks up the cleft, where a vanilla jump tops out at 1.25",
+        "value": 4.5
+      },
+      {
+        "op": "delta>=",
+        "path": [
+          "stats",
+          "agility.wall-jump.air-jumps"
+        ],
+        "probe": "snapshot",
+        "text": "the actor kicked off the walls at least twice",
+        "value": 2
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": -24
+        "yaw": 270,
+        "pitch": 20,
+        "ticks": 4,
+        "style": "pursuit"
       },
       {
         "verb": "press",
@@ -180,41 +187,41 @@
       {
         "verb": "press",
         "hold": [
-          "right",
+          "forward",
           "sneak"
         ],
-        "ticks": 8
+        "ticks": 14
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
         "verb": "press",
         "hold": [
-          "left"
+          "back"
         ],
         "off": [
           "sneak",
-          "right"
+          "forward"
         ],
-        "ticks": 9
+        "ticks": 11
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 11
       },
       {
         "verb": "press",
         "hold": [
-          "left",
+          "back",
           "sneak"
         ],
-        "ticks": 7
+        "ticks": 26
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -223,29 +230,40 @@
       {
         "verb": "press",
         "hold": [
-          "right"
+          "forward",
+          "sprint"
         ],
         "off": [
           "sneak",
-          "left"
+          "back"
         ],
         "ticks": 10
       },
       {
+        "verb": "look",
+        "yaw": 270,
+        "pitch": 34,
+        "ticks": 4,
+        "style": "saccade"
+      },
+      {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 1
       },
       {
         "verb": "press",
         "hold": [
-          "right",
+          "forward",
           "sneak"
         ],
-        "ticks": 60
+        "off": [
+          "sprint"
+        ],
+        "ticks": 90
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -253,101 +271,110 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 28
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
+        "yaw": 272,
+        "pitch": 48,
+        "ticks": 8,
+        "style": "saccade"
       },
       {
         "verb": "mark",
         "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "y"
-        ],
-        "op": "delta>=",
-        "value": 4.5,
-        "at": "result",
-        "control": true,
-        "text": "two wall kicks carry the actor more than four blocks up the cleft, where a vanilla jump tops out at 1.25"
       },
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "agility.wall-jump.air-jumps"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "the actor kicked off the walls at least twice"
+        "verb": "idle",
+        "ticks": 4
       }
-    ],
-    "expect": {
-      "visual": "In a narrow rock cleft by the cave the actor jumps, grabs the east wall, kicks across to the west wall, kicks back and hangs on the rock five blocks up, then looks down the cleft at the floor."
-    },
-    "povSubject": {
-      "point": [
-        1.81,
-        6.8,
-        -2.5
-      ]
-    }
-  },
-  "adapt:agility/super_jump": {
-    "site": "meadow-flower",
-    "view": "home",
-    "shot": "both",
-    "set": "arena",
-    "level": 4,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject"
     ],
     "camera": {
       "mode": "pan",
       "panFrom": [
-        -7.35,
-        3.92,
-        -2.34
+        -0.3,
+        5,
+        6.5
       ],
-      "fit": 4
+      "fit": 2.5
     },
-    "control": {
-      "expect": "absent"
+    "interest": [
+      "subject"
+    ],
+    "maxTicks": 200,
+    "povSubject": {
+      "point": [
+        1,
+        6.5,
+        6.5
+      ]
     },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 20",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "execute at {actor} run fill ~1.5 ~7 ~ ~1.5 ~10 ~ minecraft:stone keep",
+      "execute at {actor} run fill ~-1.5 ~2 ~ ~-1.5 ~8 ~ minecraft:stone keep",
+      "execute at {actor} run fill ~-0.5 ~10 ~ ~0.5 ~10 ~ minecraft:mossy_cobblestone_slab[type=bottom]"
+    ],
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 278,
         "pitch": 8,
         "style": "instant"
+      }
+    ],
+    "set": "corridor",
+    "site": "cave",
+    "start": [
+      1.3,
+      0,
+      1.5,
+      278,
+      8
+    ],
+    "subject": {
+      "point": [
+        1,
+        6.9,
+        1.5
+      ]
+    },
+    "view": "cleft"
+  },
+  "adapt:agility/super_jump": {
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the flower meadow the actor steps forward, crouches for a breath and springs almost four blocks straight up, the flowers dropping away below, then floats back down onto the grass."
+    },
+    "level": 4,
+    "shot": "both",
+    "assert": [
+      {
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "location",
+          "y"
+        ],
+        "probe": "snapshot",
+        "text": "the crouched jump lifts the actor more than two blocks, almost twice a vanilla jump's 1.25",
+        "value": 2.2
+      },
+      {
+        "op": "delta>=",
+        "path": [
+          "stats",
+          "agility.super-jump.jumps"
+        ],
+        "probe": "snapshot",
+        "text": "the jump counts as a Super Jump",
+        "value": 1
       }
     ],
     "beats": [
@@ -361,8 +388,8 @@
         "stop": 0.1,
         "face": [
           0.5,
-          1.2,
-          -12.0
+          0,
+          -4.0
         ]
       },
       {
@@ -370,11 +397,11 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 18
+        "ticks": 26
       },
       {
         "verb": "idle",
-        "ticks": 12
+        "ticks": 13
       },
       {
         "verb": "mark",
@@ -386,11 +413,16 @@
           "sneak",
           "jump"
         ],
-        "ticks": 4
+        "ticks": 6
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 12
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -398,57 +430,70 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 7
       },
       {
         "verb": "look",
-        "yaw": 198,
-        "pitch": 20
+        "yaw": 180,
+        "pitch": 18,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 2
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "y"
-        ],
-        "op": "delta>=",
-        "value": 2.2,
-        "at": "result",
-        "control": true,
-        "text": "the crouched jump lifts the actor more than two blocks, almost twice a vanilla jump's 1.25"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "agility.super-jump.jumps"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the jump counts as a Super Jump"
-      }
-    ],
-    "expect": {
-      "visual": "In the flower meadow the actor steps forward, crouches for a breath and springs almost four blocks straight up, the flowers dropping away below, then floats back down onto the grass."
+    "camera": {
+      "fit": 4,
+      "mode": "pan",
+      "panFrom": [
+        -7.35,
+        3.92,
+        -2.34
+      ]
     },
+    "interest": [
+      "subject"
+    ],
+    "maxTicks": 200,
     "povSubject": {
       "point": [
         0.5,
         0.08,
-        -7.5
+        -6.0
       ]
-    }
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "view": "home"
   },
   "adapt:agility/armor_up": {
     "site": "road",
@@ -459,15 +504,18 @@
     "start": [
       0.5,
       0,
-      0.5,
+      -3.8,
       180,
       8
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:stone_sword",
+      "item replace entity {actor} weapon.mainhand with minecraft:air",
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 14",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "item replace entity {actor} hotbar.4 with minecraft:stone_sword",
+      "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~-3 ~ ~-13 ~2 ~2 ~-4 minecraft:air",
+      "execute at {actor} positioned ~ ~0.5 ~ align y run fill ~-1 ~-1 ~-11 ~2 ~-1 ~-2 minecraft:soul_sand"
     ],
     "subject": {
       "target": "actor"
@@ -477,10 +525,13 @@
       "subject"
     ],
     "camera": {
-      "mode": "follow",
-      "follow": true,
-      "fit": 3,
-      "angle": -45
+      "mode": "pan",
+      "panFrom": [
+        -1.6,
+        1.5,
+        -12.0
+      ],
+      "fit": 1.8
     },
     "control": {
       "expect": "absent"
@@ -495,18 +546,13 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 177,
-        "pitch": 10
-      },
-      {
         "verb": "approach",
         "to": [
           0.5,
           0,
-          -14.0
+          -12.5
         ],
-        "stop": 0.1,
+        "stop": 3.0,
         "sprint": true,
         "carry": true
       },
@@ -517,13 +563,12 @@
       {
         "verb": "approach",
         "to": [
-          0.8,
+          0.5,
           0,
-          -19.0
+          -19.9
         ],
-        "stop": 0.1,
-        "sprint": true,
-        "carry": true
+        "stop": 7.0,
+        "sprint": true
       },
       {
         "verb": "mark",
@@ -535,12 +580,13 @@
       },
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 13
+        "yaw": 168,
+        "pitch": 12,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -563,13 +609,13 @@
       }
     ],
     "expect": {
-      "visual": "Wearing no armour, the actor sprints along the field track; armour icons fill in above the hotbar as the run goes on, and from outside leather straps settle round the chest and shoulders one by one."
+      "visual": "Wearing no armour, the actor sprints along the field track; in first person armour icons fill in above the hotbar as the run goes on, and from outside thin leather straps with a pale edge wrap round the torso one after another during the run and are still on when the actor stops."
     },
     "povSubject": {
       "point": [
         0.5,
-        0.08,
-        -23.5
+        0.3,
+        -19.0
       ]
     }
   },
@@ -582,15 +628,16 @@
     "start": [
       -3.5,
       0,
-      4.5,
+      3.1,
       180,
-      4
+      -20
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:torch 24",
       "item replace entity {actor} hotbar.2 with minecraft:ladder 9",
-      "item replace entity {actor} hotbar.3 with minecraft:bread 6"
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "execute at {actor} run setblock ~ ~14 ~-2 minecraft:air"
     ],
     "subject": {
       "target": "actor"
@@ -600,8 +647,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": 20
+      "panFrom": [
+        2.3,
+        8.3,
+        4.1
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -611,55 +662,49 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 4,
+        "pitch": -20,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          -3.5,
-          0,
-          1.7
-        ],
-        "stop": 0.1,
-        "face": [
-          -3.5,
-          1.9,
-          0.5
-        ]
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 36
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "look",
-        "yaw": 181,
-        "pitch": -40
+        "ticks": 44
       },
       {
         "verb": "idle",
         "ticks": 6
       },
       {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -67
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 19
+      },
+      {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 60
+        "ticks": 70
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "mark",
@@ -667,12 +712,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 12
       },
       {
         "verb": "look",
-        "yaw": 130,
-        "pitch": 12
+        "yaw": 186.16,
+        "pitch": -70.24,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -709,22 +756,28 @@
       }
     ],
     "expect": {
-      "visual": "At the rock face beside the cave the actor starts up a ladder at a normal climb, tips their head back and shoots up the rest of it far faster, stops near the top with a crouch and looks out over the quarry."
+      "visual": "At the rock face beside the cave the actor starts up a ladder at a normal climb, tips their head back and shoots up the rest of it far faster, then stops near the top with a crouch and holds there, looking up at the rungs above."
     },
     "povSubject": {
       "point": [
         -3.5,
-        6.5,
-        1.18
+        14.75,
+        1.19
       ]
     }
   },
   "adapt:agility/roll_landing": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "From the cliff top the actor runs off the eight block drop, crouches as the ground rushes up and rolls out of the landing in a quick, low forward tuck that kicks up crumbs of dirt at the feet; the health bar loses barely a heart and the hunger bar drops a little."
+    },
     "site": "cliff",
     "view": "home",
-    "shot": "both",
     "set": "ledge",
-    "level": 5,
     "start": [
       0.5,
       8,
@@ -747,21 +800,19 @@
       "hud"
     ],
     "camera": {
-      "mode": "pan",
-      "panFrom": [
-        -8.0,
-        1.6,
-        -13.5
-      ]
-    },
-    "control": {
-      "expect": "absent"
+      "mode": "tripod",
+      "x": -6.0,
+      "y": 1.7,
+      "z": -6.6,
+      "yaw": -70,
+      "pitch": -8,
+      "fit": 1.8
     },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 14,
+        "pitch": 28,
         "style": "instant"
       }
     ],
@@ -769,46 +820,53 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 34,
-        "ticks": 16,
+        "pitch": 40,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
-          "forward"
+          "forward",
+          "sprint"
         ],
-        "ticks": 22
+        "ticks": 36
       },
       {
         "verb": "waitFor",
         "state": "airborne",
-        "timeout": 26
+        "timeout": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 16
+        "ticks": 24
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 48,
-        "ticks": 7,
+        "pitch": 31,
+        "ticks": 6,
         "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 30
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 27,
-        "ticks": 14,
-        "style": "pursuit"
+        "verb": "idle",
+        "ticks": 22
       },
       {
         "verb": "mark",
@@ -816,13 +874,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 8
       },
       {
         "verb": "look",
-        "yaw": 171,
-        "pitch": 16,
-        "ticks": 13,
+        "yaw": 174,
+        "pitch": 20,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
@@ -857,90 +915,69 @@
         "text": "the roll pays part of the fall in hunger"
       }
     ],
-    "expect": {
-      "visual": "From the cliff top the actor walks off the eight block drop, crouches as the ground rushes up and rolls out of the landing, tearing a long scuff into the turf; the health bar loses barely a heart."
-    },
     "povSubject": {
       "point": [
         0.5,
         0.1,
-        -5.5
+        -8.6
       ]
-    }
+    },
+    "hurt": "The roll reduces but does not cancel the eight-block fall damage, so the actor must take a landing hit before settled."
   },
   "adapt:agility/slipstream_slide": {
-    "site": "meadow-flower",
-    "view": "south-rise",
-    "shot": "both",
-    "set": "arena",
-    "level": 4,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      9
-    ],
-    "pre": [
-      "execute as {actor} at @s run setblock ~-2 ~ ~-5 minecraft:oak_log",
-      "execute as {actor} at @s run setblock ~2 ~ ~-5 minecraft:oak_log",
-      "execute as {actor} at @s run fill ~-2 ~1 ~-5 ~2 ~1 ~-5 minecraft:oak_log[axis=x]",
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
-    ],
-    "subject": {
-      "point": [
-        0.5,
-        0.6,
-        -4.5
-      ]
-    },
-    "interest": [
-      "subject"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": 60
-    },
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "On the rise above the meadow a fallen log lies across two stumps at head height; the actor sprints at it, drops into a low slide and shoots through the gap underneath, coming up on the far side."
+    },
+    "level": 4,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 9,
-        "style": "instant"
+        "at": "result",
+        "control": true,
+        "op": "delta<=",
+        "path": [
+          "location",
+          "z"
+        ],
+        "probe": "snapshot",
+        "text": "the slide carries the actor under the fallen log, which stops anyone running upright at its face",
+        "value": -6
+      },
+      {
+        "op": "delta>=",
+        "path": [
+          "stats",
+          "agility.slipstream-slide.slides"
+        ],
+        "probe": "snapshot",
+        "text": "sneaking out of the sprint starts one slide",
+        "value": 1
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 181,
-        "pitch": 12
+        "yaw": 172,
+        "pitch": 6
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.7,
-          -4.5
+          1.5,
+          -5.5
         ],
-        "aimError": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
+        "aimError": 1
       },
       {
         "verb": "approach",
         "to": [
           0.5,
           0,
-          -2.3
+          -1.7
         ],
         "stop": 0.1,
         "sprint": true,
@@ -949,6 +986,18 @@
       {
         "verb": "mark",
         "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "press",
@@ -963,7 +1012,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 16
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -14,
+        "ticks": 9,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -971,49 +1027,77 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 9
       },
       {
         "verb": "look",
-        "yaw": 190,
-        "pitch": 6
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 187,
+        "pitch": -21,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "camera": {
+      "fit": 3,
+      "mode": "tripod",
+      "pitch": 10.2,
+      "x": 5.75,
+      "y": 1.97,
+      "yaw": 118.1,
+      "z": -2.98
+    },
+    "interest": [
+      "subject"
+    ],
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "execute as {actor} at @s run setblock ~-3 ~ ~-6 minecraft:oak_log",
+      "execute as {actor} at @s run setblock ~3 ~ ~-6 minecraft:oak_log",
+      "execute as {actor} at @s run setblock ~-3 ~ ~-9 minecraft:oak_log",
+      "execute as {actor} at @s run setblock ~3 ~ ~-9 minecraft:oak_log",
+      "execute as {actor} at @s run fill ~-3 ~1 ~-9 ~3 ~1 ~-6 minecraft:oak_log[axis=x]",
+      "execute as {actor} at @s run fill ~ ~ ~-16 ~ ~2 ~-16 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~ ~3 ~-16 minecraft:carved_pumpkin[facing=south]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
+    ],
+    "prelude": [
       {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta<=",
-        "value": -6,
-        "at": "result",
-        "control": true,
-        "text": "the slide carries the actor under the fallen log, which stops anyone running upright at its face"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "agility.slipstream-slide.slides"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "sneaking out of the sprint starts one slide"
+        "pitch": 9,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
       }
     ],
-    "expect": {
-      "visual": "On the rise above the meadow a fallen log lies across two stumps at head height; the actor sprints at it, drops into a low slide and shoots through the gap underneath, coming up on the far side."
+    "set": "arena",
+    "site": "meadow-flower",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      9
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.6,
+        -5.5
+      ]
+    },
+    "view": "south-rise",
+    "povSubject": {
+      "point": [
+        0.5,
+        3.5,
+        -14.95
+      ]
     }
   },
   "adapt:agility/air_dash": {
@@ -1165,15 +1249,21 @@
     }
   },
   "adapt:agility/cat_reflexes": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the shooting range three skeletons with bows step out by the targets; the actor charges them at a sprint, side-stepping the arrows they loose, and pulls up a few blocks short of the middle one with full health."
+    },
     "site": "range",
     "view": "home",
-    "shot": "both",
     "set": "arena",
-    "level": 5,
     "start": [
       0.5,
       0,
-      0.5,
+      8.5,
       180,
       6
     ],
@@ -1185,13 +1275,27 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 12",
       "item replace entity {actor} hotbar.3 with minecraft:shield",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin catArcher 0.5 0 -17.5 minecraft:skeleton",
-      "item replace entity @e[tag=catArcher,limit=1] weapon.mainhand with minecraft:bow"
+      "adaptqa demo walkin catArcher 0.5 0 -24 minecraft:skeleton",
+      "adaptqa demo walkin catArcherLeft -3 0 -20 minecraft:skeleton",
+      "adaptqa demo walkin catArcherRight 2.5 0 -20 minecraft:skeleton",
+      "item replace entity @e[tag=catArcher,limit=1] weapon.mainhand with minecraft:bow",
+      "item replace entity @e[tag=catArcherLeft,limit=1] weapon.mainhand with minecraft:bow",
+      "item replace entity @e[tag=catArcherRight,limit=1] weapon.mainhand with minecraft:bow",
+      "item replace entity @e[tag=catArcher,limit=1] weapon.offhand with minecraft:spectral_arrow 16",
+      "item replace entity @e[tag=catArcherLeft,limit=1] weapon.offhand with minecraft:spectral_arrow 16",
+      "item replace entity @e[tag=catArcherRight,limit=1] weapon.offhand with minecraft:spectral_arrow 16",
+      "attribute @e[tag=catArcher,limit=1] minecraft:follow_range base set 48",
+      "attribute @e[tag=catArcherLeft,limit=1] minecraft:follow_range base set 48",
+      "attribute @e[tag=catArcherRight,limit=1] minecraft:follow_range base set 48"
     ],
-    "rig": "the dodge chance is raised to 100% so every arrow of the short charge is dodged; at level 5 the real chance is 35% per arrow",
+    "rig": "the dodge chance is raised to 100% so every arrow that would hit during the short charge is dodged; at level 5 the real chance is 35% per arrow. Three archers shoot so that arrows arrive while the actor is sprinting. They carry spectral arrows, whose trail makes the shots visible in flight",
     "hurt": "once the charge ends the actor stops sprinting, and an arrow loosed after the result can land",
     "subject": {
-      "target": "tag:catArcher"
+      "point": [
+        -0.3,
+        1,
+        -11.6
+      ]
     },
     "interest": [
       "subject",
@@ -1199,57 +1303,55 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -60
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        6.5,
+        3.2,
+        -24.5
+      ],
+      "fit": 3.5
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 8,
+        "yaw": 180,
+        "pitch": 5,
         "style": "instant"
       }
     ],
     "beats": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 5,
-        "ticks": 8,
-        "style": "pursuit"
-      },
       {
         "verb": "press",
         "hold": [
           "forward",
           "sprint"
         ],
-        "ticks": 46
+        "ticks": 77
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.skeleton.shoot",
-        "timeout": 66
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 194,
+        "pitch": 5,
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:catArcher",
+        "ticks": 19,
+        "lag": 2
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "look",
-        "yaw": 181,
-        "pitch": 3,
-        "ticks": 9,
-        "style": "pursuit"
-      },
-      {
         "verb": "track",
         "target": "tag:catArcher",
-        "ticks": 12,
-        "lag": 3
+        "ticks": 25,
+        "lag": 2
       },
       {
         "verb": "mark",
@@ -1257,18 +1359,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 5
       },
       {
-        "verb": "track",
-        "target": "tag:catArcher",
-        "ticks": 14,
-        "lag": 2,
-        "offset": [
-          -0.27,
-          -0.29,
-          0
-        ]
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 13,
+        "ticks": 6
       },
       {
         "verb": "idle",
@@ -1303,8 +1400,8 @@
         "text": "at least one arrow was dodged"
       }
     ],
-    "expect": {
-      "visual": "On the shooting range a skeleton steps out by the targets; the actor charges it at a sprint, side-stepping the arrows it looses, and pulls up a few blocks short of it with full health."
+    "povSubject": {
+      "target": "tag:catArcher"
     }
   },
   "adapt:agility/featherfoot": {
@@ -1315,35 +1412,41 @@
     "level": 2,
     "start": [
       0.5,
-      0,
-      0.5,
+      1,
+      -2.9,
       180,
-      18
+      8
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bread 6",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:redstone 12",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 10"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 10",
+      "execute as {actor} at @s run fill ~-1 ~ ~1 ~1 ~ ~-10 minecraft:air",
+      "execute as {actor} at @s run fill ~-1 ~-1 ~1 ~1 ~-1 ~-10 minecraft:spruce_planks",
+      "execute as {actor} at @s run fill ~-1 ~ ~-12 ~1 ~ ~-12 minecraft:air",
+      "execute as {actor} at @s run fill ~ ~ ~-13 ~ ~ ~-13 minecraft:air",
+      "execute as {actor} at @s run fill ~ ~ ~-19 ~ ~ ~-19 minecraft:air",
+      "execute as {actor} at @s run fill ~-1 ~ ~-24 ~1 ~2 ~-28 minecraft:air",
+      "execute as {actor} at @s run fill ~-1 ~-1 ~-24 ~1 ~-1 ~-28 minecraft:spruce_planks",
+      "execute as {actor} at @s run fill ~3 ~2 ~-12 ~11 ~5 ~-27 minecraft:air",
+      "execute as {actor} at @s run fill ~2 ~ ~-6 ~6 ~5 ~-27 minecraft:air"
     ],
     "longWait": "the run crosses the whole 25-plate walkway at a sprint, which takes about four seconds after the first sprinted plate",
     "subject": {
-      "point": [
-        0.5,
-        0.5,
-        -10.5
-      ]
+      "target": "actor"
     },
     "interest": [
       "subject"
     ],
     "camera": {
       "mode": "pan",
-      "x": 6.5,
-      "y": 4.0,
-      "z": -12.0,
-      "yaw": 90,
-      "pitch": 22
+      "panFrom": [
+        5.6,
+        2.4,
+        -17.5
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -1352,48 +1455,78 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 18,
+        "pitch": 14,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          1,
-          -2.4
+        "verb": "press",
+        "hold": [
+          "sprint",
+          "forward"
         ],
-        "stop": 0.1,
-        "face": [
-          0.5,
-          0.5,
-          -2.5
-        ]
+        "ticks": 38
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 14
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 14
+        "pitch": 21,
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            1,
+            -13.5
+          ],
+          "within": 0.8
+        },
+        "timeout": 40
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          1,
-          -27.4
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sprint",
+          "forward"
         ],
-        "stop": 0.1,
-        "sprint": true,
-        "carry": true
+        "ticks": 57
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            1,
+            -28
+          ],
+          "within": 1.0
+        },
+        "timeout": 80
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1401,12 +1534,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 160,
-        "pitch": 20
+        "yaw": 172,
+        "pitch": 20,
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -1417,7 +1551,7 @@
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
+    "maxTicks": 240,
     "assert": [
       {
         "probe": "command",
@@ -1443,11 +1577,24 @@
     "expect": {
       "visual": "In the meadow a walkway of stone pressure plates sits over redstone lamps; the actor steps onto the first plate, which clicks and lights its lamp, then sprints the rest of the way and every plate stays up and every lamp stays dark."
     },
-    "length": "the walkway is 25 plates long and the take crosses all of it: a step onto the first plate, then the sprint"
+    "length": "the walkway is 25 plates long and the take crosses all of it: a step onto the first plate, then the sprint",
+    "povSubject": {
+      "point": [
+        0.5,
+        0.5,
+        -32
+      ]
+    }
   },
   "adapt:agility/vault": {
-    "set": "arena",
     "level": 1,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At noon by a paddock the actor sprints at the fence, jumps, and the jump carries them over the rail into the paddock, where they look over at the sheep."
+    },
+    "set": "arena",
     "start": [
       0.5,
       0,
@@ -1473,31 +1620,39 @@
       "item replace entity {actor} hotbar.1 with minecraft:shears",
       "item replace entity {actor} hotbar.2 with minecraft:wheat 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_fence 16",
-      "execute as {actor} at @s run summon minecraft:sheep ~-3.5 ~ ~-17.5 {Rotation:[150f,0f]}",
-      "execute as {actor} at @s run summon minecraft:sheep ~-5.5 ~ ~-19 {Color:12,Rotation:[40f,0f]}"
+      "execute as {actor} at @s run summon minecraft:sheep ~1.3 ~ ~-16.1 {Rotation:[120f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}",
+      "execute as {actor} at @s run summon minecraft:sheep ~-1.3 ~ ~-15.3 {Color:12,Rotation:[40f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}"
     ],
     "subject": {
       "point": [
-        0.5,
-        0.9,
-        -4.5
+        1.8,
+        0.7,
+        -8.6
       ]
     },
     "interest": [
       "subject"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 183,
-        "pitch": 7,
+        "yaw": 175,
+        "pitch": 6,
         "style": "instant"
       }
     ],
     "beats": [
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 8,
+        "ticks": 5,
+        "style": "pursuit"
+      },
       {
         "verb": "approach",
         "to": [
@@ -1534,26 +1689,25 @@
         "ticks": 7
       },
       {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 18
+        "verb": "idle",
+        "ticks": 20
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "waitFor",
-        "state": "onGround",
-        "timeout": 12
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "lookAt",
         "offset": [
-          -0.3,
-          0.4,
-          -5.0
-        ]
+          1.8,
+          0.7,
+          -8.6
+        ],
+        "ticks": 9
       },
       {
         "verb": "mark",
@@ -1583,17 +1737,20 @@
         "value": 1,
         "text": "the jump at the fence counts as one vault"
       }
-    ],
-    "expect": {
-      "visual": "At noon by a paddock the actor sprints at the fence, jumps, and the jump carries them over the rail into the paddock, where they look over at the sheep."
-    }
+    ]
   },
   "adapt:agility/marathoner": {
+    "shot": "pov",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "The actor sprints the length of the field track; the hunger bar does not move."
+    },
     "site": "road",
     "view": "field",
-    "shot": "pov",
     "set": "runway",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -1602,7 +1759,8 @@
       8
     ],
     "pre": [
-      "effect give {actor} minecraft:saturation 1 0 true",
+      "adaptqa proof durability {actor} food 20 1 fd",
+      "effect give {actor} minecraft:hunger 1 25 true",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 4",
       "item replace entity {actor} hotbar.2 with minecraft:torch 10",
@@ -1612,15 +1770,12 @@
       "point": [
         0.5,
         0.08,
-        -26.5
+        -23.5
       ]
     },
     "interest": [
       "hud"
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -1631,35 +1786,51 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 183,
-        "pitch": 9
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 72
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -17.5
-        ],
-        "stop": 0.1,
-        "sprint": true,
-        "carry": true
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 15,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            -13.5
+          ],
+          "within": 3
+        },
+        "timeout": 60
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "approach",
-        "to": [
-          0.3,
-          0,
-          -22.0
-        ],
-        "stop": 0.1,
-        "sprint": true,
-        "carry": true
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            -20.7
+          ],
+          "within": 3
+        },
+        "timeout": 45
       },
       {
         "verb": "mark",
@@ -1667,16 +1838,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 165,
-        "pitch": 14
+        "yaw": 188,
+        "pitch": 18,
+        "ticks": 8
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -1706,10 +1878,7 @@
         "value": 0,
         "text": "the sprint's drain was reduced"
       }
-    ],
-    "expect": {
-      "visual": "The actor sprints the length of the field track; the hunger bar does not move."
-    }
+    ]
   },
   "adapt:agility/kip_up": {
     "site": "meadow-flower",
@@ -1720,7 +1889,7 @@
     "start": [
       0.5,
       0,
-      0.5,
+      -3.0,
       180,
       8
     ],
@@ -1729,7 +1898,8 @@
       "item replace entity {actor} hotbar.1 with minecraft:bread 7",
       "item replace entity {actor} hotbar.2 with minecraft:torch 12",
       "item replace entity {actor} hotbar.3 with minecraft:shield",
-      "adaptqa demo walkin kipZed 0.5 0 -4.0 minecraft:zombie"
+      "item replace entity {actor} armor.feet with minecraft:netherite_boots[attribute_modifiers=[{type:\"minecraft:knockback_resistance\",id:\"adaptqa:steady\",amount:1.0,operation:\"add_value\",slot:\"feet\"}]]",
+      "adaptqa demo walkin kipZed 0.5 0 -5.6 minecraft:zombie {IsBaby:0b,attributes:[{id:\"minecraft:movement_speed\",base:0.17d}]}"
     ],
     "hurt": "the clip is about recovering from a hit: the zombie's blow is the cause",
     "subject": {
@@ -1743,8 +1913,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -70
+      "panFrom": [
+        7.5,
+        2.8,
+        1.0
+      ],
+      "fit": 3.5
     },
     "control": {
       "expect": "absent"
@@ -1759,26 +1933,17 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 176,
-        "pitch": 9
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:kipZed",
-          "within": 3
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "track",
-        "target": "tag:kipZed",
-        "ticks": 6,
-        "offset": [
+        "verb": "approach",
+        "to": [
+          0.5,
           0,
-          0.3,
-          0
+          -5.2
+        ],
+        "stop": 0.1,
+        "face": [
+          0.6,
+          0.4,
+          -8.0
         ]
       },
       {
@@ -1787,39 +1952,50 @@
         "timeout": 40
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
       },
       {
         "verb": "press",
         "hold": [
-          "back",
           "jump"
         ],
         "ticks": 4
       },
       {
-        "verb": "idle",
-        "ticks": 8
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 14,
+        "ticks": 14
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
-        "target": "tag:kipZed",
-        "ticks": 14,
-        "offset": [
-          0,
-          0.3,
-          0
-        ]
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "look",
-        "yaw": 170,
-        "pitch": 10
+        "yaw": 187,
+        "pitch": 5,
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -1852,7 +2028,7 @@
       }
     ],
     "expect": {
-      "visual": "By the lake a zombie shambles up and lands a hit; the actor jumps back with the blow and springs well out of reach, the view widening with a burst of speed, then watches the zombie trudge after them."
+      "visual": "A zombie shambles up and lands a hit; the actor jumps backward right after the blow and springs well out of reach with a burst of speed (the first person view widens), then watches the zombie trudge after them."
     },
     "povSubject": {
       "target": "tag:kipZed"

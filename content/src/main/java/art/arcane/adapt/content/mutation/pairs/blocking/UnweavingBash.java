@@ -34,7 +34,6 @@ import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.entity.EntitySpellCastEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -55,8 +54,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class UnweavingBash extends ShieldAbility<UnweavingBash.Config> {
   private static final Id VEX = Id.minecraft("vex");
+  private static final Id WITCH = Id.minecraft("witch");
+  private static final Id POTION = Id.minecraft("potion");
   private static final Id FANGS = Id.minecraft("evoker_fangs");
-  private static final Set<Id> CASTERS = Set.of(Id.minecraft("evoker"), Id.minecraft("illusioner"), Id.minecraft("witch"));
+  private static final Set<Id> CASTERS = Set.of(Id.minecraft("evoker"), Id.minecraft("illusioner"), WITCH);
   private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET);
   private static final Set<DamageCause> UNPROTECTED = EnumSet.of(DamageCause.KILL, DamageCause.VOID, DamageCause.STARVATION,
@@ -118,6 +119,9 @@ public final class UnweavingBash extends ShieldAbility<UnweavingBash.Config> {
       silenced.values().removeIf((Long until) -> until <= now);
       silenced.put(target.uuid(), now + c.castBlockTicks);
       target.stopUsingItem();
+      if (WITCH.equals(target.type())) {
+        spill(target);
+      }
     }
     unweave(p, target, ticks, cut, false);
     return Outcome.QUIET;
@@ -176,11 +180,15 @@ public final class UnweavingBash extends ShieldAbility<UnweavingBash.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void drink(EntityPotionEffectEvent e) {
-    if (e.cause() == EntityPotionEffectEvent.Cause.POTION_DRINK && silenced(e.entity())) {
-      e.setCancelled(true);
+  /** A witch drinks on a count of her own that nothing can stop, so while she is silenced the potion leaves her hand. */
+  private void spill(LivingRef witch) {
+    if (!witch.isValid() || witch.isDead() || !silenced(witch)) {
+      return;
     }
+    if (POTION.equals(witch.equipment(EquipmentSlot.MAIN_HAND).type())) {
+      witch.setEquipment(EquipmentSlot.MAIN_HAND, null);
+    }
+    AdaptApi.scheduler().runEntity(witch, () -> spill(witch), 1L);
   }
 
   /** The enchantment glint drains off the target's armor into dark motes. */

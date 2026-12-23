@@ -5,7 +5,7 @@
     "shot": "both",
     "set": "arena",
     "level": 5,
-    "start": [0.5, 0, 1.5, 180, 8],
+    "start": [0.5, 0, 0.2, 180, 8],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill rift 30 player={actor}",
@@ -18,39 +18,133 @@
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 8",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-      "adaptqa demo walkin phaseHusk -3.5 0 -6.0 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "execute at {actor} run summon minecraft:cow ~1.7 ~ ~-8.6 {Tags:[\"phaseCow\"],Rotation:[60f,0f],attributes:[{id:\"minecraft:movement_speed\",base:0.02d}]}",
+      "adaptqa demo walkin phaseHusk 0.5 0 0.1 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.12d}]}"
     ],
     "subject": {"target": "tag:phaseHusk"},
     "interest": ["subject", {"target": "actor"}],
-    "camera": {"mode": "pan", "fit": 5, "angle": -70},
+    "camera": {"mode": "pan", "panFrom": [6.6, 2, -1.0], "fit": 3.2},
     "control": {"expect": "absent"},
     "prelude": [
       {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
     ],
     "beats": [
-      {"verb": "look", "yaw": 186, "pitch": 9},
-      {"verb": "track", "target": "tag:phaseHusk", "ticks": 40, "lag": 3, "wait": false},
-      {"verb": "waitFor", "near": {"target": "tag:phaseHusk", "within": 3.4}, "timeout": 60},
-      {"verb": "press", "hold": ["sneak"], "ticks": 14},
-      {"verb": "spar", "target": "tag:phaseHusk", "swings": 1, "range": [2.2, 3.0], "trigger": 0, "timeout": 40},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "tap", "key": "jump", "ticks": 2},
-      {"verb": "waitFor", "state": "airborne", "timeout": 8},
-      {"verb": "idle", "ticks": 3},
-      {"verb": "tap", "key": "jump", "ticks": 2},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "track", "target": "tag:phaseHusk", "ticks": 10, "lag": 3},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "track",
+        "target": "tag:phaseHusk",
+        "ticks": 8,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 346,
+        "pitch": 12,
+        "ticks": 11
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 354,
+        "pitch": 14,
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "tap",
+        "key": "jump",
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 348,
+        "pitch": 8,
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 358,
+        "pitch": 9,
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
       {"probe": "command", "command": "execute at {actor} positioned ~-2.5 ~-1 ~0.5 if entity @e[tag=phaseHusk,dx=5,dy=3,dz=5]", "op": "became", "pattern": "Test passed", "at": "result", "control": true, "text": "after the sneak hit, the double jump swaps the actor and the husk: the husk now stands behind the actor"}
     ],
-    "expect": {"visual": "A husk walks up the lake shore; the actor crouches and strikes it, a violet outline settles on it, then a double jump swaps the two of them and the actor turns to face the husk now standing where they were."}
+    "expect": {"visual": "A husk walks up; the actor crouches and strikes it and a violet outline settles on it, then the actor turns away from it and takes a few steps. A double jump swaps the two of them: the actor stands where the husk was, and the husk, until then out of sight behind the actor, stands in front of them where the actor was."},
+    "povSubject": {
+      "point": [
+        0.7,
+        2.0,
+        3.1
+      ]
+    }
   },
   "adapt:rift/upgrade/pocket_realm": {
     "site": "meadow-flower",
@@ -69,54 +163,183 @@
     "pre": [
       "adapt give rift/tool/anchor amount=1 player={actor}",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "adapt give rift/tool/anchor amount=1 player={actor}",
       "item replace entity {actor} hotbar.3 with minecraft:ender_pearl 8",
       "item replace entity {actor} hotbar.4 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.5 with minecraft:torch 14"
+      "item replace entity {actor} hotbar.5 with minecraft:torch 14",
+      "execute at {actor} run setblock ~1 ~ ~1 minecraft:hay_block"
     ],
-    "subject": {"point": [-1.5, 0.5, 0.5]},
+    "subject": {"point": [-0.5, 0.5, 3.5]},
     "interest": ["subject", {"point": [0.5, 0.5, -17.5]}],
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 39, "style": "instant"},
-      {"verb": "slot", "index": 0},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "command", "text": "execute as {actor} at @s run tp @s ~2 ~ ~-22 0 39"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "slot", "index": 2},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "slot", "index": 1},
-      {"verb": "look", "yaw": 0, "pitch": 10, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 39,
+        "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "item replace entity {actor} hotbar.2 from entity {actor} hotbar.0"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute as {actor} at @s run tp @s ~2 ~ ~-22 0 39"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 8,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      }
     ],
     "beats": [
-      {"verb": "look", "yaw": 6, "pitch": 4},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -17.5], "aimError": 1},
-      {"verb": "idle", "ticks": 4, "drift": 1},
-      {"verb": "click", "key": "use"},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "waitFor", "near": {"point": [-1.5, 0, 0.5], "within": 3}, "timeout": 26},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 14, "drift": 1},
-      {"verb": "idle", "ticks": 8},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "look",
+        "yaw": 1,
+        "pitch": 22,
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "point",
+        "widget": "entry:0",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mouse",
+        "action": "click",
+        "button": 0
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.5,
+          -10,
+          -11.7
+        ],
+        "ticks": 12,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            -1.5,
+            0,
+            0.5
+          ],
+          "within": 3
+        },
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 352,
+        "pitch": 34,
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
       {"probe": "snapshot", "path": ["location", "z"], "op": "delta>=", "value": 12, "at": "result", "control": true, "text": "choosing the home anchor in the anchor menu carries the actor twenty blocks back to it"}
     ],
-    "expect": {"visual": "Twenty blocks up the meadow the actor right-clicks a Rift Anchor at their feet, picks the anchor by the hay heap in its menu, a tear opens in the grass and a second later they stand beside the home anchor."}
+    "expect": {"visual": "Twenty blocks up the meadow the actor right-clicks a Rift Anchor at their feet and picks Anchor 1, the home anchor, in its menu. About two seconds later one ender pearl is gone from the hotbar and they stand on top of the home anchor, its lodestone under their feet and the hay bale right in front of them."}
   },
   "adapt:rift/upgrade/voidborn": {
     "site": "meadow-flower",
     "view": "home",
     "shot": "both",
-    "set": "kinetics-tower",
+    "set": "arena",
     "level": 5,
-    "start": [0.5, 20, 0.5, 180, 30],
+    "start": [-5.6, 0, -2.1, 292, 16],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill rift 30 player={actor}",
@@ -129,43 +352,106 @@
       "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
-      "damage {actor} 9 minecraft:generic"
+      "adaptqa demo config {actor} adapt:rift/upgrade/voidborn searchRadius 6",
+      "execute at {actor} run fill ~-5 ~ ~-2 ~2 ~2 ~5 minecraft:air",
+      "execute at {actor} run fill ~3 ~ ~ ~10 ~2 ~6 minecraft:air",
+      "execute at {actor} run fill ~2 ~ ~-4 ~13 ~5 ~-1 minecraft:barrier replace #minecraft:replaceable",
+      "execute at {actor} run fill ~10 ~ ~0 ~13 ~5 ~6 minecraft:barrier replace #minecraft:replaceable",
+      "execute at {actor} run fill ~8 ~ ~7 ~13 ~5 ~10 minecraft:barrier replace #minecraft:replaceable",
+      "damage {actor} 9 minecraft:generic",
+      "adaptqa demo cooldown-reset {actor}",
+      "execute at {actor} run summon minecraft:skeleton ~8.64 ~ ~3.51 {Tags:[\"voidArcher\"],Rotation:[112f,0f],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.02d},{id:\"minecraft:follow_range\",base:5d},{id:\"minecraft:scale\",base:1.35d}]}",
+      "item replace entity @e[tag=voidArcher,limit=1] armor.head with minecraft:iron_helmet",
+      "item replace entity @e[tag=voidArcher,limit=1] weapon.mainhand with minecraft:bow[minecraft:enchantments={\"minecraft:power\":20}]"
     ],
-    "subject": {"target": "actor"},
+    "subject": {"point": [-1.5, 1, 0.5]},
     "interest": ["subject", "hud"],
-    "camera": {"mode": "pan", "fit": 8, "angle": 0},
+    "camera": {"mode": "pan", "panFrom": [3.2, 2.6, 11.7], "fit": 5},
     "control": {"expect": "absent"},
-    "hurt": "the landing from twenty blocks is the lethal damage Voidborn answers",
+    "hurt": "the skeleton's arrow is the lethal damage Voidborn answers; a later arrow is weakened by the Resistance it grants",
     "downward": "stepping off a tower the actor looks down at the drop; the take looks back up at the tower after the save",
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 30, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 292,
+        "pitch": 16,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "look", "yaw": 184, "pitch": 36},
-      {"verb": "approach", "to": [0.5, 20, -1.2], "stop": 0.2, "face": false},
-      {"verb": "waitFor", "state": "airborne", "timeout": 20},
-      {"verb": "look", "yaw": 178, "pitch": 62},
-      {"verb": "look", "yaw": 186, "pitch": 48},
-      {"verb": "waitFor", "sound": "minecraft:entity.enderman.teleport", "timeout": 40},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "look", "yaw": 200, "pitch": -8},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "look",
+        "yaw": 292,
+        "pitch": 6,
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:voidArcher",
+          "within": 4.8
+        },
+        "timeout": 40
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} voidArcher actor"
+      },
+      {
+        "verb": "track",
+        "target": "tag:voidArcher",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "track",
+        "target": "tag:voidArcher",
+        "ticks": 11
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:voidArcher",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
       {"probe": "command", "command": "adaptqa demo entity {actor} effects", "op": "became", "pattern": "minecraft:resistance", "at": "result", "control": true, "text": "the lethal landing becomes a blink to safe ground with Resistance"}
     ],
-    "expect": {"visual": "On five and a half hearts the actor steps off a twenty-block stone tower; at the moment of impact they blink a few blocks aside in a violet flash, standing, and look back up at the tower."},
+    "expect": {"visual": "On five and a half hearts the actor walks up to a skeleton that draws its bow; as the lethal arrow strikes they blink several blocks away in a violet flash, still alive and standing, and look back at the skeleton."},
     "povSubject": {
-      "point": [
-        0.5,
-        20.08,
-        -3.5
-      ]
-    }
+      "target": "tag:voidArcher"
+    },
+    "rig": "The blink's search radius is set to 6 blocks, so it lands 4 to 6 blocks away. Invisible barriers north, east and south-east of the skeleton keep the landing on the open west and south side, and none stands between the observer camera and the actor. The skeleton is slightly enlarged and its bow is strong enough to make the arrow lethal."
   }
 }

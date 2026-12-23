@@ -7,9 +7,9 @@
     "start": [
       0.5,
       0,
-      1.5,
+      -0.9,
       180,
-      4
+      10
     ],
     "grants": [
       "adapt clear discoveries player={actor}"
@@ -20,56 +20,29 @@
       "kill @e[type=minecraft:marker,tag=ceremonyLeaf]",
       "kill @e[tag=ceremonyShred]",
       "kill @e[tag=ceremonyFoe]",
-      "item replace entity {actor} hotbar.0 with minecraft:golden_apple 1",
-      "item replace entity {actor} hotbar.1 with minecraft:compass",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+      "item replace entity {actor} hotbar.0 with minecraft:air",
+      "item replace entity {actor} hotbar.1 with minecraft:golden_apple 1"
     ],
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 4,
+        "pitch": 38,
         "style": "instant"
       },
       {
         "verb": "slot",
         "index": 0
-      }
-    ],
-    "beats": [
+      },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -1.0
-        ],
-        "stop": 0.4
+        "verb": "idle",
+        "ticks": 14
       },
       {
         "verb": "look",
         "yaw": 186,
-        "pitch": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 34
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "mark",
-        "name": "result"
+        "pitch": 20,
+        "style": "instant"
       },
       {
         "verb": "idle",
@@ -77,12 +50,87 @@
       },
       {
         "verb": "look",
-        "yaw": 196,
-        "pitch": -4
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "adapt set skill discovery 14 player={actor}"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "command",
+        "text": "adapt add xp adapt:discovery 4070 player={actor}"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 2,
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 44
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 4,
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.burp",
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -9,
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": -4,
+        "ticks": 9
       },
       {
         "verb": "mark",
@@ -95,8 +143,12 @@
     },
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": 100
+      "panFrom": [
+        4.6,
+        2.1,
+        -1.6
+      ],
+      "fit": 2
     },
     "levelUp": {
       "skill": "adapt:discovery",
@@ -115,7 +167,7 @@
       }
     ],
     "expect": {
-      "visual": "By the lake the actor eats a golden apple, a food they have never tasted; that first taste crosses into Discovery rank 15 and the level-up plays around them while they glance up at it."
+      "visual": "The actor eats a golden apple, a food they have never tasted; that first taste crosses into Discovery rank 15 and the level-up plays around them while they glance up at it."
     }
   },
   "masterwork": {

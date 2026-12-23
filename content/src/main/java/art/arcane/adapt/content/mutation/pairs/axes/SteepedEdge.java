@@ -182,7 +182,8 @@ public final class SteepedEdge extends PairAbility<SteepedEdge.Config> {
   private void cueHit(PlayerRef player, LivingRef target, EdgeCoat.Coat coat) {
     Loc at = target.location();
     AxesKit.cue(this, target, AxesDeclarations.CUE_STEEPED_EDGE,
-        FxArgs.builder().color("potion", BrewFx.color(coat.effects())).number("height", target.height()).build(),
+        FxArgs.builder().color("potion", BrewFx.color(coat.effects())).number("height", target.height())
+            .number("width", target.width()).build(),
         FxPriority.COMBAT, player,
         () -> AxesKit.plainSound(this, at, player, Id.minecraft("entity.splash_potion.break"), 0.35F, 1.5F));
   }

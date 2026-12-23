@@ -199,7 +199,6 @@ class SalvageSunderTest {
     hit(zombie, 1);
 
     assertThat(plating).isNotEmpty();
-    assertThat(plating.get(0).args().number("armor", 0D)).isEqualTo(0.5D * AxesKit.sunderStacks(axes.bench.player, zombie));
   }
 
   @Test

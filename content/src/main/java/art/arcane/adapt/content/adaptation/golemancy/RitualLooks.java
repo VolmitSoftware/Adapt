@@ -6,6 +6,7 @@ import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.PieceRig;
 import art.arcane.adapt.content.golem.GolemRigs;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.DoubleConsumer;
+import java.util.function.Predicate;
 
 /** The bind assembly follows the golem through its scale tween, including an interrupted ritual. */
 final class RitualLooks {
@@ -53,17 +55,21 @@ final class RitualLooks {
     void release();
   }
 
-  static Look binding(ContentComponent owner, MobRef golem, int ticks, double endHeight, @Nullable PlayerRef cause) {
+  /** The braces closing round {@code golem}; {@code cued} when the ritual's cue is attached and draws them for mod clients. */
+  static Look binding(ContentComponent owner, MobRef golem, int ticks, double endHeight, boolean cued,
+                      @Nullable PlayerRef cause) {
     Loc feet = golem.location().withRotation(0F, 0F);
-    boolean packed = PackScene.viewerNear(feet, REACH);
-    if (!packed && !PackScene.plainViewerNear(feet, REACH)) {
+    Predicate<PlayerRef> audience = GearRigs.audience(cued);
+    Predicate<PlayerRef> plain = (PlayerRef viewer) -> audience.test(viewer) && !PackLook.loaded(viewer);
+    boolean packed = PackScene.viewerNear(feet, REACH, audience);
+    if (!packed && !DisplayRig.anyViewer(feet, REACH, plain)) {
       return Look.NONE;
     }
-    DisplayRig rig = GolemRigs.open(owner, feet, ticks + 40, FxKind.AESTHETIC, cause, PackLook::plainViewer);
+    DisplayRig rig = GolemRigs.open(owner, feet, ticks + 40, FxKind.AESTHETIC, cause, plain);
     if (rig == null) {
       return Look.NONE;
     }
-    PackScene scene = packed ? PackScene.open(owner, feet, REACH, ticks + 40, FxKind.AESTHETIC, cause, 1D) : null;
+    PackScene scene = packed ? PackScene.open(owner, feet, REACH, ticks + 40, FxKind.AESTHETIC, cause, 1D, audience) : null;
     double startHeight = golem.height();
     PieceRig[] parts = new PieceRig[AnimusAssembly.PARTS];
     for (int i = 0; i < parts.length; i++) {

@@ -132,11 +132,11 @@ public final class Bulwark extends PairAbility<Bulwark.Config> {
       return Outcome.MISSED;
     }
     HudStatus.cooldown(player, this, cooldownMillis(use.level()));
-    fx(player, placed, across, width, height);
+    show(player, placed, across, width, height);
     return Outcome.QUIET;
   }
 
-  private void fx(PlayerRef player, Placed placed, Vec3 across, int width, int height) {
+  private void show(PlayerRef player, Placed placed, Vec3 across, int width, int height) {
     Id block = placed.block().type();
     Vec3 normal = new Vec3(across.z(), 0D, -across.x());
     cue(placed.block().center(), new FxCue(SwordsDeclarations.CUE_BULWARK, FxArgs.builder().vector("direction", normal)

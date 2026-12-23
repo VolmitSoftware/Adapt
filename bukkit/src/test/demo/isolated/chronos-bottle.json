@@ -8,8 +8,8 @@
       0.5,
       0,
       0.5,
-      180,
-      8
+      172,
+      10
     ],
     "grants": [
       "adapt set skill chronos 30 player={actor}",
@@ -23,22 +23,37 @@
       "item replace entity {actor} hotbar.3 with minecraft:torch 16"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        1.95,
+        0.9,
+        -1.1
+      ]
     },
     "interest": [
       "subject",
       {
         "point": [
           0.5,
-          0,
+          0.9,
           0.5
+        ]
+      },
+      {
+        "point": [
+          3.4,
+          0.9,
+          -2.5
         ]
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -90
+      "panFrom": [
+        -6.6,
+        2.6,
+        -6.5
+      ],
+      "fit": 2.6
     },
     "control": {
       "expect": "absent"
@@ -46,9 +61,13 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 172,
+        "pitch": 10,
         "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
       },
       {
         "verb": "approach",
@@ -69,47 +88,58 @@
         "to": [
           5.5,
           0,
-          -8.5
+          -7.0
         ],
         "stop": 0.3,
         "face": [
           8.5,
           0.5,
-          -9.0
+          -7.3
         ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "glance",
-        "at": [
-          7.5,
-          0.3,
-          -4.5
-        ],
-        "hold": 8
       },
       {
         "verb": "approach",
         "to": [
-          6.5,
+          4.3,
           0,
-          -2.5
+          1.0
         ],
         "stop": 0.3,
         "face": [
-          6.5,
-          0.5,
-          1.0
+          3.8,
+          0.7,
+          4.5
         ]
       },
       {
-        "verb": "click",
-        "key": "use"
+        "verb": "look",
+        "yaw": 166,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          3.4,
+          0,
+          -2.7
+        ],
+        "stop": 0.3,
+        "face": [
+          2.2,
+          0.74,
+          -7.2
+        ]
       },
       {
         "verb": "mark",
         "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "use"
       },
       {
         "verb": "waitFor",
@@ -124,21 +154,25 @@
         "timeout": 50
       },
       {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
         "verb": "mark",
         "name": "result"
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 11
       },
       {
         "verb": "look",
-        "yaw": 170,
+        "yaw": 182,
         "pitch": 10
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -172,12 +206,12 @@
     "expect": {
       "visual": "The actor finishes a loop round the lake shore, clicks a clock, and shadows run the whole loop backwards as the actor is carried back to where the walk began fifteen seconds earlier."
     },
-    "rig": "the first part of the loop is walked before the camera rolls, so the take opens on the last leg; the fifteen seconds of history still cover the whole loop",
+    "rig": "the actor stands at the start and walks most of the loop before the camera rolls, so the take opens on the last leg; the fifteen seconds of history still cover the whole loop. The observer camera frames the ground between the click and the spot where the walk began, and the first person view keeps the open meadow ahead in frame before and after the recall",
     "povSubject": {
       "point": [
-        6.5,
-        0.08,
-        2.5
+        1.6,
+        0.6,
+        -5.2
       ]
     }
   },
@@ -208,8 +242,8 @@
       "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
       "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.3 with minecraft:bread 9",
-      "adaptqa demo walkin xstasisA -1.5 0 -2.5 minecraft:zombie",
-      "adaptqa demo walkin xstasisB 2.5 0 -3.0 minecraft:zombie",
+      "adaptqa demo walkin xstasisA -1.5 0 -3.6 minecraft:zombie",
+      "adaptqa demo walkin xstasisB 2.8 0 -3.3 minecraft:zombie",
       "attribute @e[tag=xstasisA,limit=1] minecraft:attack_damage base set 1",
       "attribute @e[tag=xstasisB,limit=1] minecraft:attack_damage base set 1"
     ],
@@ -224,8 +258,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
+      "panFrom": [
+        6.5,
+        2.8,
+        -1
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -268,76 +306,60 @@
         "key": "use"
       },
       {
-        "verb": "track",
-        "target": "tag:xstasisA",
-        "ticks": 40,
-        "lag": 3
-      },
-      {
-        "verb": "approach",
-        "to": [
-          -0.5,
-          0,
-          -0.5
-        ],
-        "stop": 0.3,
-        "face": [
-          -1.5,
-          1.0,
-          -3.0
-        ]
-      },
-      {
-        "verb": "track",
-        "target": "tag:xstasisB",
-        "ticks": 45,
-        "lag": 3
-      },
-      {
-        "verb": "approach",
-        "to": [
-          1.5,
-          0,
-          -0.5
-        ],
-        "stop": 0.3,
-        "face": [
-          2.5,
-          1.0,
-          -3.0
-        ]
-      },
-      {
-        "verb": "track",
-        "target": "tag:xstasisA",
-        "ticks": 40,
-        "lag": 3
+        "verb": "wait",
+        "ticks": 10
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "watch",
-        "at": [
+        "verb": "approach",
+        "to": [
           0.5,
-          1.0,
-          -3.0
+          0,
+          -1.3
         ],
-        "ticks": 30,
-        "drift": 2
+        "stop": 0.3,
+        "face": [
+          -1.5,
+          1.2,
+          -2.5
+        ]
+      },
+      {
+        "verb": "watch",
+        "target": "tag:xstasisA",
+        "ticks": 45
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:xstasisA",
-          "within": 2.2
+          "within": 5.8
         },
-        "timeout": 90
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
+        "timeout": 120
       },
       {
         "verb": "mark",
@@ -345,16 +367,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 14
       },
       {
-        "verb": "watch",
-        "target": "tag:xstasisB",
-        "ticks": 8
+        "verb": "look",
+        "yaw": 163,
+        "pitch": 8,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -397,7 +420,7 @@
       }
     ],
     "expect": {
-      "visual": "From the side, two zombies stop dead in a sand-glass shell round the actor, who walks between them; well past the usual seven and a half seconds they stay held, then the sand drops and they lurch on."
+      "visual": "From the side, two zombies stop dead in a sand-glass shell round the actor, who walks in between them and backs away again; well past the usual six seconds they stay held, then the sand drops and they lurch on."
     }
   },
   "adapt:chronos/time_bomb": {
@@ -446,8 +469,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
+      "panFrom": [
+        -5.7,
+        2.8,
+        -0.2
+      ],
+      "fit": 2.5
     },
     "control": {
       "expect": "absent"
@@ -499,32 +526,44 @@
         "name": "held"
       },
       {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 17
+      },
+      {
         "verb": "watch",
         "at": [
           0.5,
           1.0,
           -3.0
         ],
-        "ticks": 30,
+        "ticks": 20,
         "drift": 2
       },
       {
         "verb": "track",
         "target": "tag:xbombA",
-        "ticks": 40,
+        "ticks": 16,
         "lag": 3
       },
       {
         "verb": "track",
-        "target": "tag:xbombC",
-        "ticks": 40,
+        "target": "tag:xbombB",
+        "ticks": 14,
         "lag": 3
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:xbombB",
-          "within": 3.6
+          "within": 5.6
         },
         "timeout": 120
       },
@@ -534,12 +573,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 14
       },
       {
         "verb": "look",
-        "yaw": 184,
-        "pitch": 11
+        "yaw": 178,
+        "pitch": 11,
+        "ticks": 10
       },
       {
         "verb": "idle",

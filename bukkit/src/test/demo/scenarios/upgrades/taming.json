@@ -1,17 +1,7 @@
 {
   "adapt:taming/upgrade/alpha": {
-    "site": "meadow-plains",
-    "view": "home",
     "shot": "both",
-    "set": "taming-field",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill taming 30 player={actor}",
@@ -19,13 +9,29 @@
       "adaptqa demo mutate {actor} taming brewing",
       "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Inside the gold ring round the actor, their tamed wolf, a gold band showing briefly round its body, jumps the zombie the actor just cut and kills it with a single bite."
+    },
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bone 14",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:lead",
       "item replace entity {actor} hotbar.3 with minecraft:bread 7",
-      "execute at {actor} run summon minecraft:wolf ~-1.36 ~ ~-2.48 {Tags:[\"alW\"],PersistenceRequired:1b,Rotation:[180f,0f]}",
-      "adaptqa demo tame {actor} alW"
+      "execute at {actor} run fill ~-3 ~ ~-7 ~4 ~1 ~1 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run summon minecraft:wolf ~-1.3 ~ ~-2.5 {Tags:[\"alW\"],PersistenceRequired:1b,Owner:\"{actor}\",Sitting:1b,Rotation:[180f,0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}"
     ],
     "subject": {
       "target": "tag:alW"
@@ -34,89 +40,93 @@
       "subject",
       {
         "point": [
-          0.5,
+          1.1,
           1.0,
-          -0.3
+          -0.9
         ]
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
-      {
-        "verb": "command",
-        "text": "data merge entity @e[tag=alW,limit=1] {Sitting:0b}"
-      },
       {
         "verb": "slot",
         "index": 1
       },
       {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 17,
+        "style": "instant"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
         "verb": "command",
-        "text": "adaptqa demo walkin alZ 0.5 0 -3.6 minecraft:zombie {Health:14f}"
+        "text": "adaptqa demo walkin alZ 1.7 0 -2.3 minecraft:zombie {Health:14f}"
       },
       {
         "verb": "command",
         "text": "attribute @e[tag=alZ,limit=1] minecraft:attack_damage base set 0"
-      },
-      {
-        "verb": "look",
-        "yaw": 160,
-        "pitch": 14,
-        "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 178,
-        "pitch": 10,
-        "ticks": 10,
+        "yaw": 153,
+        "pitch": 22,
+        "ticks": 5,
         "style": "pursuit"
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:alZ",
-          "within": 6
-        },
-        "timeout": 50
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "track",
+        "target": "tag:alZ",
+        "ticks": 8,
+        "lag": 3
       },
       {
         "verb": "spar",
         "target": "tag:alZ",
         "swings": 1,
         "range": [
-          2.4,
-          3.2
+          2.0,
+          3.0
         ],
         "gap": [
           13,
           16
         ],
         "trigger": 1,
-        "timeout": 80
-      },
-      {
-        "verb": "watch",
-        "target": "tag:alW",
-        "ticks": 10
+        "timeout": 60
       },
       {
         "verb": "track",
-        "target": "tag:alW",
-        "ticks": 15,
-        "lag": 2
+        "point": [
+          1.1,
+          0.6,
+          -1.1
+        ],
+        "ticks": 20,
+        "lag": 3
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "watch",
-        "target": "tag:alW",
-        "ticks": 22
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 179,
+        "pitch": 12,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -126,8 +136,12 @@
     "maxTicks": 200,
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -60
+      "panFrom": [
+        4.2,
+        1.6,
+        -2.3
+      ],
+      "fit": 2.2
     },
     "assert": [
       {
@@ -152,23 +166,17 @@
         "text": "The wolf finishes the wounded zombie before the player swings again."
       }
     ],
-    "expect": {
-      "visual": "Inside the gold ring round the actor, their gold-collared wolf jumps the zombie the actor just cut and kills it with a single bite."
+    "povSubject": {
+      "point": [
+        1.1,
+        0.6,
+        -1.1
+      ]
     }
   },
   "adapt:taming/upgrade/blood_bond": {
-    "site": "meadow-plains",
-    "view": "home",
     "shot": "both",
-    "set": "taming-field",
     "level": 3,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill taming 30 player={actor}",
@@ -178,17 +186,38 @@
       "adaptqa demo config {actor} adapt:taming/upgrade/blood_bond interceptChanceBase 1",
       "adaptqa demo config {actor} adapt:taming/upgrade/blood_bond maxInterceptChance 1"
     ],
-    "rig": "an intercept is a roll of 85 percent at level III; the take has room for one arrow, so it is set to certain",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A skeleton shoots at the actor; as the arrow reaches them, their tamed wolf darts in from where it stood and takes the hit, so the actor stays unhurt. Instead of dying, the wolf leaves a small burst of yellow-green totem sparks where it was hit and is back at the actor's side, still alive."
+    },
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      154,
+      8
+    ],
+    "rig": "an intercept is a roll of 85 percent at level III; the take has room for one arrow, so it is set to certain. The skeleton stands about 5 blocks from the actor so that its arrow is likely to hit. Its follow range is shortened to 3 and its speed is 0, so that it picks its target on cue and not before the film, and it is turned towards the actor just before the film starts. It stands more than 6 blocks from the wolf, because a skeleton flees a nearer wolf instead of shooting",
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bone 14",
       "item replace entity {actor} hotbar.2 with minecraft:lead",
       "item replace entity {actor} hotbar.3 with minecraft:bread 7",
-      "execute at {actor} run summon minecraft:wolf ~-1.8 ~ ~-2.4 {Tags:[\"packPet1\",\"bdW\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.1f}",
+      "execute at {actor} run fill ~-3 ~ ~-8 ~5 ~1 ~4 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run summon minecraft:wolf ~0.4 ~ ~1.7 {Tags:[\"packPet1\",\"bdW\"],PersistenceRequired:1b,Rotation:[166f,0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.1f}",
       "adaptqa demo tame {actor} packPet1",
       "attribute @e[tag=packPet1,limit=1] minecraft:max_health base set 40",
+      "attribute @e[tag=packPet1,limit=1] minecraft:movement_speed base set 0",
       "data merge entity @e[tag=packPet1,limit=1] {Health:1.1f}",
-      "adaptqa demo walkin bdS 0.5 0 -11.6 minecraft:skeleton",
+      "execute at {actor} run summon minecraft:skeleton ~-1.2 ~ ~-4.8 {Tags:[\"bdS\"],PersistenceRequired:1b,Rotation:[-14.0f,0.0f],attributes:[{id:\"minecraft:follow_range\",base:3.0d},{id:\"minecraft:movement_speed\",base:0.0d}]}",
+      "attribute @e[tag=bdS,limit=1] minecraft:follow_range base set 3",
+      "attribute @e[tag=bdS,limit=1] minecraft:movement_speed base set 0",
+      "item replace entity @e[tag=bdS,limit=1] armor.head with minecraft:leather_helmet",
       "item replace entity @e[tag=bdS,limit=1] weapon.mainhand with minecraft:bow"
     ],
     "subject": {
@@ -200,21 +229,33 @@
         "target": "tag:bdS"
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 7,
+        "yaw": 154,
+        "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=bdS,limit=1] ~-1.2 ~ ~-4.8 -14 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 180,
+        "yaw": 168,
+        "pitch": 13,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} bdS actor"
+      },
+      {
+        "verb": "look",
+        "yaw": 166,
         "pitch": 4,
         "ticks": 8,
         "style": "pursuit"
@@ -222,17 +263,15 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.skeleton.shoot",
-        "timeout": 60
+        "timeout": 40
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:bdW",
-        "ticks": 23,
-        "lag": 2
+        "verb": "idle",
+        "ticks": 13
       },
       {
         "verb": "mark",
@@ -240,22 +279,14 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 9
       },
       {
-        "verb": "track",
-        "target": "tag:bdW",
-        "ticks": 14,
-        "lag": 2,
-        "offset": [
-          0.2,
-          -0.17,
-          0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 14,
+        "ticks": 13,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -265,9 +296,13 @@
     "hurt": "the control take lets the skeleton's arrow land on the actor; a second arrow may land after the save",
     "maxTicks": 200,
     "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -60
+      "mode": "tripod",
+      "x": 5.1,
+      "y": 2.0,
+      "z": 1.8,
+      "yaw": 85,
+      "pitch": 16,
+      "fit": 2.0
     },
     "assert": [
       {
@@ -287,8 +322,8 @@
         "text": "the wolf is still alive after an arrow that should have killed it"
       }
     ],
-    "expect": {
-      "visual": "A skeleton shoots at the actor; their wolf, barely alive, leaps across and catches the arrow, would die from it, and instead flares with totem sparks and lands at the actor's side on one health."
+    "povSubject": {
+      "target": "tag:bdS"
     }
   },
   "adapt:taming/upgrade/one_mind": {

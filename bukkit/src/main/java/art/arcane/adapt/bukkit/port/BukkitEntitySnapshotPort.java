@@ -4,13 +4,13 @@ import art.arcane.adapt.api.world.EntitySnapshotPort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.util.common.compat.PaperCompat;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntitySnapshot;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.EntityEquipment;
 
 import java.nio.charset.StandardCharsets;
@@ -78,7 +78,7 @@ public final class BukkitEntitySnapshotPort implements EntitySnapshotPort {
       try {
         Entity built = parsed.createEntity(location.getWorld());
         strip(built);
-        return built.spawnAt(location, CreatureSpawnEvent.SpawnReason.CUSTOM) ? built : null;
+        return PaperCompat.spawnAt(built, location) ? built : null;
       } catch (NoSuchMethodError absent) {
         spawnAtSupported = false;
       }

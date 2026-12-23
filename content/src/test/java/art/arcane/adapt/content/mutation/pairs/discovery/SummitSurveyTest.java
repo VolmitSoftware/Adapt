@@ -2,11 +2,17 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.value.Box;
+import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.ChunkStructures;
+import art.arcane.adapt.platform.world.GeneratedStructure;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -91,6 +98,34 @@ class SummitSurveyTest {
     jump();
 
     assertThat(DiscoveryBench.cued(bench)).isFalse();
+  }
+
+  @Test
+  void theNextHopCarriesTheSearchFartherOut() {
+    SummitSurvey survey = learn(3);
+    PairCooldowns.set(survey, 0L);
+    bench.upgrade("kinetics", Featherweight.class, 1);
+    GeneratedStructure village = new GeneratedStructure(Id.minecraft("village_plains"), Id.minecraft("jigsaw"),
+        new Box(240D, 60D, 0D, 256D, 80D, 16D));
+    bench.world.generated(new ChunkPos(15, 0),
+        CompletableFuture.completedFuture(new ChunkStructures(List.of(village), List.of())));
+
+    jump();
+    sweep(survey, 60);
+    bench.advance(110);
+    assertThat(bench.player.actionBars()).noneMatch((String line) -> line.contains("Village"));
+
+    jump();
+    sweep(survey, 80);
+    bench.advance(30);
+    assertThat(bench.player.actionBars()).anyMatch((String line) -> line.contains("Village"));
+  }
+
+  /** Runs the search's passes by hand, since the ticker counts real time; the village needs more than 105 of them. */
+  private static void sweep(SummitSurvey survey, int passes) {
+    for (int pass = 0; pass < passes; pass++) {
+      survey.onTick();
+    }
   }
 
   private SummitSurvey learn(int level) {

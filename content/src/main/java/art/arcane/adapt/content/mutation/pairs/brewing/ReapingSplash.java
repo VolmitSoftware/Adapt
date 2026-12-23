@@ -46,7 +46,7 @@ public final class ReapingSplash extends PairAbility<ReapingSplash.Config> {
   private static final int FLIGHTS_PER_CROP = 3;
 
   public ReapingSplash(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("golden_hoe"));
+    super(slot, Config.class, Id.minecraft("iron_hoe"));
   }
 
   @Override

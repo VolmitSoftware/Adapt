@@ -295,7 +295,7 @@ public final class DiscoveryCues {
         for (int i = 0; i < 2; i++) {
             Vec3 side = CueKit.side(front).multiply(i == 0 ? 1 : -1);
             Vec3 edge = front.add(side.multiply(0.06 + split * 0.57)).add(0, 0.41 + rise * 0.58, 0);
-            MeshArt.taper(k, i, XP_GREEN, 0.079, Looks.strength(k, 2, 6), edge.add(0, -0.47, 0),
+            MeshArt.taper(k, i, XP_GREEN, 0.17, Looks.strength(k, 2, 6), edge.add(0, -0.47, 0),
                     edge.add(side.multiply(0.31)).add(0, -0.15, 0), edge.add(side.multiply(0.42)).add(0, 0.33, 0),
                     edge.add(side.multiply(0.19)).add(0, 0.57 - split * 0.39, 0));
         }

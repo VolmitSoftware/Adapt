@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 
 /**
  * Display forms of the movement and fist looks for players whose client does not draw cues: a wind burst of glass
@@ -49,7 +50,13 @@ public final class MotionRigs {
   /** A ring of glass petals leaning out of {@code center} that blows out from {@code from} to {@code to} and lies flat. */
   public static void gust(ContentComponent owner, Loc center, double from, double to, int ticks, Rgb color, FxKind kind,
                           @Nullable PlayerRef cause) {
-    DisplayRig rig = open(owner, center, Math.max(from, to), ticks, kind, cause);
+    gust(owner, center, from, to, ticks, color, kind, cause, DisplayRig::fallbackViewer);
+  }
+
+  /** As {@link #gust(ContentComponent, Loc, double, double, int, Rgb, FxKind, PlayerRef)}, for {@code audience}. */
+  public static void gust(ContentComponent owner, Loc center, double from, double to, int ticks, Rgb color, FxKind kind,
+                          @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    DisplayRig rig = open(owner, center, Math.max(from, to), ticks, kind, cause, audience);
     if (rig == null) {
       return;
     }
@@ -262,10 +269,15 @@ public final class MotionRigs {
 
   private static @Nullable DisplayRig open(ContentComponent owner, Loc at, double size, int ticks, FxKind kind,
                                            @Nullable PlayerRef cause) {
+    return open(owner, at, size, ticks, kind, cause, DisplayRig::fallbackViewer);
+  }
+
+  private static @Nullable DisplayRig open(ContentComponent owner, Loc at, double size, int ticks, FxKind kind,
+                                           @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
     if (Declarations.registered() || at == null || at.world() == null) {
       return null;
     }
-    return DisplayRig.open(owner, at, REACH + size, Math.max(4, ticks) + 8, kind, cause, DisplayRig::fallbackViewer);
+    return DisplayRig.open(owner, at, REACH + size, Math.max(4, ticks) + 8, kind, cause, audience);
   }
 
   /** Petal {@code index} of {@code count}, its outer edge at {@code radius}, leaning out {@code lean} degrees. */

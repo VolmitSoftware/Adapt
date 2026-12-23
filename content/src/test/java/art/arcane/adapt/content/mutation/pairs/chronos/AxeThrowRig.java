@@ -40,11 +40,12 @@ final class AxeThrowRig {
     throw new AssertionError("no axe left the hand");
   }
 
-  /** Throws and lands the axe on {@code target} without letting any time pass. */
-  void land(LivingRef target) {
+  /** Throws and lands the axe on {@code target} without letting any time pass; the axe that flew. */
+  ProjectileRef land(LivingRef target) {
     ProjectileRef ball = throwAxe();
     ((FakeEntity) ball).moveTo(target.location().add(0D, 1D, 0D));
     bench.adapt.post(new ProjectileHitEvent(ball, target, null, null));
+    return ball;
   }
 
   /** Throws and lands the axe on {@code target}, then lets the smash and the return start run. */

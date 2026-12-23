@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -35,6 +36,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
@@ -145,6 +147,22 @@ class PickaxeRuntimeTest {
     } finally {
       store.uninstall();
     }
+  }
+
+  @Test
+  void whereTheSealCueIsNotAttachedAClientWithTheModSeesTheGemFrame() {
+    PickaxeChisel chisel = learn(PickaxeChisel.class, 1);
+    chisel.getConfig().dropChanceBase = 1D;
+    chisel.getConfig().breakChance = 0D;
+    player.setSneaking(true);
+    BlockRef ore = world.set(0, 61, 1, "diamond_ore").blockAt(0, 61, 1);
+    CueClients clients = CueClients.install(adapt, player);
+    clients.plain(2.5D, 61D, 2.5D);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        player.inventory().mainHand(), ore, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(clients.cues(player)).containsOnlyOnce(TradeLooks.FRAME);
   }
 
   @Test

@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.mutation.pairs.MountPace;
 import art.arcane.adapt.platform.entity.EntityRef;
 
 /**
@@ -50,6 +51,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
 
   private final KineticsReach reach = new KineticsReach(this);
   private final KineticsStride stride = new KineticsStride(playerState());
+  private final MountPace pace = new MountPace(playerState());
   private final KineticsPin pin = new KineticsPin(this);
   private final Cooldowns pinCooldowns = cooldowns();
   private final Map<UUID, Long> chargedUntil = playerState();
@@ -125,7 +127,11 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
-    stride.track(e, p.vehicle() == null && hasActiveAdaptation(p) && isLance(p.inventory().mainHand()));
+    boolean lancing = hasActiveAdaptation(p) && isLance(p.inventory().mainHand());
+    stride.track(e, p.vehicle() == null && lancing);
+    if (lancing) {
+      pace.sample(p);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -217,8 +223,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
       return true;
     }
     EntityRef mount = p.vehicle();
-    double tracked = mount == null ? stride.speed(p)
-        : KineticsChargeLance.horizontalSpeed(mount.velocity().x(), mount.velocity().z());
+    double tracked = mount == null ? stride.speed(p) : pace.speed(p, mount);
     return KineticsChargeLance.chargeBonus(KineticsLanceSpeed.peek(p, tracked), getConfig().minSpeed,
         getSpeedDamageFactor(level), getBonusCap(level)) > 0D;
   }

@@ -10,6 +10,8 @@ import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -60,6 +62,23 @@ class ReturnStrokeTest {
     assertThat(direct.hasEffect(SLOWNESS)).isTrue();
     assertThat(direct.effect(SLOWNESS).amplifier()).isEqualTo(2);
     assertThat(direct.effect(SLOWNESS).durationTicks()).isEqualTo(30);
+  }
+
+  @Test
+  void theReturnIsHeardThoughTheThrownAxeIsGoneBeforeItsSmashResolves() {
+    bench.ability("chronos", "axes", AbilitySlot.FIRST, 3);
+    List<FakeLiving> crowd = crowd(5);
+    bench.platform.scheduler().regionTasksWait(true);
+
+    ProjectileRef axe = rig.land(crowd.get(0));
+    assertThat(axe.isValid()).isFalse();
+    bench.adapt.post(new EntityRemoveEvent(axe, EntityRemoveEvent.Cause.UNKNOWN));
+    bench.advance(25);
+
+    assertThat(crowd).allSatisfy((FakeLiving zombie) -> {
+      assertThat(zombie.hasEffect(SLOWNESS)).isTrue();
+      assertThat(zombie.velocity().z()).isNegative();
+    });
   }
 
   @Test

@@ -65,7 +65,7 @@ public final class PetrifiedEscape extends PairAbility<PetrifiedEscape.Config> {
         .withParticles(false));
     RiftFidelity.layer(player, RiftFidelity.STONE_LAYER, strength, null, ticks);
     cue(use.center(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player, (FxEmitter cueFx) ->
-        SigilRig.dome(this, player.location(), FxKind.FUNCTIONAL, player, STONE, 1.3D, 12, true));
+        SigilRig.dome(this, use.center(), FxKind.FUNCTIONAL, player, STONE, 1.3D, 12, true));
     return Outcome.INSTANT;
   }
 

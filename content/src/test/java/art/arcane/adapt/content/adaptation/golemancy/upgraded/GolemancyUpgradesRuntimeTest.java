@@ -8,6 +8,7 @@ import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemRuneLayout;
+import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.GolemRunes;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.overseer.Overseer;
@@ -84,7 +85,7 @@ class GolemancyUpgradesRuntimeTest {
     GolemRuneLayout layout = GolemRunes.layout(GolemBody.IRON, player.uuid(), false);
 
     assertThat(layout.unlockedSlots()).isEqualTo(6);
-    assertThat(layout.maxTier()).isEqualTo(3);
+    assertThat(layout.maxTier()).isEqualTo(GolemRuneType.MAX_TIER);
     assertThat(runeforged.perks(3, false).tierUp()).isTrue();
     assertThat(runeforged.perks(1, false).tierUp()).isFalse();
   }

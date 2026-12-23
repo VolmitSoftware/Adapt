@@ -15,6 +15,8 @@ final class HerbalismPairCuesC {
     private static final int STREAK_KNOTS = 7;
     private static final int TRAIL_TICKS = 8;
     private static final int HUSKS = 2;
+    /** Past the {@link CueKit#NEAR_CAMERA} blocks round the eye in which first person draws nothing. */
+    private static final double OWN_TRAIL_START = 1.8D;
     private static final int LEAVES = 4;
     private static final int PHASE_LAND = 1;
     private static final int PHASE_SPRING = 2;
@@ -63,10 +65,11 @@ final class HerbalismPairCuesC {
         Vec3 body = k.anchor().add(0.0D, 1.0D, 0.0D);
         int ticks = Math.max(1, k.integer("ticks", 60));
         double fade = Math.min(1.0D, (k.age() + 1.0D) / 4.0D) * Math.min(1.0D, (ticks - k.age()) / 6.0D);
-        double alpha = 0.6D * Math.max(0.0D, fade) * k.firstPersonFade(body);
-        streak(k, 0, body.add(back.multiply(0.35D)), back, 2.2D, alpha);
+        boolean own = k.firstPersonActor();
+        double alpha = 0.6D * Math.max(0.0D, fade);
+        streak(k, 0, body.add(back.multiply(own ? OWN_TRAIL_START : 0.35D)), back, own ? 3.2D : 2.2D, alpha);
         Vec3 crown = body.add(0.0D, 0.95D, 0.0D);
-        for (int seed = 0; seed < 3; seed++) {
+        for (int seed = 0; !own && seed < 3; seed++) {
             double angle = seed * Math.PI * 2.0D / 3.0D + k.age() * 0.15D;
             Vec3 tilt = new Vec3(Math.cos(angle) * 0.4D, 1.0D, Math.sin(angle) * 0.4D).normalize();
             k.mesh(1 + seed, HerbalismArt.leaf(crown.add(back.multiply(0.2D)), tilt, CueKit.side(tilt), 0.14D,
@@ -74,7 +77,7 @@ final class HerbalismPairCuesC {
         }
         if (k.every(3)) {
             k.point(k.brush("adapt:pollen", "minecraft:white_ash").tint(SkillMaterial.AGILITY_AIR),
-                    body.add(back.multiply(0.6D)).add(k.random().nextGaussian() * 0.15D, 0.2D, k.random().nextGaussian() * 0.15D),
+                    body.add(back.multiply(own ? OWN_TRAIL_START : 0.6D)).add(k.random().nextGaussian() * 0.15D, 0.2D, k.random().nextGaussian() * 0.15D),
                     back.multiply(0.02D).add(0.0D, 0.01D, 0.0D));
         }
         if (k.at(0)) {

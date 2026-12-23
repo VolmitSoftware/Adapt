@@ -24,7 +24,10 @@
       "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:blackstone 31",
       "item replace entity {actor} hotbar.2 with minecraft:golden_carrot 12",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 10"
+      "item replace entity {actor} hotbar.3 with minecraft:torch 10",
+      "execute at {actor} positioned ~ ~0.5 ~0.5 align xyz run fill ~-2 ~ ~-19 ~3 ~ ~-17 minecraft:blackstone keep",
+      "execute at {actor} positioned ~ ~0.5 ~0.5 align xyz run fill ~-1 ~1 ~-19 ~2 ~1 ~-19 minecraft:blackstone keep",
+      "execute at {actor} positioned ~ ~0.5 ~0.5 align xyz run fill ~-2 ~ ~-16 ~3 ~ ~-16 minecraft:nether_brick_fence keep"
     ],
     "subject": {
       "target": "actor"
@@ -34,8 +37,8 @@
       {
         "point": [
           0.5,
-          0,
-          -4.5
+          1.6,
+          -15.6
         ]
       }
     ],
@@ -59,8 +62,8 @@
       {
         "verb": "look",
         "yaw": 174,
-        "pitch": 21,
-        "ticks": 10,
+        "pitch": 18,
+        "ticks": 6,
         "style": "pursuit"
       },
       {
@@ -70,13 +73,13 @@
           0,
           0.45
         ],
-        "stop": 0.45,
+        "stop": 0.25,
         "face": false
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 26,
+        "pitch": 14,
         "ticks": 7,
         "style": "pursuit"
       },
@@ -89,164 +92,14 @@
         "hold": [
           "forward"
         ],
-        "ticks": 21
+        "ticks": 30
       },
-      {
-        "verb": "look",
-        "yaw": 183,
-        "pitch": 33,
-        "ticks": 10,
-        "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 9
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 7
-      },
-      {
-        "verb": "look",
-        "yaw": 177,
-        "pitch": 25,
-        "ticks": 8,
-        "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~ minecraft:air if block ~ ~-0.5 ~ minecraft:lava",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "settled",
-        "control": true,
-        "text": "the actor stands on the lava crust, where a plain player sinks in"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": -0.5,
-        "control": true,
-        "text": "the lava does them no harm"
-      }
-    ],
-    "expect": {
-      "visual": "From the shore the actor strides out over the lava sea on cooling basalt footprints and stops on a dark crust plate, unburnt."
-    },
-    "povSubject": {
-      "point": [
-        0.5,
-        0.1,
-        -6.1
-      ]
-    }
-  },
-  "adapt:nether/upgrade/wither_king": {
-    "site": "fortress",
-    "view": "cross",
-    "set": "nether-harvest",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      7
-    ],
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill nether 30 player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adaptqa demo mutate {actor} nether architect",
-      "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 3"
-    ],
-    "pre": [
-      "advancement grant {actor} only minecraft:nether/get_wither_skull",
-      "gamerule mob_griefing false",
-      "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 2",
-      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 10",
-      "item replace entity {actor} hotbar.3 with minecraft:torch 17",
-      "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
-      "adaptqa demo walkin kingW 0.5 0 -4.6 minecraft:wither_skeleton",
-      "attribute @e[tag=kingW,limit=1] minecraft:max_health base set 5",
-      "attribute @e[tag=kingW,limit=1] minecraft:attack_damage base set 0"
-    ],
-    "subject": {
-      "target": "tag:kingW"
-    },
-    "interest": [
-      "subject",
-      {
-        "point": [
-          0.5,
-          0.2,
-          -4.0
-        ]
-      }
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 7,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "look",
-        "yaw": 174,
-        "pitch": 8
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:kingW",
-          "within": 7
-        },
-        "timeout": 60
-      },
-      {
-        "verb": "track",
-        "target": "tag:kingW",
-        "ticks": 8,
-        "lag": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "track",
-        "target": "tag:kingW",
+        "pitch": 8,
         "ticks": 10,
-        "lag": 3
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -258,15 +111,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.2,
-          -3.8
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 16,
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -281,16 +132,193 @@
     "assert": [
       {
         "probe": "command",
-        "command": "execute at {actor} if items entity @e[type=minecraft:item,distance=..10] contents minecraft:bone",
+        "command": "execute at {actor} if block ~ ~ ~ minecraft:air if block ~ ~-1.5 ~ minecraft:lava",
         "op": "became",
-        "pattern": "count: ([3-9]|[1-9][0-9])",
+        "pattern": "Test passed",
+        "at": "result",
         "control": true,
-        "text": "the skull kills the wither skeleton and it drops three or more bones; a plain hand cannot throw the skull and nothing dies"
+        "text": "the strides carry the actor above the open lava with the feet clear of it, where a plain player has sunk in"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -0.5,
+        "at": "result",
+        "control": true,
+        "text": "the actor has lost no health out on the lava at the result, where a plain player is already burnt"
       }
     ],
     "expect": {
-      "visual": "A wither skeleton comes down the fortress bridge; the actor hurls a wither skull from their hand, it bursts on the skeleton and drops it, and it leaves a heap of bones and coal."
+      "visual": "From the shore the actor strides out over the open lava sea in quick, low bounds and stays above the lava, unburnt. Seen from outside, small bits of brimstone kick up behind the feet with the strides."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        1.6,
+        -15.6
+      ]
     }
+  },
+  "adapt:nether/upgrade/wither_king": {
+    "level": 5,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} nether architect",
+      "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 3"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A wither skeleton comes down the fortress bridge; the actor hurls a wither skull from their hand, it bursts on the skeleton and drops it, and it leaves a heap of bones and coal."
+    },
+    "site": "fortress",
+    "view": "cross",
+    "set": "nether-harvest",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      7
+    ],
+    "pre": [
+      "execute at {actor} run tag @e[type=#minecraft:skeletons,tag=!kingW,distance=..48] add kingStray",
+      "item replace entity @e[tag=kingStray] weapon.mainhand with minecraft:air",
+      "execute as @e[tag=kingStray] run attribute @s minecraft:follow_range base set 0",
+      "execute as @e[tag=kingStray] run attribute @s minecraft:movement_speed base set 0",
+      "execute as @e[tag=kingStray] run attribute @s minecraft:scale base set 0.0625",
+      "advancement grant {actor} only minecraft:nether/get_wither_skull",
+      "gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 2",
+      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 10",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 17",
+      "execute at {actor} run fill ~-1 ~ ~ ~-1 ~ ~1 minecraft:nether_brick_fence keep",
+      "execute at {actor} run fill ~1 ~ ~ ~1 ~ ~1 minecraft:nether_brick_fence keep",
+      "execute at {actor} run fill ~ ~ ~1 ~ ~ ~1 minecraft:nether_brick_fence keep",
+      "execute at {actor} run fill ~-3 ~ ~-4 ~-3 ~1 ~-4 minecraft:nether_bricks",
+      "execute at {actor} run fill ~-4 ~ ~-3 ~-2 ~ ~-2 minecraft:light_gray_carpet keep",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+      "adaptqa demo walkin kingW 0.5 0 -4.6 minecraft:wither_skeleton",
+      "item replace entity @e[tag=kingW,limit=1] weapon.mainhand with minecraft:air",
+      "attribute @e[tag=kingW,limit=1] minecraft:follow_range base set 4",
+      "attribute @e[tag=kingW,limit=1] minecraft:max_health base set 1",
+      "attribute @e[tag=kingW,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=kingW,limit=1] minecraft:movement_speed base set 0.12"
+    ],
+    "subject": {
+      "point": [
+        -3.4,
+        0.6,
+        -2.6
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          -3.5,
+          0.6,
+          -2.7
+        ]
+      }
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 136,
+        "pitch": 7,
+        "style": "instant"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:kingW",
+          "within": 8
+        },
+        "timeout": 120
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -3.6,
+          0.7,
+          -2.75
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.6,
+          1.2,
+          -3.0
+        ],
+        "aimError": 0.05,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 22
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.6,
+          0.0,
+          -2.1
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if items entity @e[type=minecraft:item,distance=..10] contents minecraft:bone",
+        "op": "became",
+        "pattern": "Count: ([3-9]|[1-9][0-9])",
+        "control": true,
+        "text": "the skull kills the wither skeleton and it drops three or more bones; a plain hand cannot throw the skull and nothing dies"
+      }
+    ]
   },
   "adapt:nether/upgrade/brimstone": {
     "site": "crimson",
@@ -312,6 +340,14 @@
       "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 3"
     ],
     "pre": [
+      "execute at {actor} run tag @e[type=minecraft:piglin,distance=..48] add brimStray",
+      "execute at {actor} run tag @e[type=minecraft:hoglin,tag=!brimH,distance=..48] add brimStray",
+      "execute as @e[tag=brimStray] run attribute @s minecraft:follow_range base set 0",
+      "execute as @e[tag=brimStray] run attribute @s minecraft:movement_speed base set 0",
+      "execute as @e[tag=brimStray] run attribute @s minecraft:scale base set 0.0625",
+      "execute at {actor} run fill ~-4 ~ ~-10 ~4 ~3 ~4 minecraft:air replace #minecraft:hoglin_repellents",
+      "execute at {actor} run fill ~-1 ~ ~-10 ~1 ~2 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-1 ~-1 ~-10 ~1 ~-1 ~-1 minecraft:crimson_nylium keep",
       "advancement grant {actor} only minecraft:story/obtain_armor",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:crimson_fungus 6",
@@ -319,7 +355,7 @@
       "item replace entity {actor} hotbar.3 with minecraft:netherrack 15",
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
       "item replace entity {actor} armor.legs with minecraft:iron_leggings",
-      "adaptqa demo walkin brimH 0.5 0 -2.4 minecraft:hoglin",
+      "adaptqa demo walkin brimH 0.5 0 -6.9 minecraft:hoglin",
       "attribute @e[tag=brimH,limit=1] minecraft:attack_damage base set 1",
       "attribute @e[tag=brimH,limit=1] minecraft:attack_knockback base set 0"
     ],
@@ -346,35 +382,31 @@
       {
         "verb": "look",
         "yaw": 188,
-        "pitch": 9
+        "pitch": 9,
+        "ticks": 8
       },
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          0.4
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.2
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:brimH",
-          "within": 4
-        },
-        "timeout": 60
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} brimH actor"
       },
       {
         "verb": "track",
         "target": "tag:brimH",
-        "ticks": 8,
-        "lag": 2
+        "ticks": 40,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.hurt",
-        "timeout": 40
+        "timeout": 70
       },
       {
         "verb": "mark",
@@ -383,7 +415,7 @@
       {
         "verb": "track",
         "target": "tag:brimH",
-        "ticks": 10,
+        "ticks": 18,
         "lag": 3
       },
       {
@@ -403,7 +435,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 6
       },
       {
         "verb": "mark",

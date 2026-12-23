@@ -22,6 +22,8 @@ import art.arcane.adapt.content.mutation.pairs.NetherBurn;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,6 +31,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ExplosionPrimeEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -50,6 +53,7 @@ import java.util.UUID;
 public final class MoltenWall extends PairAbility<MoltenWall.Config> {
   private static final Set<Id> CAUGHT = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
       Id.minecraft("wither_skull"));
+  private static final DataKey<Byte> SNUFFED = DataKey.adapt("molten-wall-snuffed", DataCodecs.BYTE);
 
   private final Map<UUID, Wall> walls = playerState();
   private final Subscription listener;
@@ -171,6 +175,7 @@ public final class MoltenWall extends PairAbility<MoltenWall.Config> {
       return;
     }
     e.setCancelled(true);
+    shot.data().set(SNUFFED, (byte) 1);
     Loc at = shot.location();
     shot.remove();
     wall.caught++;
@@ -182,6 +187,14 @@ public final class MoltenWall extends PairAbility<MoltenWall.Config> {
         .burst(Particles.LARGE_SMOKE, 6, 0.3D)
         .burst(Particles.FLAME, 4, 0.25D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.8F, 1.0F));
+  }
+
+  /** The game still sets off a fireball or wither skull whose hit on a block was cancelled. */
+  @Handle(priority = EventPriority.LOW)
+  public void on(ExplosionPrimeEvent e) {
+    if (e.entity() instanceof ProjectileRef shot && shot.data().has(SNUFFED)) {
+      e.setCancelled(true);
+    }
   }
 
   private @Nullable Wall wallOf(BlockRef block) {

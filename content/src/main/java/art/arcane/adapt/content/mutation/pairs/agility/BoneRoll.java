@@ -68,7 +68,7 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
     e.setCancelled(true);
     AgilityMoves.Airtime.take(player, getId(), byLevel(getConfig().extrasByLevel, level));
     player.setHealth(player.health() - price);
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT,
+    cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT,
         FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.WHITE_ASH, 4, 0.18D)
             .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.55F, 1.4F));
   }
@@ -91,7 +91,7 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() * (1D - byLevel(getConfig().absorbedByLevel, use.level())));
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+    cue(player, new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
         .burst(Particles.WHITE_ASH, 10, 0.4D)
         .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 1F));
     return Outcome.INSTANT;

@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -53,6 +54,17 @@ class BlockingGuardRaiseTest {
     ItemRef shield = bench.player.inventory().offHand();
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.OFF_HAND, shield,
         null, null, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(hit().isCancelled()).isTrue();
+  }
+
+  /** Paper reports a raise in front of a mob as a click on the block behind it, with the block use denied. */
+  @Test
+  void aRaiseInFrontOfAMobParriesToo() {
+    bench.world.set(0, 60, 3, "stone");
+    ItemRef shield = bench.player.inventory().offHand();
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.OFF_HAND, shield,
+        bench.world.blockAt(0, 60, 3), BlockFace.UP, null, UseResult.DENY, UseResult.DEFAULT));
 
     assertThat(hit().isCancelled()).isTrue();
   }

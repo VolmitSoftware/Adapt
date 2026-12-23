@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.pairs.NetherBurn;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
@@ -58,6 +59,7 @@ class MoltenWallTest {
 
     assertThat(hit.isCancelled()).isTrue();
     assertThat(fireball.isValid()).isFalse();
+    assertThat(AfterHit.burst(nether.bench, fireball).isCancelled()).isTrue();
   }
 
   @Test
@@ -70,6 +72,7 @@ class MoltenWallTest {
 
     assertThat(hit.isCancelled()).isFalse();
     assertThat(fireball.isValid()).isTrue();
+    assertThat(AfterHit.burst(nether.bench, fireball).isCancelled()).isFalse();
   }
 
   @Test
@@ -166,6 +169,7 @@ class MoltenWallTest {
   }
 
   private void pickUp(BlockRef block) {
+    nether.bench.advance(11);
     nether.bench.adapt.post(new PlayerInteractEvent(nether.bench.player, InteractAction.RIGHT_CLICK_BLOCK, null,
         nether.bench.player.inventory().mainHand(), block, BlockFace.NORTH, null, UseResult.DEFAULT, UseResult.DEFAULT));
     assertThat(livingWall.span(nether.bench.player.uuid())).isNull();

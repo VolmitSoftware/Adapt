@@ -22,6 +22,8 @@ import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.AxesDeclarations;
@@ -96,17 +98,17 @@ public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
           });
     } else {
       ItemRef axe = e.entity() instanceof ProjectileRef ball ? ball.item() : null;
-      if (axe != null && !axe.isEmpty()) {
-        FlyInPort.current().fly(axe, impact, player, new FlyInSpec(1, ticks, 0.6D, null));
-      }
-      int flight = ticks;
+      boolean flown = axe != null && !axe.isEmpty()
+          && FlyInPort.current().fly(axe, impact, player, new FlyInSpec(1, ticks, 0.6D, null));
       Fx.cue(this, impact, new FxCue(AxesDeclarations.CUE_TIDEBOUND_RETURN, FxArgs.builder()
           .vector("to", player.location().add(0D, AxesKit.RETURN_HEIGHT, 0D).position()).integer("ticks", ticks).build()),
-          FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> AxesKit.returnArc(this, player, axe, impact, flight,
-              () -> {
-                AxesKit.plainSound(this, player.location(), player, TRIDENT_RETURN, 0.7F, 1.2F);
-                AxesKit.plainSound(this, player.location(), player, SPLASH, 0.2F, 1.6F);
-              }));
+          FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+          });
+      // The cue draws the foam behind the axe and plays the arrival sounds, but not the axe itself.
+      AxesKit.returnArc(this, player, Looks.drawn(FxKind.AESTHETIC) ? axe : null, impact, ticks, GearRigs.audience(flown), () -> {
+        AxesKit.plainSound(this, player.location(), player, TRIDENT_RETURN, 0.7F, 1.2F);
+        AxesKit.plainSound(this, player.location(), player, SPLASH, 0.2F, 1.6F);
+      });
     }
     if (use.level() >= getConfig().lightningLevel) {
       storm(player, impact, use.target());

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.BridgedPost;
@@ -14,6 +15,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -141,6 +143,17 @@ class AxeAndBoardTest {
     blocked(attacker, 10D);
 
     assertThat(GuardStacks.held(axes.bench.player)).isZero();
+  }
+
+  @Test
+  void whereTheStoreCueIsNotAttachedAClientWithTheModHearsTheBoardTakeIt() {
+    axes.bench.ability("axes", "blocking", AbilitySlot.FIRST, 1);
+    CueClients clients = CueClients.install(axes.bench.adapt, axes.bench.player);
+    clients.plain(2.5D, SignatureBench.Y, 2.5D);
+
+    blocked(attacker, 6D);
+
+    assertThat(axes.bench.player.heardSounds()).containsOnlyOnce(Sounds.BLOCK_WOOD_PLACE);
   }
 
   /** The attacker's melee hit lands on the raised shield, which takes all of it. */

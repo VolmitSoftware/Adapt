@@ -1,7 +1,7 @@
 package art.arcane.adapt.engine.potion;
 
 import art.arcane.adapt.api.item.Potions;
-import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.world.BrewBoost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -48,7 +48,7 @@ class BrewingRuntimeTest {
   private FakePlayer player;
   private AdaptPlayer profile;
   private BrewingRecipe recipe;
-  private Adaptation<?> required;
+  private SimpleAdaptation<?> required;
   private BlockRef standBlock;
   private FakeBrewingStand stand;
   private final AtomicReference<AdaptBrewCompleteEvent> completed = new AtomicReference<>();
@@ -68,8 +68,9 @@ class BrewingRuntimeTest {
             .addEffect(Id.minecraft("resistance"), 1200, 0, true, true, true)
             .build(),
         3, 16);
-    required = adapt.core().getAdaptServer().getSkillRegistry().getSkill("pickaxe").getAdaptations().getFirst();
-    BrewingManager.registerRecipe(required.getId().toString(), recipe);
+    required = (SimpleAdaptation<?>) adapt.core().getAdaptServer().getSkillRegistry().getSkill("pickaxe").getAdaptations().getFirst();
+    required.registerBrewingRecipe(() -> recipe);
+    BrewingManager.registerRecipes(required);
     standBlock = world.set(0, 60, 0, "brewing_stand").blockAt(0, 60, 0);
     stand = world.brewingStand(standBlock.pos());
     stand.view(player);
@@ -79,7 +80,7 @@ class BrewingRuntimeTest {
 
   @AfterEach
   void stop() {
-    BrewingManager.unregisterRecipe(required.getId().toString(), recipe);
+    BrewingManager.unregisterRecipes(required);
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -128,22 +129,44 @@ class BrewingRuntimeTest {
   void heatAddedThroughBrewBoostShortensARunningAdaptBrew() {
     BrewingRecipe slow = new BrewingRecipe(Id.adapt("brewing_test_slow"), Id.minecraft("gold_ingot"),
         recipe.basePotion(), recipe.result(), 200, 16);
-    BrewingManager.registerRecipe(required.getId().toString(), slow);
-    try {
-      learn();
-      loadStand(FakeItem.of("gold_ingot"));
-      click(0, FakeItem.empty());
-      adapt.platform().scheduler().advance(3);
+    required.registerBrewingRecipe(slow);
+    learn();
+    loadStand(FakeItem.of("gold_ingot"));
+    click(0, FakeItem.empty());
+    adapt.platform().scheduler().advance(3);
 
-      assertThat(BrewBoost.hasten(standBlock, 150)).isTrue();
-      adapt.platform().scheduler().advance(60);
+    assertThat(BrewBoost.hasten(standBlock, 150)).isTrue();
+    adapt.platform().scheduler().advance(60);
 
-      assertThat(completed.get()).isNotNull();
-      assertThat(stand.bottle(0).isSimilar(recipe.result())).isTrue();
-      assertThat(BrewBoost.hasten(standBlock, 1)).isFalse();
-    } finally {
-      BrewingManager.unregisterRecipe(required.getId().toString(), slow);
-    }
+    assertThat(completed.get()).isNotNull();
+    assertThat(stand.bottle(0).isSimilar(recipe.result())).isTrue();
+    assertThat(BrewBoost.hasten(standBlock, 1)).isFalse();
+  }
+
+  @Test
+  void aRecipeThatChangesAfterRegistrationBrewsAsItNowIs() {
+    learn();
+    recipe = new BrewingRecipe(recipe.id(), Id.minecraft("gold_ingot"), recipe.basePotion(), recipe.result(), 2, 0);
+    loadStand(FakeItem.of("gold_ingot"));
+
+    click(0, FakeItem.empty());
+    adapt.awaitTicks(() -> completed.get() != null, 5_000L);
+
+    assertThat(stand.bottle(0).isSimilar(recipe.result())).isTrue();
+    assertThat(stand.fuel().amount()).isEqualTo(2);
+  }
+
+  @Test
+  void anUnregisteredAdaptationNoLongerBrews() {
+    learn();
+    adapt.platform().scheduler().advance(5);
+    loadStand(FakeItem.of("iron_ingot"));
+    BrewingManager.unregisterRecipes(required);
+
+    click(0, FakeItem.empty());
+    adapt.platform().scheduler().advance(10);
+
+    assertThat(completed.get()).isNull();
   }
 
   @Test

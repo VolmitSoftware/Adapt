@@ -53,7 +53,7 @@ public final class Bloodwine extends PairAbility<Bloodwine.Config> {
   private final Map<UUID, Boolean> holding = playerState();
 
   public Bloodwine(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+    super(slot, Config.class, Id.minecraft("sweet_berries"));
     requires(CrimsonTide.ID);
     setInterval(1_000L);
   }

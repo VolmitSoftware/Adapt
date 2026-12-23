@@ -141,18 +141,8 @@
     }
   },
   "bonecaller": {
-    "site": "meadow-birch",
-    "view": "dell",
     "shot": "both",
-    "set": "arena",
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      10
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill tragoul 30 player={actor}",
@@ -162,34 +152,61 @@
       "adaptqa proof masterwork {actor} tragoul on mw",
       "adaptqa proof mastery {actor} tragoul/bonecaller grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "longWait": "the servant claws up for about a second, then has to cross eight blocks of the dell to reach the spider",
+    "expect": {
+      "visual": "A wounded spider skulks at the edge of the dell, outlined red for the actor; the actor raises a skeleton from a handful of bones and it goes straight across the dell after the spider."
+    },
+    "site": "meadow-birch",
+    "view": "dell",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      10
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "adaptqa demo walkin callS -5.5 0 -8.0 minecraft:spider",
-      "damage @e[tag=callS,limit=1] 6 minecraft:generic"
+      "execute at {actor} run summon minecraft:spider ~-1.1 ~ ~-4.9 {Tags:[\"callS\"],PersistenceRequired:1b,Rotation:[0f,0f]}",
+      "attribute @e[tag=callS,limit=1] minecraft:movement_speed base set 0.05",
+      "attribute @e[tag=callS,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=callS,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=callS,limit=1] {Health:40f}",
+      "damage @e[tag=callS,limit=1] 30 minecraft:generic",
+      "adaptqa demo preference {actor} adapt:tragoul/skeletal_servant stance DEFEND"
     ],
     "subject": {
-      "target": "tag:callS"
+      "point": [
+        -0.6,
+        0.4,
+        -2.4
+      ]
     },
     "interest": [
       "subject",
       {
         "point": [
-          1.5,
+          0.4,
           0.8,
-          1.0
+          0.2
         ]
       }
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": 70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -5.3,
+        2.3,
+        -3.0
+      ],
+      "fit": 2
     },
     "prelude": [
       {
@@ -201,35 +218,34 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 196,
-        "pitch": 9
-      },
-      {
-        "verb": "glance",
-        "target": "tag:callS",
-        "hold": 10
-      },
-      {
         "verb": "lookAt",
         "offset": [
-          0.9,
+          0.5,
           0.0,
-          0.8
+          -0.4
         ],
-        "aimError": 2
+        "ticks": 8,
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 12
+        "ticks": 22
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "waitFor",
         "crosshair": "block",
-        "timeout": 4
+        "timeout": 10
       },
       {
         "verb": "click",
@@ -241,12 +257,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "track",
-        "target": "tag:callS",
-        "ticks": 40,
+        "point": [
+          0.1,
+          0.6,
+          -2.0
+        ],
+        "ticks": 57,
         "lag": 4
       },
       {
@@ -255,13 +275,16 @@
       },
       {
         "verb": "idle",
-        "ticks": 10
+        "ticks": 6
       },
       {
-        "verb": "track",
-        "target": "tag:callS",
-        "ticks": 8,
-        "lag": 4
+        "verb": "lookAt",
+        "offset": [
+          -0.8,
+          0.2,
+          -2.3
+        ],
+        "ticks": 8
       },
       {
         "verb": "idle",
@@ -273,21 +296,19 @@
       }
     ],
     "maxTicks": 220,
-    "longWait": "the servant claws up for about a second, then has to cross eight blocks of the dell to reach the spider",
     "assert": [
       {
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=callS,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":[0-9](\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the fresh servant runs down the wounded spider Death Sense shows, which never threatened anyone"
       }
     ],
-    "expect": {
-      "visual": "A wounded spider skulks at the edge of the dell, outlined red for the actor; the actor raises a skeleton from a handful of bones and it goes straight across the dell after the spider."
-    }
+    "hurt": "every raised servant takes a heart off the maximum health of its owner",
+    "rig": "the servant stance preference is set to DEFEND, a choice every player has, because servants on the default ASSIST stance attack any monster nearby by themselves; on DEFEND only the mastery sends one after a wounded spider that threatens nobody"
   },
   "charnel": {
     "site": "meadow-birch",
@@ -317,30 +338,40 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
       "adaptqa demo walkin charA 0.5 0 -2.4 minecraft:zombie",
-      "adaptqa demo walkin charB -1.4 0 -4.4 minecraft:zombie",
-      "adaptqa demo walkin charC 3.4 0 -6.0 minecraft:zombie",
+      "adaptqa demo walkin charB 1.6 0 -5.4 minecraft:zombie",
+      "adaptqa demo walkin charC -0.2 0 -7.8 minecraft:zombie",
       "attribute @e[tag=charA,limit=1] minecraft:max_health base set 6",
-      "attribute @e[tag=charB,limit=1] minecraft:max_health base set 40",
-      "data merge entity @e[tag=charB,limit=1] {Health:40f}",
-      "attribute @e[tag=charC,limit=1] minecraft:max_health base set 40",
-      "data merge entity @e[tag=charC,limit=1] {Health:40f}",
+      "data merge entity @e[tag=charA,limit=1] {Health:3f}",
+      "attribute @e[tag=charB,limit=1] minecraft:max_health base set 32",
+      "data merge entity @e[tag=charB,limit=1] {Health:32f}",
+      "attribute @e[tag=charB,limit=1] minecraft:armor base set 0",
+      "attribute @e[tag=charC,limit=1] minecraft:max_health base set 100",
+      "data merge entity @e[tag=charC,limit=1] {Health:100f}",
       "attribute @e[tag=charA,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=charB,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=charC,limit=1] minecraft:attack_damage base set 0"
+      "attribute @e[tag=charC,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=charA,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=charB,limit=1] minecraft:knockback_resistance base set 0.5",
+      "attribute @e[tag=charC,limit=1] minecraft:knockback_resistance base set 0.3"
     ],
     "subject": {
-      "target": "tag:charB"
+      "point": [
+        1.7,
+        1.0,
+        -3.0
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:charC"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -70
+      "panFrom": [
+        5.8,
+        2.6,
+        -3.1
+      ],
+      "fit": 2.3
     },
     "control": {
       "expect": "absent"
@@ -356,21 +387,14 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 182,
-        "pitch": 9
+        "yaw": 190,
+        "pitch": 9,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "approach",
-        "target": "tag:charA",
-        "stop": 3.0
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:charA",
-          "within": 4
-        },
-        "timeout": 30
+        "verb": "idle",
+        "ticks": 6
       },
       {
         "verb": "spar",
@@ -383,8 +407,17 @@
         "timeout": 80
       },
       {
-        "verb": "idle",
-        "ticks": 10
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:charB",
+        "ticks": 16,
+        "lag": 4
       },
       {
         "verb": "mark",
@@ -395,10 +428,11 @@
         "ticks": 8
       },
       {
-        "verb": "track",
-        "target": "tag:charB",
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 14,
         "ticks": 8,
-        "lag": 4
+        "style": "pursuit"
       },
       {
         "verb": "idle",
@@ -423,21 +457,15 @@
     ],
     "expect": {
       "visual": "Three zombies close in; the actor cuts down the front one, its blood splash rocks the two behind, and the bone lance that follows drives through the blasted zombie and drops it on the spot."
+    },
+    "hurt": "a landing lance takes health from its caster",
+    "povSubject": {
+      "target": "tag:charB"
     }
   },
   "hexed_hide": {
-    "site": "meadow-birch",
-    "view": "valley",
     "shot": "both",
-    "set": "arena",
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill tragoul 30 player={actor}",
@@ -448,7 +476,23 @@
       "adaptqa proof mastery {actor} tragoul/hexed_hide grant ms",
       "adaptqa demo config {actor} adapt:tragoul/marrow_armor internalCooldownMillisBase 500"
     ],
-    "rig": "natural regeneration is off so the hearts move only with the blows; Marrow Armor's 2 second gap between bones is cut so the zombie's second blow, a second after the first, meets a bone; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "In the valley a zombie hits the actor hard; bone shards crack off and the zombie is cursed, and its next swing shatters a second bone with no hearts lost at all."
+    },
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off so the hearts move only with the blows; Marrow Armor's 2 second gap between bones is cut so the zombie's second blow meets a bone; the zombie hits for 10.6 so its blow still hurts through the curse's Weakness; the zombie walks slowly so the actor can step out of its reach between the blows and after them; the actor and the zombie have full knockback resistance so neither the blows nor the reflected damage break the exchange apart",
     "hurt": "the zombie's blows are what the bones and the curse answer",
     "pre": [
       "attribute {actor} minecraft:knockback_resistance base set 1",
@@ -457,11 +501,15 @@
       "item replace entity {actor} hotbar.1 with minecraft:bone 12",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "adaptqa demo walkin hexZ 0.5 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=hexZ,limit=1] minecraft:attack_damage base set 8"
+      "adaptqa demo walkin hexZ 0.5 0 -2.0 minecraft:zombie",
+      "attribute @e[tag=hexZ,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=hexZ,limit=1] {Health:40f}",
+      "attribute @e[tag=hexZ,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=hexZ,limit=1] minecraft:attack_damage base set 10.6",
+      "attribute @e[tag=hexZ,limit=1] minecraft:movement_speed base set 0.1"
     ],
     "subject": {
-      "target": "actor"
+      "target": "tag:hexZ"
     },
     "interest": [
       "subject",
@@ -472,11 +520,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        -4.54,
+        2.25,
+        -3.44
+      ],
+      "fit": 2.6
     },
     "prelude": [
       {
@@ -488,22 +537,11 @@
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 182,
-        "pitch": 9
-      },
-      {
-        "verb": "approach",
-        "target": "tag:hexZ",
-        "stop": 2.2
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:hexZ",
-          "within": 4
-        },
-        "timeout": 30
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 21
       },
       {
         "verb": "waitFor",
@@ -511,25 +549,56 @@
         "timeout": 40
       },
       {
-        "verb": "track",
-        "target": "tag:hexZ",
-        "ticks": 4,
-        "lag": 3
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.player.hurt",
-        "timeout": 30
+        "verb": "track",
+        "target": "tag:hexZ",
+        "ticks": 14,
+        "lag": 3,
+        "offset": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 12
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 10
+      },
+      {
         "verb": "track",
         "target": "tag:hexZ",
-        "ticks": 6,
-        "lag": 3
+        "ticks": 5,
+        "lag": 3,
+        "offset": [
+          0,
+          0.3,
+          0
+        ]
       },
       {
         "verb": "mark",
@@ -540,14 +609,10 @@
         "ticks": 8
       },
       {
-        "verb": "track",
-        "target": "tag:hexZ",
-        "ticks": 8,
-        "lag": 4
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 11,
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -568,9 +633,6 @@
         "text": "the cursed zombie's second blow breaks on a bone and takes nothing, so two blows cost only two hearts"
       }
     ],
-    "expect": {
-      "visual": "In the valley a zombie hits the actor hard; bone shards crack off and the zombie is cursed, and its next swing shatters a second bone with no hearts lost at all."
-    },
     "povSubject": {
       "target": "tag:hexZ"
     }

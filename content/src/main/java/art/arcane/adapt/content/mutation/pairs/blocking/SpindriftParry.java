@@ -63,7 +63,7 @@ public final class SpindriftParry extends ShieldAbility<SpindriftParry.Config> {
   private final Map<UUID, Spin> spins = playerState();
 
   public SpindriftParry(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("trident"), Hook.PARRY);
+    super(slot, Config.class, Id.minecraft("prismarine_shard"), Hook.PARRY);
   }
 
   @Override

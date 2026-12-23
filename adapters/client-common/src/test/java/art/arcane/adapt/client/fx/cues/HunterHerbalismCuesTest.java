@@ -145,7 +145,8 @@ class HunterHerbalismCuesTest {
 
         Recorder seen = run(HunterHerbalismCues::huntersLarder, HunterHerbalismCues.BITE_TICKS, args);
 
-        assertFalse(seen.particles.isEmpty());
+        assertEquals(List.of(Id.minecraft("heart"), Id.minecraft("heart"), Id.minecraft("heart")),
+                seen.particles.stream().map(ParticleSpec::type).toList());
         assertEquals(List.of(Id.minecraft("entity.generic.eat"), Id.minecraft("entity.player.burp")), seen.sounds);
     }
 }

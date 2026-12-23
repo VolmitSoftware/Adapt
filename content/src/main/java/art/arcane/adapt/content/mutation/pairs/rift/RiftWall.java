@@ -189,15 +189,14 @@ public final class RiftWall extends PairAbility<RiftWall.Config> {
     ProjectileRef shot = back.hit().projectile();
     double share = byLevel(getConfig().returnShareByLevel, use.level());
     Vec3 out = back.wall().facing;
-    shot.teleport(Loc.of(shot.location().world(), back.block().center().position().add(out.multiply(getConfig().exitOffset))
-        .withY(shot.location().y())), TeleportCause.PLUGIN);
-    if (!reverse(use.player(), shot, back.shooter(), share)) {
+    Loc exit = Loc.of(shot.location().world(), back.block().center().position()
+        .add(out.multiply(getConfig().exitOffset)).withY(shot.location().y()));
+    if (!reverse(use.player(), shot, back.shooter(), share, exit)) {
       return Outcome.MISSED;
     }
     back.hit().setCancelled(true);
-    Vec3 path = back.shooter().location().position().subtract(shot.location().position()).normalize()
-        .multiply(TRAIL_LENGTH);
-    cue(shot.location(), new FxCue(CUE, FxArgs.builder().flag("return", true).number("dx", path.x())
+    Vec3 path = back.shooter().location().position().subtract(exit.position()).normalize().multiply(TRAIL_LENGTH);
+    cue(exit, new FxCue(CUE, FxArgs.builder().flag("return", true).number("dx", path.x())
             .number("dy", path.y()).number("dz", path.z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter fx) -> {
           fx.burst(Particles.PORTAL, 6, 0.3D).line(Particles.REVERSE_PORTAL, path.x(), path.y(), path.z(), 6)
@@ -208,16 +207,20 @@ public final class RiftWall extends PairAbility<RiftWall.Config> {
 
   /**
    * Where bolts exist the projectile itself turns around and keeps its owner's flag; elsewhere it is aimed at the
-   * shooter. Either way it is the same projectile, so no arrow is duplicated.
+   * shooter.
    */
-  private boolean reverse(PlayerRef owner, ProjectileRef shot, LivingRef shooter, double share) {
-    if (BoltPort.current().available() && BoltPort.current().reverse(shot, owner, getConfig().returnSpeedFactor)) {
-      UUID id = shot.uuid();
-      reversed.put(id, share);
-      AdaptApi.scheduler().runAt(owner.location(), () -> reversed.remove(id), getConfig().returnTrackTicks);
-      return true;
+  private boolean reverse(PlayerRef owner, ProjectileRef shot, LivingRef shooter, double share, Loc exit) {
+    if (BoltPort.current().available()) {
+      shot.teleport(exit, TeleportCause.PLUGIN);
+      if (BoltPort.current().reverse(shot, owner, getConfig().returnSpeedFactor)) {
+        UUID id = shot.uuid();
+        reversed.put(id, share);
+        AdaptApi.scheduler().runAt(owner.location(), () -> reversed.remove(id), getConfig().returnTrackTicks);
+        return true;
+      }
     }
-    return ProjectileReturn.reverse(this, shot, owner, shooter, share);
+    return ProjectileReturn.reverse(this, shot, owner, shooter, share, exit, (ProjectileRef copy) -> {
+    });
   }
 
   private Outcome throwBack(BlockUse use, Throw away) {

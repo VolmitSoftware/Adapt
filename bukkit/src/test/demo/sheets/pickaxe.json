@@ -509,76 +509,62 @@
     }
   },
   "adapt:pickaxe/gem_polish": {
-    "site": "quarry",
-    "view": "home",
-    "set": "pickaxe-trophy",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      1.9,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-      "xp set {actor} 0 levels",
-      "xp set {actor} 0 points"
-    ],
-    "subject": {
-      "point": [
-        0.5,
-        1.25,
-        -1.5
-      ]
-    },
-    "interest": [
-      "subject",
-      "hud"
-    ],
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "A dragon head sits on a carved stone block in the quarry face; the actor mines it off, a purple polish streak sweeps across the dropped head with a glint, and experience orbs spill out and fly to the actor as the level bar fills."
+    },
+    "level": 5,
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "execute at {actor} if entity @e[type=minecraft:experience_orb,distance=..6]",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the trophy breaks into experience orbs; a plain break of a head drops none"
+      },
+      {
+        "at": "settled",
+        "command": "xp query {actor} levels",
+        "control": true,
+        "op": "became",
+        "pattern": "has [1-9]\\d* experience levels",
+        "probe": "command",
+        "text": "the orbs carry the actor from level 0 to a level or more"
       }
     ],
     "beats": [
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          1.25,
-          -1.5
+          0.36,
+          1.34,
+          -1.25
         ],
-        "aimError": 1,
         "style": "pursuit",
-        "ticks": 9
+        "ticks": 6,
+        "aimError": 0.3
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 36
+        "ticks": 34
       },
       {
-        "verb": "idle",
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
+        "verb": "lookAt",
+        "offset": [
+          0.64,
+          1.16,
+          -1.25
         ],
-        "ticks": 4
+        "style": "pursuit",
+        "ticks": 5,
+        "aimError": 0.3
       },
       {
         "verb": "waitFor",
@@ -591,7 +577,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 5
       },
       {
         "verb": "mark",
@@ -599,47 +585,57 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
       },
       {
         "verb": "look",
-        "yaw": 169,
-        "pitch": 20,
-        "ticks": 7
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 180,
+        "pitch": 19,
+        "ticks": 5
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "interest": [
+      "subject",
+      "hud"
+    ],
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "xp set {actor} 0 levels",
+      "xp set {actor} 0 points"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:experience_orb,distance=..6]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the trophy breaks into experience orbs; a plain break of a head drops none"
-      },
-      {
-        "probe": "command",
-        "command": "xp query {actor} levels",
-        "op": "became",
-        "pattern": "has [1-9]\\d* experience levels",
-        "at": "settled",
-        "control": true,
-        "text": "the orbs carry the actor from level 0 to a level or more"
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
-    "expect": {
-      "visual": "A dragon head sits on a carved stone block in the quarry face; the actor mines it off, a purple polish streak sweeps across the dropped head with a glint, and experience orbs spill out and fly to the actor as the level bar fills."
-    }
+    "set": "pickaxe-trophy",
+    "site": "quarry",
+    "start": [
+      0.5,
+      0,
+      1.3,
+      186,
+      8
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.25,
+        -1.5
+      ]
+    },
+    "view": "home"
   },
   "adapt:pickaxe/glow_miner": {
     "site": "cave",
@@ -779,101 +775,66 @@
     }
   },
   "adapt:pickaxe/obsidian_rush": {
-    "site": "quarry",
-    "view": "home",
-    "set": "pickaxe-obsidian",
-    "level": 3,
-    "start": [
-      0.5,
-      0,
-      1.86,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
-    ],
-    "subject": {
-      "point": [
-        0.5,
-        1.5,
-        -1.5
-      ]
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 169,
-        "pitch": 13,
-        "style": "instant"
+        "at": "result",
+        "command": "attribute {actor} minecraft:block_break_speed get",
+        "control": true,
+        "op": "became",
+        "pattern": " is ([2-9]|1\\.\\d*[1-9])",
+        "probe": "command",
+        "text": "striking obsidian with a diamond pickaxe sets off the speed burst; a plain pickaxe stays at 1"
+      },
+      {
+        "at": "result",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -2 1 1 -2 minecraft:obsidian",
+        "op": "became",
+        "pattern": "count=0 ",
+        "probe": "command",
+        "text": "both obsidian blocks come out inside the take"
       }
     ],
     "beats": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
+        "verb": "track",
+        "point": [
+          0.6,
           1.5,
           -1.5
         ],
-        "aimError": 0.8,
-        "style": "pursuit",
-        "ticks": 6
+        "ticks": 24,
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 24
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 3
+        "ticks": 62
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:block.stone.break",
-        "timeout": 30
+        "timeout": 45
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.5,
+          1.35,
           1.5,
           -1.5
         ],
-        "aimError": 0.8,
+        "ticks": 6,
         "style": "pursuit",
-        "ticks": 6
+        "aimError": 0.5
       },
       {
         "verb": "mark",
         "name": "trigger"
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 24
       },
       {
         "verb": "waitFor",
@@ -886,47 +847,63 @@
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 7
       },
       {
         "verb": "look",
-        "yaw": 185,
+        "yaw": 186,
         "pitch": 7,
-        "ticks": 8,
+        "ticks": 7,
         "style": "pursuit"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "attribute {actor} minecraft:block_break_speed get",
-        "op": "became",
-        "pattern": " is ([2-9]|1\\.\\d*[1-9])",
-        "at": "result",
-        "control": true,
-        "text": "striking obsidian with a diamond pickaxe sets off the speed burst; a plain pickaxe stays at 1"
-      },
-      {
-        "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} 0 1 -2 1 1 -2 minecraft:obsidian",
-        "op": "became",
-        "pattern": "count=0 ",
-        "at": "result",
-        "text": "both obsidian blocks come out inside the take"
-      }
-    ],
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "At an obsidian bulge in the quarry face the actor strikes the obsidian: the face cracks with glassy chips and two blocks come out in about a second each, where a plain efficiency pick needs over two."
-    }
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 3,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 2,
+        "style": "instant"
+      }
+    ],
+    "set": "pickaxe-obsidian",
+    "site": "quarry",
+    "start": [
+      0.5,
+      0,
+      1.86,
+      180,
+      8
+    ],
+    "subject": {
+      "point": [
+        1.35,
+        1.5,
+        -1.5
+      ]
+    },
+    "view": "home"
   },
   "adapt:pickaxe/quarry_sense": {
     "site": "quarry",
@@ -936,7 +913,7 @@
     "start": [
       0.5,
       0,
-      3.5,
+      2.5,
       180,
       8
     ],
@@ -944,7 +921,15 @@
       "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:torch 23",
       "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-5 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~ ~1 ~-5 minecraft:diamond_ore",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-5 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~-1 ~2 ~-5 minecraft:redstone_ore",
+      "execute as {actor} at @s run setblock ~1 ~2 ~-5 minecraft:emerald_ore",
+      "execute as {actor} at @s run setblock ~-2 ~3 ~-5 minecraft:lapis_ore",
+      "execute as {actor} at @s run setblock ~ ~3 ~-5 minecraft:copper_ore",
+      "execute as {actor} at @s run setblock ~2 ~3 ~-5 minecraft:coal_ore"
     ],
     "subject": {
       "point": [
@@ -1020,8 +1005,8 @@
       },
       {
         "verb": "look",
-        "yaw": 169,
-        "pitch": -5,
+        "yaw": 190,
+        "pitch": -2,
         "style": "pursuit",
         "ticks": 9
       },
@@ -1051,102 +1036,87 @@
     }
   },
   "adapt:pickaxe/repair_rhythm": {
-    "site": "quarry",
-    "view": "home",
-    "set": "pickaxe-stonewall",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      1.28,
-      163,
-      9
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":3}]",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-      "adaptqa demo luck {actor} adapt:pickaxe/repair_rhythm"
-    ],
-    "rig": "a repair is a 35% roll per block at level 5; two blocks must both show it, so the repair chance is set to 1",
-    "subject": {
-      "point": [
-        0.5,
-        1.44,
-        -1.975
-      ]
-    },
-    "interest": [
-      "subject",
-      "hand",
-      "hud"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 163,
-        "pitch": 9,
-        "style": "instant"
+        "at": "result",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:iron_pickaxe[minecraft:damage~{damage:{max:199}}]",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the worn pickaxe ends the two blocks with less wear than it started; a plain pickaxe wears two points more"
       }
     ],
     "beats": [
       {
         "verb": "lookAt",
         "offset": [
-          0.52,
+          -0.3,
           1.5,
-          -2.05
+          -2.08
         ],
-        "aimError": 0.45,
-        "ticks": 5,
-        "style": "pursuit"
+        "ticks": 4,
+        "style": "pursuit",
+        "aimError": 0.2
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 8
+        "ticks": 3
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 28
+        "verb": "idle",
+        "ticks": 8
       },
       {
         "verb": "lookAt",
         "offset": [
-          -0.5,
-          0.55,
-          -2.32
+          0.5,
+          1.5,
+          -2.08
         ],
-        "aimError": 0.35,
-        "ticks": 7,
-        "style": "pursuit"
+        "ticks": 4,
+        "style": "pursuit",
+        "aimError": 0.2
       },
       {
         "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 8
+        "ticks": 3
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 28
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.3,
+          1.5,
+          -2.08
+        ],
+        "ticks": 4,
+        "style": "pursuit",
+        "aimError": 0.2
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 3
+      },
+      {
         "verb": "idle",
-        "ticks": 17
+        "ticks": 16
       },
       {
         "verb": "mark",
@@ -1158,35 +1128,69 @@
       },
       {
         "verb": "look",
-        "yaw": 189,
-        "pitch": 11,
+        "yaw": 183,
+        "pitch": 6,
         "ticks": 7,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "With a nearly broken iron pickaxe the actor mines three neighbouring stone blocks out of the quarry face, leaving a row of three holes, and the pickaxe is still whole in the actor's hand at the end instead of breaking."
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "level": 5,
     "maxTicks": 200,
-    "assert": [
+    "pre": [
+      "execute at {actor} run fill ~-1 ~1 ~-4 ~1 ~1 ~-3 minecraft:andesite",
+      "execute at {actor} run fill ~-1 ~1 ~-3 ~1 ~1 ~-3 minecraft:air",
+      "execute at {actor} run fill ~-1 ~1 ~-4 ~1 ~1 ~-4 minecraft:stone",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe[minecraft:damage=200,minecraft:max_damage=202,minecraft:enchantments={\"minecraft:efficiency\":7}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "adaptqa demo luck {actor} adapt:pickaxe/repair_rhythm"
+    ],
+    "prelude": [
       {
-        "probe": "command",
-        "command": "execute if items entity {actor} weapon.mainhand minecraft:iron_pickaxe[minecraft:damage~{damage:{max:199}}]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the worn pickaxe ends the two blocks with less wear than it started; a plain pickaxe wears two points more"
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 2,
+        "style": "instant"
       }
     ],
-    "expect": {
-      "visual": "With a badly worn iron pickaxe the actor mines two stone blocks from the quarry face; each break sends a small gold spark into the pick and the red durability bar on the hotbar creeps back up instead of down."
-    }
+    "rig": "a repair is a 35% roll per block at level 5; every block must show it, so the luck line makes each roll succeed; each repair still restores a random 1 or 2 points; the pickaxe has 202 instead of 250 maximum durability and 200 wear, so a plain one would break on the second block and never open the third hole; Efficiency VII breaks each stone block on the first strike",
+    "set": "pickaxe-stonewall",
+    "site": "quarry",
+    "start": [
+      0.5,
+      0,
+      1.9,
+      163,
+      9
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.44,
+        -1.975
+      ]
+    },
+    "view": "home"
   },
   "adapt:pickaxe/silk_spawner": {
     "site": "cave",
@@ -1321,50 +1325,23 @@
     }
   },
   "adapt:pickaxe/stone_skin": {
-    "site": "quarry",
-    "view": "home",
-    "shot": "both",
-    "set": "pickaxe-stonewall",
-    "level": 4,
-    "start": [
-      0.5,
-      0,
-      0.6,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":3}]",
-      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
-      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
-      "execute at {actor} run fill ~-2 ~0 ~-2 ~2 ~4 ~-1 minecraft:air",
-      "execute at {actor} run fill ~-1 ~1 ~-3 ~1 ~2 ~-3 minecraft:stone"
-    ],
-    "subject": {
-      "target": "actor"
-    },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 2,
-      "angle": 0
-    },
     "control": {
       "expect": "absent"
     },
-    "prelude": [
+    "expect": {
+      "visual": "The actor chips four stone blocks out of the quarry face in quick pickaxe strokes, first the upper two and then the lower two, leaving an opening one block wide, two high and two deep; on the fourth break a stone thud sounds and the Resistance icon appears in the actor's own view."
+    },
+    "level": 4,
+    "shot": "both",
+    "assert": [
       {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          1.5,
-          -2.08
-        ],
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity {actor} effects",
+        "control": true,
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "probe": "command",
+        "text": "the fourth stone block hardens the actor with Resistance; plain mining gives none"
       }
     ],
     "beats": [
@@ -1373,75 +1350,36 @@
         "hold": [
           "attack"
         ],
-        "ticks": 8
+        "ticks": 42
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 15
+        "verb": "track",
+        "point": [
+          0.5,
+          1.42,
+          -2.0
+        ],
+        "ticks": 12
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.5,
-          -2.08
+          0.78,
+          -2.0
         ],
-        "aimError": 2
+        "ticks": 8,
+        "style": "pursuit",
+        "aimError": 0.3
       },
       {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 15
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          1.5,
-          -2.08
-        ],
-        "aimError": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 15
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
+        "verb": "track",
+        "point": [
           0.5,
-          2.5,
-          -2.08
+          0.78,
+          -2.0
         ],
-        "aimError": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 15
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -1449,7 +1387,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 20
       },
       {
         "verb": "mark",
@@ -1461,51 +1399,170 @@
       },
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 5
+        "yaw": 189,
+        "pitch": 8
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity {actor} effects",
-        "op": "became",
-        "pattern": "minecraft:resistance",
-        "at": "result",
-        "control": true,
-        "text": "the fourth stone block hardens the actor with Resistance; plain mining gives none"
-      }
-    ],
-    "expect": {
-      "visual": "The actor chips four stone blocks out of the quarry face in quick strokes; on the fourth a grey stone shell closes round the actor with a stone thud and the Stone Skin icon appears."
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        4.0,
+        2.4,
+        1.7
+      ],
+      "fit": 2.2
     },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "maxTicks": 200,
     "povSubject": {
       "point": [
         0.5,
-        1.92,
+        1.42,
         -1.98
       ]
-    }
-  },
-  "adapt:pickaxe/tunnel_bore": {
-    "set": "arena",
-    "level": 3,
+    },
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute at {actor} run fill ~-2 ~0 ~-2 ~2 ~4 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-1 ~0 ~-5 ~1 ~2 ~-3 minecraft:stone"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.42,
+          -2.0
+        ],
+        "style": "instant"
+      }
+    ],
+    "set": "pickaxe-stonewall",
+    "site": "quarry",
     "start": [
       0.5,
       0,
-      3.4,
-      178,
-      6
+      0.6,
+      180,
+      4
     ],
+    "subject": {
+      "target": "actor"
+    },
+    "view": "home"
+  },
+  "adapt:pickaxe/tunnel_bore": {
+    "assert": [
+      {
+        "command": "adaptqa demo count-blocks {actor} -1 0 -5 1 2 -5 minecraft:air",
+        "control": true,
+        "op": "became",
+        "pattern": "count=9 ",
+        "probe": "command",
+        "text": "one sneaking break bores out the whole 3 by 3 face of the hillside"
+      }
+    ],
+    "beats": [
+      {
+        "hold": [
+          "forward"
+        ],
+        "ticks": 21,
+        "verb": "press"
+      },
+      {
+        "ticks": 13,
+        "verb": "idle"
+      },
+      {
+        "aimError": 1,
+        "offset": [
+          0.5,
+          1.48,
+          -4.5
+        ],
+        "style": "pursuit",
+        "ticks": 7,
+        "verb": "lookAt"
+      },
+      {
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 25,
+        "verb": "press"
+      },
+      {
+        "ticks": 2,
+        "verb": "wait"
+      },
+      {
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 13,
+        "verb": "press"
+      },
+      {
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30,
+        "verb": "waitFor"
+      },
+      {
+        "name": "trigger",
+        "verb": "mark"
+      },
+      {
+        "ticks": 16,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 9,
+        "verb": "idle"
+      },
+      {
+        "pitch": 2,
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 185
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 3,
+    "maxTicks": 220,
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
       "item replace entity {actor} hotbar.1 with minecraft:torch 17",
@@ -2128,127 +2185,133 @@
       "execute as {actor} at @s run fill ~8 ~6 ~-15 ~8 ~6 ~-15 minecraft:dirt",
       "execute as {actor} at @s run fill ~8 ~7 ~-15 ~8 ~7 ~-15 minecraft:grass_block"
     ],
+    "prelude": [
+      {
+        "pitch": 6,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 178
+      }
+    ],
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      3.4,
+      178,
+      6
+    ],
     "subject": {
       "point": [
         0.5,
         1.5,
         -4.5
       ]
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    }
+  },
+  "adapt:pickaxe/unbreakable_pact": {
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 178,
-        "pitch": 6,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -3 0 1 -3 #minecraft:base_stone_overworld",
+        "op": "became",
+        "pattern": "count=0 ",
+        "probe": "command",
+        "text": "the last swing of the pickaxe mines the block"
+      },
+      {
+        "at": "result",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:diamond_pickaxe",
+        "control": true,
+        "op": "steady",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "the pickaxe is still in hand after spending its last point; a plain pickaxe shatters"
       }
     ],
     "beats": [
       {
-        "verb": "press",
-        "hold": [
-          "forward"
+        "stop": 1.6,
+        "to": [
+          0.5,
+          0,
+          -1.0
         ],
-        "ticks": 17
+        "verb": "approach"
       },
       {
-        "verb": "lookAt",
+        "aimError": 0.5,
         "offset": [
           0.5,
-          1.48,
-          -4.5
+          1.5,
+          -2.5
         ],
         "style": "pursuit",
-        "ticks": 7,
-        "aimError": 1
+        "ticks": 12,
+        "verb": "lookAt"
       },
       {
-        "verb": "press",
         "hold": [
-          "sneak"
-        ],
-        "ticks": 16
-      },
-      {
-        "verb": "wait",
-        "ticks": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak",
           "attack"
         ],
-        "ticks": 18
+        "ticks": 19,
+        "verb": "press"
       },
       {
-        "verb": "waitFor",
         "sound": "minecraft:block.stone.break",
-        "timeout": 30
+        "timeout": 23,
+        "verb": "waitFor"
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "name": "trigger",
+        "verb": "mark"
       },
       {
-        "verb": "idle",
-        "ticks": 16
+        "ticks": 15,
+        "verb": "idle"
       },
       {
-        "verb": "mark",
-        "name": "result"
+        "hold": [
+          "back"
+        ],
+        "ticks": 6,
+        "verb": "press"
       },
       {
-        "verb": "idle",
-        "ticks": 9
+        "name": "result",
+        "verb": "mark"
       },
       {
+        "ticks": 13,
+        "verb": "idle"
+      },
+      {
+        "pitch": 11,
         "verb": "look",
-        "yaw": 189,
-        "pitch": 5,
-        "ticks": 9,
-        "style": "pursuit"
+        "yaw": 188
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "ticks": 4,
+        "verb": "idle"
       },
       {
-        "verb": "mark",
-        "name": "settled"
+        "name": "settled",
+        "verb": "mark"
       }
     ],
-    "maxTicks": 220,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} -1 0 -5 1 2 -5 minecraft:air",
-        "op": "became",
-        "pattern": "count=9 ",
-        "control": true,
-        "text": "one sneaking break bores out the whole 3 by 3 face of the hillside"
-      }
-    ]
-  },
-  "adapt:pickaxe/unbreakable_pact": {
-    "site": "quarry",
-    "view": "bench",
-    "set": "pickaxe-stonewall",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "On the upper bench the actor mines a stone block with a diamond pickaxe down to its last sliver of durability; instead of shattering, an iron band clamps round the pick head with a chain rattle and the pick stays in hand at one point."
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
+    "maxTicks": 200,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=1560]",
       "item replace entity {actor} hotbar.1 with minecraft:torch 23",
@@ -2256,7 +2319,24 @@
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
       "adaptqa demo config {actor} adapt:pickaxe/unbreakable_pact ignoreChancePerLevel 0"
     ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 180
+      }
+    ],
     "rig": "at level 5 one wear point in five is ignored by chance, which would skip the hold on the last point; the ignore chance is set to 0 so the last point is spent and held",
+    "set": "pickaxe-stonewall",
+    "site": "quarry",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "subject": {
       "point": [
         0.5,
@@ -2264,106 +2344,7 @@
         -2.5
       ]
     },
-    "interest": [
-      "subject",
-      "hand",
-      "hud"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -1.0
-        ],
-        "stop": 1.6
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -2.5
-        ],
-        "aimError": 2
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:block.stone.break",
-        "timeout": 16
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 10
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "look",
-        "yaw": 186,
-        "pitch": 22
-      },
-      {
-        "verb": "idle",
-        "ticks": 6
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo count-blocks {actor} 0 1 -3 0 1 -3 #minecraft:base_stone_overworld",
-        "op": "became",
-        "pattern": "count=0 ",
-        "at": "result",
-        "text": "the last swing of the pickaxe mines the block"
-      },
-      {
-        "probe": "command",
-        "command": "execute if items entity {actor} weapon.mainhand minecraft:diamond_pickaxe",
-        "op": "steady",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "the pickaxe is still in hand after spending its last point; a plain pickaxe shatters"
-      }
-    ],
-    "expect": {
-      "visual": "On the upper bench the actor mines a stone block with a diamond pickaxe down to its last sliver of durability; instead of shattering, an iron band clamps round the pick head with a chain rattle and the pick stays in hand at one point."
-    }
+    "view": "bench"
   },
   "adapt:pickaxe/veinminer": {
     "set": "arena",
@@ -2509,23 +2490,35 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          -0.3
+        "verb": "press",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.3,
-        "face": [
-          0.5,
-          1.85,
-          -3.4
-        ]
+        "ticks": 9
       },
       {
         "verb": "idle",
-        "ticks": 4,
-        "drift": 1
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.66,
+          -3.0
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
       },
       {
         "verb": "press",
@@ -2533,7 +2526,7 @@
           "sneak",
           "attack"
         ],
-        "ticks": 18
+        "ticks": 16
       },
       {
         "verb": "waitFor",
@@ -2546,7 +2539,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 18
       },
       {
         "verb": "mark",
@@ -2559,11 +2552,11 @@
       {
         "verb": "lookAt",
         "offset": [
-          1.6,
-          1.3,
-          -3.6
+          0.7,
+          1.33,
+          -4.0
         ],
-        "ticks": 18
+        "ticks": 10
       },
       {
         "verb": "mark",

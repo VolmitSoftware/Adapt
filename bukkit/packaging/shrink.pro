@@ -12,6 +12,13 @@
     @art.arcane.adapt.platform.event.Handle <methods>;
 }
 -keepclassmembers class art.arcane.adapt.command.AddonCommandRunner$Graft { void marker(); }
+# The gameplay fixture reads these on test servers.
+-keepclassmembers class art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo { int stacks(art.arcane.adapt.platform.entity.PlayerRef); }
+-keepclassmembers class art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy { double bonus(art.arcane.adapt.platform.entity.PlayerRef); }
+-keepclassmembers class art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience {
+    java.util.List pinned(art.arcane.adapt.platform.entity.PlayerRef);
+    boolean pinPoint(art.arcane.adapt.platform.entity.PlayerRef, art.arcane.adapt.platform.value.Loc, art.arcane.adapt.api.text.Text);
+}
 -keep class art.arcane.adapt.bukkit.platform.BukkitRefs { public static *; }
 -keepclassmembers class * extends org.bukkit.event.Event {
     public static org.bukkit.event.HandlerList getHandlerList();

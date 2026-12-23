@@ -58,7 +58,7 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
   private static final String SKIN = "taming:saddlebag";
   /** The bag is a strapped-on backpack, so it borrows the backpack's art. */
   private static final String KIT = "crafting";
-  private final WolfErrands errands = new WolfErrands();
+  private final WolfErrands errands = new WolfErrands(this);
 
   public SaddlebagPets(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("barrel"));

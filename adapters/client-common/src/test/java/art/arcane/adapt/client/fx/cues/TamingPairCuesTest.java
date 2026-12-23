@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.world.BatchPoints;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -53,6 +54,7 @@ class TamingPairCuesTest {
         private final List<ParticleSpec> particles = new ArrayList<>();
         private final List<Id> sounds = new ArrayList<>();
         private final Map<UUID, Vec3> positions = new HashMap<>();
+        private double lowest = Double.MAX_VALUE;
         private int played;
         private int tick;
         private Id vehicle;
@@ -70,6 +72,7 @@ class TamingPairCuesTest {
         @Override
         public void particle(ParticleSpec spec, boolean forced, double x, double y, double z, double vx, double vy, double vz) {
             particles.add(spec);
+            lowest = Math.min(lowest, y);
         }
 
         @Override
@@ -160,6 +163,19 @@ class TamingPairCuesTest {
             drawing.draw(new CueKit(sink, age, lifetime, attached, ANCHOR, args, 7, Id.adapt("taming"), new Random(3)));
         }
         return sink;
+    }
+
+    @Test
+    void everyPawStrokeOfADigThrowsClodsFromAboveTheGround() {
+        SkillCues.registerAll();
+        CueSet.Drawing dig = ((CueSet.Coded) CueRuntime.coded().get(Id.adapt("taming/dig"))).drawing();
+
+        Recorder strokes = run(dig, 13, false, FxArgs.EMPTY);
+        Recorder whole = run(dig, 16, false, FxArgs.EMPTY);
+
+        assertEquals(12, strokes.particles.size());
+        assertEquals(18, whole.particles.size());
+        assertTrue(whole.lowest > ANCHOR.y());
     }
 
     @Test
@@ -448,7 +464,7 @@ class TamingPairCuesTest {
                 FxArgs.builder(span).flag("pet_wet", true).flag("owner_wet", true).build());
         Recorder petOnly = run(TamingPairCues::bubbleTrail, 14, false, FxArgs.builder(span).flag("pet_wet", true).build());
 
-        assertTrue(both.at(4, TamingPairCues.FOAM).stream().anyMatch((Surface one) -> one.reach(ANCHOR) > 0.5D));
+        assertTrue(both.at(4, MeshArt.BAND).stream().anyMatch((Surface one) -> one.reach(ANCHOR) > 0.5D));
         for (Surface foam : petOnly.textured(TamingPairCues.FOAM)) {
             assertTrue(foam.reach(ANCHOR) < 0.5D);
         }

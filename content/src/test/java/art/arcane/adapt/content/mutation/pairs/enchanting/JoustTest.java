@@ -120,6 +120,21 @@ class JoustTest {
   }
 
   @Test
+  void aGallopEarnsTheSpeedBonus() {
+    learn(1);
+    TestMob horse = mob(0.5D, 0.5D);
+    horse.addPassenger(bench.player);
+    for (int tick = 0; tick < 4; tick++) {
+      Loc from = horse.location();
+      horse.moveTo(from.add(0D, 0D, SPEED));
+      bench.adapt.post(new PlayerMoveEvent(bench.player, from, horse.location()));
+      bench.advance(1);
+    }
+
+    assertThat(lancer.speedBonusActive(bench.player)).isTrue();
+  }
+
+  @Test
   void eachCreatureIsStruckOnceAtTheSharePlusTheSpearEnchantments() {
     learn(1);
     TestMob first = mob(0.3D, 1.5D);

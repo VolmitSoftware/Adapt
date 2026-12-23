@@ -139,6 +139,42 @@ class AxesPairCuesTest {
         assertTrue(farthest > 3.5D && farthest < 4.6D, "farthest " + farthest);
     }
 
+    private static List<Vertex> bloodUp(boolean firstPerson, int stacks, int age) {
+        FxArgs args = FxArgs.builder().integer("stacks", stacks).integer("cap", 10).build();
+        return drawn(() -> AxesHunterPairCues.bloodUp(kit(new Recorder(firstPerson), age, AxesHunterPairCues.BLOOD_UP_TICKS, args)));
+    }
+
+    private static double reach(List<Vertex> ring) {
+        return ring.stream().mapToDouble((Vertex point) -> point.at().distance(FEET)).max().orElseThrow();
+    }
+
+    @Test
+    void theBloodUpRingClosesRoundTheHandAndWidensWithTheStacks() {
+        List<Vertex> first = bloodUp(false, 1, 4);
+        List<Vertex> full = bloodUp(false, 10, 4);
+
+        assertEquals(0.186D + 0.035D, reach(first), 0.01D);
+        assertEquals(0.42D + 0.035D, reach(full), 0.01D);
+        for (int quarter = 0; quarter < 4; quarter++) {
+            Vec3 way = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), quarter * 90.0D);
+            Vec3 upright = new Vec3(way.x(), way.z(), 0.0D);
+            assertTrue(full.stream().anyMatch((Vertex point) -> point.at().subtract(FEET).dot(upright) > 0.4D), "open toward " + upright);
+        }
+    }
+
+    @Test
+    void theBloodUpRingIsNearlyGoneAtItsLastTickAndSmallerInOwnEyes() {
+        int strong = bloodUp(false, 10, 4).getFirst().alpha();
+        int last = bloodUp(false, 10, AxesHunterPairCues.BLOOD_UP_TICKS - 1).getFirst().alpha();
+        assertTrue(last < strong * 0.3D, strong + " then " + last);
+
+        List<Vertex> own = bloodUp(true, 10, 4);
+        double low = own.stream().mapToDouble((Vertex point) -> point.at().y()).min().orElseThrow();
+        double high = own.stream().mapToDouble((Vertex point) -> point.at().y()).max().orElseThrow();
+        assertEquals(2.0D * (0.252D + 0.02D), high - low, 0.01D);
+        assertTrue(low > FEET.y() - 0.05D, "under the hand: " + low);
+    }
+
     @Test
     void theSunderingArcSoundsOnceAtItsFirstTick() {
         Recorder first = new Recorder(false);

@@ -23,9 +23,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
       "item replace entity {actor} weapon.offhand with minecraft:clock",
-      "adaptqa demo walkin echoT 0.5 0 -1.8 minecraft:husk",
-      "attribute @e[tag=echoT,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=echoT,limit=1] minecraft:follow_range base set 0"
+      "adaptqa demo walkin echoT 0.5 0 -1.6 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=echoT,limit=1] minecraft:attack_damage base set 0"
     ],
     "subject": {
       "target": "tag:echoT"
@@ -42,8 +41,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
+      "panFrom": [
+        7,
+        3,
+        -1
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -51,51 +54,44 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
+        "yaw": 172,
+        "pitch": 14,
         "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "look",
-        "yaw": 184,
-        "pitch": 8,
-        "style": "pursuit",
-        "ticks": 7
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:echoT",
-          "within": 3.2
-        },
-        "timeout": 50
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 50
+        "ticks": 200
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 167,
+        "pitch": 8,
+        "ticks": 6
       },
       {
         "verb": "track",
         "target": "tag:echoT",
-        "ticks": 8,
-        "lag": 2
+        "ticks": 60,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:echoT",
+          "within": 3.0
+        },
+        "timeout": 60
       },
       {
         "verb": "waitFor",
         "crosshair": "entity",
-        "timeout": 20
+        "timeout": 12
       },
       {
         "verb": "click",
@@ -120,9 +116,10 @@
         "ticks": 8
       },
       {
-        "verb": "watch",
-        "target": "tag:echoT",
-        "ticks": 8
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "ticks": 10
       },
       {
         "verb": "idle",
@@ -149,6 +146,6 @@
     "expect": {
       "visual": "From the side, the actor crouches with a clock in the off hand and knocks a husk flying across the flowers; two seconds later it snaps back to the exact spot where the blow landed."
     },
-    "rig": "the husk does not hunt the actor once it has walked up, so where it stands two seconds after the blow is the echo's doing; set before the camera rolls"
+    "rig": "the husk walks in towards the actor on its own and its attack damage is set to 0 before the camera rolls, so it cannot hurt the actor; the knockback sword throws it well past the strike spot, and only the echo can put it back there two seconds after the blow"
   }
 }

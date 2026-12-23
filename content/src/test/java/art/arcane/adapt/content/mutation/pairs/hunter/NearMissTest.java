@@ -71,6 +71,16 @@ class NearMissTest {
   }
 
   @Test
+  void aSidesteppedArrowSetsOffTheFrenzyItselfInsteadOfCountingAsAHit() {
+    hunter.relearn(AbilitySlot.THIRD, 1);
+
+    EntityDamageByEntityEvent shot = shoot(skeleton());
+
+    assertThat(shot.isCancelled()).isTrue();
+    assertThat(grants).hasSize(1);
+  }
+
+  @Test
   void aSecondDodgeInsideTheIntervalDoesNotFireAgain() {
     hunter.relearn(AbilitySlot.THIRD, 1);
     HunterMob skeleton = skeleton();
@@ -144,10 +154,7 @@ class NearMissTest {
     return hunter.bench.handler("hunter", "agility", AbilitySlot.THIRD, NearMiss.class);
   }
 
-  /**
-   * Hands Near Miss a sidestep of an arrow from {@code shooter} without the damage event, which Blood Frenzy's own
-   * struck handler also sees before Untouchable cancels it.
-   */
+  /** Hands Near Miss a sidestep of an arrow from {@code shooter} without the damage event. */
   private void dodge(EntityRef shooter) {
     FakeProjectile arrow = hunter.bench.world.add(new FakeProjectile(Id.minecraft("arrow"),
         new Loc(hunter.bench.world, 0.5D, SignatureBench.Y + 1D, 6.5D)));

@@ -22,6 +22,7 @@ import art.arcane.adapt.content.adaptation.agility.AgilityHighJump;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.mutation.pairs.MountImpulse;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -33,6 +34,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInputEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.Map;
@@ -167,7 +169,7 @@ public final class LeapFrog extends PairAbility<LeapFrog.Config> {
     }
     if (context(Predicted.class) == null) {
       double height = getConfig().baseBlocks + byLevel(getConfig().extraBlocksByLevel, use.level());
-      mount.setVelocity(mount.velocity().withY(AgilityHighJump.launchVelocity(height)));
+      MountImpulse.apply(use.player(), mount, (Vec3 motion) -> motion.withY(AgilityHighJump.launchVelocity(height)));
     }
     mount.setFallDistance(0F);
     AccentPort.current().play(mount, AccentPort.Accent.REAR);

@@ -80,6 +80,7 @@ class DosedBiteTest {
     pets.bite(wolf, zombie, 2D);
 
     assertThat(zombie.hasEffect(Id.minecraft("poison"))).isTrue();
+    assertThat(zombie.effect(Id.minecraft("poison")).particles()).as("others see which mob was dosed").isTrue();
     assertThat(pets.handler(DosedBite.class).dosedBites(wolf)).isEqualTo(1);
     assertThat(pets.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("glass_bottle"));
   }

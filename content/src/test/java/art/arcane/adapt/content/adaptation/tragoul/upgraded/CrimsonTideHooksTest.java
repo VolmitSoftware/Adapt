@@ -4,6 +4,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -11,6 +12,7 @@ import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -123,6 +125,18 @@ class CrimsonTideHooksTest {
     double hit = bench.adapt.post(strike(zombie, 4D)).finalDamage();
     bench.advance(2);
     assertThat(bench.player.health()).isCloseTo(10D + (hit * tide.getHealPercent(1)), within(1.0E-9D));
+  }
+
+  @Test
+  void aHitSkippedAtAnEarlierPriorityIsNotSiphoned() {
+    bench.player.setHealth(10D);
+    FakeLiving zombie = zombie(2.5D);
+    bench.adapt.bus().register(this, EntityDamageByEntityEvent.class, EventPriority.HIGH, CrimsonTide::skipSiphon);
+
+    BridgedPost.post(bench.adapt.bus(), () -> strike(zombie, 4D));
+    bench.advance(2);
+
+    assertThat(bench.player.health()).isEqualTo(10D);
   }
 
   @Test

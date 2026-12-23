@@ -92,12 +92,12 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
   @Override
   public Outcome run(BlockUse use) {
     StalkersTrail trail = trail(use.player());
-    LivingRef victim = use.target();
+    EntityDeathEvent death = context(EntityDeathEvent.class);
+    LivingRef victim = death == null ? use.target() : death.entity();
     if (trail == null || victim == null) {
       return Outcome.MISSED;
     }
     int trailLevel = trail.getActiveLevel(use.player());
-    EntityDeathEvent death = context(EntityDeathEvent.class);
     if (death == null) {
       return trail.wounds.mark(use.player(), victim, trail.getTrailDurationTicks(trailLevel),
           trail.getTrackingRange(trailLevel), MAX_TRACKED) ? Outcome.INSTANT : Outcome.MISSED;

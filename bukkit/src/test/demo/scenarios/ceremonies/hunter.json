@@ -13,6 +13,9 @@
     ],
     "grants": [],
     "pre": [
+      "execute at {actor} run fill ~-5 ~ ~-7 ~5 ~1 ~3 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-5 ~ ~-7 ~5 ~1 ~3 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-4 ~-1 ~-5 ~3 ~-1 ~2 minecraft:podzol replace minecraft:grass_block",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bow",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
@@ -93,11 +96,11 @@
     },
     "camera": {
       "mode": "tripod",
-      "x": 4.298,
-      "y": 2.1,
-      "z": 0.987,
-      "yaw": 86.714,
-      "pitch": 12.592,
+      "x": 3.7,
+      "y": 2.4,
+      "z": -0.4,
+      "yaw": 72,
+      "pitch": 15,
       "fit": 2.0
     },
     "levelUp": {

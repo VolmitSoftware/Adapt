@@ -55,7 +55,7 @@ public final class BlinkSmash extends PairAbility<BlinkSmash.Config> {
   private final Map<UUID, Dive> dives = playerState();
 
   public BlinkSmash(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("mace"));
+    super(slot, Config.class, Id.minecraft("ender_pearl"));
     RiftBlink.target(getId(), this::aim);
   }
 

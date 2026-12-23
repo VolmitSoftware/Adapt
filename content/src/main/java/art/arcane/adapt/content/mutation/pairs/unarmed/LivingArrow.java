@@ -17,6 +17,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -31,6 +32,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * bounce mirrors off the face the hold saw it strike; elsewhere a fixed radius and a probe ahead stand in.
  */
 public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
+  /** Blocks around the thrown body in which creatures are looked at more closely. */
+  private static final double SEARCH = 4D;
+
   public LivingArrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("tipped_arrow"));
   }
@@ -57,7 +61,7 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
     AtomicInteger bounces = new AtomicInteger(byLevel(getConfig().bouncesByLevel, use.level()));
     Set<UUID> struck = new HashSet<>();
     boolean held = HoldPort.current().available();
-    double reach = held ? target.width() * 0.5D + 0.3D : getConfig().hitRadius;
+    double margin = held ? 0.3D : Math.max(0.3D, getConfig().hitRadius - target.width() * 0.5D);
     struck.add(target.uuid());
     UnarmedFx.cue(this, target, UnarmedDeclarations.cue("living_arrow"),
         FxArgs.builder().integer("ticks", getConfig().maxFlightTicks).build(), player, (FxEmitter fx) -> {
@@ -89,12 +93,13 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
       } else if (flight.landed()) {
         return true;
       }
-      for (LivingRef hit : UnarmedKit.foes(this, player, target.location().add(0D, target.height() * 0.5D, 0D), reach,
-          UnarmedKit.MAX_CREATURES)) {
+      Vec3 travel = flight.velocity();
+      Box path = path(target.boundingBox().expand(margin), travel);
+      for (LivingRef hit : UnarmedKit.foes(this, player, target.location(), SEARCH + travel.length(), UnarmedKit.MAX_CREATURES)) {
         if (struck.size() > pierces) {
           break;
         }
-        if (struck.add(hit.uuid())) {
+        if (path.overlaps(hit.boundingBox()) && struck.add(hit.uuid())) {
           AbilityDamage.deal(hit, getConfig().pierceDamage, player);
           UnarmedFx.cue(this, hit.location().add(0D, 1.3D, 0D), UnarmedDeclarations.cue("living_pierce"), FxArgs.EMPTY,
               player, (FxEmitter fx) -> fx.particle(Particles.CRIT, 8, 0.2D, 0D, 0.2D, 0.2D, 0D));
@@ -113,6 +118,13 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
       return false;
     });
     return Outcome.lasting(target, getConfig().maxFlightTicks);
+  }
+
+  /** Everything {@code body} went through in the tick that ended where it is now. */
+  static Box path(Box body, Vec3 travel) {
+    return new Box(Math.min(body.minX(), body.minX() - travel.x()), Math.min(body.minY(), body.minY() - travel.y()),
+        Math.min(body.minZ(), body.minZ() - travel.z()), Math.max(body.maxX(), body.maxX() - travel.x()),
+        Math.max(body.maxY(), body.maxY() - travel.y()), Math.max(body.maxZ(), body.maxZ() - travel.z()));
   }
 
   /** {@code before} mirrored off a face with outward {@code normal}, at least {@code speed} fast and lifted a little. */

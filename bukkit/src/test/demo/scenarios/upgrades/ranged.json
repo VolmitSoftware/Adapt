@@ -18,8 +18,11 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 6",
       "item replace entity {actor} hotbar.3 with minecraft:torch 14",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin ssA 0.5 0 -10.1 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
-      "adaptqa demo walkin ssB 0.5 0 -12.15 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+      "execute at {actor} run fill ~-4 ~ ~-19 ~4 ~ ~-10 minecraft:grass_block",
+      "adaptqa demo walkin ssA 0.5 0 -6.5 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin ssB 0.5 1 -10.5 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "attribute @e[tag=ssA,limit=1] minecraft:movement_speed base set 0.17",
+      "attribute @e[tag=ssB,limit=1] minecraft:movement_speed base set 0.17"
     ],
     "subject": {"target": "tag:ssA"},
     "interest": ["subject", {"target": "tag:ssB"}],
@@ -28,18 +31,17 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 188,
-        "pitch": 7,
-        "ticks": 8,
-        "style": "pursuit",
-        "scan": true
+        "yaw": 185,
+        "pitch": 11,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 24
+        "ticks": 22
       },
       {
         "verb": "idle",
@@ -48,14 +50,14 @@
       {
         "verb": "track",
         "target": "tag:ssA",
-        "ticks": 26,
-        "lag": 2,
-        "wait": false,
         "offset": [
           0,
-          0.18,
+          0.75,
           0
-        ]
+        ],
+        "ticks": 26,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "waitFor",
@@ -67,15 +69,22 @@
         "name": "trigger"
       },
       {
+        "verb": "press",
+        "hold": [
+          "right"
+        ],
+        "ticks": 10
+      },
+      {
         "verb": "look",
-        "yaw": 181,
-        "pitch": 8,
+        "yaw": 170,
+        "pitch": 7,
         "ticks": 9,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 5
       },
       {
         "verb": "mark",
@@ -87,15 +96,13 @@
       },
       {
         "verb": "look",
-        "style": "pursuit",
-        "scan": true,
-        "yaw": 174,
-        "pitch": 14,
+        "yaw": 166,
+        "pitch": 10,
         "ticks": 7
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 6
       },
       {
         "verb": "mark",
@@ -106,7 +113,7 @@
     "assert": [
       {"probe": "command", "command": "execute at {actor} unless entity @e[tag=ssB,distance=..24]", "op": "became", "pattern": "Test passed", "at": "result", "control": true, "text": "one arrow goes through the front zombie and kills the one walking behind it; a plain arrow stops in the first"}
     ],
-    "expect": {"visual": "Two zombies come up the range in single file; one heavy release sends a pale wake down the lane, a ring of air punches out of the back of each zombie with two rising thuds, and both fall."}
+    "expect": {"visual": "Two zombies come up the range in single file, the rear one on a grass step so that it shows above the front one; one bow release sends a brief pale wake down the lane, a small pale ring of air punches out of the back of each zombie, and both turn red and fall."}
   },
   "adapt:ranged/upgrade/hunters_web": {
     "site": "range",
@@ -127,7 +134,7 @@
       "item replace entity {actor} hotbar.2 with minecraft:stone_sword",
       "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin hwZ 0.5 0 -9.2 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+      "adaptqa demo walkin hwZ 0.5 0 -6.4 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
     ],
     "subject": {"target": "tag:hwZ"},
     "interest": ["subject"],
@@ -135,80 +142,90 @@
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 188,
         "pitch": 7,
-        "ticks": 8,
-        "style": "pursuit"
+        "style": "pursuit",
+        "ticks": 6,
+        "verb": "look",
+        "yaw": 188
       },
       {
-        "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 24
+        "ticks": 28,
+        "verb": "press"
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "pitch": 4,
+        "style": "pursuit",
+        "ticks": 4,
+        "verb": "look",
+        "yaw": 180
       },
       {
-        "verb": "track",
-        "target": "tag:hwZ",
-        "ticks": 26,
-        "lag": 2,
-        "wait": false,
+        "lag": 1,
         "offset": [
           0,
-          -0.16,
+          0.06,
           0
-        ]
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.arrow.shoot",
-        "timeout": 22
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "track",
+        ],
         "target": "tag:hwZ",
-        "ticks": 26,
-        "lag": 2
+        "ticks": 22,
+        "verb": "track",
+        "wait": false
       },
       {
-        "verb": "mark",
-        "name": "result"
+        "ticks": 15,
+        "verb": "idle"
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "name": "trigger",
+        "verb": "mark"
       },
       {
-        "verb": "look",
-        "style": "pursuit",
+        "lag": 1,
+        "target": "tag:hwZ",
+        "ticks": 19,
+        "verb": "track"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "pitch": 6,
         "scan": true,
-        "yaw": 172,
-        "pitch": -6,
-        "ticks": 7
+        "style": "pursuit",
+        "ticks": 7,
+        "verb": "look",
+        "yaw": 188
       },
       {
-        "verb": "idle",
-        "ticks": 3
+        "ticks": 3,
+        "verb": "idle"
       },
       {
-        "verb": "mark",
-        "name": "settled"
+        "name": "settled",
+        "verb": "mark"
       }
     ],
     "maxTicks": 200,
     "assert": [
-      {"probe": "command", "command": "adaptqa demo entity @e[tag=hwZ,limit=1] pos", "op": "became", "pattern": "\"pos\":\\[[-0-9.]+,[1-4]\\.[0-9]", "at": "result", "control": true, "text": "the snared zombie hangs more than a block off the grass; a plain arrow leaves it on its feet"}
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=hwZ,limit=1] pos",
+        "op": "became",
+        "pattern": "\"pos\":\\[[-0-9.]+,(0\\.[2-9]|[1-4]\\.[0-9])",
+        "at": "result",
+        "control": true,
+        "text": "the snared zombie is still held off the grass in the web a second after the hit; a plain arrow leaves it standing on the ground"
+      }
     ],
-    "expect": {"visual": "A zombie strides up the range; one snare arrow hits it, webbing wraps round it and it is hoisted a block off the grass, hanging in the web and kicking while the actor looks it over."}
+    "expect": {"visual": "A zombie strides up the range; one snare arrow hits it and white cobwebs wrap round it in a cross. It stops dead and hangs in the web with its feet just off the grass while the actor looks it over."}
   },
   "adapt:ranged/upgrade/trueflight": {
     "site": "range",

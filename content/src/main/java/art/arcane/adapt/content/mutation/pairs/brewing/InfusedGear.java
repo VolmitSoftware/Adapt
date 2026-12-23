@@ -87,6 +87,14 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
         : ".pieces_armor")).resolve(), 2);
   }
 
+  /** Runs first, so another ability whose recipe fits the same grid can still fill in its own piece. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void hide(PrepareItemCraftEvent e) {
+    if ((ONE_BOTTLE.equals(e.recipeKey()) || TWO_BOTTLES.equals(e.recipeKey())) && getActiveLevel(e.player()) <= 0) {
+      e.setResult(AdaptApi.platform().host().items().empty());
+    }
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PrepareItemCraftEvent e) {
     int level = getActiveLevel(e.player());
@@ -94,7 +102,7 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
     if (level > 0 && grid(e.matrix()) != null) {
       ItemRef infused = infuse(e.player(), e.matrix(), level);
       e.setResult(infused == null ? AdaptApi.platform().host().items().empty() : infused);
-    } else if (mine) {
+    } else if (mine && level > 0) {
       e.setResult(AdaptApi.platform().host().items().empty());
     }
   }
@@ -105,7 +113,11 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
     boolean mine = ONE_BOTTLE.equals(e.recipeKey()) || TWO_BOTTLES.equals(e.recipeKey());
-    if (level <= 0 || grid(e.matrix()) == null) {
+    if (level <= 0) {
+      // The recipe gate refuses the craft, or hands the grid to another ability's recipe that fits it.
+      return;
+    }
+    if (grid(e.matrix()) == null) {
       if (mine) {
         e.setCancelled(true);
       }

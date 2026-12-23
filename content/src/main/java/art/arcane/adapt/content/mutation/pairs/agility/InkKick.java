@@ -200,6 +200,9 @@ public final class InkKick extends PairAbility<InkKick.Config> {
             cloud.enter(living);
           }
         }).orElse(null);
+    if (cloud.field == null) {
+      SeaborneInkVeil.drawInk(this, player, center, radius, ticks, 1D);
+    }
     cloud.update();
     HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     Vec3 heading = AgilityMoves.thrown(player).withY(0D);

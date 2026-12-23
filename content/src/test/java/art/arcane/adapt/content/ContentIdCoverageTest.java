@@ -40,6 +40,8 @@ class ContentIdCoverageTest {
   private static final Pattern MATERIAL = Pattern.compile("\"([A-Z][A-Z0-9_]*)\"");
   private static final Path PAIRS = Path.of("content/mutation/pairs");
   private static final Pattern ADAPTATION_NAME =Pattern.compile("static final Id ID = Id\\.adapt\\(\"([a-z0-9_/]+)\"\\);");
+  private static final String BUKKIT_SMASH = "compared with damage types on Bukkit only, which runs on 26.x";
+  private static final String SMASH_ATTEMPT = "compared with damage types; the smash attempt event decides where the type is missing";
   private static final Map<String, String> HARMLESS = Map.ofEntries(
       Map.entry("api/attribute/Attributes.java", "attribute ids: AdaptAttributeService emulates or skips missing ones and LivingRef reports absence"),
       Map.entry("api/item/ArmorResolver.java", "armor tags of later versions: a missing tag is empty and the equipment slot and armor value rules still answer"),
@@ -59,12 +61,42 @@ class ContentIdCoverageTest {
       Map.entry("content/mutation/pairs/rift/ConduitCrafter.java#block.crafter.craft", "played only when a crafter crafts; without crafters it never plays"),
       Map.entry("content/adaptation/hunter/HunterBigGameHunter.java#breeze", "compared with killed entity types; without breezes none is killed"),
       Map.entry("content/mutation/pairs/kinetics/MountedLunge.java#lunge", "enchantment read only from a spear; without spears the jab never comes"),
-      Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
-      Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#density", "enchantment read only from a mace in a Bukkit smash, which runs on 26.x"),
-      Map.entry("content/mutation/pairs/kinetics/BroughtToBay.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
-      Map.entry("content/mutation/pairs/kinetics/ShadowDrop.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
+      Map.entry("content/mutation/pairs/hunter/StoopingStrike.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/BroughtToBay.java#mace_smash", SMASH_ATTEMPT),
+      Map.entry("content/mutation/pairs/kinetics/ShadowDrop.java#mace_smash", BUKKIT_SMASH),
       Map.entry("content/adaptation/golemancy/GolemGuardianCore.java#copper_grate", "checked with isBlock; iron bars stand in where copper grates are missing"),
-      Map.entry("content/mutation/pairs/crafting/FittedTack.java#item.armor.equip_wolf", "played only when wolf armor is fitted; without wolf armor it never plays"));
+      Map.entry("content/mutation/pairs/crafting/FittedTack.java#item.armor.equip_wolf", "played only when wolf armor is fitted; without wolf armor it never plays"),
+      Map.entry("content/mutation/pairs/kinetics/Aftershock.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/BlastRider.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/BrambleCrater.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/LandingGuard.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/ShatteredFlask.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/ShrapnelSmash.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/SoulfireBrand.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/SpellSplash.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/StoppedImpact.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/TornFolio.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/WitheringCrater.java#mace_smash", BUKKIT_SMASH),
+      Map.entry("content/mutation/pairs/kinetics/StudiedStrike.java#mace_smash", SMASH_ATTEMPT),
+      Map.entry("content/mutation/pairs/FallGuard.java#mace_smash", SMASH_ATTEMPT),
+      Map.entry("content/mutation/pairs/FallGuard.java#wind_charge", "compared with the damage source; without wind charges none launches the player"),
+      Map.entry("content/mutation/pairs/EnchantBoost.java#density", "level read from items; without the enchantment it is always 0"),
+      Map.entry("content/mutation/pairs/EnchantBoost.java#breach", "level read from items; without the enchantment it is always 0"),
+      Map.entry("content/mutation/pairs/kinetics/ShrapnelSmash.java#pale_oak_planks", "compared with the block items in the hotbar"),
+      Map.entry("content/mutation/pairs/architect/Headwall.java#happy_ghast", "compared with entity types"),
+      Map.entry("content/mutation/pairs/architect/TrophySpecies.java#breeze_rod", "looked up by the held item type; without breezes none drops"),
+      Map.entry("content/mutation/pairs/architect/TrophySpecies.java#breeze", "species of the breeze rod, which is missing with it"),
+      Map.entry("content/mutation/pairs/axes/LongLook.java#vault", "compared with block types"),
+      Map.entry("content/mutation/pairs/blocking/Recoil.java#iron_spear", "asked with isItem on purpose: a trident counts as the spear where spears are missing"),
+      Map.entry("content/mutation/pairs/crafting/LacedSteel.java#mace", "taken out of the recipe with isItem"),
+      Map.entry("content/mutation/pairs/crafting/PracticedHands.java#ominous_bottle", "compared with item types"),
+      Map.entry("content/mutation/pairs/discovery/StudiedRunes.java#undead", "EntityTrait.UNDEAD stands in where the tag is missing"),
+      Map.entry("content/mutation/pairs/discovery/StudiedRunes.java#arthropod", "EntityTrait.SPIDER stands in where the tag is missing"),
+      Map.entry("content/mutation/pairs/discovery/StudiedRunes.java#sensitive_to_impaling", "EntityTrait.WATER_MOB and FISH stand in where the tag is missing"),
+      Map.entry("content/mutation/pairs/discovery/TrimLore.java#wind_charge", "compared with the damage source; without wind charges none hits"),
+      Map.entry("content/mutation/pairs/discovery/TrimLore.java#breeze_wind_charge", "compared with the damage source; without breezes none hits"),
+      Map.entry("content/mutation/pairs/enchanting/AscendantDraught.java#breach", "compared with the enchantments stored in a book"));
 
   @Test
   void everyIdCoreNamesIsHandledOn1_20_1() throws IOException {
@@ -118,8 +150,7 @@ class ContentIdCoverageTest {
       Path file = entry.getKey();
       String relative = entry.getValue().relativize(file).toString().replace('\\', '/');
       String source = Files.readString(file, StandardCharsets.UTF_8);
-      boolean disabledHere = source.contains("needs(")
-          && adaptationIds(file, source).stream().anyMatch((String id) -> disabled.contains(id));
+      boolean disabledHere = adaptationIds(file, source).stream().anyMatch((String id) -> disabled.contains(id));
       String[] lines = source.split("\n", -1);
       for (int index = 0; index < lines.length; index++) {
         List<String> missing = new ArrayList<>();

@@ -8,10 +8,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Horizontal movement sampled from move events, summed within one tick. A sample only counts as speed on the tick it
- * was taken or the next one. The sample map belongs to the owning adaptation.
+ * Horizontal movement sampled from move events, summed within one tick. A sample counts as speed for
+ * {@link #FRESH_TICKS} ticks. The sample map belongs to the owning adaptation.
  */
 public final class KineticsStride {
+  /** An attack is sent before the move of its own tick, so its newest sample is 1 tick old, or 2 when a packet is late. */
+  public static final int FRESH_TICKS = 2;
+
   private final Map<UUID, Movement> movement;
 
   public KineticsStride(Map<UUID, Movement> movement) {
@@ -62,7 +65,7 @@ public final class KineticsStride {
     }
     Movement sample = movement.get(player.uuid());
     int age = sample == null ? -1 : player.ticksLived() - sample.tick;
-    return age >= 0 && age <= 1 ? KineticsChargeLance.horizontalSpeed(sample.x, sample.z) : 0D;
+    return age >= 0 && age <= FRESH_TICKS ? KineticsChargeLance.horizontalSpeed(sample.x, sample.z) : 0D;
   }
 
   public static final class Movement {

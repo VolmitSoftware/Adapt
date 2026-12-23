@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.golem.GolemCargo;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -40,6 +41,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -109,7 +111,8 @@ public final class FlaskBearer extends PairAbility<FlaskBearer.Config> {
         || !BrewingDoses.dosable(held) || !player.uuid().equals(GolemancyRuntime.handle(e.clicked()).map(GolemHandle::owner).orElse(null))) {
       return;
     }
-    fire(player, e.clicked(), e.clicked().location(), false, e);
+    // No target: a golem a player built counts as a farmed creature, which would refuse the potion.
+    fire(player, null, e.clicked().location(), false, e);
   }
 
   @Override
@@ -129,7 +132,7 @@ public final class FlaskBearer extends PairAbility<FlaskBearer.Config> {
     write(golem, flasks);
     player.inventory().setMainHand(held.amount() > 1 ? held.copyWithAmount(held.amount() - 1) : AdaptApi.platform().host().items().empty());
     e.setCancelled(true);
-    play(player, golem.location(), "load", BrewFx.color(held), true);
+    play(player, golem.location(), "load", BrewFx.color(held), true, null);
     return Outcome.QUIET;
   }
 
@@ -166,7 +169,7 @@ public final class FlaskBearer extends PairAbility<FlaskBearer.Config> {
     }
     long now = AdaptApi.clock().millis();
     Config config = getConfig();
-    play(owner, body.location().add(0D, body.height() * 0.4D, 0D), "ring", BrewFx.color(flasks.getFirst()), false);
+    play(owner, body.location().add(0D, body.height() * 0.4D, 0D), "ring", BrewFx.color(flasks.getFirst()), false, null);
     int helpful = flask(flasks, true);
     LivingRef hurt = helpful < 0 ? null : lowest(owner, body, byLevel(config.reachByLevel, level));
     if (hurt != null && now - lastHeal.getOrDefault(golem.id(), 0L) >= byLevel(config.healSpacingMillisByLevel, level)) {
@@ -285,8 +288,12 @@ public final class FlaskBearer extends PairAbility<FlaskBearer.Config> {
 
   private void throwVisual(PlayerRef owner, MobRef body, LivingRef target, List<EffectInstance> effects) {
     body.swingHand(Hand.MAIN_HAND);
-    Brews.fly(Id.minecraft("splash_potion"), body.location().add(0D, body.height() * 0.8D, 0D), target);
-    play(owner, body.location().add(0D, body.height() * 0.8D, 0D), "throw", BrewFx.color(effects), true);
+    Loc shoulder = body.location().add(0D, body.height() * 0.8D, 0D);
+    Brews.fly(Id.minecraft("splash_potion"), shoulder, target);
+    // Where no item sprite flies, the cue draws the bottle's way instead.
+    Vec3 flight = FlyInPort.current().available() ? null
+        : target.location().position().add(0D, target.height() * 0.5D, 0D).subtract(shoulder.position());
+    play(owner, shoulder, "throw", BrewFx.color(effects), true, flight);
   }
 
   /** A golem released or killed gives up the flasks it carries once, with its cargo. */
@@ -304,9 +311,12 @@ public final class FlaskBearer extends PairAbility<FlaskBearer.Config> {
     }
   }
 
-  private void play(PlayerRef owner, Loc at, String kind, Rgb color, boolean sound) {
-    FxArgs args = FxArgs.builder().text("kind", kind).color("potion", color).build();
-    cue(at, new FxCue(BrewingDeclarations.Cues.FLASK_BEARER, args), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
+  private void play(PlayerRef owner, Loc at, String kind, Rgb color, boolean sound, @Nullable Vec3 flight) {
+    FxArgs.Builder args = FxArgs.builder().text("kind", kind).color("potion", color);
+    if (flight != null) {
+      args.vector("flight", flight);
+    }
+    cue(at, new FxCue(BrewingDeclarations.Cues.FLASK_BEARER, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, owner,
         (FxEmitter fallback) -> {
           fallback.particle(Particles.dust(color, 0.8F), 3, 0.25D, 0.1D, 0.25D, 0D, 0D);
           if (sound) {

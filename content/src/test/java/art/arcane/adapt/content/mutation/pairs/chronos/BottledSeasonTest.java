@@ -33,11 +33,13 @@ class BottledSeasonTest {
     AuraBench.clickCalf(bench);
     double afterCalf = AuraBench.stored(bench);
     bench.advance(1);
+    // The bottle refills by the real clock, so a slow run gains time between the two clicks.
+    double beforeUse = AuraBench.stored(bench);
     AuraBench.use(bench, composter);
 
     assertThat(afterCalf).isLessThan(100D);
     assertThat(composter.state().property("level")).isEqualTo("2");
-    assertThat(AuraBench.stored(bench)).isEqualTo(afterCalf);
+    assertThat(AuraBench.stored(bench)).isEqualTo(beforeUse);
   }
 
   private SignatureBench bench;

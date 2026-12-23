@@ -69,28 +69,31 @@
         "pitch": 9
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:ceremonyFoe",
-          "within": 7
-        },
-        "timeout": 100
-      },
-      {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 80
+        "ticks": 160
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 4,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "track",
         "target": "tag:ceremonyFoe",
-        "ticks": 50,
+        "ticks": 32,
         "lag": 3,
         "offset": [
           0,
-          -0.3,
+          0.6,
           0
         ],
         "wait": false
@@ -98,7 +101,7 @@
       {
         "verb": "waitFor",
         "sound": "minecraft:item.shield.block",
-        "timeout": 60
+        "timeout": 40
       },
       {
         "verb": "mark",
@@ -114,22 +117,22 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 173,
-        "pitch": 18,
+        "yaw": 176,
+        "pitch": -2,
         "ticks": 10,
         "style": "pursuit"
       },
       {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
         "verb": "mark",
         "name": "settled"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
       }
     ],
     "maxTicks": 200,

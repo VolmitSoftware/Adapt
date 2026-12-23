@@ -184,6 +184,41 @@ class RicochetMirrorTest {
     assertThat(Stormshot.STORM_LEVEL.getOrDefault(arrow, 0)).isZero();
   }
 
+  @Test
+  void aShotThatCameInOnADropStillReachesItsArcher() {
+    shield.ability(AbilitySlot.SECOND, 3, RicochetMirror.class);
+    FakeLiving archer = shield.zombie(3.5D, 14D);
+    FakeProjectile arrow = shot("arrow", archer);
+    arrow.setVelocity(new Vec3(-0.25D, -0.45D, -1D));
+
+    parry(arrow);
+
+    assertThat(archer.boundingBox().contains(positionAtDepth(arrow, 14D))).isTrue();
+  }
+
+  @Test
+  void aPlayersShotGoesStraightBackTheWayItCame() {
+    shield.ability(AbilitySlot.SECOND, 3, RicochetMirror.class);
+    FakePlayer rival = shield.bench.platform.player("Rival", 3.5D, SignatureBench.Y, 14D);
+    FakeProjectile arrow = shot("arrow", rival);
+    arrow.setVelocity(new Vec3(-0.25D, -0.45D, -1D));
+
+    parry(arrow);
+
+    assertThat(arrow.velocity().normalize().dot(new Vec3(0.25D, 0.45D, 1D).normalize())).isCloseTo(1D, within(1.0E-6D));
+  }
+
+  /** Where an arrow in vanilla flight crosses {@code z}. */
+  private static Vec3 positionAtDepth(FakeProjectile arrow, double z) {
+    Vec3 at = arrow.location().position();
+    Vec3 velocity = arrow.velocity();
+    while (velocity.z() > 0.01D && at.z() + velocity.z() < z) {
+      at = at.add(velocity);
+      velocity = velocity.multiply(0.99D).subtract(new Vec3(0D, 0.05D, 0D));
+    }
+    return at.add(velocity.multiply((z - at.z()) / velocity.z()));
+  }
+
   private void parry(FakeProjectile arrow) {
     shield.shield();
     shield.raise();

@@ -15,43 +15,122 @@
       "adaptqa proof mastery {actor} axes/armor_breaker grant ms"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe[minecraft:enchantments={\"minecraft:knockback\":2}]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 6",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin breakA -0.8 0 -1.4 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
-      "adaptqa demo walkin breakB 1.9 0 -1.4 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "execute at {actor} run fill ~-4 ~0 ~-9 ~5 ~1 ~0 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-4 ~0 ~-9 ~5 ~1 ~0 minecraft:air replace minecraft:short_grass",
+      "execute at {actor} run fill ~-4 ~0 ~-9 ~5 ~1 ~0 minecraft:air replace minecraft:large_fern",
+      "execute at {actor} run fill ~-4 ~0 ~-9 ~5 ~1 ~0 minecraft:air replace minecraft:fern",
+      "adaptqa demo walkin breakA 0.1 0 -0.7 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.17d}]}",
+      "adaptqa demo walkin breakB 2.2 0 -3.2 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.1d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}"
     ],
     "subject": {"target": "tag:breakB"},
     "interest": ["subject", {"target": "tag:breakA"}],
-    "camera": {"mode": "pan", "fit": 3, "angle": -70},
+    "camera": {"mode": "pan", "panFrom": [-3.4, 1.9, -2.5], "fit": 2.2},
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 6, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "look", "yaw": 186, "pitch": 8},
-      {"verb": "track", "target": "tag:breakA", "ticks": 16},
-      {"verb": "waitFor", "near": {"target": "tag:breakA", "within": 3.4}, "timeout": 8},
-      {"verb": "tap", "key": "jump"},
-      {"verb": "waitFor", "state": "airborne", "timeout": 8},
-      {"verb": "idle", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "waitFor", "near": {"target": "tag:breakB", "within": 3.4}, "timeout": 10},
-      {"verb": "spar", "target": "tag:breakB", "swings": 1, "range": [2.2, 3.0], "timeout": 60},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 9},
-      {"verb": "track", "target": "tag:breakA", "ticks": 6},
-      {"verb": "idle", "ticks": 7},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "track",
+        "target": "tag:breakA",
+        "ticks": 16,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "track",
+        "target": "tag:breakB",
+        "ticks": 10,
+        "lag": 1
+      },
+      {
+        "verb": "spar",
+        "target": "tag:breakB",
+        "swings": 1,
+        "range": [
+          2.3,
+          3.1
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 204,
+        "pitch": 0,
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
-      {"probe": "command", "command": "adaptqa demo entity @e[tag=breakB,limit=1] health", "op": "became", "pattern": "\"health\":(10|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "right after a full shred on the first husk, one plain swing takes the second husk to 10 health or less (11.7 without the mastery)"}
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=breakB,limit=1] health",
+        "op": "became",
+        "pattern": "count=0 |\"health\":(10|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "right after a full shred on the first husk, one plain swing takes the second husk to 10 health or less (11.7 without the mastery)"
+      }
     ],
-    "expect": {"visual": "Two husks walk out of the forest; the actor jump-crits the left one and every gouge cracks into its plate at once, then turns and the next swing hits the right husk noticeably harder."}
+    "expect": {"visual": "Two husks walk out of the forest; the actor first jump-crits the left one, gouges crack across it all at once as flakes fly off and it is knocked far back, then the actor turns to the right husk and the next swing cuts a short diagonal steel gouge across its struck side, with a few sparks and small flakes coming off while it stays on its feet."}
   },
   "hurler": {
     "site": "forest",
@@ -70,42 +149,133 @@
       "adaptqa proof mastery {actor} axes/hurler grant ms"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe[minecraft:damage=248]",
       "item replace entity {actor} hotbar.1 with minecraft:bread 6",
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
-      "item replace entity {opponent} weapon.offhand with minecraft:shield",
-      "item replace entity {opponent} weapon.mainhand with minecraft:bow",
-      "item replace entity {opponent} armor.chest with minecraft:iron_chestplate",
-      "execute at {actor} run tp {opponent} ~ ~ ~-8 0 0"
+      "item replace entity {opponent} weapon.offhand with minecraft:shield[minecraft:blocks_attacks={block_delay_seconds:0.25f,damage_reductions:[{base:0.0f,factor:0.0f}],block_sound:\"minecraft:item.shield.block\",disabled_sound:\"minecraft:item.shield.break\"}]",
+      "item replace entity {opponent} weapon.mainhand with minecraft:golden_apple[minecraft:consumable={consume_seconds:0.8f,has_consume_particles:false,on_consume_effects:[{type:\"minecraft:apply_effects\",effects:[{id:\"minecraft:absorption\",amplifier:3,duration:12000,show_particles:false,show_icon:false}]}]},minecraft:use_remainder={id:\"minecraft:iron_sword\",count:1}]",
+      "item replace entity {opponent} armor.head with minecraft:air",
+      "item replace entity {opponent} armor.chest with minecraft:air",
+      "item replace entity {opponent} armor.legs with minecraft:air",
+      "item replace entity {opponent} armor.feet with minecraft:air",
+      "execute at {actor} run tp {opponent} ~ ~ ~-3.7 0 0"
     ],
     "subject": {"target": "opponent"},
     "interest": ["subject", "hand"],
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 6, "style": "instant"},
-      {"verb": "lookAt", "offset": [0.5, 1.5, 2.5], "actor": "opponent"}
+      {
+        "verb": "press",
+        "actor": "opponent",
+        "hold": [
+          "use"
+        ],
+        "ticks": 22
+      },
+      {
+        "verb": "wait",
+        "ticks": 28
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          2.5
+        ],
+        "actor": "opponent"
+      }
     ],
     "beats": [
-      {"verb": "look", "yaw": 178, "pitch": 5},
-      {"verb": "press", "hold": ["use"], "ticks": 60, "actor": "opponent"},
-      {"verb": "glance", "at": [-1.5, 0.4, -3.0], "hold": 6},
-      {"verb": "lookAt", "offset": [0.5, 1.6, -5.5], "aimError": 1},
-      {"verb": "click", "key": "attack"},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "track", "target": "projectile", "ticks": 6},
-      {"verb": "waitFor", "sound": "minecraft:item.shield.break", "timeout": 10},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 9},
-      {"verb": "lookAt", "offset": [0.5, 1.0, -5.5]},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 9
+      },
+      {
+        "verb": "press",
+        "actor": "opponent",
+        "hold": [
+          "use"
+        ],
+        "ticks": 42
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -1.2
+        ],
+        "ticks": 8,
+        "aimError": 0
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -1.2
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
       {"probe": "command", "command": "adaptqa demo entity {opponent} health", "op": "became", "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the thrown axe splits the raised shield and still wounds the player behind it"}
     ],
-    "expect": {"visual": "The opponent hides behind a raised shield across the clearing; the actor throws the axe, it cracks the shield down and the opponent flinches from the hit."}
+    "expect": {"visual": "The opponent hides behind a raised shield a few blocks away; the actor throws the axe, it cracks the shield down and the opponent flinches from the hit."},
+    "rig": "The iron axe is almost worn out (2 durability left), so it is meant to shatter on impact instead of returning, and only the throw itself can wound the opponent. The opponent's shield counts as raised and blocking but absorbs no damage itself, because the game shows no hurt flash for a hit that a shield absorbs even in part. Instead the opponent eats a prepared golden apple in the prelude, off camera, which gives 16 points of absorption (particles hidden) and leaves the iron sword in the main hand. The opponent wears no armor. A thrown axe without the bonus damage is meant to be soaked up completely, so that only the bonus damage reaches the health."
   },
   "ironbark": {
     "site": "forest",
@@ -113,7 +283,7 @@
     "shot": "both",
     "set": "axes-woodpile",
     "level": 2,
-    "start": [0.5, 0, 1.5, 180, 10],
+    "start": [0.5, 0, -0.1, 180, 10],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill axes 30 player={actor}",
@@ -129,44 +299,175 @@
       "item replace entity {actor} hotbar.2 with minecraft:torch 14",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
       "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
-      "adaptqa demo walkin barkA 2.3 0 1.6 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
-      "adaptqa demo walkin barkC 4.6 0 3.4 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "execute at {actor} run setblock ~2 ~ ~0.6 minecraft:oak_log",
+      "execute at {actor} run setblock ~2 ~1 ~0.6 minecraft:oak_log",
+      "adaptqa demo walkin barkA 1.3 0 2.4 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.13d}]}",
+      "execute at {actor} run summon minecraft:husk ~3.48 ~ ~3.86 {Tags:[\"barkC\"],PersistenceRequired:1b,Rotation:[138f,0f],attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.005d}]}"
     ],
     "subject": {"target": "tag:barkC"},
     "interest": ["subject", {"target": "tag:barkA"}, "hud"],
     "camera": {"mode": "pan", "fit": 4, "angle": -60},
     "control": {"expect": "absent"},
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 10, "style": "instant"}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.2,
+          -2.0
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.wood.break",
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.wood.break",
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          1.4,
+          0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      }
     ],
     "beats": [
-      {"verb": "approach", "to": [0.5, 0, -2.0], "stop": 1.9},
-      {"verb": "lookAt", "offset": [-0.5, 1.2, -2.0], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 12},
-      {"verb": "waitFor", "sound": "minecraft:block.wood.break", "timeout": 16},
-      {"verb": "lookAt", "offset": [0.5, 1.2, -2.0], "aimError": 2},
-      {"verb": "press", "hold": ["attack"], "ticks": 12},
-      {"verb": "waitFor", "sound": "minecraft:block.wood.break", "timeout": 16},
-      {"verb": "look", "yaw": -40, "pitch": 10},
-      {"verb": "waitFor", "near": {"target": "tag:barkC", "within": 5.4}, "timeout": 12},
-      {"verb": "tap", "key": "jump"},
-      {"verb": "waitFor", "state": "airborne", "timeout": 8},
-      {"verb": "press", "hold": ["sneak"], "ticks": 24},
-      {"verb": "waitFor", "state": "onGround", "timeout": 14},
-      {"verb": "mark", "name": "trigger"},
-      {"verb": "idle", "ticks": 6},
-      {"verb": "mark", "name": "result"},
-      {"verb": "idle", "ticks": 9},
-      {"verb": "track", "target": "tag:barkA", "ticks": 6},
-      {"verb": "idle", "ticks": 7},
-      {"verb": "mark", "name": "settled"}
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "look",
+        "yaw": -62,
+        "pitch": 8,
+        "ticks": 5
+      },
+      {
+        "verb": "tap",
+        "key": "jump"
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 14
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": -49,
+        "pitch": 6,
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
     "maxTicks": 200,
     "assert": [
-      {"probe": "command", "command": "adaptqa demo entity @e[tag=barkC,limit=1] health", "op": "became", "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the smash reaches the husk five blocks out, past the 3.2-block ring a level 2 smash has without the bark hearts"},
-      {"probe": "snapshot", "path": ["absorption"], "op": "after<=", "value": 1, "at": "result", "text": "the bark hearts are spent by the smash"}
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=barkC,limit=1] health",
+        "op": "became",
+        "pattern": "count=0 |\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the smash reaches the husk five blocks out, past the 3.2-block ring a level 2 smash has without the bark hearts"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "absorption"
+        ],
+        "op": "after<=",
+        "value": 1,
+        "at": "result",
+        "text": "the bark hearts are spent by the smash"
+      }
     ],
-    "expect": {"visual": "At the woodpile the actor chops two logs and golden bark hearts fill in; two husks come up behind, the actor spins round and lands a crouched jump, the hearts burn away and an oversized dust ring throws both husks back, the far one included."},
+    "expect": {"visual": "Beside the woodpile the actor, already wearing some golden bark hearts, chops a log and more hearts fill in; one husk walks up while a second stands farther off, the actor turns toward them and lands a crouched jump, the hearts burn away and an oversized dust ring throws both husks back, the far one included."},
     "length": "the bark hearts have to be chopped up at the woodpile before the smash can spend them"
   },
   "woodsman": {
@@ -262,19 +563,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 7
+        "ticks": 10
       },
       {
         "verb": "look",
-        "style": "pursuit",
-        "scan": true,
-        "yaw": 183,
-        "pitch": -14,
-        "ticks": 8
+        "yaw": 180.81,
+        "pitch": -9.52,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "mark",

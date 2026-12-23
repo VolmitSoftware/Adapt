@@ -51,8 +51,14 @@ final class ChronosBlockingPairCues {
             }
         }
         if (release && k.during(0, RING_TICKS)) {
-            k.disc(k.dust(SkillMaterial.CHRONOS_BRASS, 0.7F), rim.add(forward.multiply(0.15D)), forward,
-                    RING_START + RING_STEP * k.age(), 10, 0.02D, 0.0D);
+            double radius = RING_START + RING_STEP * k.age();
+            if (k.firstPersonActor()) {
+                // Particles this close to the player's own eye are never drawn, a mesh is.
+                k.mesh(1, WorldMeshes.sprite(Shells.texture("edge_ring"), rim, 2.0D * radius, 2.0D * radius)
+                        .tint(SkillMaterial.CHRONOS_BRASS.packed()).alpha(1.0D - k.age() / (double) (RING_TICKS + 1)));
+            } else {
+                k.disc(k.dust(SkillMaterial.CHRONOS_BRASS, 0.7F), rim.add(forward.multiply(0.15D)), forward, radius, 10, 0.02D, 0.0D);
+            }
         }
         if (k.age() < GLOW_TICKS) {
             double alpha = Math.min(1.0D, k.age() + 1.0D) * Math.min(1.0D, (GLOW_TICKS - k.age()) / 3.0D);
@@ -71,7 +77,7 @@ final class ChronosBlockingPairCues {
         Vec3 toward = k.args().vector("dir", k.look());
         Vec3 flat = CueKit.flat(toward);
         Vec3 forward = flat.lengthSquared() < 1.0E-6D ? new Vec3(0.0D, 0.0D, 1.0D) : flat.normalize();
-        Vec3 shoulder = k.anchor().add(0.0D, 0.55D, 0.0D).add(k.handSide(true).multiply(0.3D));
+        Vec3 shoulder = k.anchor().add(0.0D, 1.55D, 0.0D).add(k.handSide(true).multiply(0.3D));
         Vec3 start = shoulder.add(0.0D, 0.5D, 0.0D).add(forward.multiply(0.1D));
         Vec3 end = shoulder.add(forward.multiply(1.6D)).add(0.0D, -0.1D, 0.0D);
         int tint = SkillMaterial.CHRONOS_AMETHYST.packed();
@@ -94,6 +100,9 @@ final class ChronosBlockingPairCues {
         Vec3 facing = CueKit.flat(k.look());
         Vec3 forward = facing.lengthSquared() < 1.0E-6D ? new Vec3(0.0D, 0.0D, 1.0D) : facing.normalize();
         Vec3 side = k.handSide(k.flag("mainHand"));
+        if (k.firstPersonActor() && !k.flag("mainHand")) {
+            return BlockingCues.innerRim(k);
+        }
         if (k.firstPersonActor()) {
             return k.anchor().add(0.0D, 1.35D, 0.0D).add(forward.multiply(0.7D)).add(side.multiply(0.45D));
         }

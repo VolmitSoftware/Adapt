@@ -1,44 +1,130 @@
 {
   "adapt:architect/chalk_line": {
-    "site": "lot",
-    "view": "home",
-    "shot": "pov",
-    "set": "architect-lawn",
-    "level": 1,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      138,
-      21
+    "assert": [
+      {
+        "at": "result",
+        "command": "execute at @e[type=minecraft:marker,tag=lineEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "with the wand in the off hand each click lays the next brick along the chalk line, so five clicks reach its far end; plain clicks stack bricks where the actor aims"
+      }
     ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.25,
+          0.0,
+          -2.4
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.45,
+          0.0,
+          -2.4
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.1,
+          0.4,
+          -2.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "the guide runs along the ground at arm's length, so the actor looks down at the cells they fill",
+    "expect": {
+      "visual": "A five-block chalk line is marked on the lawn; with the wand in the off hand and bricks in the main hand the actor clicks roughly at the line five times and each brick lands on the next cell in order, out to the far end."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill architect 30 player={actor}",
       "adaptqa demo learn {actor} adapt:architect/chalk_line 1"
     ],
-    "pre": [
-      "adapt give architect/chalk/wand amount=1 player={actor}",
-      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 24",
-      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
-      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
-      "execute as {actor} at @s run summon minecraft:marker ~2 ~0.5 ~-2 {Tags:[\"lineEnd\"]}"
-    ],
-    "downward": "the guide runs along the ground at arm's length, so the actor looks down at the cells they fill",
-    "subject": {
-      "point": [
-        0.5,
-        0.5,
-        -1.5
-      ]
-    },
     "interest": [
       "subject",
       "hud"
     ],
-    "control": {
-      "expect": "absent"
-    },
+    "level": 1,
+    "maxTicks": 200,
+    "pre": [
+      "execute as {actor} at @s run fill ~-4 ~ ~-5 ~4 ~1 ~ minecraft:air replace #minecraft:replaceable",
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "execute as {actor} at @s run summon minecraft:marker ~2 ~0.5 ~-3 {Tags:[\"lineEnd\"]}"
+    ],
     "prelude": [
       {
         "verb": "look",
@@ -54,8 +140,8 @@
         "verb": "lookAt",
         "offset": [
           -1.5,
-          -0.0,
-          -1.5
+          0.0,
+          -2.4
         ]
       },
       {
@@ -66,8 +152,8 @@
         "verb": "lookAt",
         "offset": [
           2.5,
-          -0.0,
-          -1.5
+          0.0,
+          -2.4
         ]
       },
       {
@@ -88,117 +174,28 @@
       },
       {
         "verb": "look",
-        "yaw": 138,
-        "pitch": 21,
+        "yaw": 172,
+        "pitch": 20,
         "style": "instant"
       }
     ],
-    "beats": [
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -0.4,
-          0.5,
-          -1.6
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.0,
-          0.5,
-          -1.7
-        ],
-        "aimError": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          0.6,
-          -1.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
+    "set": "architect-lawn",
+    "shot": "pov",
+    "site": "lot",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      172,
+      20
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at @e[type=minecraft:marker,tag=lineEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "control": true,
-        "text": "with the wand in the off hand each click lays the next brick along the chalk line, so five clicks reach its far end; plain clicks stack bricks where the actor aims"
-      }
-    ],
-    "expect": {
-      "visual": "A five-block chalk line is marked on the lawn; with the wand in the off hand and bricks in the main hand the actor clicks roughly at the line five times and each brick lands on the next cell in order, out to the far end."
-    }
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -1.9
+      ]
+    },
+    "view": "home"
   }
 }

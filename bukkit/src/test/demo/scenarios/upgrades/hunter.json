@@ -1,10 +1,23 @@
 {
   "adapt:hunter/upgrade/blood_frenzy": {
+    "shot": "both",
+    "level": 5,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A zombie claws the actor, who flashes red and is thrown back; with the frenzy this sets off, their next single sword swing kills the zombie, which turns red, topples and vanishes in white puffs. In the first person view the regeneration icon also appears at the top right after the blow and the lost health refills."
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} hunter architect",
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3"
+    ],
     "site": "meadow-plains",
     "view": "home",
-    "shot": "both",
     "set": "arena",
-    "level": 5,
     "start": [
       0.5,
       0,
@@ -18,7 +31,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin bfZ 0.5 0 -7.0 minecraft:zombie"
+      "adaptqa demo walkin bfZ 0.5 0 -3.7 minecraft:zombie {Health:14f,IsBaby:0b,attributes:[{id:\"minecraft:attack_knockback\",base:1.2d}]}",
+      "adaptqa demo config {actor} adapt:hunter/invis baseEffectbyLevel 0"
     ],
     "subject": {
       "target": "actor"
@@ -30,9 +44,6 @@
         "target": "tag:bfZ"
       }
     ],
-    "control": {
-      "expect": "absent"
-    },
     "prelude": [
       {
         "verb": "look",
@@ -43,61 +54,61 @@
     ],
     "beats": [
       {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "yaw": 187,
+        "pitch": 10,
+        "ticks": 7
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:bfZ",
-          "within": 7
-        },
-        "timeout": 50
+        "verb": "idle",
+        "ticks": 3
       },
       {
-        "verb": "approach",
-        "target": "tag:bfZ",
-        "stop": 3.0
-      },
-      {
-        "verb": "spar",
-        "target": "tag:bfZ",
-        "swings": 1,
-        "range": [
-          2.2,
-          3.0
-        ],
-        "gap": [
-          13,
-          16
-        ],
-        "trigger": 0,
-        "timeout": 80
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.player.hurt",
-        "timeout": 40
+        "timeout": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "spar",
-        "target": "tag:bfZ",
-        "swings": 1,
-        "range": [
-          2.0,
-          3.0
-        ],
-        "trigger": 0,
-        "timeout": 40
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 14,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "idle",
-        "ticks": 3
+        "ticks": 1
       },
       {
         "verb": "mark",
@@ -108,16 +119,10 @@
         "ticks": 9
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.3,
-          -1.5
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 3
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 12,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -144,25 +149,20 @@
         "text": "the swing after the frenzy kills a zombie a plain swing leaves on 8 health"
       }
     ],
-    "expect": {
-      "visual": "A zombie claws the actor; a red burst and hearts flare round them, and with strength, speed and regeneration all running their next swing kills the zombie."
-    },
     "hurt": "the zombie hitting the actor is the cause the ability answers",
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": -70
+      "panFrom": [
+        -6.6,
+        2.1,
+        -0.4
+      ],
+      "fit": 3.2
     },
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill hunter 30 player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adaptqa demo mutate {actor} hunter architect",
-      "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3"
-    ],
     "povSubject": {
       "target": "tag:bfZ"
-    }
+    },
+    "rig": "The zombie walks in with 14 health, so a plain iron sword swing leaves it on about 8. Its attack_knockback is 1.2, so its blow throws the actor back several blocks and the answering swing falls at about 3 blocks, as soon as the zombie is within reach. Hunter's Invisibility, which every mutated Hunter keeps, is switched off by config so that the actor stays visible after the hit."
   },
   "adapt:hunter/upgrade/apex_predator": {
     "site": "paddock",
@@ -182,7 +182,8 @@
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
       "item replace entity {actor} inventory.0 with minecraft:arrow 24",
-      "adaptqa demo walkin apG 0.5 0 -2.95 minecraft:iron_golem {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+      "execute at {actor} run fill ~-1 ~ ~-5 ~1 ~1 ~-1 minecraft:air",
+      "adaptqa demo walkin apG 0.5 0 -2.95 minecraft:iron_golem {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d},{id:\\\"minecraft:movement_speed\\\",base:0.09d},{id:\\\"minecraft:scale\\\",base:0.8d}]}"
     ],
     "subject": {
       "target": "tag:apG"
@@ -197,22 +198,22 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 170,
+        "yaw": 180,
         "pitch": 8,
         "style": "instant"
       },
       {
         "verb": "approach",
         "target": "tag:apG",
-        "stop": 2.96
+        "stop": 3.15
       },
       {
         "verb": "spar",
         "target": "tag:apG",
         "swings": 1,
         "range": [
-          2.84,
-          3.1
+          2.8,
+          3.4
         ],
         "gap": [
           13,
@@ -223,43 +224,82 @@
       },
       {
         "verb": "idle",
-        "ticks": 9
+        "ticks": 2
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       }
     ],
     "beats": [
       {
         "verb": "track",
         "target": "tag:apG",
-        "ticks": 4,
+        "ticks": 3,
         "lag": 2
-      },
-      {
-        "verb": "spar",
-        "target": "tag:apG",
-        "swings": 2,
-        "range": [
-          2.85,
-          3.41
-        ],
-        "gap": [
-          12,
-          14
-        ],
-        "trigger": 2,
-        "timeout": 80
       },
       {
         "verb": "press",
         "hold": [
           "back"
         ],
-        "ticks": 23
+        "ticks": 2
       },
       {
         "verb": "track",
         "target": "tag:apG",
-        "ticks": 8,
+        "ticks": 10,
         "lag": 3
+      },
+      {
+        "verb": "spar",
+        "target": "tag:apG",
+        "swings": 1,
+        "range": [
+          2.6,
+          3.4
+        ],
+        "gap": [
+          13,
+          16
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:apG",
+        "ticks": 14,
+        "lag": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "mark",
@@ -267,17 +307,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 171,
-        "pitch": 9,
+        "yaw": 176,
+        "pitch": 10,
         "ticks": 8
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
       },
       {
         "verb": "mark",
@@ -290,7 +326,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=apG,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|[1-6][0-9]|7[0-8])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|[1-6][0-9]|7[0-8])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "three hits on the golem ramp two stacks each and leave it at 78 or less; three plain hits leave it at 82"
@@ -306,7 +342,7 @@
       "adaptqa demo mutate {actor} hunter architect",
       "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 3"
     ],
-    "rig": "Open mid-fight and show the final two blows, keeping every preceding strike in gameplay."
+    "rig": "Open mid-fight and show the final two blows, keeping every preceding strike in gameplay. The golem is slowed to movement speed 0.09 and scaled to 0.8 so that it stays at sword range and fits the frame; its health and the damage it takes are unchanged. The first blow falls before filming. On camera the actor steps back, closes in and strikes, which is the trigger, steps back about half a block, strikes again as the golem follows, and backs off. The result is marked right after the last blow. Flowers and grass on the short strip between the two are cleared so that nothing covers the golem."
   },
   "adapt:hunter/upgrade/stalkers_trail": {
     "site": "meadow-plains",

@@ -9,11 +9,13 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -144,6 +146,18 @@ class TragoulHooksTest {
     assertThat(hits.bench.player.inventory().contains(BONE, 4)).isTrue();
     EntityDamageEvent plain = hits.bench.adapt.post(hit(10D));
     assertThat(plain.damage()).isCloseTo(10D * (1D - deathless.getAbsorbPercent(1)), within(1.0E-9D));
+  }
+
+  @Test
+  void aHitSkippedAtAnEarlierPriorityIsNotAbsorbed() {
+    Deathless deathless = hits.bench.upgrade("tragoul", Deathless.class, 1);
+    hits.bench.player.inventory().addItem(new FakeItem(BONE, 4));
+    hits.bench.adapt.bus().register(this, EntityDamageEvent.class, EventPriority.LOW, deathless::skipAbsorb);
+
+    EntityDamageEvent hit = BridgedPost.post(hits.bench.adapt.bus(), () -> hit(10D));
+
+    assertThat(hit.damage()).isEqualTo(10D);
+    assertThat(hits.bench.player.inventory().contains(BONE, 4)).isTrue();
   }
 
   @Test

@@ -58,6 +58,7 @@ public final class Turnabout {
       }
       RangedProjectiles.redirect(projectile, defender);
       projectile.setVelocity(aim.normalize().multiply(speed));
+      RangedProjectiles.resend(projectile, defender);
     }, 1L);
   }
 

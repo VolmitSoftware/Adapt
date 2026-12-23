@@ -20,7 +20,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Sixth Sense's structure sweep for one ability, keeping every structure each player's last sweep found. */
 public final class SenseSweep {
+  /** How far a player may move before a kept sweep starts over, in blocks. */
+  private static final double KEEP_BLOCKS = 48D;
   private final StructureSense sense = new StructureSense();
+  private final Map<UUID, Kept> kept = new ConcurrentHashMap<>();
   private final Map<UUID, List<StructureSense.Sensed>> found = new ConcurrentHashMap<>();
 
   /** Starts a sweep of {@code types} within {@code range} of the player, dropping what the last one found. */
@@ -28,6 +31,18 @@ public final class SenseSweep {
     List<StructureSense.Sensed> list = new CopyOnWriteArrayList<>();
     found.put(player.uuid(), list);
     sense.begin(player, player.location(), range, types, list::add);
+  }
+
+  /** {@link #begin}, but a sweep of the same range begun near here goes on, so the next look reaches farther out. */
+  public void keep(PlayerRef player, double range, List<Id> types) {
+    Loc at = player.location();
+    Kept last = kept.get(player.uuid());
+    if (last != null && last.range() == range && last.from().sameWorld(at)
+        && last.from().distanceSquared(at) <= KEEP_BLOCKS * KEEP_BLOCKS) {
+      return;
+    }
+    kept.put(player.uuid(), new Kept(at, range));
+    begin(player, range, types);
   }
 
   public void tick() {
@@ -79,16 +94,22 @@ public final class SenseSweep {
   public void forget(UUID playerId) {
     sense.cancel(playerId);
     found.remove(playerId);
+    kept.remove(playerId);
   }
 
   public void close() {
     sense.close();
     found.clear();
+    kept.clear();
   }
 
   private static double horizontalSquared(Loc at, StructureSense.Sensed sensed) {
     double dx = sensed.x() - at.x();
     double dz = sensed.z() - at.z();
     return (dx * dx) + (dz * dz);
+  }
+
+  /** Where and how far a kept sweep was begun. */
+  private record Kept(Loc from, double range) {
   }
 }

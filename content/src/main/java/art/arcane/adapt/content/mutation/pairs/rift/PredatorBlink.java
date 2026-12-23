@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -86,8 +87,9 @@ public final class PredatorBlink extends PairAbility<PredatorBlink.Config> {
     if (!ramped && !trailed) {
       return Outcome.MISSED;
     }
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC,
-        player, (FxEmitter cueFx) -> cueFx
+    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE, FxArgs.builder()
+            .vector("direction", player.location().position().subtract(target.location().position())).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
         .particle(Particles.CRIT, 8, 0D, 0.25D, 0D, 0.3D, 0D));
     return Outcome.INSTANT;
   }

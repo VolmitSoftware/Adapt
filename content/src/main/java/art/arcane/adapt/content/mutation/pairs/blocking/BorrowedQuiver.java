@@ -52,7 +52,7 @@ public final class BorrowedQuiver extends ShieldAbility<BorrowedQuiver.Config> {
   private final Map<UUID, List<Held>> held = playerState();
 
   public BorrowedQuiver(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("spectral_arrow"), Hook.BLOCK);
+    super(slot, Config.class, Id.minecraft("arrow"), Hook.BLOCK);
   }
 
   @Override

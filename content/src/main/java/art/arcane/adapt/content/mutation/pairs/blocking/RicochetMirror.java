@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -59,13 +60,15 @@ import java.util.UUID;
  */
 public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
   private static final double HOMING_DEGREES = 45D;
+  /** Blocks per tick an arrow or trident loses in height each tick. */
+  private static final double ARROW_GRAVITY = 0.05D;
   private static final DataKey<Integer> BOUNCES = DataKey.adapt("ricochet-mirror-bounces", DataCodecs.INT);
-  private static final ProjectileMemo<Boolean> FROM_PLAYER = ProjectileMemo.create();
+  private static final ProjectileMemo<LivingRef> ARCHER = ProjectileMemo.create();
   private final BlockingMirror mirror = new BlockingMirror(this, "ricochet-mirror-damage-factor",
       (PlayerRef defender, BlockingMirror.Reflection reflection) -> BlockingMirrorBlock.mirrorFlash(this, defender));
 
   public RicochetMirror(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("crossbow"), Hook.PARRY);
+    super(slot, Config.class, Id.minecraft("shield"), Hook.PARRY);
   }
 
   @Override
@@ -89,28 +92,46 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
     statLore(v, Format.duration(getConfig().rootTicks * 50L, 1), 4);
   }
 
-  /** Remembers whether a player fired a shot that is about to reach the defender's shield, before any mirror sends it back. */
+  /** Remembers who fired a shot that is about to reach the defender's shield, before any mirror sends it back. */
   @Handle(priority = EventPriority.LOWEST)
   public void struck(EntityDamageByEntityEvent e) {
-    if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef shot && getActiveLevel(defender) > 0) {
-      FROM_PLAYER.set(shot, shot.shooter() instanceof PlayerRef);
+    if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef shot
+        && shot.shooter() instanceof LivingRef archer && getActiveLevel(defender) > 0) {
+      ARCHER.set(shot, archer);
     }
   }
 
   /** A shot any mirror of the defender just sent back: Stormshot speed, pierce and damage, and the bounces to come. */
   private void reflected(PlayerRef defender, ProjectileRef shot) {
     int level = getActiveLevel(defender);
-    if (level <= 0 || !usable() || FROM_PLAYER.getOrDefault(shot, false) || shot.data().hasAny(BOUNCES.id())
+    if (level <= 0 || !usable() || ARCHER.get(shot) instanceof PlayerRef || shot.data().hasAny(BOUNCES.id())
         || !ShotFilter.projectile(getConfig().projectiles, shot)) {
       return;
     }
     RangedShots.quicken(shot, byLevel(getConfig().speedBonusByLevel, level));
+    if (!BoltPort.current().available()) {
+      aimAtArcher(shot);
+    }
     RangedShots.pierce(shot, byLevel(getConfig().pierceByLevel, level));
     new Stormshot.Carry(level, 0, null).apply(shot);
     shot.data().set(BOUNCES, byLevel(getConfig().bouncesByLevel, level));
     Fx.attachForClients(this, shot, new FxCue(RangedFidelity.CUE_STORMSHOT, FxArgs.builder().integer("level", level).build()),
         FxKind.AESTHETIC, defender);
     addStat(defender, "blocking.ricochet-mirror.shots-charged", 1);
+  }
+
+  /** Turned straight around, an arrow that came in on its drop would fall short of whoever shot it. */
+  private static void aimAtArcher(ProjectileRef shot) {
+    LivingRef archer = ARCHER.get(shot);
+    Loc from = shot.location();
+    if (archer == null || !archer.isValid() || archer.isDead() || !archer.location().sameWorld(from)) {
+      return;
+    }
+    double speed = shot.velocity().length();
+    Vec3 aim = archer.location().position().add(0D, archer.height() * 0.6D, 0D).subtract(from.position());
+    double ticks = aim.length() / speed;
+    double drop = ARROW_GRAVITY * ticks * (ticks + 1D) / 2D;
+    shot.setVelocity(aim.add(0D, drop, 0D).normalize().multiply(speed));
   }
 
   @Override

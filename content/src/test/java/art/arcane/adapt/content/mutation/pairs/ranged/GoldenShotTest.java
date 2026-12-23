@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedFetch;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -90,6 +91,18 @@ class GoldenShotTest {
 
     assertThat(barter.outcome()).isEmpty();
     assertThat(bench.player.inventory().contains(PEARL, 2)).isTrue();
+  }
+
+  @Test
+  void onlyThePiglinMayTakeTheIngotUntilItsTradeRunsOut() {
+    bench.ability("ranged", "nether", AbilitySlot.THIRD, 1);
+
+    archery.hit(soft(), piglin, 3D);
+
+    FakeItemEntity handed = bench.world.items().getFirst();
+    assertThat(RangedFetch.collectable(handed, bench.player.uuid())).isFalse();
+    bench.advance(200);
+    assertThat(RangedFetch.collectable(handed, bench.player.uuid())).isTrue();
   }
 
   @Test

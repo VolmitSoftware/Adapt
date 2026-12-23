@@ -118,14 +118,22 @@ public final class MortarBash extends ShieldAbility<MortarBash.Config> {
     return Outcome.INSTANT;
   }
 
-  /** Lays the backstop when no wall stands behind the target, then closes the open sides and the roof of its cell. */
+  /** Centres the target in its block, then bricks it in: a stone is never laid where a body still stands. */
   private void brick(PlayerRef p, LivingRef target, Vec3 along, Id type, int level) {
-    Config c = getConfig();
     Loc at = target.location();
     BlockRef feet = target.world().blockAt(at.blockX(), at.blockY(), at.blockZ());
-    if (feet.isPassable() && p.isValid()) {
-      target.teleport(new Loc(at.world(), feet.x() + 0.5D, at.y(), feet.z() + 0.5D, at.yaw(), at.pitch()), TeleportCause.PLUGIN);
+    if (!feet.isPassable() || !p.isValid()) {
+      lay(p, target, feet, along, type, level);
+      return;
     }
+    target.teleport(new Loc(at.world(), feet.x() + 0.5D, at.y(), feet.z() + 0.5D, at.yaw(), at.pitch()), TeleportCause.PLUGIN)
+        .whenComplete((Boolean moved, Throwable failure) ->
+            AdaptApi.scheduler().runEntity(target, () -> lay(p, target, feet, along, type, level)));
+  }
+
+  /** Lays the backstop when no wall stands behind the target, then closes the open sides and the roof of its cell. */
+  private void lay(PlayerRef p, LivingRef target, BlockRef feet, Vec3 along, Id type, int level) {
+    Config c = getConfig();
     List<BlockRef> wanted = new ArrayList<>();
     BlockRef behind = target.world().blockAt(feet.x() + (int) Math.round(along.x()), feet.y(), feet.z() + (int) Math.round(along.z()));
     if (!wallBehind(target, along) && open(behind)) {

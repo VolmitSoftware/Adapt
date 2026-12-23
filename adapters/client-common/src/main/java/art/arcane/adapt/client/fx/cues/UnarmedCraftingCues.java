@@ -85,7 +85,7 @@ final class UnarmedCraftingCues {
     static void tailoredFit(CueKit k) {
         int fitted = k.integer("fitted", 0);
         Vec3 feet = k.anchor();
-        Vec3 side = CueKit.side(k.heading());
+        Vec3 side = CueKit.side(k.facing());
         double glow = 0.5D * k.envelope(3, 6);
         for (int seam = 0; seam < SEAMS; seam++) {
             if ((fitted & (1 << seam)) == 0) {

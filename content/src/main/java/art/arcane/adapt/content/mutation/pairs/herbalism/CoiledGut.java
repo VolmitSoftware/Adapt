@@ -169,7 +169,7 @@ public final class CoiledGut extends PairAbility<CoiledGut.Config> {
     return HerbalismMomentum.spear(hand) && HerbalismParts.level(Lancer.ID, player) > 0;
   }
 
-  /** The owner's coil at the waist, wound tighter as the store nears what it can release; a HUD meter for the rest. */
+  /** A coil at the waist, wound tighter as the store nears what it can release, and a HUD meter for the owner. */
   private void showStore(PlayerRef player, int level, double amount) {
     double cap = byLevel(getConfig().capByLevel, level);
     double share = byLevel(getConfig().shareByLevel, level);
@@ -177,7 +177,7 @@ public final class CoiledGut extends PairAbility<CoiledGut.Config> {
     FxArgs args = FxArgs.builder().number("fill", fill).build();
     FxAttach coil = coils.get(player.uuid());
     if (coil == null) {
-      coil = Fx.attachOwn(this, player, new FxCue(HerbalismFidelity.cueId(STORE_CUE), args), FxKind.AESTHETIC);
+      coil = Fx.attachForClients(this, player, new FxCue(HerbalismFidelity.cueId(STORE_CUE), args), FxKind.AESTHETIC, player);
       coils.put(player.uuid(), coil);
     } else {
       coil.update(args);

@@ -2,9 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.content.skill.TragOulDeclarations;
+import art.arcane.adapt.testkit.CueClients;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -70,5 +73,18 @@ class TidalPainTest {
     bench.advance(2);
 
     assertThat(bench.player.absorption()).isZero();
+  }
+
+  @Test
+  void whereNoLayerIsWornAClientWithTheModSeesTheWardAsAShell() {
+    bench.ability("tragoul", "seaborne", AbilitySlot.THIRD, 1);
+    OverflowHealBench.learn(bench, "tragoul", CrimsonTide.class, 3);
+    bench.player.setInWater(true);
+    CueClients clients = CueClients.install(bench.adapt, bench.player);
+
+    OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 1.5D, 0.5D), 0.5D);
+    bench.advance(2);
+
+    assertThat(clients.cues(bench.player)).contains(TragOulDeclarations.CUE_TIDE_WARD, Looks.SHELL);
   }
 }

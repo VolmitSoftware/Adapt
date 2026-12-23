@@ -6,6 +6,7 @@ import art.arcane.adapt.content.adaptation.crafting.CraftOutput;
 import art.arcane.adapt.content.adaptation.crafting.CrafterHeld;
 import art.arcane.adapt.content.adaptation.crafting.HeldItems;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBatches;
+import art.arcane.adapt.content.adaptation.kinetics.SpearReach;
 import art.arcane.adapt.content.mutation.pairs.ActivityClock;
 import art.arcane.adapt.content.mutation.pairs.Burial;
 import art.arcane.adapt.content.mutation.pairs.ChunkTickets;
@@ -94,6 +95,7 @@ public final class BuiltinPairs {
     Concealment.register(registrar);
     FallGuard.register(registrar);
     MaceSmash.register(registrar);
+    SpearReach.register(registrar);
     ProjectileReturn.register(registrar);
     CraftOutput.register(registrar);
     CrafterHeld.register(registrar);

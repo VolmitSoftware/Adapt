@@ -33,6 +33,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -48,7 +49,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * arc, so you keep mining while they take hits. At level 3 the third charged hit on one target breaks its guard.
  */
 public final class HaftedPick extends PairAbility<HaftedPick.Config> {
+  /** Vanilla scales a melee hit by 0.2 plus 0.8 times the charge squared. */
+  private static final double WEAK_SHARE = 0.2D;
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> false);
+  /** Player, then the charge read before vanilla reset it for the swing. */
+  private final Map<UUID, Swing> swings = new ConcurrentHashMap<>();
   private final Map<UUID, Chain> chains = new ConcurrentHashMap<>();
   private final Map<UUID, Long> sweeps = new ConcurrentHashMap<>();
 
@@ -67,8 +72,21 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
   private record Sweep(LivingRef primary) {
   }
 
+  /** One swing's charge, read before vanilla reset it. */
+  private record Swing(UUID target, long tick, float strength) {
+  }
+
   /** Charged hits on one target in a row. */
   private record Chain(UUID target, int hits, long firstAt) {
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PrePlayerAttackEntityEvent e) {
+    PlayerRef player = e.player();
+    if (e.isCancelled() || !e.willAttack() || !(e.attacked() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    swings.put(player.uuid(), new Swing(target.uuid(), AdaptApi.clock().tick(), player.attackStrength()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -76,8 +94,8 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
         || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing() || e.damage() <= 0D
         || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
-        || player.attackStrength() < getConfig().minCharge
-        || arc.isCleaving(target.uuid(), AdaptApi.clock().millis())) {
+        || arc.isCleaving(target.uuid(), AdaptApi.clock().millis())
+        || strength(player, target, e.damage()) < getConfig().minCharge) {
       return;
     }
     fire(player, target, target.location(), false, e);
@@ -105,6 +123,23 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
   public void on(PlayerQuitEvent e) {
     chains.remove(e.player().uuid());
     sweeps.remove(e.player().uuid());
+    swings.remove(e.player().uuid());
+  }
+
+  /**
+   * The charge read before the swing when the server posted that event for this target this tick or the last, else read
+   * back from the damage against the player's attack damage.
+   */
+  private float strength(PlayerRef player, LivingRef target, double damage) {
+    Swing swing = swings.remove(player.uuid());
+    if (swing != null && swing.target().equals(target.uuid()) && AdaptApi.clock().tick() - swing.tick() <= 1L) {
+      return swing.strength();
+    }
+    double full = player.attributeValue(Attributes.ATTACK_DAMAGE);
+    if (Double.isNaN(full) || full <= 0D || damage >= full) {
+      return 1F;
+    }
+    return (float) Math.sqrt(Math.max(0D, (damage / full - WEAK_SHARE) / (1D - WEAK_SHARE)));
   }
 
   /** The nearest hostile mob within reach in the player's front cone, or null. */

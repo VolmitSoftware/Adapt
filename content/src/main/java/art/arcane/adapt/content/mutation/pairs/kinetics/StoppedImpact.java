@@ -62,7 +62,7 @@ public final class StoppedImpact extends PairAbility<StoppedImpact.Config> {
       getConfig().slownessAmplifier, getConfig().jumpLockAmplifier, 20, 250L, 10, 400L, 0D, 0D, 0, -1));
 
   public StoppedImpact(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("clock"));
+    super(slot, Config.class, Id.minecraft("powder_snow_bucket"));
     setInterval(50);
   }
 

@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -8,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -113,6 +116,17 @@ class SeaborneTidalWardHooksTest {
       jet.spendCharge(player);
     }
     assertThat(jet.spendCharge(player)).isFalse();
+  }
+
+  @Test
+  void whereNoLayerIsWornAClientWithTheModSeesTheWardGoUpAsAShell() {
+    SeaborneTidalWard ward = learn(SeaborneTidalWard.class, 1);
+    player.setInWater(true);
+    CueClients clients = CueClients.install(adapt, player);
+
+    ward.refresh(player, System.currentTimeMillis(), 1D);
+
+    assertThat(clients.cues(player)).containsOnlyOnce(SeaborneDeclarations.Cues.WARD_RAISE, Looks.SHELL);
   }
 
   private <A extends Adaptation<?>> A learn(Class<A> type, int level) {

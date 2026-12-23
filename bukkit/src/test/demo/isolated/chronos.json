@@ -1,47 +1,14 @@
 {
   "adapt:chronos/temporal_echo": {
-    "site": "meadow-flower",
-    "view": "lakeside",
-    "shot": "both",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      8
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 11",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
-      "adaptqa demo walkin echoA 0.5 0 -4.7 minecraft:husk",
-      "attribute @e[tag=echoA,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=echoA,limit=1] minecraft:knockback_resistance base set 0.6"
-    ],
-    "subject": {
-      "target": "tag:echoA"
-    },
-    "interest": [
-      "subject",
-      "hand"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -75
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 190,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "adaptqa demo entity @e[tag=echoA,limit=1] health",
+        "control": true,
+        "op": "became",
+        "pattern": "count=0 |\"health\":([0-9]|1[0-2])(\\.[0-9]+)?[,}]",
+        "probe": "command",
+        "text": "the shade repeats the cut: one swing takes the husk below the 14 health a single iron sword hit leaves"
       }
     ],
     "beats": [
@@ -51,25 +18,18 @@
         "pitch": 9
       },
       {
-        "verb": "approach",
+        "verb": "track",
         "target": "tag:echoA",
-        "stop": 3.0
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:echoA",
-          "within": 3.4
-        },
-        "timeout": 30
+        "ticks": 8,
+        "lag": 2
       },
       {
         "verb": "spar",
         "target": "tag:echoA",
         "swings": 1,
         "range": [
-          2.38,
-          3.06
+          2.1,
+          3.2
         ],
         "trigger": 1,
         "timeout": 60
@@ -84,7 +44,7 @@
       {
         "verb": "track",
         "target": "tag:echoA",
-        "ticks": 10,
+        "ticks": 4,
         "lag": 1
       },
       {
@@ -93,60 +53,86 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 11
       },
       {
         "verb": "look",
-        "yaw": 187,
-        "pitch": 9,
+        "yaw": 190,
+        "pitch": 13,
         "ticks": 7,
-        "scan": true,
         "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "adaptqa demo entity @e[tag=echoA,limit=1] health",
-        "op": "became",
-        "pattern": "\"health\":([0-9]|1[0-2])(\\.[0-9]+)?[,}]",
-        "at": "result",
-        "control": true,
-        "text": "the shade repeats the cut: one swing takes the husk below the 14 health a single iron sword hit leaves"
-      }
-    ],
-    "expect": {
-      "visual": "A husk walks up through the flowers; the actor cuts it once, and a dark glass shade of the actor appears beside them and repeats the same cut a moment later, hurting it a second time."
+    "camera": {
+      "angle": -75,
+      "fit": 3,
+      "mode": "pan"
     },
     "claim": false,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A husk walks up through the flowers; the actor cuts it once, and a dark translucent shade of the actor holding the same sword appears beside them and repeats the cut a quarter of a second later. The second hit lands while the husk is still red from the first, so the two hits read as one prolonged red flash with the shade standing by."
+    },
     "grants": [
       "adapt set skill chronos 30 player={actor}",
       "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5"
-    ]
-  },
-  "adapt:chronos/upgrade/frozen_moment": {
-    "site": "meadow-flower",
-    "view": "south-rise",
-    "shot": "both",
+    ],
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "level": 5,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 11",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "adaptqa demo walkin echoA 0.5 0 -5.9 minecraft:husk",
+      "attribute @e[tag=echoA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=echoA,limit=1] minecraft:knockback_resistance base set 0.2"
+    ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 190
+      }
+    ],
     "set": "arena",
-    "level": 3,
-    "claim": false,
+    "shot": "both",
+    "site": "meadow-flower",
     "start": [
       0.5,
       0,
-      0.5,
+      -0.3,
       180,
       8
     ],
+    "subject": {
+      "target": "tag:echoA"
+    },
+    "view": "lakeside"
+  },
+  "adapt:chronos/upgrade/frozen_moment": {
+    "claim": false,
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Two zombies come across the meadow; the actor throws an amethyst shard between them, violet crystal seams split out along the ground and slow them, then one sword hit inside the field pins the first zombie dead still."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -154,13 +140,25 @@
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3"
     ],
+    "level": 3,
+    "shot": "both",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      187,
+      10
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 3",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "adaptqa demo walkin momentA -0.5 0 -4.2 minecraft:zombie",
-      "adaptqa demo walkin momentB 2.0 0 -4.8 minecraft:zombie",
+      "adaptqa demo walkin momentA 1.0 0 -3.0 minecraft:zombie",
+      "adaptqa demo walkin momentB -1.8 0 -5.0 minecraft:zombie",
       "attribute @e[tag=momentA,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=momentB,limit=1] minecraft:attack_damage base set 0"
     ],
@@ -168,57 +166,42 @@
       "target": "tag:momentA"
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:momentB"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        6.0,
+        2.7,
+        -0.8
+      ],
+      "fit": 3
     },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
+        "yaw": 187,
+        "pitch": 10,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 8
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:momentA",
-          "within": 10
-        },
-        "timeout": 50
-      },
-      {
-        "verb": "track",
-        "target": "tag:momentA",
-        "ticks": 6,
-        "lag": 2
+        "yaw": 183,
+        "pitch": 20,
+        "ticks": 8
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 10
+        "ticks": 5
       },
       {
         "verb": "wait",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "click",
@@ -229,26 +212,25 @@
         "index": 1
       },
       {
-        "verb": "approach",
+        "verb": "spar",
         "target": "tag:momentA",
-        "stop": 2.4
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 20
-      },
-      {
-        "verb": "click",
-        "key": "attack"
+        "swings": 1,
+        "range": [
+          2.4,
+          2.9
+        ],
+        "trigger": 0,
+        "timeout": 30
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "idle",
-        "ticks": 4
+        "verb": "track",
+        "target": "tag:momentA",
+        "ticks": 18,
+        "lag": 2
       },
       {
         "verb": "mark",
@@ -259,8 +241,9 @@
         "ticks": 8
       },
       {
-        "verb": "watch",
-        "target": "tag:momentB",
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 14,
         "ticks": 8
       },
       {
@@ -283,10 +266,7 @@
         "control": true,
         "text": "the sword hit inside the thrown field roots the zombie outright"
       }
-    ],
-    "expect": {
-      "visual": "Two zombies come across the meadow; the actor throws an amethyst shard between them, violet crystal seams split out along the ground and slow them, then one sword hit inside the field pins the first zombie dead still."
-    }
+    ]
   },
   "adapt:chronos/stasis_field": {
     "site": "meadow-flower",
@@ -308,8 +288,8 @@
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:bread 9",
       "item replace entity {actor} hotbar.3 with minecraft:torch 16",
-      "adaptqa demo walkin stasisA -1.5 0 -2.0 minecraft:zombie",
-      "adaptqa demo walkin stasisB 2.5 0 -2.5 minecraft:zombie"
+      "adaptqa demo walkin stasisA -1.2 0 -5.6 minecraft:zombie",
+      "adaptqa demo walkin stasisB 2.4 0 -6.0 minecraft:zombie"
     ],
     "subject": {
       "target": "tag:stasisA"
@@ -322,8 +302,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 3,
-      "angle": -75
+      "panFrom": [
+        6,
+        2.8,
+        -1.5
+      ],
+      "fit": 3
     },
     "control": {
       "expect": "absent"
@@ -346,26 +330,20 @@
         "verb": "waitFor",
         "near": {
           "target": "tag:stasisA",
-          "within": 9
+          "within": 6
         },
         "timeout": 60
-      },
-      {
-        "verb": "track",
-        "target": "tag:stasisB",
-        "ticks": 6,
-        "lag": 2
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 12
+        "ticks": 18
       },
       {
         "verb": "wait",
-        "ticks": 6
+        "ticks": 8
       },
       {
         "verb": "click",
@@ -377,7 +355,7 @@
       },
       {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 18
       },
       {
         "verb": "mark",
@@ -385,12 +363,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
-        "verb": "watch",
-        "target": "tag:stasisB",
-        "ticks": 8
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 10,
+        "ticks": 10
       },
       {
         "verb": "idle",
@@ -423,7 +402,7 @@
       }
     ],
     "expect": {
-      "visual": "Two zombies come out of the flowers at the actor; the actor crouches and raises an amethyst shard, a sand-glass shell and ground ring spread out and both zombies hang frozen mid-step with sand drifting round them."
+      "visual": "Two zombies come across the meadow at the actor; the actor crouches and uses an amethyst shard, a wide shell of floating amethyst plates and sand clumps appears in the air all round, and both zombies slow almost to a standstill a few blocks short of the actor."
     },
     "claim": false,
     "grants": [

@@ -131,60 +131,24 @@
     }
   },
   "rushdown": {
-    "site": "meadow-birch",
-    "view": "dell",
-    "shot": "both",
-    "set": "arena",
-    "level": 6,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill unarmed 30 player={actor}",
-      "adaptqa demo learn {actor} adapt:unarmed/combo_chain 6",
-      "adaptqa proof mastery {actor} unarmed/rushdown reset rs",
-      "adaptqa proof masterwork {actor} unarmed on mw",
-      "adaptqa proof mastery {actor} unarmed/rushdown grant ms"
-    ],
-    "pre": [
-      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
-      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
-      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
-      "adaptqa demo walkin rdZ 0.5 0 -9.0 minecraft:zombie {Health:8f,attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
-    ],
-    "subject": {
-      "target": "tag:rdZ"
-    },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "camera": {
-      "mode": "pan",
-      "fit": 3,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
+    "assert": [
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 8,
-        "style": "instant"
+        "at": "result",
+        "command": "execute at {actor} unless entity @e[tag=rdZ,distance=..16]",
+        "control": true,
+        "op": "became",
+        "pattern": "Test passed",
+        "probe": "command",
+        "text": "a sprinting first punch opens the combo at 3 stacks, so the follow-up kills a zombie on 8 health; without the Mastery the two punches deal about 5"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "yaw": 180,
+        "pitch": 9,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "waitFor",
@@ -195,11 +159,24 @@
         "timeout": 50
       },
       {
-        "verb": "approach",
-        "target": "tag:rdZ",
-        "stop": 3.0,
-        "sprint": true,
-        "carry": true
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            -2.6
+          ],
+          "within": 1.0
+        },
+        "timeout": 40
       },
       {
         "verb": "click",
@@ -210,19 +187,19 @@
         "name": "trigger"
       },
       {
-        "verb": "spar",
-        "target": "tag:rdZ",
-        "swings": 1,
-        "range": [
-          2.0,
-          3.0
-        ],
-        "gap": [
-          12,
-          16
-        ],
-        "trigger": 0,
-        "timeout": 50
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 11,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "idle",
@@ -234,47 +211,70 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 7
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.2,
-          -1.6
-        ]
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 20,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 3
       },
       {
         "verb": "mark",
         "name": "settled"
       }
     ],
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "command",
-        "command": "execute at {actor} unless entity @e[tag=rdZ,distance=..16]",
-        "op": "became",
-        "pattern": "Test passed",
-        "at": "result",
-        "text": "a sprinting first punch opens the combo at 3 stacks, so the follow-up kills a zombie on 8 health; without the Mastery the two punches deal about 5",
-        "control": true
-      }
-    ],
+    "camera": {
+      "fit": 3,
+      "mode": "tripod",
+      "pitch": 14.26,
+      "x": -5.4,
+      "y": 2.5,
+      "yaw": -90.0,
+      "z": -5.0
+    },
+    "control": {
+      "expect": "absent"
+    },
     "expect": {
       "visual": "The actor sprints into a zombie and the first punch already lights the combo meter at three; the follow-up punch drops the zombie."
-    }
-  },
-  "wrestler": {
-    "site": "meadow-birch",
-    "view": "valley",
-    "shot": "both",
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:unarmed/combo_chain 6",
+      "adaptqa proof mastery {actor} unarmed/rushdown reset rs",
+      "adaptqa proof masterwork {actor} unarmed on mw",
+      "adaptqa proof mastery {actor} unarmed/rushdown grant ms"
+    ],
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "level": 6,
+    "maxTicks": 200,
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin rdZ 0.5 0 -9.0 minecraft:zombie {Health:8f,attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
     "set": "arena",
-    "level": 2,
+    "shot": "both",
+    "site": "meadow-birch",
     "start": [
       0.5,
       0,
@@ -282,6 +282,14 @@
       180,
       8
     ],
+    "subject": {
+      "target": "tag:rdZ"
+    },
+    "view": "dell"
+  },
+  "wrestler": {
+    "shot": "both",
+    "level": 2,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill unarmed 30 player={actor}",
@@ -290,11 +298,27 @@
       "adaptqa proof masterwork {actor} unarmed on mw",
       "adaptqa proof mastery {actor} unarmed/wrestler grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "A sword-carrying zombie comes up the valley; the actor grabs it with a crouched punch, lifts it to their hands and the sword drops out of its grip into the grass."
+    },
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      10
+    ],
     "pre": [
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
-      "adaptqa demo walkin wrZ 0.5 0 -7.0 minecraft:zombie {equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+      "adaptqa demo walkin wrZ 0.5 0 -7.0 minecraft:zombie {equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:attack_damage\",base:0d},{id:\"minecraft:movement_speed\",base:0.17d}]}"
     ],
     "subject": {
       "target": "tag:wrZ"
@@ -304,69 +328,66 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 6,
-      "angle": -70
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.8,
+        2.2,
+        -3.4
+      ],
+      "fit": 2.6
     },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 8,
+        "pitch": 18,
         "style": "instant"
       }
     ],
     "beats": [
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": 9
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18,
+        "ticks": 6
       },
       {
         "verb": "waitFor",
         "near": {
           "target": "tag:wrZ",
-          "within": 7
+          "within": 2.8
         },
         "timeout": 50
-      },
-      {
-        "verb": "approach",
-        "target": "tag:wrZ",
-        "stop": 3.0
-      },
-      {
-        "verb": "track",
-        "target": "tag:wrZ",
-        "ticks": 10,
-        "lag": 3,
-        "wait": false
-      },
-      {
-        "verb": "waitFor",
-        "crosshair": "entity",
-        "timeout": 10
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 60
-      },
-      {
-        "verb": "click",
-        "key": "attack"
+        "ticks": 12
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 12
+      },
+      {
+        "verb": "track",
+        "target": "tag:wrZ",
+        "ticks": 3,
+        "lag": 1
       },
       {
         "verb": "mark",
@@ -374,19 +395,13 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 6
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.1,
-          -1.0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 5
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 9,
+        "ticks": 7
       },
       {
         "verb": "mark",
@@ -404,9 +419,6 @@
         "text": "grabbing the zombie knocks its sword loose; without the Mastery it hangs in the grab still holding it",
         "control": true
       }
-    ],
-    "expect": {
-      "visual": "A sword-carrying zombie comes up the valley; the actor grabs it with a crouched punch, lifts it to their hands and the sword drops out of its grip into the grass."
-    }
+    ]
   }
 }

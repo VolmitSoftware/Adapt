@@ -81,6 +81,7 @@ import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -215,6 +216,12 @@ public final class PaperApi {
 
   public static InventoryHolder leftSide(DoubleChest chest) {
     return PAPER ? chest.getLeftSide(false) : chest.getLeftSide();
+  }
+
+  /** The entity an orb came from: Paper records it, Spigot does not. */
+  public static @Nullable Entity orbSource(ExperienceOrb orb) {
+    UUID source = PAPER ? orb.getSourceEntityId() : null;
+    return source == null ? null : orb.getWorld().getEntity(source);
   }
 
   public static boolean deathCancelled(EntityDeathEvent event) {

@@ -16,6 +16,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsImpalePin;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsQuakeGuard;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsShockwave;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsStride;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -298,7 +299,7 @@ public final class KineticsKit {
     }
     Run sample = runs.get(player.uuid());
     int age = sample == null ? -1 : player.ticksLived() - sample.tick();
-    return age >= 0 && age <= 1 ? KineticsChargeLance.horizontalSpeed(sample.x(), sample.z()) : 0D;
+    return age >= 0 && age <= KineticsStride.FRESH_TICKS ? KineticsChargeLance.horizontalSpeed(sample.x(), sample.z()) : 0D;
   }
 
   /** A named cue of a Kinetics pair ability; the ability id lets pair palettes apply. */

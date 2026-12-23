@@ -42,28 +42,29 @@
         "timeout": 60
       },
       {
-        "verb": "watch",
+        "verb": "track",
         "target": "tag:luW",
-        "ticks": 6
+        "ticks": 44,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 5
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 40
+        "ticks": 44
       },
       {
         "verb": "waitFor",
         "particle": "minecraft:heart",
-        "timeout": 44
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "sprint"
-        ],
-        "ticks": 1
+        "timeout": 48
       },
       {
         "verb": "mark",
@@ -72,11 +73,16 @@
       {
         "verb": "look",
         "yaw": 184,
-        "pitch": 14
+        "pitch": 14,
+        "ticks": 8
       },
       {
         "verb": "mark",
         "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "glance",

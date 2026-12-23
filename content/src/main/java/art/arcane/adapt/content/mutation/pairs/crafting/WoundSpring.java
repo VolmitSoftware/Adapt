@@ -132,7 +132,8 @@ public final class WoundSpring extends PairAbility<WoundSpring.Config> {
     Vec3 flat = velocity.withY(0D);
     Vec3 direction = flat.lengthSquared() <= 1.0E-6D ? player.location().direction().withY(0D) : flat.normalize();
     Loc behind = player.location().add(direction.multiply(-getConfig().ringBehind)).add(0D, getConfig().ringHeight, 0D);
-    cue(player, new FxCue(CraftingPairCues.WOUND_SPRING, FxArgs.builder().vector("direction", direction).build()),
+    cue(player, new FxCue(CraftingPairCues.WOUND_SPRING, FxArgs.builder().vector("direction", direction)
+            .vector("contact", behind.position()).build()),
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
             .ring(Particles.itemCrack(AdaptApi.platform().host().items().create(NUGGET, 1)), 0.45D, 8, getConfig().ringHeight)
             .sound(TRAPDOOR_CLOSE, 0.8F, 1.6F));

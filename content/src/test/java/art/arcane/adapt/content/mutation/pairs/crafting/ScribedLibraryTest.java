@@ -96,7 +96,7 @@ class ScribedLibraryTest {
     ItemRef book = first(Id.minecraft("enchanted_book"));
     assertThat(book.storedEnchantments()).containsExactly(Map.entry(EFFICIENCY, 3));
     assertThat(book.data().isEmpty()).isTrue();
-    assertThat(cues).hasSize(1);
+    assertThat(cues).singleElement().satisfies((AdaptEffectEvent cue) -> assertThat(cue.location()).isEqualTo(table.center()));
   }
 
   @Test

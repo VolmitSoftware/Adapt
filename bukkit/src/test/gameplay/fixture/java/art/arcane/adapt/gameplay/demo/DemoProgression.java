@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.GeneratedStructure;
 import java.util.List;
 import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -30,6 +31,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Tameable;
+import org.bukkit.event.entity.EntityTameEvent;
 
 /** Equipment and route prerequisites shared by the learned take and its control. No ability is fired here. */
 public final class DemoProgression {
@@ -74,6 +76,11 @@ public final class DemoProgression {
         if (!(tagged(actor, tag) instanceof Tameable pet)
                 || (pet.getOwner() != null && !actor.getUniqueId().equals(pet.getOwner().getUniqueId()))) {
             throw new IllegalArgumentException("Expected an unowned or studio-owned pet");
+        }
+        EntityTameEvent tamed = new EntityTameEvent((LivingEntity) pet, actor);
+        Bukkit.getPluginManager().callEvent(tamed);
+        if (tamed.isCancelled()) {
+            throw new IllegalStateException("Taming was refused");
         }
         pet.setOwner(actor);
         return "ADAPT_QA DEMO TAME tag=" + tag;

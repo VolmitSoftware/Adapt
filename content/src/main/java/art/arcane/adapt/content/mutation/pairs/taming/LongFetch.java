@@ -30,7 +30,7 @@ import art.arcane.adapt.platform.value.Rgb;
  */
 public final class LongFetch extends PairAbility<LongFetch.Config> {
   private static final Rgb PATH = Rgb.of(0xE8C468);
-  private final WolfErrands errands = new WolfErrands();
+  private final WolfErrands errands = new WolfErrands(this);
 
   public LongFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));

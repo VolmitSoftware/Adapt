@@ -114,6 +114,21 @@ class FxModesTest {
   }
 
   @Test
+  void aCueAtAPlaceCarriesTheLookOfItsCause() throws Exception {
+    Loc looking = new Loc(world, 0D, 64D, 0D, 90F, 0F);
+    when(cause.location()).thenReturn(looking);
+    ArgumentCaptor<FxFrame> sent = ArgumentCaptor.forClass(FxFrame.class);
+
+    try (MockedStatic<FidelityChannels> channels = capableClients()) {
+      run("FULL", () -> new FxBridge().cue(owner, at, FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause,
+          (FxEmitter emitter) -> { }));
+      channels.verify(() -> FidelityChannels.send(eq(bystander.uuid()), sent.capture(), any(FxPriority.class)));
+    }
+
+    assertThat(((FxFrame.Cue) sent.getValue()).args().vector(FxFrame.CAUSE_LOOK, null)).isEqualTo(looking.direction());
+  }
+
+  @Test
   void simpleSendsNoCueAndDrawsSmallDustForEveryoneWithTheFallbacksSounds() throws Exception {
     try (MockedStatic<FidelityChannels> channels = capableClients()) {
       run("SIMPLE", () -> new FxBridge().cue(owner, at, FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause,

@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx;
 
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -236,6 +237,17 @@ class CueKitTest {
         sink.motion = Vec3.ZERO;
         sink.look = new Vec3(-1, 0, 0);
         assertEquals(new Vec3(-1, 0, 0), kit(sink, 0, 10, false, FxArgs.EMPTY).heading());
+    }
+
+    @Test
+    void aCueAtABarePositionTakesTheLookOfItsCause() {
+        Recorder sink = new Recorder();
+        FxArgs caused = FxArgs.builder().vector(FxFrame.CAUSE_LOOK, new Vec3(-2, 0, 0)).build();
+        assertEquals(new Vec3(-1, 0, 0), kit(sink, 0, 10, false, caused).look());
+        assertEquals(new Vec3(-1, 0, 0), kit(sink, 0, 10, false, caused).heading());
+
+        FxArgs aimed = FxArgs.builder(caused).vector("direction", new Vec3(3, 0, 0)).build();
+        assertEquals(new Vec3(1, 0, 0), kit(sink, 0, 10, false, aimed).look());
     }
 
     @Test

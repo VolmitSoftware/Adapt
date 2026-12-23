@@ -6,6 +6,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
@@ -20,6 +21,12 @@ public final class HunterStruck {
       HunterInvis.ID, HunterJumpBoost.ID, HunterLuck.ID);
 
   private HunterStruck() {
+  }
+
+  /** False for a hit a raised shield takes whole: that struck nobody. */
+  public static boolean landed(EntityDamageEvent e) {
+    double blocked = e.blockedDamage();
+    return blocked <= 0D || e.damage() - blocked > 1.0E-4D;
   }
 
   /** True when the player's hunger reserve or an active hunger effect keeps struck buffs from firing. */

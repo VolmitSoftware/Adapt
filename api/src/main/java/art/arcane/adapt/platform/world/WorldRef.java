@@ -231,11 +231,15 @@ public interface WorldRef {
 
   /**
    * Blocks the vanilla tree feature (for example {@code minecraft:fancy_oak}) would place at {@code origin} with
-   * {@code seed}, in placement order, without placing anything. Empty when the feature is unknown or cannot grow.
+   * {@code seed}, in placement order, without placing anything. A sapling at {@code origin} counts as free room. Empty
+   * when the feature is unknown or cannot grow.
    */
   List<BlockChange> planTree(Id feature, BlockPos origin, long seed);
 
-  /** Places the vanilla tree feature at {@code origin} with {@code seed}; true when a tree was placed. */
+  /**
+   * Places the vanilla tree feature at {@code origin} with {@code seed}, in place of a sapling there; true when a tree
+   * was placed, else the sapling stays.
+   */
   boolean growTree(Id feature, BlockPos origin, long seed);
 
   /** The world spawn point. */

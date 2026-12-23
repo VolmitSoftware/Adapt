@@ -6,7 +6,6 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -29,6 +28,7 @@ import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.AxesDeclarations;
@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Axes leading Blocking, first ability: every hit the off-hand shield blocks stores its damage in the axe, and the next
@@ -204,8 +205,9 @@ public final class AxeAndBoard extends PairAbility<AxeAndBoard.Config> {
     }
     Loc shield = FxAnchors.shield(player, Hand.OFF_HAND);
     int chips = Math.max(1, (int) Math.round(getConfig().plainChips * stored / Math.max(1D, cap)));
+    Predicate<PlayerRef> audience = GearRigs.audience(attach.active());
     for (PlayerRef viewer : shield.world().players()) {
-      if (DisplayRig.fallbackViewer(viewer) && viewer.location().distanceSquared(shield) <= getConfig().plainReach * getConfig().plainReach) {
+      if (audience.test(viewer) && viewer.location().distanceSquared(shield) <= getConfig().plainReach * getConfig().plainReach) {
         Fx.now(this, shield, FxPriority.COMBAT, FxKind.AESTHETIC, player).only(viewer)
             .burst(planks(), chips, 0.15D)
             .sound(Sounds.BLOCK_WOOD_PLACE, 0.5F, 1.3F);

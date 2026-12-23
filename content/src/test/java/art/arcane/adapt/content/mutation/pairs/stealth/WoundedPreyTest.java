@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.stealth.StealthUnseen;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -99,6 +100,18 @@ class WoundedPreyTest {
 
     assertThat(bench.kit.hit(bench.player, mob, 1D, false).damage()).as("executed").isGreaterThanOrEqualTo(mob.health());
     assertThat(bench.kit.hit(bench.player, bystander, 1D, false).damage()).as("an unwounded mob is a plain hit").isEqualTo(1D);
+  }
+
+  @Test
+  void aPanickedMobLeavesABloodTrailAboveStalkersTrailsOwnWoundLine() {
+    bench.ability("stealth", "hunter", AbilitySlot.THIRD, 3);
+    StalkersTrail trail = bench.upgrade("hunter", StalkersTrail.class, 1);
+    StealthPairMob mob = PairTests.mob(bench);
+
+    wound(mob, 16D, 4D);
+
+    assertThat(StealthUnseen.marked(mob, bench.player)).as("12 of 20 panics at level 3").isTrue();
+    assertThat(trail.wounds.trails(bench.player.uuid(), mob.uuid())).isTrue();
   }
 
   @Test

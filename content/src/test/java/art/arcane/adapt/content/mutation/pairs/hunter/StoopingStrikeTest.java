@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
@@ -7,8 +8,14 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.platform.AdaptPlatform;
+import art.arcane.adapt.platform.PlatformFamily;
+import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
@@ -21,11 +28,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.AdditionalAnswers.delegatesTo;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 /** Hunter leading Kinetics, second ability: Stooping Strike turns a landed smash into Apex Predator stacks. */
 class StoopingStrikeTest {
@@ -205,5 +218,36 @@ class StoopingStrikeTest {
 
     assertThat(ramp(stand)).isLessThanOrEqualTo(1);
     assertThat(windCharges()).isZero();
+  }
+
+  @Test
+  void onBukkitTheHitItselfIsTheSmashBecauseTheAttemptComesAfterIt() {
+    hunter.relearn(AbilitySlot.SECOND, 1);
+    throwWindCharge();
+    HunterMob target = hunter.zombie(0.5D, 2.5D);
+    hunter.bench.player.setFallDistance(7F);
+
+    try (MockedStatic<AdaptApi> api = bukkit()) {
+      hunter.bench.adapt.post(new EntityDamageByEntityEvent(target, hunter.bench.player, hunter.bench.player,
+          DamageCause.ENTITY_ATTACK, Id.minecraft("mace_smash"), BLOW, false, FinalDamage.IDENTITY));
+      hunter.bench.adapt.post(new EntityAttemptSmashAttackEvent(hunter.bench.player, target, FakeItem.of("mace"), true,
+          UseResult.DEFAULT));
+      hunter.bench.advance(2);
+    }
+
+    assertThat(ramp(target)).isEqualTo(1 + 3);
+    assertThat(windCharges()).isEqualTo(1);
+    assertThat(cues).hasSize(1);
+  }
+
+  private static MockedStatic<AdaptApi> bukkit() {
+    AdaptPlatform real = AdaptApi.platform();
+    PlatformHost host = mock(PlatformHost.class, delegatesTo(real.host()));
+    doReturn(PlatformFamily.BUKKIT).when(host).family();
+    AdaptPlatform platform = new AdaptPlatform(host, real.scheduler(), real.fx(), real.viewers(), real.menus(),
+        real.permissions(), real.protection(), real.recipes());
+    MockedStatic<AdaptApi> api = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
+    api.when(AdaptApi::platform).thenReturn(platform);
+    return api;
   }
 }

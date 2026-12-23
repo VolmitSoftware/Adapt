@@ -61,7 +61,7 @@ public final class HonedBit extends PairAbility<HonedBit.Config> {
   private final Map<UUID, Long> spared = new ConcurrentHashMap<>();
 
   public HonedBit(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("grindstone"));
+    super(slot, Config.class, Id.minecraft("iron_axe"));
     requires(SunderingCleave.ID);
   }
 

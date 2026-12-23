@@ -29,26 +29,21 @@
     ],
     "beats": [
       {
-        "verb": "approach",
-        "to": [
-          0.5,
-          0,
-          1.5
+        "verb": "keys",
+        "hold": [
+          "forward"
         ],
-        "stop": 0.4
+        "ticks": 14
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.6,
-          -9.5
-        ],
-        "aimError": 1
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 12,
+        "ticks": 6
       },
       {
         "verb": "idle",
-        "ticks": 4,
+        "ticks": 14,
         "drift": 1
       },
       {
@@ -60,13 +55,9 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "projectile",
-        "ticks": 12
-      },
-      {
         "verb": "idle",
-        "ticks": 6
+        "ticks": 22,
+        "drift": 1
       },
       {
         "verb": "mark",
@@ -79,8 +70,8 @@
       },
       {
         "verb": "look",
-        "yaw": 170,
-        "pitch": -10
+        "yaw": 176,
+        "pitch": -1
       },
       {
         "verb": "idle",
@@ -94,12 +85,20 @@
     ],
     "maxTicks": 170,
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        1.0,
+        -1.7
+      ]
     },
     "camera": {
       "mode": "pan",
-      "fit": 2,
-      "angle": 85
+      "panFrom": [
+        7,
+        2.2,
+        -6.2
+      ],
+      "fit": 3.2
     },
     "levelUp": {
       "skill": "adapt:rift",

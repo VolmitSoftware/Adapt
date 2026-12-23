@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -78,6 +79,45 @@ class LivingShieldsTest {
     PetMob second = pets.enemy("skeleton", 8.5D, 0.5D);
     FakeProjectile three = pets.intercept(second);
     assertThat(hit(three, second, 5D).damage()).isCloseTo(7.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aFireballSpentOnTheHitComesBackAtTheLevelsShareAndPinsLikeAnArrow() {
+    ready(3);
+    PetMob blaze = pets.enemy("blaze", 8.5D, 0.5D);
+    hit(pets.intercept(blaze), blaze, 5D);
+    FakeProjectile charge = pets.intercept("small_fireball", blaze);
+
+    charge.remove();
+    pets.bench.advance(1);
+
+    FakeProjectile back = AfterHit.only(pets.bench, "small_fireball");
+    assertThat(back.shooter()).isSameAs(pets.player);
+    assertThat(back.velocity().x()).isPositive();
+    assertThat(hit(back, blaze, 5D).damage()).isCloseTo(7.5D, within(1.0E-9D));
+    assertThat(blaze.hasEffect(SLOWNESS)).isTrue();
+  }
+
+  @Test
+  void aDispensersFireChargeTurnsBackThoughTheHitSpentIt() {
+    ready(1);
+    FakeProjectile charge = pets.intercept("small_fireball", null);
+
+    charge.remove();
+    pets.bench.advance(1);
+
+    assertThat(AfterHit.only(pets.bench, "small_fireball").velocity().x()).isPositive();
+  }
+
+  @Test
+  void aReturnedArrowKeepsItsCourseThoughTheGameDropsItOffThePlayer() {
+    ready(1);
+    FakeProjectile arrow = pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+
+    AfterHit.dropOff(arrow);
+    pets.bench.advance(1);
+
+    assertThat(arrow.velocity().x()).isGreaterThan(0.5D);
   }
 
   @Test

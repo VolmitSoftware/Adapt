@@ -37,6 +37,9 @@ final class PairTests {
 
   /** The bench player kills {@code victim} with a melee hit. */
   static EntityDeathEvent kill(SignatureBench bench, LivingRef victim) {
+    if (victim instanceof FakeLiving fake) {
+      fake.setDead(true);
+    }
     return bench.adapt.post(new EntityDeathEvent(victim, bench.player, bench.player, bench.player,
         DamageCause.ENTITY_ATTACK, List.of(), 0));
   }

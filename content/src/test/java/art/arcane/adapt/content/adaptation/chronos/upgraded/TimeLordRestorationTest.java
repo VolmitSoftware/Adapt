@@ -86,6 +86,8 @@ class TimeLordRestorationTest {
     registry = adapt.core().getAdaptServer().getSkillRegistry();
     lord = SkillHost.of(registry.getSkill("chronos")).getUpgrades().stream().filter(TimeLord.class::isInstance)
         .map(TimeLord.class::cast).findFirst().orElseThrow();
+    // The bottle refills by the real clock, which a slow run would add to the stored time.
+    lord.getConfig().bottleChargeMultiplier = 0D;
     for (int x = -10; x <= 10; x++) {
       for (int z = -10; z <= 10; z++) {
         world.set(x, 59, z, "stone");

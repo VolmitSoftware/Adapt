@@ -124,6 +124,22 @@ class FoundationPourTest {
   }
 
   @Test
+  void aStakeClickDoesNotAlsoSetTheOffHandBlock() {
+    learn(1);
+
+    assertThat(offHandClick().useItem()).isEqualTo(UseResult.DENY);
+
+    bench.player.inventory().setHeldSlot(1);
+    assertThat(offHandClick().useItem()).isEqualTo(UseResult.DEFAULT);
+  }
+
+  private PlayerInteractEvent offHandClick() {
+    return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.OFF_HAND,
+        bench.player.inventory().offHand(), bench.world.blockAt(3, 60, 3), BlockFace.UP, null, UseResult.DEFAULT,
+        UseResult.DEFAULT));
+  }
+
+  @Test
   void theSecondStakeWithAnEmptyOffHandGradesAsBefore() {
     learn(1);
     bench.player.inventory().setOffHand(FakeItem.empty());

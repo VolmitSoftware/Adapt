@@ -4070,6 +4070,7 @@ tag = "Šedevras"
 bonus = "Šedevras +{bonus}"
 attribute_tag = "Šedevro ašmenys"
 lore = ["tikimybė nukalti šedevrą", "didžiausias papildomas patvarumas", "tikimybė gauti suderinamą I lygio užkerėjimą", "Aukščiausiu lygiu – tikimybė gauti nedidelę atributo premiją"]
+reserve = "Atsarga {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "Sėlinant sukeitus rankas, krūvos suspaudžiamos bet kur, be darbastalio."
@@ -4164,7 +4165,7 @@ usage = "Sėlinimas + spustelėkite dešiniuoju su kompasu"
 name = "Kartografo impulsas"
 not_found = "Kompaso impulsas: per {range} blokų struktūrų nerasta."
 target = "Kompasinis impulsas: {x}, {z}"
-description = "Užfiksuokite kompasą į netoliese esančią struktūrą ir matykite asmeninę švytinčią krypties liniją. Kiekvienas impulsas kainuoja alkio."
+description = "Užfiksuokite kompasą į netoliese esančią struktūrą ir matykite asmeninę švytinčią krypties liniją. Su Adapt klientu virš struktūros taip pat stovi spindulys, o ekrano viršuje rodoma jos kryptis ir atstumas. Kiekvienas impulsas kainuoja alkio."
 lore1 = "Struktūrų paieškos nuotolis"
 lore2 = "Impulso pakartotinio naudojimo laikas"
 lore = ["Struktūrų paieškos nuotolis", "Impulso pakartotinio naudojimo laikas"]
@@ -4195,6 +4196,7 @@ description = "Pirmas apsilankymas kiekviename biome ar struktūros tipe suteiki
 lore1 = "Pirmojo apsilankymo XP pliūpsnis"
 lore2 = "Greičio proveržio trukmė"
 lore = ["Pirmojo apsilankymo XP pliūpsnis", "Greičio proveržio trukmė"]
+long_road_logged = "{structure}: užregistruota. Šeštasis pojūtis dabar tai praleidžia."
 
 [adapt.discovery.field_notes]
 masterwork = "Sukaupta premija prieš rūšį tiek pat sumažina ir tos rūšies jums daromą žalą."
@@ -4203,6 +4205,7 @@ description = "Pirmas kiekvienos padarų rūšies nužudymas duoda daug XP, o ki
 lore1 = "Didžiausia žalos premija vienai rūšiai"
 lore2 = "Pirmojo nužudymo XP atlygis"
 lore = ["Didžiausia žalos premija vienai rūšiai", "Pirmojo nužudymo XP atlygis"]
+guided = "Lauko vadovas {factor}x: {species} užrašai +{bonus} žalos iš {cap}"
 
 [adapt.discovery.polymath]
 name = "Polimatas"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Šis golemas niekada nekovoja ir toliau dirba. Spustelėkite,
 combat_locked_lore = "Sargo golemas visada gina, todėl jo kovos išjungti negalima"
 pack = "Supakuoti"
 pack_lore = "Suspaudžia šį golemą į Snaudžiančio golemo bloką, kurį padėję jį pažadinsite"
+
+[adapt.golemancy.rune_lattice]
+title = "Runų grotelė"
+slot_locked = "Užrakintas runos lizdas"
+slot_empty = "Tuščias runos lizdas"
 
 [adapt.golemancy.tools]
 needs_rod = "Reikia meškerės namų skrynioje"
@@ -5540,6 +5548,7 @@ lore3 = "x Kaupiamas alkis"
 lore4 = "x Alkio trukmė"
 lore5 = "x Sėkmės trukmė"
 lore = ["Kai jus sužeidžia, pasyviai gaunate Sėkmę", "x Sėkmė pataikius", "x Kaupiamas alkis", "x Alkio trukmė", "x Sėkmės trukmė"]
+lucky_catch = "Medžiotojo sėkmė atnešė: {item}."
 
 [adapt.hunter.regen]
 masterwork = "Regeneracija stipresnė, kuo mažiau sveikatos turite smūgio metu."
@@ -7163,6 +7172,10 @@ locked = "Serveris nustato popierių visiems."
 [adapt.snippets.xp]
 inspired = "Įkvėpimas! Naujos veiklos premija"
 
+[adapt.snippets.hud]
+shown = "{line}: įjungta."
+hidden = "{line}: išjungta."
+
 [adapt.stealth.ghost_armor]
 masterwork = "Sulūžus šarvams, juos sulaužęs padaras jus pameta."
 name = "Vaiduoklio šarvai"
@@ -7714,6 +7727,8 @@ lore1 = "Daugiausia kombinacijų krūvių"
 lore2 = "Žala už krūvį"
 lore3 = "Kombinacijos laiko langas"
 lore = ["Daugiausia kombinacijų krūvių", "Žala už krūvį", "Kombinacijos laiko langas"]
+hud = "Kombinacija {stacks}/{max}"
+hud_lost = "Kombinacija {stacks}/{max}, smūgis nepataikė"
 
 [adapt.unarmed.disarm]
 masterwork = "Smūgis su visais Kombinacijų grandinės krūviais visada nuginkluoja."
@@ -7869,6 +7884,8 @@ config_reset_target = "Įgūdžio ID, adaptacijos ID arba all"
 debug_adaptation_permissions = "Išvesti kiekvienos adaptacijos naudojimo leidimą į konsolę"
 debug_skill_permissions = "Išvesti kiekvieno įgūdžio naudojimo leidimą į konsolę"
 masterwork_preview = "Paleisti įgūdžio šedevro ceremoniją nepaverčiant jo šedevru"
+hud = "Rodyti arba slėpti savo įgūdžių XP prieaugius, lygio pakilimo pranešimus ar paketo HUD elementus"
+hud_line = "xp, level arba widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} ir {partner} dabar yra {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Estetiniai efektai"
 dark_mode = "Tamsusis režimas"
 light = "Šviesus"
 dark = "Tamsus"
+xp_line = "Įgūdžių XP prieaugiai"
+level_line = "Lygio pakilimo pranešimai"
+pack_hud = "HUD elementai"
 
 [adapt.ranged.preferences]
 all = "Visi leidžiami"
@@ -9528,7 +9548,6 @@ description = ["Didžiausia riba, taikoma skyriui core.maxRecipeListPrecaution."
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Pranešti XP veiksmų juostoje"
-description = ["Rodo sumuotus įgūdžių XP prieaugius veiksmų juostoje.", "Poveikis: išjunkite, kad būtų slopinamas tik įgūdžių XP rodiklis; XP suteikimas ir progresas vyksta įprastai."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "XP rodymo veiksmų juostoje trukmė milisekundėmis"
@@ -9536,7 +9555,6 @@ description = ["Kiek milisekundžių sumuotas įgūdžio XP prieaugis matomas ve
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Pranešti lygį veiksmų juostoje"
-description = ["Rodo įgūdžių lygio pranešimus veiksmų juostoje.", "Poveikis: išjunkite, kad būtų slopinamas įgūdžio lygio tekstas, o progresas ir lygio pakilimo garsai valdomi atskirai."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Pranešti pagrindinį lygį veiksmų juostoje"
@@ -34932,12 +34950,6 @@ lore1 = "Plitimo spindulys"
 lore2 = "Daugiausia nuvytusių priešų"
 lore3 = "Kraujas iš wither skeleto"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Inercijos bankas"
-description = "Bėgimo greitis virš įprasto bėgimo, kurį įnešate į kuokos smūgį padarui, kaupiamas: Kometos smūgio banga auga kartu su juo, iki 50% stipresnė, o nusileidžiate išlaikydami tą greitį."
-lore1 = "Didžiausias smūgio bangos priedas"
-lore2 = "Išlaikyto greičio trukmė"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Choro sodas"
 lore1 = "Chorus vaisiaus siekis blokais"
@@ -35526,6 +35538,16 @@ restore_nothing = "Čia nėra ką atkurti"
 restore_no_time = "Nepakanka sukaupto laiko"
 restore_drops_missing = "Trūksta dalies iškritusių daiktų"
 restore_protected = "Čia statyti negalima"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Pratęsti laiko bombą"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Taupyti laiką"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Sėlinimas + spustelėkite dešiniuoju su ametisto šuke."
@@ -36445,11 +36467,6 @@ lore1 = "Kepimo pagreitinimo daugiklis"
 name = "Paspartinta potvynio banga"
 description = "Laiko valdovo aura veikia ir jūrą: šalia jūsų auga rudadumbliai, jūržolės ir jūros agurkai, o nuo 2 lygio vėžlių kiaušiniai išsirita greičiau."
 lore1 = "Augimo tikimybė per impulsą"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Kantrus šepetėlis"
-description = "Įtartinas blokas, kurį baigiate valyti Laiko valdovo auroje, gali duoti antrą radinį. 3 lygiu visada duoda."
-lore1 = "Antro radinio tikimybė"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Pilstytas gydymas"
@@ -37513,12 +37530,6 @@ name = "Atsakomasis kirtis"
 description = "Gavus artimos kovos smūgį, atsigavimo šuolis link užpuoliko paruošia jam atsakomąjį smūgį be skydo. Pirmas kardo smūgis jam prieš nusileidžiant yra atsakomasis smūgis."
 lore1 = "Atsakomojo kirčio jėga"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Aitvaro skydas"
-description = "Kol bėgate su skydu antroje rankoje, šūviai iš užpakalio pataiko į skydą jums jo nekeliant, o kai kurie grąžinami šauliui. Kiekvienas taip sugautas šūvis dėvi skydą kaip įprastas blokavimas."
-lore1 = "Galinis lankas, laipsniais"
-lore2 = "Tikimybė grąžinti"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Skydo kūlis"
 description = "Kūlis su skydu antroje rankoje iškart pereina į Bastiono poziciją, stovėti vietoje nereikia. Kelias sekundes išlaikote jos atsparumą atmetimui ir sviedinių žalos sumažinimą."
@@ -37614,11 +37625,6 @@ description = "Jūsų iššautos ir bloke įstrigusios strėlės tampa kabliais,
 lore1 = "Strėlių pakibimai iki nusileidimo"
 usage = "Sėlinkite šalia strėlės ore, kad pakibtumėte, atleiskite, kad atsišoktumėte"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Slystantis tempimas"
-description = "Lanko tempimas slydimo metu išlaiko slydimo greitį, o slydimas trunka šiek tiek ilgiau, kol lankas įtemptas. Paleidus strėlę slydimas baigiasi."
-lore1 = "Slydimas pailgintas"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Atsakomoji ugnis"
 description = "Išvengtas šūvis pažymi jį paleidusįjį. Kita jūsų strėlė į jį per kelias sekundes jo ieško kaip Širdžių ieškotojo, užrakinti nereikia."
@@ -37675,11 +37681,6 @@ name = "Fazinis šuolis"
 description = "Oro proveržis, nukreiptas į ploną sieną, praeina pro ją ir išneša jus kitoje pusėje, jei ten yra vietos stovėti. Kartą per skrydį."
 lore1 = "Storiausia siena, blokais"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Oro srovės kišenė"
-description = "Slydimo metu grobis, pro kurį praslystate, skrenda į Enderio skrynią, kaip pritrauktų Tuštumos magnetas. Bėgdami niekada neturite sustoti grobiui pasiimti."
-lore1 = "Paėmimo spindulys, blokais"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Skraidantis spyris"
 description = "Smūgis plika ranka iškart po šuolio nuo sienos ar oro proveržio laikomas Klastingu smūgiu bėgant, o jo atmetimas auga su jūsų greičiu."
@@ -37694,7 +37695,6 @@ usage = "Smogkite padarui kumščiu, kabodami ant sienos"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Lengva plokštė"
-description = "Kol ant jūsų yra Šarvų stiprinimo plokštės, Titano kumščių Stiklinė patranka dėvimus šarvus skaičiuoja mažiau, todėl galite įbėgti apšarvuoti ir vis tiek smogti beveik kaip be jų."
 lore1 = "Ignoruojami dėvimi šarvai"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Žymės laikas"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Pasileidimas ir kąsnis"
-description = "Padarai, kuriuos išmeta jūsų smūgis į žemę, yra laisvas grobis: pasiekiami augintiniai pašoka ir kanda juos ore, pridedant Augintinių žalą prie įkandimo."
 lore1 = "Augintinių siekis blokais"
 lore2 = "Įkandimo daugiklis"
 
@@ -39004,12 +39003,6 @@ lore1 = "Sunaudota skydo patvarumo dalis"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Grandininių šarvų derintojas"
 lore1 = "Mažesnis skydo nusidėvėjimas už dalį"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Bendras gurkšnis"
-lore1 = "Dalijamasi"
-lore2 = "Laukimas vienam žaidėjui tarp dalijimųsi"
-usage = "Sėlinkite ir blokuokite šalia sąjungininko, turinčio mažiau nei 40% gyvybės"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Bendras sandėlis"
@@ -39932,12 +39925,6 @@ name = "Botaniko atlasas"
 description = "Pirmas apsilankymas biome įteikia vieną jo vietinių augalų: sodinuką, sėklų ar gėlę. Aštri akis taip pat apibrėžia netoliese esančius retus augalus: švytuoges, kakavą, ąsotžoles ir sporų žiedus."
 lore1 = "Retų augalų nuotolis blokais"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Sėklų skliautas"
-description = "Įtartino smėlio ar žvyro valymas šepetėliu gali atidengti seną sėklą: deglažolės sėklų, ąsotžolės ankštį ar retai uostytojo kiaušinį."
-lore1 = "Sėklų tikimybė"
-lore2 = "Sniffer kiaušinio tikimybė"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Gimtoji žemė"
 lore1 = "Paieškos nuotolis blokais"
@@ -40226,13 +40213,6 @@ lore3 = "Aštrumas nuo lygio"
 name = "Laikomos žinios"
 lore1 = "Skaičiuojama patirtis už užblokuotą smūgį"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Saugantis tomas"
-description = "Neturėdami skydo, iškelkite užkeiktą knygą prieš vieną smūgį. Knygoje sukaupta Apsauga sustiprina blokavimą."
-lore1 = "Užblokuota smūgio dalis"
-lore2 = "Papildoma dalis už Apsaugos lygį"
-usage = "Sėlinkite su knyga antroje rankoje ir be skydo"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Šedevro pasiūlymai"
 description = "Kerėjimo stalo pasiūlymai Šedevro įrangai gauna papildomos lentynų galios."
@@ -40320,11 +40300,6 @@ name = "Likimo žvilgsnis"
 description = "Gaukite naujus kerėjimo pasiūlymus už laiką iš Laiko butelyje."
 lore1 = "Buteliuko laikas už perrinkimą"
 usage = "Sėlinimas + spustelėkite dešiniuoju kerėjimo stalą, laikydami Laiką butelyje antroje rankoje"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Praleistos valandos"
-description = "Kiekvienas atliktas keras įlieja laiko į nešamą Laiką butelyje."
-lore1 = "Laikas už užkeikimą"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Juodakmenio biblioteka"
@@ -41081,12 +41056,6 @@ lore1 = "Kaulų miltai už Pjovėją"
 name = "Savo auginamos galvos"
 description = "Kiekvienas jūsų pačių išaugintas ir nuimtas moliūgas leidžia vienam sniego golemui, kurį statote Šerkšno karkasui, pradėti su daugiau gyvybės."
 lore1 = "Papildoma golemo sveikata"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Sužeistas mostas"
-description = "Kol esate sužeisti, Kraujo siautulio mažos gyvybės stiprinimas pasiekia Skaldančio kirčio šoninius smūgius, o jo kūgis platėja mažėjant gyvybei."
-lore1 = "Kraujo siautulio priedas šoniniams smūgiams"
-lore2 = "Lanko plotis esant sveikatai arti nulio"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Žievės gydymas"
@@ -41860,11 +41829,6 @@ usage = "Kaskite bloką po kojomis nesėlindami"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Karjero drebėjimas"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Gyslos sprogimas"
-description = "Pasyvus: kai Pagrindinė gysla sunaikina gyslą (iškasus vieną rūdą sunaikinami visi sujungti jos blokai), iš paskutinio gyslos bloko išsiveržia gūsis ir numeta aplinkinius priešiškus padarus nuo jūsų, jų nesužeisdamas."
-lore1 = "Sprogimo spindulys"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Akmens šukės"
 description = "Pasyvus: kiekvienas papildomas blokas, kurį Žemės drebintojas išgręžia (kasant uolieną kirtikliu sunaikinama ir 3 x 3 siena aplink), gali paleisti akmens šukę, žalojančią artimiausią priešišką padarą siekio ribose. Su Audros šūviu šukė pataiko ir į kitą priešišką padarą už jo, o su Medžiotojo tinklu sulėtina savo taikinį."
@@ -42337,8 +42301,6 @@ lore2 = "Spyriai prieš nusileidžiant"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Paleidimas bėgant"
-description = "Strėlė, paleista didžiausiu Įsibėgėjimo greičiu, pasiima dalį jūsų bėgimo greičio ir skrenda greičiau. Šaudymas nenutraukia bėgimo."
-lore1 = "Papildomas strėlės greitis didžiausiu bėgimo greičiu"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Kasantis šūvis"
@@ -43072,7 +43034,6 @@ lore1 = "Sėkmė padvigubinta"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Laivo katė"
-description = "Jūsų katė šalia, kol žvejojate, kartais atneša jums savo laimikį."
 lore1 = "Katės siekis (blokai)"
 
 [adapt.mutated.signature.seaborne.taming.first]

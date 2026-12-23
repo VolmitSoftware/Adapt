@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
@@ -42,9 +43,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -167,8 +171,9 @@ public final class Rampart extends PairAbility<Rampart.Config> {
       return Outcome.MISSED;
     }
     cells = cleared(player, cells, lifeTicks + LEASE_MARGIN_TICKS);
-    int heaved = heave(player, landshaper, cells, facing);
-    cells = unoccupied(cells);
+    Set<UUID> moved = new HashSet<>();
+    int heaved = heave(player, landshaper, cells, facing, moved);
+    cells = unoccupied(cells, moved);
     if (cells.isEmpty()) {
       return Outcome.MISSED;
     }
@@ -242,18 +247,25 @@ public final class Rampart extends PairAbility<Rampart.Config> {
     return open;
   }
 
-  /** Moves everything standing in a cell to the far side and heaves what the owner may harm. */
-  private int heave(PlayerRef player, Landshaper landshaper, List<BlockRef> cells, Vec3 facing) {
+  /** Moves everything standing in a cell to the far side, noting it in {@code moved}, and heaves what the owner may harm. */
+  private int heave(PlayerRef player, Landshaper landshaper, List<BlockRef> cells, Vec3 facing, Set<UUID> moved) {
     int heaved = 0;
     double damage = landshaper.slamDamage(player);
     for (EntityRef entity : occupants(player, cells)) {
-      if (!(entity instanceof LivingRef living) || !relocate(living, cells, facing)) {
+      if (!(entity instanceof LivingRef living)) {
         continue;
       }
+      CompletableFuture<Boolean> arrival = relocate(living, cells, facing);
+      if (arrival == null) {
+        continue;
+      }
+      moved.add(living.uuid());
       if (TargetRules.harmable(this, player, living)) {
         Vec3 push = facing.multiply(getConfig().push).withY(getConfig().lift);
         if (ExcavationHeave.heave(player, living, damage, push, SLOWNESS, getConfig().slowTicks, getConfig().slowAmplifier)) {
           heaved++;
+          // A teleport that lands later clears the speed.
+          arrival.thenAccept((Boolean landed) -> AdaptApi.scheduler().runEntity(living, () -> living.setVelocity(push)));
         }
       }
     }
@@ -277,8 +289,8 @@ public final class Rampart extends PairAbility<Rampart.Config> {
     return new Box(cell.x(), cell.y(), cell.z(), cell.x() + 1D, cell.y() + 1D, cell.z() + 1D);
   }
 
-  /** Puts the creature just past the far face of the wall, if there is room for it there. */
-  private boolean relocate(LivingRef living, List<BlockRef> cells, Vec3 facing) {
+  /** Sends the creature just past the far face of the wall; null when there is no room for it there. */
+  private @Nullable CompletableFuture<Boolean> relocate(LivingRef living, List<BlockRef> cells, Vec3 facing) {
     Loc at = living.location();
     double along = (at.x() * facing.x()) + (at.z() * facing.z());
     double edge = Math.floor(along) + (facing.x() + facing.z() > 0D ? 1D : 0D);
@@ -288,11 +300,10 @@ public final class Rampart extends PairAbility<Rampart.Config> {
     for (int up = 0; up < body; up++) {
       BlockRef cell = to.world().blockAt(to.blockX(), to.blockY() + up, to.blockZ());
       if (cell.isSolid() || cell.isLiquid() || inside(cells, cell)) {
-        return false;
+        return null;
       }
     }
-    living.teleportKeepingRotation(to, TeleportCause.PLUGIN);
-    return true;
+    return living.teleportKeepingRotation(to, TeleportCause.PLUGIN);
   }
 
   private static boolean inside(List<BlockRef> cells, BlockRef cell) {
@@ -304,13 +315,13 @@ public final class Rampart extends PairAbility<Rampart.Config> {
     return false;
   }
 
-  /** Drops every cell a living creature still overlaps, so nothing is walled in. */
-  private static List<BlockRef> unoccupied(List<BlockRef> cells) {
+  /** Drops every cell a living creature that is not on its way out still overlaps, so nothing is walled in. */
+  private static List<BlockRef> unoccupied(List<BlockRef> cells, Set<UUID> moved) {
     List<BlockRef> free = new ArrayList<>();
     for (BlockRef cell : cells) {
       boolean taken = false;
       for (EntityRef entity : cell.world().nearbyEntities(cell.center().position(), 1.5D, 1.5D, 1.5D)) {
-        if (entity instanceof LivingRef && entity.boundingBox().overlaps(box(cell))) {
+        if (entity instanceof LivingRef && !moved.contains(entity.uuid()) && entity.boundingBox().overlaps(box(cell))) {
           taken = true;
           break;
         }

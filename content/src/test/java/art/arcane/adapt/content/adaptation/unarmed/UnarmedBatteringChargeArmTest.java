@@ -13,10 +13,12 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -124,6 +126,20 @@ class UnarmedBatteringChargeArmTest {
     } finally {
       AdaptPorts.uninstall(MotionPort.class);
     }
+  }
+
+  @Test
+  void whereThePrimeCueIsNotAttachedAClientWithTheModSeesTheGust() {
+    platform.world().set(0, 60, 1, "stone");
+    CueClients clients = CueClients.install(adapt, player);
+    FakePlayer plain = clients.plain(2.5D, 61D, 2.5D);
+
+    adapt.post(use(InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, FakeItem.empty(), platform.world().blockAt(0, 60, 1)));
+    player.setSneaking(false);
+    player.setSprinting(true);
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(0.3D, 0D, 0D)));
+
+    assertThat(clients.shown(player)).isNotEmpty().isEqualTo(clients.shown(plain));
   }
 
   private PlayerInteractEvent use(InteractAction action, Hand hand, ItemRef item, BlockRef block) {

@@ -52,7 +52,8 @@ public final class SwordDuels {
     return count;
   }
 
-  private static boolean participatingPlayer(EntityRef entity) {
+  /** Whether {@code entity} is a player who can fight, so not a spectator. */
+  public static boolean participatingPlayer(EntityRef entity) {
     return entity instanceof PlayerRef player && player.gameMode() != GameMode.SPECTATOR;
   }
 

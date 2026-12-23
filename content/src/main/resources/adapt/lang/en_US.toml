@@ -3309,6 +3309,16 @@ name = "Time Lord"
 description = "Time in a Bottle stores more, the aura speeds crops and stations, buffs last longer, and a clock restores blast damage."
 usage = "Sneak + right-click a blast crater with a clock"
 
+[upgrade.chronos.time_lord.preference.extension]
+name = "Extend Time Bomb"
+
+[upgrade.chronos.time_lord.preference.extension.choice]
+off = "Keep stored time"
+one = "+1 second for 12s"
+two = "Up to +2 seconds for 36s"
+three = "Up to +3 seconds for 84s"
+four = "Up to +4 seconds for 180s"
+
 [upgrade.chronos.frozen_moment]
 lore1 = "Field Radius"
 lore2 = "Field Duration"

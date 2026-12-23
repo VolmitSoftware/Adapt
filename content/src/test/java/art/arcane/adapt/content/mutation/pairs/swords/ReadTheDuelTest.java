@@ -11,9 +11,11 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
@@ -60,6 +62,20 @@ class ReadTheDuelTest {
     assertThat(first.isCancelled()).isFalse();
     assertThat(second.isCancelled()).isTrue();
     assertThat(stored()).isCloseTo(7D, within(1.0E-6D));
+  }
+
+  @Test
+  void aSpectatorNearbyDoesNotEndTheDuel() {
+    bench.ability("swords", "chronos", AbilitySlot.THIRD, 1);
+    duel(10D);
+    DuelMob foe = DuelMob.monster(bench.world, 1.5D, 0.5D);
+    FakePlayer watcher = bench.world.add(new FakePlayer("Watcher", new Loc(bench.world, 4.5D, SignatureBench.Y, 0.5D)));
+    watcher.setGameMode(GameMode.SPECTATOR);
+
+    DuelBenches.struck(bench, foe, 10D);
+    EntityDamageByEntityEvent second = DuelBenches.struck(bench, foe, 10D);
+
+    assertThat(second.isCancelled()).isTrue();
   }
 
   @Test
@@ -213,6 +229,11 @@ class ReadTheDuelTest {
       List<SwordsCueSpy.Sent> sent = spy.named("read_the_duel");
       assertThat(sent).hasSize(1);
       assertThat(sent.get(0).fallbackParticles()).contains(Id.minecraft("dust"));
+      Vec3 clock = sent.get(0).args().vector("foe", Vec3.ZERO);
+      Vec3 chest = foe.location().add(0D, 1D, 0D).position();
+      Vec3 duelist = bench.player.location().position();
+      assertThat(clock.distance(chest)).isGreaterThan(0.4D);
+      assertThat(clock.distance(duelist)).isLessThan(chest.distance(duelist));
     }
   }
 

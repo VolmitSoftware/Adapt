@@ -20,6 +20,7 @@ import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -159,7 +160,7 @@ public final class RunningWound extends PairAbility<RunningWound.Config> {
     Fx.now(this, flank, FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .particle(ParticleSpec.dust(SkillMaterial.TRAGOUL_BLOOD, 0.6F), 2, 0.05D, 0.05D, 0.05D, 0D, 0D)
         .sound(HURT, 0.4F, 1.3F);
-    PackScene drop = PackScene.open(this, flank, 48D, SECOND + 4, FxKind.AESTHETIC, player, 1D);
+    PackScene drop = PackScene.open(this, flank, 48D, SECOND + 4, FxKind.AESTHETIC, player, 1D, GearRigs.audience(false));
     if (drop != null) {
       drop.part(PackLook.BLOOD_SMALL, null, Vec3.ZERO, new Vec3(0.3D, 0.3D, 0.3D), Quat.IDENTITY, 0D);
       drop.show();

@@ -39,6 +39,8 @@ import java.util.UUID;
  * kept until it is gone or bigger game turns up, so a herd does not flick the marker between its members.
  */
 public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
+  private static final String OUTLINE = "big-game-outline";
+  private static final String POINTER = "big-game-pointer";
   private static final int QUARRY_MARK_TICKS = 100;
   private static final int STRIP_TICKS = 50;
   private static final int BIG_TIER = 2;
@@ -83,7 +85,9 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
     LivingRef quarry = level <= 0 || HunterKit.level(player, Omniscience.ID) <= 0 ? null
         : pick(player, byLevel(getConfig().reachByLevel, level), quarries.get(player.uuid()));
     if (quarry == null) {
-      quarries.remove(player.uuid());
+      if (quarries.remove(player.uuid()) != null) {
+        unmark(player);
+      }
       return;
     }
     boolean big = tier(quarry) == BIG_TIER;
@@ -96,8 +100,8 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
     Long last = announced.getOrDefault(player.uuid(), Map.of()).get(quarry.type());
     if (big || last == null || AdaptApi.clock().millis() - last > getConfig().speciesQuietMillis) {
       fire(player, quarry, null, false);
-    } else {
-      quarries.put(player.uuid(), quarry.uuid());
+    } else if (quarries.put(player.uuid(), quarry.uuid()) != null) {
+      unmark(player);
     }
   }
 
@@ -110,14 +114,19 @@ public final class BigGameCompass extends PairAbility<BigGameCompass.Config> {
     quarries.put(use.player().uuid(), quarry.uuid());
     announced.computeIfAbsent(use.player().uuid(), (UUID id) -> new HashMap<>()).put(quarry.type(), AdaptApi.clock().millis());
     show(use.player(), quarry);
-    HunterFidelity.outline(use.player(), "big-game", quarry, HunterFidelity.FOCUS, QUARRY_MARK_TICKS);
+    HunterFidelity.outline(use.player(), OUTLINE, quarry, HunterFidelity.FOCUS, QUARRY_MARK_TICKS);
     return Outcome.INSTANT;
+  }
+
+  private static void unmark(PlayerRef player) {
+    MarkPort.current().clearViewerKey(HunterFidelity.MARKS, OUTLINE, player.uuid());
+    MarkPort.current().clearViewerKey(HunterFidelity.MARKS, POINTER, player.uuid());
   }
 
   /** A marker on the compass strip where the client draws one, else the text readout. */
   private void show(PlayerRef player, LivingRef quarry) {
     MarkPort marks = MarkPort.current();
-    if (!marks.renders(player) || !marks.pointer(HunterFidelity.MARKS, "big-game", player, quarry.location(),
+    if (!marks.renders(player) || !marks.pointer(HunterFidelity.MARKS, POINTER, player, quarry.location(),
         MarkPort.Pointer.COMPASS_STRIP, MarkStyle.outline(HunterFidelity.FOCUS), STRIP_TICKS)) {
       HunterKit.readout(this, player, quarry);
     }

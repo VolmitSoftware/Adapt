@@ -12,7 +12,6 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.entity.EntitySpellCastEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
@@ -157,17 +156,22 @@ class UnweavingBashTest {
   }
 
   @Test
-  void aBashedWitchStopsDrinkingAndCannotDrinkForThreeSeconds() {
+  void aBashedWitchLosesHerPotionAndCanHoldNoneForThreeSeconds() {
     shield.ability(AbilitySlot.THIRD, 1, UnweavingBash.class);
     FakeLiving witch = shield.bench.world.add(new FakeLiving(Id.minecraft("witch"), at(2D)));
-    witch.setActiveItem(FakeItem.of("potion"));
+    witch.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("potion"));
 
     shield.bash(witch, 1D);
+    assertThat(witch.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
 
-    assertThat(witch.activeItem().isEmpty()).isTrue();
-    assertThat(drink(witch).isCancelled()).isTrue();
+    witch.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("potion"));
+    shield.bench.advance(2);
+    assertThat(witch.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
+
     shield.bench.advance(61);
-    assertThat(drink(witch).isCancelled()).isFalse();
+    witch.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("potion"));
+    shield.bench.advance(2);
+    assertThat(witch.equipment(EquipmentSlot.MAIN_HAND).type()).isEqualTo(Id.minecraft("potion"));
   }
 
   @Test
@@ -206,12 +210,6 @@ class UnweavingBashTest {
 
   private EntitySpellCastEvent cast(FakeLiving caster) {
     return shield.bench.adapt.post(new EntitySpellCastEvent(caster, EntitySpellCastEvent.FANGS));
-  }
-
-  private EntityPotionEffectEvent drink(FakeLiving witch) {
-    return shield.bench.adapt.post(new EntityPotionEffectEvent(witch, Id.minecraft("regeneration"), null,
-        EffectInstance.of(Id.minecraft("regeneration"), 900, 0), EntityPotionEffectEvent.Action.ADDED,
-        EntityPotionEffectEvent.Cause.POTION_DRINK));
   }
 
   private Loc at(double z) {

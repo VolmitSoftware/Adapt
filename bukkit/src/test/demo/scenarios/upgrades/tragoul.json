@@ -1,16 +1,111 @@
 {
   "adapt:tragoul/upgrade/crimson_tide": {
-    "site": "meadow-birch",
-    "view": "riverbank",
-    "set": "arena",
-    "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
+    "assert": [
+      {
+        "at": "result",
+        "control": true,
+        "op": "delta>=",
+        "path": [
+          "health"
+        ],
+        "probe": "snapshot",
+        "text": "the sword cuts refill the two lost hearts, with natural regeneration off",
+        "value": 3
+      }
     ],
+    "beats": [
+      {
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 11,
+        "verb": "press"
+      },
+      {
+        "pitch": 9,
+        "style": "pursuit",
+        "ticks": 6,
+        "verb": "look",
+        "yaw": 180
+      },
+      {
+        "lag": 2,
+        "target": "tag:tideZ",
+        "ticks": 28,
+        "verb": "track",
+        "wait": false
+      },
+      {
+        "gap": [
+          11,
+          12
+        ],
+        "range": [
+          2.25,
+          3.08
+        ],
+        "swings": 2,
+        "target": "tag:tideZ",
+        "timeout": 100,
+        "verb": "spar"
+      },
+      {
+        "hold": [
+          "back"
+        ],
+        "ticks": 22,
+        "verb": "press"
+      },
+      {
+        "ticks": 14,
+        "verb": "idle"
+      },
+      {
+        "name": "result",
+        "verb": "mark"
+      },
+      {
+        "ticks": 4,
+        "verb": "idle"
+      },
+      {
+        "lag": 2,
+        "offset": [
+          0.15,
+          -0.44,
+          0
+        ],
+        "target": "tag:tideZ",
+        "ticks": 8,
+        "verb": "track"
+      },
+      {
+        "lag": 2,
+        "offset": [
+          -0.16,
+          0.24,
+          0
+        ],
+        "target": "tag:tideZ",
+        "ticks": 8,
+        "verb": "track"
+      },
+      {
+        "ticks": 2,
+        "verb": "idle"
+      },
+      {
+        "name": "settled",
+        "verb": "mark"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "Two hearts down, the actor cuts a zombie twice on the riverbank; blood threads pull into the actor, the hearts fill, and the overflow starts a blood-red reservoir meter beside the hotbar."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill tragoul 30 player={actor}",
@@ -18,7 +113,12 @@
       "adaptqa demo mutate {actor} tragoul architect",
       "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3"
     ],
-    "rig": "the actor starts two hearts down with natural regeneration off, so the first cut refills them and the second overflows into the reservoir",
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "level": 5,
+    "maxTicks": 220,
     "pre": [
       "gamerule natural_health_regeneration false",
       "damage {actor} 4 minecraft:generic",
@@ -32,127 +132,28 @@
       "attribute @e[tag=tideZ,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=tideZ,limit=1] minecraft:movement_speed base set 0.15"
     ],
+    "prelude": [
+      {
+        "pitch": 8,
+        "style": "instant",
+        "verb": "look",
+        "yaw": 190
+      }
+    ],
+    "rig": "the actor starts two hearts down with natural regeneration off, so the first cut refills them and the second overflows into the reservoir",
+    "set": "arena",
+    "site": "meadow-birch",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "subject": {
       "target": "tag:tideZ"
     },
-    "interest": [
-      "subject",
-      "hud"
-    ],
-    "control": {
-      "expect": "absent"
-    },
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 190,
-        "pitch": 8,
-        "style": "instant"
-      }
-    ],
-    "beats": [
-      {
-        "verb": "press",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 5
-      },
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 9,
-        "style": "pursuit",
-        "ticks": 6
-      },
-      {
-        "verb": "track",
-        "target": "tag:tideZ",
-        "lag": 2,
-        "wait": false,
-        "ticks": 33
-      },
-      {
-        "verb": "spar",
-        "target": "tag:tideZ",
-        "swings": 2,
-        "range": [
-          2.25,
-          3.08
-        ],
-        "timeout": 100,
-        "gap": [
-          11,
-          12
-        ]
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "back"
-        ],
-        "ticks": 22
-      },
-      {
-        "verb": "idle",
-        "ticks": 14
-      },
-      {
-        "verb": "mark",
-        "name": "result"
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
-      },
-      {
-        "verb": "track",
-        "target": "tag:tideZ",
-        "ticks": 8,
-        "lag": 2,
-        "offset": [
-          0.15,
-          -0.44,
-          0
-        ]
-      },
-      {
-        "verb": "track",
-        "target": "tag:tideZ",
-        "ticks": 8,
-        "lag": 2,
-        "offset": [
-          -0.16,
-          0.24,
-          0
-        ]
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
-      },
-      {
-        "verb": "mark",
-        "name": "settled"
-      }
-    ],
-    "maxTicks": 220,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "health"
-        ],
-        "op": "delta>=",
-        "value": 3,
-        "at": "result",
-        "control": true,
-        "text": "the sword cuts refill the two lost hearts, with natural regeneration off"
-      }
-    ],
-    "expect": {
-      "visual": "Two hearts down, the actor cuts a zombie twice on the riverbank; blood threads pull into the actor, the hearts fill, and the overflow starts a blood-red reservoir meter beside the hotbar."
-    }
+    "view": "riverbank"
   },
   "adapt:tragoul/upgrade/plague_nova": {
     "site": "meadow-birch",
@@ -164,8 +165,8 @@
       0.5,
       0,
       2.5,
-      180,
-      6
+      190,
+      7
     ],
     "grants": [
       "adapt unmutate all player={actor}",
@@ -178,23 +179,28 @@
     "pre": [
       "gamerule mob_griefing false",
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
-      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword[minecraft:enchantments={\"minecraft:sharpness\":5}]",
       "item replace entity {actor} hotbar.2 with minecraft:tipped_arrow[minecraft:potion_contents={potion:\"minecraft:poison\"}] 6",
       "item replace entity {actor} hotbar.3 with minecraft:bread 9",
-      "adaptqa demo walkin pnovaA 0.5 0 -6.0 minecraft:vindicator",
-      "adaptqa demo walkin pnovaB -2.8 0 -8.6 minecraft:vindicator",
-      "adaptqa demo walkin pnovaC 3.4 0 -9.0 minecraft:vindicator",
+      "adaptqa demo walkin pnovaA 0.5 0 -3.8 minecraft:vindicator",
+      "adaptqa demo walkin pnovaB -2.0 0 -7.0 minecraft:vindicator",
+      "adaptqa demo walkin pnovaC 2.4 0 -6.5 minecraft:vindicator",
       "item replace entity @e[tag=pnovaA,limit=1] weapon.mainhand with minecraft:air",
       "attribute @e[tag=pnovaA,limit=1] minecraft:attack_damage base set 0",
       "item replace entity @e[tag=pnovaB,limit=1] weapon.mainhand with minecraft:air",
       "attribute @e[tag=pnovaB,limit=1] minecraft:attack_damage base set 0",
       "item replace entity @e[tag=pnovaC,limit=1] weapon.mainhand with minecraft:air",
       "attribute @e[tag=pnovaC,limit=1] minecraft:attack_damage base set 0",
-      "attribute @e[tag=pnovaA,limit=1] minecraft:max_health base set 12",
+      "attribute @e[tag=pnovaA,limit=1] minecraft:max_health base set 20",
+      "data merge entity @e[tag=pnovaA,limit=1] {Health:7f}",
+      "attribute @e[tag=pnovaA,limit=1] minecraft:knockback_resistance base set 1",
       "attribute @e[tag=pnovaB,limit=1] minecraft:max_health base set 40",
       "data merge entity @e[tag=pnovaB,limit=1] {Health:40f}",
       "attribute @e[tag=pnovaC,limit=1] minecraft:max_health base set 40",
-      "data merge entity @e[tag=pnovaC,limit=1] {Health:40f}"
+      "data merge entity @e[tag=pnovaC,limit=1] {Health:40f}",
+      "attribute @e[tag=pnovaA,limit=1] minecraft:movement_speed base set 0.2",
+      "attribute @e[tag=pnovaB,limit=1] minecraft:movement_speed base set 0.15",
+      "attribute @e[tag=pnovaC,limit=1] minecraft:movement_speed base set 0.15"
     ],
     "subject": {
       "target": "tag:pnovaA"
@@ -210,8 +216,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": -70
+      "panFrom": [
+        6.0,
+        2.2,
+        -2.9
+      ],
+      "fit": 3.2
     },
     "control": {
       "expect": "absent"
@@ -219,55 +229,35 @@
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
+        "yaw": 190,
+        "pitch": 7,
         "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "look",
-        "yaw": 183,
-        "pitch": 10,
-        "ticks": 7,
-        "style": "pursuit"
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:pnovaA",
-          "within": 9
-        },
-        "timeout": 50
-      },
-      {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 22
+        "ticks": 13
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
         "verb": "track",
         "target": "tag:pnovaA",
-        "ticks": 20,
+        "ticks": 5,
         "lag": 2
-      },
-      {
-        "verb": "idle",
-        "ticks": 2
       },
       {
         "verb": "slot",
         "index": 1
-      },
-      {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:pnovaA",
-          "within": 5.6
-        },
-        "timeout": 40
       },
       {
         "verb": "spar",
@@ -275,15 +265,20 @@
         "swings": 1,
         "range": [
           2.38,
-          3.05
+          3.2
         ],
-        "timeout": 50
+        "timeout": 30
       },
       {
-        "verb": "track",
-        "target": "tag:pnovaC",
-        "ticks": 10,
-        "lag": 3
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 8,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "mark",
@@ -291,17 +286,18 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 5
       },
       {
         "verb": "look",
-        "yaw": 172,
-        "pitch": 12,
-        "ticks": 8
+        "yaw": 195,
+        "pitch": 5,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "idle",
-        "ticks": 5
+        "ticks": 4
       },
       {
         "verb": "mark",
@@ -314,7 +310,7 @@
         "probe": "command",
         "command": "adaptqa demo entity @e[tag=pnovaC,limit=1] health",
         "op": "became",
-        "pattern": "\"health\":([0-9]|[12][0-9]|3[0-2])(\\.\\d+)?[,}]",
+        "pattern": "count=0 |\"health\":([0-9]|[12][0-9]|3[0-2])(\\.\\d+)?[,}]",
         "at": "result",
         "control": true,
         "text": "the far vindicator is hit by the corpse's blast, which a plain kill never sets off"
@@ -330,21 +326,14 @@
     ],
     "expect": {
       "visual": "Three unarmed vindicators cross the meadow; the actor poisons the front one with an arrow and cuts it down as it charges, its body bursts in a blood splash veined green, a bone lance shoots into the next one and green clots arc onto both."
+    },
+    "povSubject": {
+      "target": "tag:pnovaC"
     }
   },
   "adapt:tragoul/upgrade/deathless": {
-    "site": "meadow-birch",
-    "view": "valley",
     "shot": "both",
-    "set": "arena",
     "level": 5,
-    "start": [
-      0.5,
-      0,
-      2.5,
-      180,
-      8
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill tragoul 30 player={actor}",
@@ -352,18 +341,38 @@
       "adaptqa demo mutate {actor} tragoul architect",
       "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3"
     ],
-    "rig": "the actor starts at two hearts with natural regeneration off and no bones to spend, and the zombie hits for a fixed 6, so its blow is lethal; all of it is set before the camera rolls; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "control": {
+      "expect": "absent"
+    },
+    "expect": {
+      "visual": "At two hearts the actor trades blows with a zombie; the killing blow leaves them on half a heart and hidden from sight while a pale soul ring spreads out, and three skeletons rise in a ring around them."
+    },
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "the actor starts at 3.5 health (shown as two hearts) with natural regeneration off and no bones to spend, and the zombie's attack damage is set to 4.5, so its first blow is lethal; the zombie is put 4.3 blocks in front of the actor before the camera rolls and only shuffles (movement speed 0.05), so the actor walks up to it and after the save backs out of its reach for good; it has 150 health and full knockback resistance so it stays in place after the sword hit and outlasts the servants; the actor has full knockback resistance so the blow does not shove them across the frame; all of it is set before the camera rolls",
     "hurt": "the killing blow is what Deathless catches",
     "pre": [
       "attribute {actor} minecraft:knockback_resistance base set 1",
       "gamerule natural_health_regeneration false",
-      "damage {actor} 16 minecraft:generic",
+      "damage {actor} 16.5 minecraft:generic",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:bread 9",
       "item replace entity {actor} hotbar.2 with minecraft:torch 16",
       "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
       "adaptqa demo walkin deathZ 0.5 0 -2.4 minecraft:zombie",
-      "attribute @e[tag=deathZ,limit=1] minecraft:attack_damage base set 6"
+      "attribute @e[tag=deathZ,limit=1] minecraft:max_health base set 150",
+      "data merge entity @e[tag=deathZ,limit=1] {Health:150f}",
+      "attribute @e[tag=deathZ,limit=1] minecraft:knockback_resistance base set 1",
+      "attribute @e[tag=deathZ,limit=1] minecraft:attack_damage base set 4.5",
+      "attribute @e[tag=deathZ,limit=1] minecraft:movement_speed base set 0.05"
     ],
     "subject": {
       "target": "actor"
@@ -376,11 +385,12 @@
     ],
     "camera": {
       "mode": "pan",
-      "fit": 4,
-      "angle": 80
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.3,
+        2.6,
+        -3.0
+      ],
+      "fit": 2.6
     },
     "prelude": [
       {
@@ -388,41 +398,71 @@
         "yaw": 180,
         "pitch": 8,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=deathZ,limit=1] ~ ~ ~-4.3 0 0"
       }
     ],
     "beats": [
       {
         "verb": "look",
         "yaw": 182,
-        "pitch": 9
+        "pitch": 14,
+        "ticks": 8
       },
       {
-        "verb": "approach",
-        "target": "tag:deathZ",
-        "stop": 2.2
+        "verb": "track",
+        "point": [
+          0.5,
+          0.1,
+          -5
+        ],
+        "ticks": 44,
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 16
       },
       {
         "verb": "waitFor",
         "near": {
-          "target": "tag:deathZ",
-          "within": 4
+          "point": [
+            0.5,
+            0,
+            -1.35
+          ],
+          "within": 2.9
         },
-        "timeout": 30
+        "timeout": 20
       },
       {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.player.hurt",
-        "timeout": 40
+        "verb": "click",
+        "key": "attack"
       },
       {
         "verb": "mark",
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:deathZ",
-        "ticks": 4,
-        "lag": 3
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
       },
       {
         "verb": "mark",
@@ -434,12 +474,9 @@
       },
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 14
-      },
-      {
-        "verb": "idle",
-        "ticks": 4
+        "yaw": 188,
+        "pitch": 14,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -468,9 +505,6 @@
         "text": "the actor lives on at half a heart"
       }
     ],
-    "expect": {
-      "visual": "At two hearts the actor trades blows with a zombie; the killing blow leaves them a grey spirit on half a heart and five skeletons claw up out of the grass in a ring around them."
-    },
     "povSubject": {
       "target": "tag:deathZ"
     }

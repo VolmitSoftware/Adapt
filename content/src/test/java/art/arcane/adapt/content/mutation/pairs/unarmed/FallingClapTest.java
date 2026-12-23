@@ -81,6 +81,20 @@ class FallingClapTest {
   }
 
   @Test
+  void theWaveLeavesAtTouchdownAndNotInTheAir() {
+    learn(1);
+    fall(6D);
+
+    moves.clap();
+    bench.advance(5);
+    assertThat(zombie.velocity().length()).isZero();
+
+    bench.player.setOnGround(true);
+    bench.advance(4);
+    assertThat(zombie.velocity().z()).isPositive();
+  }
+
+  @Test
   void aShortDropDoesNotSlam() {
     learn(3);
     fall(2D);

@@ -4070,6 +4070,7 @@ tag = "Arcydzieło"
 bonus = "Arcydzieło +{bonus}"
 attribute_tag = "Ostrze Arcydzieła"
 lore = ["szansa na wykucie arcydzieła", "maksymalna dodatkowa wytrzymałość", "szansa na zgodne zaklęcie poziomu I", "Na pełnym poziomie szansa na niewielką premię do atrybutu"]
+reserve = "Rezerwa {amount}"
 
 [adapt.crafting.compactor]
 masterwork = "Skradanie i zamiana rąk kompaktuje stosy wszędzie, bez stołu rzemieślniczego."
@@ -4164,7 +4165,7 @@ usage = "Skradanie + PPM z kompasem"
 name = "Puls Kartografa"
 not_found = "Impuls kompasu: nie znaleziono struktury w promieniu {range} bloków."
 target = "Impuls kompasu: {x}, {z}"
-description = "Nastaw kompas na pobliską budowlę i zobacz prywatną świecącą linię kierunku. Każdy impuls kosztuje głód."
+description = "Nastaw kompas na pobliską budowlę i zobacz prywatną świecącą linię kierunku. Z klientem Adapt nad budowlą stoi też promień, a u góry ekranu widać jej kierunek i odległość. Każdy impuls kosztuje głód."
 lore1 = "Zasięg wyszukiwania struktur"
 lore2 = "Czas odnowienia impulsu"
 lore = ["Zasięg wyszukiwania struktur", "Czas odnowienia impulsu"]
@@ -4195,6 +4196,7 @@ description = "Pierwsza wizyta w każdym biomie lub typie budowli daje zastrzyk 
 lore1 = "Zastrzyk XP za pierwszą wizytę"
 lore2 = "Czas przypływu szybkości"
 lore = ["Zastrzyk XP za pierwszą wizytę", "Czas przypływu szybkości"]
+long_road_logged = "{structure}: zapisano. Szósty Zmysł teraz to pomija."
 
 [adapt.discovery.field_notes]
 masterwork = "Zebrany bonus przeciw gatunkowi zmniejsza też o tyle samo obrażenia, jakie ten gatunek ci zadaje."
@@ -4203,6 +4205,7 @@ description = "Pierwsze zabójstwo każdego gatunku moba daje dużo XP, a każde
 lore1 = "Maksymalna premia do obrażeń na gatunek"
 lore2 = "Nagroda XP za pierwsze zabójstwo"
 lore = ["Maksymalna premia do obrażeń na gatunek", "Nagroda XP za pierwsze zabójstwo"]
+guided = "Przewodnik Terenowy {factor}x: notatki o {species} +{bonus} obrażeń z {cap}"
 
 [adapt.discovery.polymath]
 name = "Erudyta"
@@ -4676,6 +4679,11 @@ combat_off_lore = "Ten golem nigdy nie walczy i dalej pracuje. Kliknij, aby znó
 combat_locked_lore = "Golem Strażnik zawsze broni, więc jego walki nie można wyłączyć"
 pack = "Spakuj"
 pack_lore = "Kompresuje tego golema do bloku Uśpionego golema, który możesz postawić, aby go obudzić"
+
+[adapt.golemancy.rune_lattice]
+title = "Krata runiczna"
+slot_locked = "Zablokowane miejsce na runę"
+slot_empty = "Puste miejsce na runę"
 
 [adapt.golemancy.tools]
 needs_rod = "Potrzebuje wędki w skrzyni domowej"
@@ -5540,6 +5548,7 @@ lore3 = "x kumulowanego głodu"
 lore4 = "x Czas trwania Głodu"
 lore5 = "x Czas trwania szczęścia"
 lore = ["Zyskaj pasywne szczęście po trafieniu", "x Szczęście po ciosie", "x kumulowanego głodu", "x Czas trwania Głodu", "x Czas trwania szczęścia"]
+lucky_catch = "Szczęście Łowcy przyniosło: {item}."
 
 [adapt.hunter.regen]
 masterwork = "Regeneracja jest tym silniejsza, im mniej masz zdrowia w chwili ciosu."
@@ -7163,6 +7172,10 @@ locked = "Serwer ustala papier dla wszystkich."
 [adapt.snippets.xp]
 inspired = "Zainspirowany! Premia za świeżą aktywność"
 
+[adapt.snippets.hud]
+shown = "{line}: włączone."
+hidden = "{line}: wyłączone."
+
 [adapt.stealth.ghost_armor]
 masterwork = "Gdy zbroja pęknie, mob, który ją rozbił, traci cię z oczu."
 name = "Zbroja Ducha"
@@ -7714,6 +7727,8 @@ lore1 = "Maks. kumulacje combo"
 lore2 = "Obrażenia na kumulację"
 lore3 = "Okno combo"
 lore = ["Maks. kumulacje combo", "Obrażenia na kumulację", "Okno combo"]
+hud = "Combo {stacks}/{max}"
+hud_lost = "Combo {stacks}/{max}, cios chybiony"
 
 [adapt.unarmed.disarm]
 masterwork = "Trafienie przy pełnych kumulacjach Łańcucha Combo zawsze rozbraja."
@@ -7869,6 +7884,8 @@ config_reset_target = "ID umiejętności, ID adaptacji lub all"
 debug_adaptation_permissions = "Wypisz w konsoli uprawnienie użycia każdej adaptacji"
 debug_skill_permissions = "Wypisz w konsoli uprawnienie użycia każdej umiejętności"
 masterwork_preview = "Odtwórz ceremonię arcydzieła umiejętności bez jej ukończenia"
+hud = "Pokaż lub ukryj swoje przyrosty XP umiejętności, powiadomienia o awansie albo elementy HUD paczki"
+hud_line = "xp, level lub widgets"
 
 [adapt.command.runtime]
 mutation_created = "{lead} i {partner} to teraz {mutation}."
@@ -8926,6 +8943,9 @@ aesthetic_effects = "Efekty estetyczne"
 dark_mode = "Tryb ciemny"
 light = "Jasny"
 dark = "Ciemny"
+xp_line = "Przyrosty XP umiejętności"
+level_line = "Powiadomienia o awansie"
+pack_hud = "Elementy HUD"
 
 [adapt.ranged.preferences]
 all = "Wszystkie dozwolone"
@@ -9528,7 +9548,6 @@ description = ["Maksymalny limit stosowany w sekcji core.maxRecipeListPrecaution
 
 [adapt.config.fields.core.actionbarNotifyXp]
 label = "Powiadomienia o XP na pasku akcji"
-description = ["Pokazuje zsumowane przyrosty XP umiejętności na pasku akcji.", "Efekt: Wyłącz, aby ukryć tylko licznik XP umiejętności; przyznawanie XP i postęp działają normalnie."]
 
 [adapt.config.fields.core.actionbarXpDurationMillis]
 label = "Czas wyświetlania XP na pasku akcji (ms)"
@@ -9536,7 +9555,6 @@ description = ["Liczba milisekund, przez które zsumowany przyrost XP umiejętno
 
 [adapt.config.fields.core.actionbarNotifyLevel]
 label = "Powiadomienia o poziomie na pasku akcji"
-description = ["Pokazuje powiadomienia o poziomie umiejętności na pasku akcji.", "Efekt: Wyłącz, aby ukryć tekst poziomu umiejętności; postęp i dźwięki awansu są sterowane niezależnie."]
 
 [adapt.config.fields.core.actionbarNotifyMasterLevel]
 label = "Powiadomienia o poziomie mistrzowskim na pasku akcji"
@@ -34932,12 +34950,6 @@ lore1 = "Promień rozprzestrzeniania"
 lore2 = "Najwięcej uschniętych wrogów"
 lore3 = "Krew ze szkieleta withera"
 
-[adapt.mutated.signature.kinetics.agility.first]
-name = "Bank pędu"
-description = "Prędkość biegu ponad zwykły sprint, wniesiona w uderzenie buzdyganem w stworzenie, zostaje zachowana: fala uderzeniowa Komety rośnie wraz z nią, do 50% mocniej, a ty lądujesz z tą prędkością."
-lore1 = "Największy bonus fali"
-lore2 = "Czas zachowania prędkości"
-
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Sad chorusu"
 lore1 = "Zasięg owocu chorusu w blokach"
@@ -35526,6 +35538,16 @@ restore_nothing = "Nie ma tu nic do przywrócenia"
 restore_no_time = "Za mało zapisanego czasu"
 restore_drops_missing = "Brakuje części upuszczonych przedmiotów"
 restore_protected = "Nie możesz tu budować"
+
+[adapt.upgrade.chronos.time_lord.preference.extension]
+name = "Wydłuż bombę czasową"
+
+[adapt.upgrade.chronos.time_lord.preference.extension.choice]
+off = "Zachowaj czas"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.upgrade.chronos.frozen_moment]
 usage = "Skradanie + PPM z odłamkiem ametystu."
@@ -36445,11 +36467,6 @@ lore1 = "Mnożnik przyspieszenia pieczenia"
 name = "Przyspieszony Przypływ"
 description = "Aura Władcy Czasu działa też na morze: wodorosty, trawa morska i ogórki morskie rosną w pobliżu, a od poziomu 2 żółwie jaja wykluwają się szybciej."
 lore1 = "Szansa na wzrost na impuls"
-
-[adapt.mutated.signature.chronos.discovery.second]
-name = "Cierpliwy Pędzel"
-description = "Podejrzany blok oczyszczony pędzlem w aurze Władcy Czasu może dać drugie znalezisko. Na poziomie 3 zawsze daje."
-lore1 = "Szansa na drugie znalezisko"
 
 [adapt.mutated.signature.chronos.taming.third]
 name = "Butelkowane Leczenie"
@@ -37513,12 +37530,6 @@ name = "Riposta z odbicia"
 description = "Gdy dosięgnie cię cios wręcz, skok regeneracyjny w stronę atakującego przygotowuje na nim ripostę bez tarczy. Twój pierwszy cios mieczem przed lądowaniem jest ripostą."
 lore1 = "Siła riposty"
 
-[adapt.mutated.signature.agility.blocking.first]
-name = "Tarcza latawiec"
-description = "Gdy biegniesz sprintem z tarczą w drugiej ręce, strzały z tyłu trafiają w tarczę bez jej unoszenia, a część wraca do strzelca. Każdy taki strzał zużywa tarczę jak zwykły blok."
-lore1 = "Tylny łuk, w stopniach"
-lore2 = "Szansa na odesłanie"
-
 [adapt.mutated.signature.agility.blocking.second]
 name = "Przewrót z tarczą"
 description = "Przewrót z tarczą w drugiej ręce przechodzi prosto w Postawę Bastionu, bez stania w miejscu. Zachowujesz jej odporność na odrzut i redukcję pocisków przez kilka sekund."
@@ -37614,11 +37625,6 @@ description = "Twoje strzały wbite w blok stają się hakami, na których może
 lore1 = "Chwyty strzał przed lądowaniem"
 usage = "Skradaj się obok strzały w powietrzu, by na niej zawisnąć; puść, by się odbić"
 
-[adapt.mutated.signature.agility.ranged.second]
-name = "Ślizgowy naciąg"
-description = "Naciąganie łuku podczas ślizgu zachowuje prędkość ślizgu, a ślizg trwa nieco dłużej, dopóki łuk jest naciągnięty. Wypuszczenie strzały kończy ślizg."
-lore1 = "Ślizg wydłużony o"
-
 [adapt.mutated.signature.agility.ranged.third]
 name = "Ogień zwrotny"
 description = "Strzał, przed którym uskoczysz, oznacza strzelca. Twoja następna strzała w niego w ciągu kilku sekund szuka go jak Poszukiwacz serc, bez namierzania."
@@ -37675,11 +37681,6 @@ name = "Zryw fazowy"
 description = "Zryw powietrzny wymierzony w cienką ścianę przechodzi przez nią i wychodzi po drugiej stronie, jeśli jest tam miejsce do stania. Raz na lot."
 lore1 = "Najgrubsza ściana, w blokach"
 
-[adapt.mutated.signature.agility.rift.second]
-name = "Kieszeń strugi"
-description = "Podczas ślizgu mijane łupy wlatują do skrzyni Endu, jak przyciągnąłby je Magnes Pustki. Nigdy nie musisz się zatrzymywać, by zbierać łupy w biegu."
-lore1 = "Promień podnoszenia, w blokach"
-
 [adapt.mutated.signature.agility.unarmed.first]
 name = "Latający kopniak"
 description = "Cios gołą ręką tuż po skoku od ściany lub zrywie powietrznym liczy się jako Cios z Zaskoczenia w sprincie, a jego odrzut rośnie z twoją prędkością."
@@ -37694,7 +37695,6 @@ usage = "Uderz moba, wisząc na ścianie"
 
 [adapt.mutated.signature.agility.unarmed.third]
 name = "Lekka płyta"
-description = "Gdy masz na sobie opancerzenie Narastającego Pancerza, Szklane Działo Pięści Tytana liczy twój pancerz słabiej, więc możesz wbiec opancerzony i bić niemal jak bez niego."
 lore1 = "Zignorowany noszony pancerz"
 
 [adapt.mutated.signature.agility.crafting.first]
@@ -38343,7 +38343,6 @@ lore2 = "Czas znaku"
 
 [adapt.mutated.signature.axes.taming.second]
 name = "Wyrzut i chwyt"
-description = "Stworzenia podrzucone twoim Uderzeniem w Ziemię są łatwym łupem: zwierzęta w zasięgu skaczą i gryzą je w powietrzu, z dodanymi Obrażeniami Oswojonych."
 lore1 = "Zasięg zwierzaków w blokach"
 lore2 = "Mnożnik ugryzienia"
 
@@ -39004,12 +39003,6 @@ lore1 = "Zużyta część wytrzymałości tarczy"
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Kolczugowy Dopasowywacz"
 lore1 = "Mniejsze zużycie tarczy na część"
-
-[adapt.mutated.signature.blocking.brewing.third]
-name = "Wspólny Haust"
-lore1 = "Dzielone przez"
-lore2 = "Przerwa na gracza między dzieleniem"
-usage = "Skradaj się i blokuj obok sojusznika poniżej 40% zdrowia"
 
 [adapt.mutated.signature.blocking.herbalism.third]
 name = "Wspólna Spiżarnia"
@@ -39932,12 +39925,6 @@ name = "Atlas Botanika"
 description = "Pierwsza wizyta w biomie daje ci jedną z jego rodzimych roślin: sadzonkę, nasiona lub kwiat. Bystre Oko obrysowuje też pobliskie rzadkie rośliny: świecące jagody, kakao, dzbaneczniki i kwiaty zarodników."
 lore1 = "Zasięg rzadkich roślin w blokach"
 
-[adapt.mutated.signature.discovery.herbalism.second]
-name = "Skarbiec Nasion"
-description = "Oczyszczanie pędzlem podejrzanego piasku lub żwiru może odsłonić stare nasiono: nasiona pochodnikwiatu, strąk dzbanecznika lub rzadko jajo węszyciela."
-lore1 = "Szansa na nasiona"
-lore2 = "Szansa na jajo węszyciela"
-
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Rodzima Ziemia"
 lore1 = "Zasięg szukania w blokach"
@@ -40226,13 +40213,6 @@ lore3 = "Ostrość od poziomu"
 name = "Trzymana Wiedza"
 lore1 = "Liczone doświadczenie za zablokowany cios"
 
-[adapt.mutated.signature.enchanting.blocking.third]
-name = "Tom Osłony"
-description = "Gdy nie masz tarczy, unieś zaczarowaną książkę przeciw jednemu ciosowi. Ochrona zapisana w książce wzmacnia blok."
-lore1 = "Część zablokowanego ciosu"
-lore2 = "Dodatkowa część na poziom Ochrony"
-usage = "Skradaj się z książką w drugiej ręce i bez tarczy"
-
 [adapt.mutated.signature.enchanting.crafting.second]
 name = "Oferty Arcydzieła"
 description = "Oferty stołu do zaklinania dla ekwipunku Arcydzieła zyskują dodatkową moc biblioteczek."
@@ -40320,11 +40300,6 @@ name = "Przebłysk Losu"
 description = "Losuj nowe oferty zaklinania za czas z Czasu w Butelce."
 lore1 = "Czas z butelki na losowanie"
 usage = "Skradanie + PPM na stół do zaklinania z Czasem w Butelce w drugiej ręce"
-
-[adapt.mutated.signature.enchanting.chronos.third]
-name = "Zmarnowane Godziny"
-description = "Każde nałożone zaklęcie wlewa czas do noszonego Czasu w Butelce."
-lore1 = "Czas na zaklęcie"
 
 [adapt.mutated.signature.enchanting.nether.first]
 name = "Biblioteka Czarnego Kamienia"
@@ -41081,12 +41056,6 @@ lore1 = "Mączka kostna na Żniwiarza"
 name = "Głowy z własnej uprawy"
 description = "Każda dynia wyhodowana i zebrana przez ciebie pozwala jednemu śnieżnemu golemowi zbudowanemu dla Szronowego szkieletu startować z większym zdrowiem."
 lore1 = "Dodatkowe zdrowie golema"
-
-[adapt.mutated.signature.hunter.axes.first]
-name = "Ranny zamach"
-description = "Gdy jesteś ranny, wzmocnienie Krwawego Szału przy niskim zdrowiu obejmuje boczne ciosy Rozłupującego Rozpłatania, a ich stożek poszerza się, gdy twoje zdrowie spada."
-lore1 = "Premia Krwawego Szału na bocznych ciosach"
-lore2 = "Szerokość łuku przy zdrowiu bliskim zera"
 
 [adapt.mutated.signature.hunter.axes.second]
 name = "Kora leczy"
@@ -41860,11 +41829,6 @@ usage = "Wydobądź blok pod stopami bez skradania"
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Wstrząs Kamieniołomu"
 
-[adapt.mutated.signature.pickaxe.kinetics.third]
-name = "Wybuch Żyły"
-description = "Pasywna: gdy Główna Żyła zniszczy żyłę (wykopanie jednej rudy niszczy wszystkie jej połączone bloki), podmuch wybucha z ostatniego bloku żyły i odrzuca od ciebie wrogie moby wokół, nie raniąc ich."
-lore1 = "Promień wybuchu"
-
 [adapt.mutated.signature.pickaxe.ranged.first]
 name = "Odłamki Skały"
 description = "Pasywna: każdy dodatkowy blok, który Wstrząsacz Ziemi wierci (kopanie skały kilofem niszczy też ścianę 3 na 3 wokół), może wystrzelić kamienny odłamek, który rani najbliższego wrogiego moba w zasięgu. Ze Strzałem Burzy odłamek trafia też następnego wrogiego moba za nim, a z Siecią Łowcy spowalnia swój cel."
@@ -42337,8 +42301,6 @@ lore2 = "Kopnięcia przed lądowaniem"
 
 [adapt.mutated.signature.ranged.agility.third]
 name = "Puszczenie w Biegu"
-description = "Strzała wypuszczona przy najwyższej prędkości Rozpędu zabiera część twojej prędkości biegu i leci szybciej. Strzelanie nie przerywa sprintu."
-lore1 = "Dodatkowa szybkość strzały przy maks. prędkości biegu"
 
 [adapt.mutated.signature.ranged.excavation.first]
 name = "Strzał Kopiący"
@@ -43072,7 +43034,6 @@ lore1 = "Szczęście podwojone przez"
 
 [adapt.mutated.signature.seaborne.taming.third]
 name = "Kot Okrętowy"
-description = "Twój kot obok ciebie podczas łowienia od czasu do czasu przynosi ci własny połów."
 lore1 = "Zasięg kota (bloki)"
 
 [adapt.mutated.signature.seaborne.taming.first]

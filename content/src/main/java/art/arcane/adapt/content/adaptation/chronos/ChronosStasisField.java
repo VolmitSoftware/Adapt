@@ -28,6 +28,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -57,7 +58,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
@@ -182,10 +182,11 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     return stasis.holdingUntil(ownerId, target.location());
   }
 
+  /** Paper posts a cast in front of a mob as a cancelled click on the block behind it. */
+  @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if (action != InteractAction.RIGHT_CLICK_AIR && action != InteractAction.RIGHT_CLICK_BLOCK) {
+    if (!e.startsItemUse()) {
       return;
     }
 
@@ -239,7 +240,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     cooldowns.remove(ownerId, until);
 
     Loc center = player.location().add(0D, getCenterYOffset(), 0D);
-    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, player, ChronosBottle.CostKind.STASIS);
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(player, ChronosBottle.CostKind.STASIS);
     ChronosStasis.StasisBubble bubble = stasis.open(player, center, getRadius(level), now,
         now + getDurationMillis(level) + extension.seconds * 1000L);
     if (bubble == null) {
@@ -404,14 +405,15 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   /**
-   * The field's hold on {@code living}: zero ticks where entities tick for real; elsewhere slower movement and, for
-   * negative amplifiers, lower jumps.
+   * The field's hold on {@code living}: zero ticks where entities tick for real; elsewhere slower movement, a
+   * creeper's fuse held and, for negative amplifiers, lower jumps.
    */
   public static void applyStasis(Adaptation<?> owner, LivingRef living, int slownessAmplifier, int jumpLockAmplifier,
                                  int refreshTicks) {
     if (ChronosTime.freeze(living, refreshTicks)) {
       return;
     }
+    FrozenFuse.hold(living, refreshTicks);
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.applyTimed(
         living,

@@ -158,6 +158,7 @@ class KineticsUpgradesRuntimeTest {
 
       player.setOnGround(true);
       adapt.post(new PlayerMoveEvent(player, at(0.5D, 69D, 0.5D), at(0.5D, 68.9D, 0.5D)));
+      platform.scheduler().advance(4);
 
       assertThat(meteors.get(0).attach().ended()).isTrue();
     }

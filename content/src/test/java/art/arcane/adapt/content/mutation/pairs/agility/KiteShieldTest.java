@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.agility;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
+import art.arcane.adapt.content.mutation.pairs.AfterHit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -66,6 +67,37 @@ class KiteShieldTest {
     assertThat(arrow.shooter()).isSameAs(bench.player);
     assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
     assertThat(arrow.data().get(FACTOR)).isEqualTo(1.0D);
+  }
+
+  @Test
+  void theReturnedArrowKeepsItsSpeedAfterTheGameDropsItOffTheShield() {
+    learn(1);
+    guardInTheAir();
+    AgilityMob skeleton = AgilityMob.at(bench, "skeleton", 0.5D, 8.5D);
+    FakeProjectile arrow = arrow(skeleton);
+
+    shoot(arrow, skeleton);
+    AfterHit.dropOff(arrow);
+    bench.advance(1);
+
+    assertThat(arrow.velocity().z()).isGreaterThan(1D);
+  }
+
+  @Test
+  void aBlazesFireballComesBackThoughTheShieldSpentIt() {
+    learn(3);
+    guardInTheAir();
+    AgilityMob blaze = AgilityMob.at(bench, "blaze", 0.5D, 8.5D);
+    FakeProjectile charge = shot("small_fireball", blaze);
+
+    shoot(charge, blaze);
+    charge.remove();
+    bench.advance(1);
+
+    FakeProjectile back = AfterHit.only(bench, "small_fireball");
+    assertThat(back.velocity().z()).isGreaterThan(1D);
+    assertThat(back.shooter()).isSameAs(bench.player);
+    assertThat(back.data().get(FACTOR)).isEqualTo(1.5D);
   }
 
   @Test
@@ -168,8 +200,12 @@ class KiteShieldTest {
   }
 
   private FakeProjectile arrow(FakeLiving shooter) {
+    return shot("arrow", shooter);
+  }
+
+  private FakeProjectile shot(String type, FakeLiving shooter) {
     double side = Math.signum(shooter.location().z() - bench.player.location().z());
-    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"),
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft(type),
         bench.player.location().add(0D, 1.2D, 0.5D * side)));
     arrow.setShooter(shooter);
     arrow.setVelocity(new Vec3(0D, 0D, -1.5D * side));

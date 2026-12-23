@@ -19,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPerfectGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.kinetics.SpearReach;
 import art.arcane.adapt.content.mutation.pairs.CombatTag;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
@@ -201,9 +202,7 @@ public final class PhalanxJab extends PairAbility<PhalanxJab.Config> {
     }
     Vec3 ahead = facing.normalize();
     double cone = Math.cos(Math.toRadians(getConfig().jabConeDegrees / 2D));
-    double reach = p.hasAttribute(Attributes.ENTITY_INTERACTION_RANGE)
-        ? Math.max(getConfig().spearReach, p.attributeValue(Attributes.ENTITY_INTERACTION_RANGE))
-        : getConfig().spearReach;
+    double reach = getConfig().spearReach + SpearReach.bonus(p);
     for (LivingRef foe : KineticsKit.foes(this, p, at, reach, getConfig().candidates)) {
       Vec3 toward = foe.location().position().subtract(at.position()).withY(0D);
       if (toward.lengthSquared() > 1.0E-6D && toward.normalize().dot(ahead) >= cone && !TargetRules.isAlly(p, foe)

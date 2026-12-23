@@ -15,6 +15,9 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.content.mutation.pairs.tragoul.EffectTints;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
@@ -97,6 +100,20 @@ class WitchsBloodTest {
 
     assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(60);
     assertThat(zombie.effect(SLOWNESS).amplifier()).isEqualTo(1);
+  }
+
+  @Test
+  void aDoseShowsItsSwirlsAndAGlassRingInThePotionsColour() {
+    learn(1);
+    toss("splash_potion", EffectInstance.of(SLOWNESS, 400, 1));
+    FakeLiving zombie = hits.zombie(2.5D);
+    int before = hits.bench.world.blockDisplays().size();
+
+    melee(zombie);
+
+    assertThat(zombie.effect(SLOWNESS).particles()).isTrue();
+    assertThat(hits.bench.world.blockDisplays().stream().skip(before)
+        .filter((FakeWorld.DisplayRequest part) -> part.block().type().equals(GearRigs.glass(EffectTints.of(SLOWNESS))))).isNotEmpty();
   }
 
   @Test

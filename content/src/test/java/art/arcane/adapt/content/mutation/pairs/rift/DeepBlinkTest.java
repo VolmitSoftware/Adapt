@@ -94,6 +94,42 @@ class DeepBlinkTest {
   }
 
   @Test
+  void aBlinkDownOntoTheSeabedGoesFurtherAlongIt() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    RiftArrivalMoves.floor(bench);
+    bench.player.moveTo(bench.player.location().add(0D, 1.2D, 0D));
+    double travelled = Math.hypot(10D, 1.2D);
+
+    PlayerTeleportEvent e = blink(10.5D);
+
+    assertThat(e.to().x()).isCloseTo(10.5D + (travelled * 0.25D), within(1.0E-9D));
+    assertThat(e.to().y()).isCloseTo(SignatureBench.Y, within(1.0E-9D));
+  }
+
+  @Test
+  void aDiveThroughOpenWaterKeepsItsSlope() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    bench.player.moveTo(bench.player.location().add(0D, 10D, 0D));
+
+    PlayerTeleportEvent e = blink(10.5D);
+
+    assertThat(e.to().x()).isCloseTo(13D, within(1.0E-9D));
+    assertThat(e.to().y()).isCloseTo(SignatureBench.Y - 2.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aBlinkStraightDownOntoTheSeabedStaysWhereItLanded() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    RiftArrivalMoves.floor(bench);
+    bench.player.moveTo(bench.player.location().add(0D, 8D, 0D));
+
+    PlayerTeleportEvent e = blink(0.5D);
+
+    assertThat(e.to().x()).isCloseTo(0.5D, within(1.0E-9D));
+    assertThat(e.to().y()).isCloseTo(SignatureBench.Y, within(1.0E-9D));
+  }
+
+  @Test
   void aBlinkOnDryLandIsUnchanged() {
     bench.ability("rift", "seaborne", AbilitySlot.FIRST, 3);
     bench.player.setInWater(false);

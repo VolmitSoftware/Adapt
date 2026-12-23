@@ -54,7 +54,7 @@ public final class AnkleBiters extends PairAbility<AnkleBiters.Config> {
   private Subscription slideHook = Subscription.NONE;
 
   public AnkleBiters(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("bone"));
+    super(slot, Config.class, Id.minecraft("string"));
     requires(Slipstream.ID);
   }
 

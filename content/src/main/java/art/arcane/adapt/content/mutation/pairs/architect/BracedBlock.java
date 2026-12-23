@@ -109,7 +109,12 @@ public final class BracedBlock extends PairAbility<BracedBlock.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    if (!e.isCancelled() && getActiveLevel(e.player()) > 0) {
+    if (e.isCancelled()) {
+      return;
+    }
+    // A braced block can leave without a break, by fire or a command, and the brace must not pass to the next one.
+    unbrace(e.block());
+    if (getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }
   }

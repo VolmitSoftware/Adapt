@@ -158,7 +158,7 @@ public final class SpareHatchets extends PairAbility<SpareHatchets.Config> {
     inAir.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentLinkedDeque<>())
         .addLast(AdaptApi.clock().tick() + getConfig().airTicks);
     Fx.cue(this, player, new FxCue(AxesDeclarations.CUE_SPARE_HATCHET, FxArgs.builder().flag("crumble", false)
-        .id("log", log.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .particle(CHIPS, 6, 0D, 1.2D, 0D, 0.15D, 0.04D)
         .sound(Sounds.BLOCK_WOOD_BREAK, 0.4F, 1.1F));
     return Outcome.QUIET;

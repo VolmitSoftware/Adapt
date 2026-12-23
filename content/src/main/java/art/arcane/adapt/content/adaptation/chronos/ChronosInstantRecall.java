@@ -296,6 +296,11 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   }
 
   long scaledCooldownMillis(PlayerRef p, int level) {
+    return scaled(p, getCooldownMillis(level));
+  }
+
+  /** {@code cooldownMillis} under every {@link #cooldownScale} of that player; a scale that works once is used up. */
+  public static long scaled(PlayerRef p, long cooldownMillis) {
     double factor = 1D;
     for (ToDoubleFunction<PlayerRef> scale : COOLDOWN_SCALES) {
       double value = scale.applyAsDouble(p);
@@ -303,7 +308,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         factor *= Math.max(0D, value);
       }
     }
-    return Math.round(getCooldownMillis(level) * factor);
+    return Math.round(cooldownMillis * factor);
   }
 
   private long getMaximumHistoryMillis() {

@@ -56,7 +56,7 @@ public final class PillarLaunch extends PairAbility<PillarLaunch.Config> {
   private final Map<UUID, Charges> charges = playerState();
 
   public PillarLaunch(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("scaffolding"));
+    super(slot, Config.class, Id.minecraft("quartz_pillar"));
   }
 
   @Override

@@ -243,6 +243,18 @@ class NetherKitHooksTest {
   }
 
   @Test
+  void aStrandedPetIsNeverPutInsideItsOwner() {
+    floor();
+    NetherMob wolf = strandedWolf();
+
+    assertThat(NetherKit.lavaFollow(ability, nether.bench.player, wolf, 3D)).isTrue();
+
+    Loc owner = nether.bench.player.location();
+    assertThat(Math.hypot(wolf.location().x() - owner.x(), wolf.location().z() - owner.z()))
+        .isGreaterThanOrEqualTo((wolf.width() + nether.bench.player.width()) * 0.5D);
+  }
+
+  @Test
   void aSittingPetOrAStrangersMobStaysPut() {
     floor();
     NetherMob sitting = strandedWolf();

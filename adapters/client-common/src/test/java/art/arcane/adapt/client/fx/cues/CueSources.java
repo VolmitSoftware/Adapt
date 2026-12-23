@@ -46,6 +46,9 @@ final class CueSources {
     private static final Pattern MEMBER_CALL = Pattern.compile("\\b[a-z]\\w*\\s*\\.\\s*(\\w+)\\s*\\(");
     private static final Pattern REFERENCE = Pattern.compile("\\b([A-Z]\\w*|this)?\\s*::\\s*(\\w+)");
     private static final Pattern REGISTRATION = Pattern.compile("(\\w+|new\\s+CueSet\\(\\s*\"(\\w+)\"\\s*\\))\\s*\\.\\s*(cue|timed|hard)\\(\\s*\"([^\"]+)\"\\s*,");
+    private static final Pattern SEND = Pattern.compile("(?:\\bnew\\s+FxCue|\\bFxCue\\s*\\.\\s*of)\\s*\\(");
+    /** A constant that says it is a cue, by a {@code CUE_} name or by the {@code Cues} class holding it. */
+    private static final Pattern CUE_NAME = Pattern.compile("\\b(?:[A-Z]\\w*\\.)*(?:CUE_[A-Z_0-9]+|Cues\\.[A-Z][A-Z_0-9]*)\\b");
     private static final Set<String> KEYWORDS = Set.of("if", "for", "while", "switch", "catch", "return", "new", "else",
             "throw", "case", "synchronized", "try", "do", "assert", "super", "this", "yield");
 
@@ -393,6 +396,33 @@ final class CueSources {
             }
         }
         return calls;
+    }
+
+    /** Every cue the server sources name, whether they send it or only declare it, with the first place that does. */
+    Map<Id, String> named() {
+        Map<Id, String> named = new LinkedHashMap<>();
+        for (Source source : server) {
+            Matcher send = SEND.matcher(source.text);
+            while (send.find()) {
+                List<String> parts = arguments(source.text, send.end() - 1);
+                if (!parts.isEmpty()) {
+                    name(named, source, parts.get(0), send.start());
+                }
+            }
+            Matcher constant = CUE_NAME.matcher(source.text);
+            while (constant.find()) {
+                name(named, source, constant.group(), constant.start());
+            }
+        }
+        return named;
+    }
+
+    private static void name(Map<Id, String> named, Source source, String expression, int at) {
+        Id cue = resolve(source, expression);
+        if (cue != null && !named.containsKey(cue)) {
+            int line = 1 + (int) source.text.substring(0, at).chars().filter((int c) -> c == '\n').count();
+            named.put(cue, source.name + ".java:" + line);
+        }
     }
 
     /**

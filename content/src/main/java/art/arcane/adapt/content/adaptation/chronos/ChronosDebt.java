@@ -263,6 +263,8 @@ public final class ChronosDebt {
         return;
       }
       PulseWatch watch = new PulseWatch(id);
+      int shielded = player.noDamageTicks();
+      double lastHurt = player.lastHurtAmount();
       pulse.set(watch);
       try {
         PeriodicDamage.pulse(player, () -> whilePaying(() -> hooks.pay(player, damage)));
@@ -272,6 +274,9 @@ public final class ChronosDebt {
         return;
       } finally {
         pulse.remove();
+        // Two debts may fall due in one tick: a pulse must not shield the player from the next one.
+        player.setNoDamageTicks(shielded);
+        player.setLastHurtAmount(lastHurt);
       }
       if (watch.cancelled || deferred.get(id) != queue) {
         return;

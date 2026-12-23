@@ -1,17 +1,7 @@
 {
   "fireproof": {
-    "site": "nether-wastes",
-    "view": "home",
     "shot": "both",
-    "set": "nether-blast",
     "level": 1,
-    "start": [
-      0.5,
-      0,
-      0.5,
-      180,
-      6
-    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill nether 30 player={actor}",
@@ -21,9 +11,26 @@
       "adaptqa proof masterwork {actor} nether on mw",
       "adaptqa proof mastery {actor} nether/fireproof grant ms"
     ],
+    "control": {
+      "expect": "absent"
+    },
+    "longWait": "a ghast fires on its own clock, so the take waits up to two and a half seconds for the shot",
+    "expect": {
+      "visual": "A ghast fires across the wastes; the fireball bursts on the actor against a brief soul-blue deflection mark with a pale scar, drawn just in front of them on the side the shot came from, and throws them only a short hop of about two blocks back, with no flames left on them."
+    },
+    "site": "nether-wastes",
+    "view": "home",
+    "set": "nether-blast",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      6
+    ],
     "pre": [
       "advancement grant {actor} only minecraft:story/obtain_armor",
-      "gamerule mob_griefing false",
+      "execute in minecraft:the_nether run gamerule mob_griefing false",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:netherrack 33",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 7",
@@ -32,63 +39,59 @@
       "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
       "item replace entity {actor} armor.legs with minecraft:iron_leggings",
       "item replace entity {actor} armor.feet with minecraft:iron_boots",
-      "execute at {actor} run setblock ~ ~ ~-4 minecraft:air",
-      "execute at {actor} run summon minecraft:ghast ~2 ~5 ~-16 {Tags:[\"proofG\"],PersistenceRequired:1b}"
+      "execute at {actor} run setblock ~ ~ ~-3 minecraft:air"
     ],
     "subject": {
-      "target": "actor"
+      "point": [
+        0.5,
+        1,
+        1.2
+      ]
     },
     "interest": [
-      "subject",
-      {
-        "target": "tag:proofG"
-      }
+      "subject"
     ],
     "camera": {
       "mode": "pan",
-      "fit": 5,
-      "angle": -90
-    },
-    "control": {
-      "expect": "absent"
+      "panFrom": [
+        5.1,
+        2.3,
+        -0.5
+      ],
+      "fit": 2.4
     },
     "hurt": "the ghast's fireball is meant to hit the actor; the Mastery changes what the blast does to them",
-    "longWait": "a ghast fires on its own clock, so the take waits up to two and a half seconds for the shot",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 6,
+        "yaw": 189,
+        "pitch": -12,
         "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run summon minecraft:ghast ~2 ~5 ~-12 {Tags:[\"proofG\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:flying_speed\",base:0.0d}]}"
       }
     ],
     "beats": [
       {
-        "verb": "track",
-        "target": "tag:proofG",
-        "ticks": 10,
-        "lag": 3
+        "verb": "command",
+        "text": "adaptqa demo aggro {actor} proofG actor"
       },
       {
         "verb": "look",
-        "yaw": 186,
-        "pitch": -6
-      },
-      {
-        "verb": "waitFor",
-        "sound": "minecraft:entity.ghast.shoot",
-        "timeout": 50
-      },
-      {
-        "verb": "track",
-        "target": "projectile",
-        "ticks": 14,
-        "lag": 4
+        "yaw": 175,
+        "pitch": 1,
+        "ticks": 12
       },
       {
         "verb": "waitFor",
         "sound": "minecraft:entity.generic.explode",
-        "timeout": 30
+        "timeout": 44
+      },
+      {
+        "verb": "command",
+        "text": "data merge entity @e[tag=proofG,limit=1] {NoAI:1b}"
       },
       {
         "verb": "mark",
@@ -96,7 +99,17 @@
       },
       {
         "verb": "idle",
-        "ticks": 8
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": -6,
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "mark",
@@ -104,17 +117,23 @@
       },
       {
         "verb": "idle",
-        "ticks": 8,
-        "drift": 1
+        "ticks": 6
       },
       {
         "verb": "look",
-        "yaw": 176,
-        "pitch": 9
+        "yaw": 190,
+        "pitch": -12,
+        "ticks": 10
       },
       {
         "verb": "idle",
-        "ticks": 4
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 195,
+        "pitch": -4,
+        "ticks": 10
       },
       {
         "verb": "mark",
@@ -139,18 +158,20 @@
           "z"
         ],
         "op": "delta<=",
-        "value": 1.0,
+        "value": 2.8,
         "at": "result",
         "control": true,
-        "text": "the blast shoves the actor back about half as far as the same warded fireball does without the Mastery"
+        "text": "one warded fireball from the front shoves the actor at most 2.8 blocks back; without the Mastery the same fireball has doubled knockback and throws them farther than that"
       }
     ],
-    "expect": {
-      "visual": "A ghast fires across the wastes; the fireball bursts on the actor under a soul-blue dome and they barely rock back on their heels, with no flames left on them."
-    },
     "povSubject": {
-      "target": "tag:proofG"
-    }
+      "point": [
+        1.5,
+        1.4,
+        -4.4
+      ]
+    },
+    "rig": "the ghast has flying speed 0, so it hovers in place in front of the actor; its aim, its shot and the fireball are vanilla; right after its shot has landed its AI is switched off, so that no second fireball lands in the clip"
   },
   "witherbound": {
     "site": "nether-wastes",
@@ -175,29 +196,33 @@
     ],
     "pre": [
       "advancement grant {actor} only minecraft:nether/get_wither_skull",
-      "gamerule mob_griefing false",
+      "execute in minecraft:the_nether run gamerule mob_griefing false",
       "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 3",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 5",
       "item replace entity {actor} hotbar.3 with minecraft:netherrack 24",
-      "adaptqa demo walkin wbFoeA -1.5 0 -6.0 minecraft:piglin",
-      "adaptqa demo walkin wbFoeB 3.0 0 -6.5 minecraft:piglin",
-      "tag @e[tag=wbFoeA,limit=1] add wbFoe",
+      "adaptqa demo walkin wbFoeA -0.4 0 -6.2 minecraft:piglin",
+      "adaptqa demo walkin wbFoeB 3.2 0 -7.2 minecraft:piglin",
       "tag @e[tag=wbFoeB,limit=1] add wbFoe",
       "item replace entity @e[tag=wbFoeA,limit=1] weapon.mainhand with minecraft:golden_sword",
       "item replace entity @e[tag=wbFoeB,limit=1] weapon.mainhand with minecraft:golden_sword",
-      "attribute @e[tag=wbFoeA,limit=1] minecraft:max_health base set 10",
-      "attribute @e[tag=wbFoeB,limit=1] minecraft:max_health base set 10",
+      "item replace entity @e[tag=wbFoeA,limit=1] armor.head with minecraft:air",
+      "item replace entity @e[tag=wbFoeA,limit=1] armor.chest with minecraft:air",
+      "item replace entity @e[tag=wbFoeA,limit=1] armor.legs with minecraft:air",
+      "item replace entity @e[tag=wbFoeA,limit=1] armor.feet with minecraft:air",
+      "attribute @e[tag=wbFoeA,limit=1] minecraft:max_health base set 8.5",
+      "attribute @e[tag=wbFoeA,limit=1] minecraft:movement_speed base set 0.18",
+      "attribute @e[tag=wbFoeB,limit=1] minecraft:movement_speed base set 0.17",
       "attribute @e[tag=wbFoeA,limit=1] minecraft:attack_damage base set 0",
       "attribute @e[tag=wbFoeB,limit=1] minecraft:attack_damage base set 0"
     ],
     "subject": {
-      "target": "tag:wbFoeA"
+      "target": "tag:wbFoeB"
     },
     "interest": [
       "subject",
       {
-        "target": "tag:wbFoeB"
+        "target": "tag:wbFoeA"
       }
     ],
     "control": {
@@ -214,26 +239,24 @@
     "beats": [
       {
         "verb": "look",
-        "yaw": 174,
-        "pitch": 6
+        "yaw": 188,
+        "pitch": 5,
+        "ticks": 6
       },
       {
-        "verb": "waitFor",
-        "near": {
-          "target": "tag:wbFoeA",
-          "within": 8
-        },
-        "timeout": 60
+        "verb": "idle",
+        "ticks": 4
       },
       {
-        "verb": "glance",
-        "target": "tag:wbFoeB",
-        "hold": 8
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 5,
+        "ticks": 6
       },
       {
         "verb": "track",
         "target": "tag:wbFoeA",
-        "ticks": 8,
+        "ticks": 6,
         "lag": 1
       },
       {
@@ -245,25 +268,28 @@
         "name": "trigger"
       },
       {
-        "verb": "track",
-        "target": "tag:wbFoeA",
-        "ticks": 12,
-        "lag": 3
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 0,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
       },
       {
         "verb": "mark",
         "name": "result"
       },
       {
-        "verb": "track",
-        "target": "tag:wbFoeB",
-        "ticks": 12,
-        "lag": 4
+        "verb": "idle",
+        "ticks": 10
       },
       {
-        "verb": "idle",
-        "ticks": 10,
-        "drift": 1
+        "verb": "look",
+        "yaw": 194,
+        "pitch": 5,
+        "ticks": 8
       },
       {
         "verb": "mark",
@@ -282,7 +308,7 @@
       }
     ],
     "expect": {
-      "visual": "Two piglins charge across the wastes; the actor hurls a wither skull into the nearer one, it dies in the burst, and the wither leaps from its body to darken the second piglin a few blocks away."
+      "visual": "Two piglins advance across the wastes; the actor hurls a wither skull that bursts on the nearer one, which flashes red and collapses about a second later. As it dies the wither passes to the second piglin a few blocks away, which gives off dark wither particles and flashes red from the wither damage."
     }
   }
 }

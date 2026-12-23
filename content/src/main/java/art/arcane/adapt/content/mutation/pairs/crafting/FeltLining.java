@@ -90,7 +90,7 @@ public final class FeltLining extends PairAbility<FeltLining.Config> {
     requires(UmbralForm.ID);
     setInterval(1000L);
     ItemRef shown = AdaptApi.platform().host().items().create(Id.minecraft("leather_chestplate"), 1);
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(ItemVariants.ARMOR),
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(ItemVariants.present(ItemVariants.ARMOR)),
         new Ingredient.AnyOf(WOOLS), new Ingredient.AnyOf(WOOLS)), shown));
   }
 

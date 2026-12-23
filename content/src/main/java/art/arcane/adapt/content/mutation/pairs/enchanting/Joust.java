@@ -20,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
+import art.arcane.adapt.content.mutation.pairs.MountPace;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PathSweep;
 import art.arcane.adapt.content.mutation.pairs.WeaponStrike;
@@ -55,6 +56,7 @@ public final class Joust extends PairAbility<Joust.Config> {
 
   private final Map<UUID, Stride> strides = new ConcurrentHashMap<>();
   private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
+  private final MountPace pace = new MountPace(playerState());
   private final Map<UUID, Run> runs = new ConcurrentHashMap<>();
 
   public Joust(MutationSlot slot) {
@@ -149,16 +151,17 @@ public final class Joust extends PairAbility<Joust.Config> {
   private double speed(PlayerRef player) {
     EntityRef mount = player.vehicle();
     if (mount != null) {
-      return KineticsChargeLance.horizontalSpeed(mount.velocity().x(), mount.velocity().z());
+      return pace.speed(player, mount);
     }
     Stride sample = strides.get(player.uuid());
     return sample != null && AdaptApi.clock().tick() - sample.tick <= 1L
         ? KineticsChargeLance.horizontalSpeed(sample.x, sample.z) : 0D;
   }
 
-  private static Vec3 heading(PlayerRef player) {
+  private Vec3 heading(PlayerRef player) {
     EntityRef mount = player.vehicle();
-    Vec3 flat = mount != null && mount.velocity().lengthSquared() > 1.0E-6D ? mount.velocity() : player.location().direction();
+    Vec3 ride = mount == null ? Vec3.ZERO : pace.velocity(player, mount);
+    Vec3 flat = ride.lengthSquared() > 1.0E-6D ? ride : player.location().direction();
     flat = new Vec3(flat.x(), 0D, flat.z());
     return flat.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : flat.normalize();
   }
@@ -210,6 +213,7 @@ public final class Joust extends PairAbility<Joust.Config> {
   public void on(PlayerMoveEvent e) {
     if (e.changedPosition() && getActiveLevel(e.player()) > 0) {
       sample(e);
+      pace.sample(e.player());
     }
     if (!runs.isEmpty() && runs.containsKey(e.player().uuid()) && slow(e.player())) {
       stop(e.player().uuid());

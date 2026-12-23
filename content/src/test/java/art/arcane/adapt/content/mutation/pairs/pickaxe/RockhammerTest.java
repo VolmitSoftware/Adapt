@@ -203,6 +203,7 @@ class RockhammerTest {
 
     float fall = release(zombie);
     bench.kit.hit(bench.player, zombie, 6D, false);
+    bench.advance(1);
 
     assertThat(fall).isCloseTo(8F, within(EXACT));
     assertThat(bench.player.fallDistance()).isZero();

@@ -68,7 +68,7 @@ public final class HandToHilt extends PairAbility<HandToHilt.Config> {
       flow.flow.build(player, cap, getConfig().flowWindowMillis, now);
     }
     combo.combo.spend(player);
-    cue(player.location().add(0D, 0.9D, 0D), new FxCue(UnarmedDeclarations.cue("hand_to_hilt"), FxArgs.builder()
+    cue(player, new FxCue(UnarmedDeclarations.cue("hand_to_hilt"), FxArgs.builder()
             .number("stacks", converted).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
         });
     return Outcome.INSTANT;

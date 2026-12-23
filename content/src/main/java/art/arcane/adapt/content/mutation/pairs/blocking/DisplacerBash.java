@@ -51,7 +51,7 @@ public final class DisplacerBash extends ShieldAbility<DisplacerBash.Config> {
   private final Map<UUID, Long> dazed = new ConcurrentHashMap<>();
 
   public DisplacerBash(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("ender_eye"), Hook.BASH);
+    super(slot, Config.class, Id.minecraft("ender_pearl"), Hook.BASH);
   }
 
   @Override

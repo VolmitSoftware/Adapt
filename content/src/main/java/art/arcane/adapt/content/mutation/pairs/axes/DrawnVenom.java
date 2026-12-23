@@ -127,7 +127,8 @@ public final class DrawnVenom extends PairAbility<DrawnVenom.Config> {
   private void cueHit(PlayerRef player, LivingRef target, EdgeCoat.Coat coat) {
     Loc at = target.location();
     AxesKit.cue(this, target, AxesDeclarations.CUE_DRAWN_VENOM,
-        FxArgs.builder().color("potion", BrewFx.color(coat.effects())).number("height", target.height()).flag("hit", true).build(),
+        FxArgs.builder().color("potion", BrewFx.color(coat.effects())).number("height", target.height())
+            .number("width", target.width()).flag("hit", true).build(),
         FxPriority.COMBAT, player,
         () -> AxesKit.plainSound(this, at, player, Id.minecraft("entity.splash_potion.break"), 0.25F, 1.7F));
   }

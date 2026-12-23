@@ -90,7 +90,7 @@ class MaceSmashTest {
   }
 
   @Test
-  void aForcedHeightIsSetBeforeTheHitAndResetAfterIt() {
+  void aForcedHeightLastsPastTheDamageUntilVanillaHasSmashed() {
     FakeLiving zombie = SafeTeleportTest.creature(bench, "zombie", 2D);
     bench.player.inventory().setMainHand(mace());
 
@@ -102,6 +102,33 @@ class MaceSmashTest {
     watch.on(hit);
     assertThat(hit.damage()).isEqualTo(6D);
     watch.after(hit);
+
+    assertThat(bench.player.fallDistance()).isEqualTo(6F);
+    bench.advance(1);
+    assertThat(bench.player.fallDistance()).isZero();
+  }
+
+  @Test
+  void aCancelledHitResetsTheForcedHeightAtOnce() {
+    FakeLiving zombie = SafeTeleportTest.creature(bench, "zombie", 2D);
+    bench.player.inventory().setMainHand(mace());
+    MaceSmash.forceHeight(bench.player, 6D);
+    watch.on(new PrePlayerAttackEntityEvent(bench.player, zombie, true));
+
+    EntityDamageByEntityEvent hit = hit(zombie, 6D);
+    hit.setCancelled(true);
+    watch.after(hit);
+
+    assertThat(bench.player.fallDistance()).isZero();
+  }
+
+  @Test
+  void aHitWithoutAMaceResetsTheForcedHeightAtOnce() {
+    FakeLiving zombie = SafeTeleportTest.creature(bench, "zombie", 2D);
+    MaceSmash.forceHeight(bench.player, 6D);
+    watch.on(new PrePlayerAttackEntityEvent(bench.player, zombie, true));
+
+    watch.after(hit(zombie, 6D));
 
     assertThat(bench.player.fallDistance()).isZero();
   }

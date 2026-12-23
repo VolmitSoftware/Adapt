@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -110,6 +111,7 @@ public final class PaviseDraw extends ShieldAbility<PaviseDraw.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  @ReceiveCancelledEvents
   public void drawStarted(PlayerInteractEvent e) {
     ItemRef item = e.item();
     PlayerRef p = e.player();

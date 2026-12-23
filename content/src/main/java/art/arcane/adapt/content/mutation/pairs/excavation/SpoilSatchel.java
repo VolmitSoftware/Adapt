@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -72,7 +73,7 @@ public final class SpoilSatchel extends PairAbility<SpoilSatchel.Config> {
   private Subscription recipes = Subscription.NONE;
 
   public SpoilSatchel(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("bundle"));
+    super(slot, Config.class, ContentIds.itemOr(Id.minecraft("bundle"), Id.minecraft("hopper")));
   }
 
   @Override

@@ -73,7 +73,7 @@ class UnarmedStealthBlockingTamingBindingsTest {
   @Test
   void sharedGesturesStayWithinTheirSkill() {
     assertTrue(UnarmedDeclarations.CLAP.ownedBy(Id.adapt("unarmed/shockwave_clap")));
-    assertTrue(UnarmedDeclarations.CLAP.ownedBy(BindingOwners.pair("unarmed", "kinetics", AbilitySlot.FIRST)));
+    assertTrue(UnarmedDeclarations.CLAP.ownedBy(BindingOwners.pair("unarmed", "excavation", AbilitySlot.FIRST)));
     assertTrue(StealthDeclarations.SHADOW_DECOY.ownedBy(Id.adapt("stealth/upgrade/phantom_decoy")));
     assertTrue(StealthDeclarations.SMOKE_PELLET.ownedBy(BindingOwners.pair("stealth", "excavation", AbilitySlot.FIRST)));
     for (Binding binding : declared()) {

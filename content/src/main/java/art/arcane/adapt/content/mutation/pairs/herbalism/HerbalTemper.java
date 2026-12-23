@@ -56,7 +56,7 @@ public final class HerbalTemper extends PairAbility<HerbalTemper.Config> {
   private final List<Subscription> hooks;
 
   public HerbalTemper(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("smithing_table"));
+    super(slot, Config.class, Id.minecraft("wheat"));
     requires(GrandArtisan.ID);
     hooks = List.of(GrandArtisan.reforgeBias(new Bias()), GrandArtisan.registerRoll(new Roll()));
   }

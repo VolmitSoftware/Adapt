@@ -2,10 +2,13 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 
 import java.nio.file.Path;
@@ -83,5 +86,19 @@ class TideboundAxeTest {
     axes.bench.advance(20);
 
     assertThat(axes.bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aClientThatDrawsTheFoamStillSeesTheAxeInIt() {
+    axes.bench.ability("axes", "seaborne", AbilitySlot.FIRST, 1);
+    CueClients clients = CueClients.install(axes.bench.adapt, axes.bench.player);
+    FakePlayer plain = clients.plain(2.5D, 61D, 2.5D);
+
+    axes.land(axes.stamped(8D), axes.bench.world.blockAt(0, 62, 8));
+    axes.bench.advance(20);
+
+    assertThat(clients.cues(axes.bench.player)).containsOnlyOnce(AxesDeclarations.CUE_TIDEBOUND_RETURN);
+    assertThat(clients.shown(axes.bench.player)).containsOnlyOnce(AXE);
+    assertThat(clients.shown(plain)).containsOnlyOnce(AXE);
   }
 }

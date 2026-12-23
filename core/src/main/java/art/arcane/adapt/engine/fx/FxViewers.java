@@ -69,6 +69,14 @@ public final class FxViewers {
     snapshot = EMPTY;
   }
 
+  /** Drops the viewer list, so the next effect reads every player's position again. */
+  public static void stale() {
+    // Under the lock, or a list built from the old positions could still be stored after this.
+    synchronized (BUILD_LOCK) {
+      snapshot = EMPTY;
+    }
+  }
+
   static Snapshot current() {
     long stamp = TICK_STAMP.get();
     Snapshot current = snapshot;
