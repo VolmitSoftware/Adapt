@@ -764,6 +764,24 @@ class HiddenTakeTest(unittest.TestCase):
         self.assertEqual(report['trail'][-1][0], first + report['ticks'] - 1)
         self.assertEqual(report['frameTrail'][-1][0], report['ticks'] - 1)
 
+    def test_an_opening_pause_prevents_a_focus_turn_across_the_first_frame(self):
+        entry = self.entry(beats=[{'verb': 'idle', 'ticks': 3}, *self.entry().beats])
+        self.record(hidden_capture.HiddenTake(self.actor, self.console, 'arena'), entry)
+        sent = [(op, fields) for name, op, fields in self.log if name == 'Diver' and op in ('interest', 'record-start')]
+        self.assertEqual([op for op, _ in sent], ['interest', 'record-start', 'interest'])
+        self.assertEqual(sent[0][1], {})
+        self.assertEqual(sent[2][1]['focus'], {'point': [0.0, 64.0, 4.0]})
+
+    def test_an_opening_pause_uses_the_same_focus_sequence_in_the_control(self):
+        entry = self.entry(beats=[{'verb': 'idle', 'ticks': 3}, *self.entry().beats])
+        take = hidden_capture.HiddenTake(self.actor, self.console, 'arena')
+        with tempfile.TemporaryDirectory() as folder:
+            take.record(entry, 'test', Path(folder) / 'control', attempt=0, control=True)
+        sent = [fields for name, op, fields in self.log if name == 'Diver' and op == 'interest']
+        self.assertEqual(sent[0], {})
+        self.assertEqual(sent[1]['focus'], {'point': [0.0, 64.0, 4.0]})
+        self.assertNotIn('record-start', self.ops('Diver'))
+
     def test_the_actor_gets_its_points_of_interest_before_the_capture(self):
         take = hidden_capture.HiddenTake(self.actor, self.console, 'arena')
         self.record(take, self.entry(interest=('subject', 'hand', {'target': 'tag:mob'})))

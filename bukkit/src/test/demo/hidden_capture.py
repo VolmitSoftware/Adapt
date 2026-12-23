@@ -1333,7 +1333,13 @@ class HiddenTake:
         beats.run_steps(entry.prelude, context)
         context.timeline.clear()
         interests = self.interest(actor_entry if simultaneous is not None else entry)
-        self.bridge.send('interest', **interests)
+        # An authored opening pause lets the player take in the scene. The idle hand can
+        # otherwise start following the subject while the camera is still being set up.
+        hold_open = bool(entry.beats and entry.beats[0]['verb'] == 'idle' and 'focus' in interests)
+        if hold_open:
+            self.bridge.send('interest')
+        else:
+            self.bridge.send('interest', **interests)
         placed: Operator | None = None
         framing: dict = {}
         if self.observer and filmed:
@@ -1415,6 +1421,8 @@ class HiddenTake:
                     cleanup.callback(lambda: witnesses.extend(self.opponent_bridge.send('take-stop')['observations']))
                 # The lead-in counts from the capture's first tick, not from the waits before it.
                 wait.until(opened + lead_in)
+                if hold_open:
+                    self.bridge.send('interest', **interests)
                 beats.run_beats(entry, context)
                 record_phase.release_keys(self)
                 now: int = int(self.bridge.state()['ticks'])
