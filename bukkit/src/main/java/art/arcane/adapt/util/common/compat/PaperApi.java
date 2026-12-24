@@ -151,11 +151,13 @@ public final class PaperApi {
     return dash < 0 ? bukkit : bukkit.substring(0, dash);
   }
 
-  /** Spigot has no tick counter, so there it counts 50 ms steps of wall time since this class loaded. */
+  /** Spigot has no tick counter, so there it is {@link #wallTick()}. */
   public static long currentTick(Server server) {
-    if (PAPER) {
-      return server.getCurrentTick();
-    }
+    return PAPER ? server.getCurrentTick() : wallTick();
+  }
+
+  /** 50 ms steps of wall time since this class loaded, the same on every thread. */
+  public static long wallTick() {
     return (System.nanoTime() - START_NANOS) / NANOS_PER_TICK;
   }
 

@@ -47,7 +47,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * ability whose slot it fills, see {@link AdaptServer#hasOnlineLearner(java.util.UUID, String)}), and {@link EventPriority#HIGHEST} damage handlers run inside the
  * {@link DamageEventDispatcher} so death saves keep their order. Interact handlers receive cancelled interactions
  * (Bukkit reports every air click cancelled) and, unless marked {@link ReceiveCancelledEvents}, skip the ones whose
- * relevant use was denied ({@code PlayerInteractEvent#isUseDenied}).
+ * relevant use was denied ({@code PlayerInteractEvent#isUseDenied}). A right click that arrives with only its block use
+ * denied, as one at a creature in front of a block does, reaches them as a click on air.
  * Every other object registers its {@code @Handle} methods with their declared cancelled filter, as Bukkit
  * {@code @EventHandler(ignoreCancelled)} did: {@link ReceiveCancelledEvents} also opts in, and a handler that ignores
  * cancelled events also skips deaths the platform cancelled.
@@ -205,7 +206,8 @@ public class ComponentRegistrar {
 
   /**
    * Interact handlers receive every interaction, as cancelled air clicks are normal on Bukkit; unless marked
-   * {@link ReceiveCancelledEvents} they skip the ones whose relevant use was denied.
+   * {@link ReceiveCancelledEvents} they skip the ones whose relevant use was denied, and get a right click whose block
+   * use alone was denied on arrival as a click on air ({@link PlayerInteractEvent#blockWithheld()}).
    */
   public static boolean enforcesInteractionValidity(HandlerMethod method) {
     return PlayerInteractEvent.class.isAssignableFrom(method.eventType())
@@ -256,8 +258,12 @@ public class ComponentRegistrar {
   private static EventListener<AdaptEvent> cancellationFilter(HandlerMethod method, EventListener<AdaptEvent> handler) {
     if (enforcesInteractionValidity(method)) {
       return event -> {
-        if (!((PlayerInteractEvent) event).isUseDenied()) {
-          handler.handle(event);
+        PlayerInteractEvent click = (PlayerInteractEvent) event;
+        boolean withheld = WithheldBlockClicks.arrivedWithheld(click);
+        if (!click.isUseDenied()) {
+          handler.handle(click);
+        } else if (withheld && click.startsItemUse()) {
+          useItemOnly(click, handler);
         }
       };
     }
@@ -265,6 +271,16 @@ public class ComponentRegistrar {
       return platformCancelledDeathFilter(handler);
     }
     return handler;
+  }
+
+  /** Hands {@code click} on as a click on air and takes back the item use the handler left. */
+  private static void useItemOnly(PlayerInteractEvent click, EventListener<AdaptEvent> handler) throws Exception {
+    PlayerInteractEvent air = click.withoutBlock();
+    try {
+      handler.handle(air);
+    } finally {
+      click.setUseItem(air.useItem());
+    }
   }
 
   private static EventListener<AdaptEvent> platformCancelledDeathFilter(EventListener<AdaptEvent> handler) {

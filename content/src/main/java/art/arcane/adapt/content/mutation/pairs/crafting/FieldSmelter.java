@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -67,7 +68,7 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
     if (!selected && !BLAST_FURNACE.equals(held)) {
       return;
     }
-    BlockRef heat = e.clickedBlock() != null ? e.clickedBlock() : player.targetBlock(5);
+    BlockRef heat = BlockClicks.aimed(e, 5);
     if (heat == null || !(HEAT.contains(heat.type()) || selected && FURNACES.contains(heat.type())
         && "true".equals(heat.state().property("lit")))) {
       return;

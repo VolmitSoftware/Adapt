@@ -10,8 +10,10 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
@@ -56,6 +58,18 @@ class VineLashTest {
     Vec3 pull = zombie.velocity();
     assertThat(pull.z() * 8D).isCloseTo(2D - 7.5D, within(0.01D));
     assertThat(pull.x()).isCloseTo(0D, within(0.01D));
+  }
+
+  @Test
+  void aCreatureStandingInFrontOfABlockIsLashedToo() {
+    pair.learn(AbilitySlot.FIRST, 1, VineLash.class);
+    FakeLiving zombie = pair.zombie(0.5D, 3.5D);
+    BlockRef wall = pair.bench.world.set(0, 62, 4, "stone").blockAt(0, 62, 4);
+
+    pair.bench.adapt.post(new PlayerInteractEvent(pair.bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+        pair.bench.player.inventory().mainHand(), wall, BlockFace.NORTH, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(zombie.velocity().z()).isNegative();
   }
 
   @Test

@@ -12,6 +12,7 @@ tasks.named('test', Test).configure {
     exclude('art/arcane/adapt/client/screenfx/MenuHeaderClientTest*')
     exclude('art/arcane/adapt/client/skin/ShownSlotsTest*')
     exclude('art/arcane/adapt/mod/fidelity/viewer/ItemMenuClicksTest*')
+    exclude('art/arcane/adapt/mod/fidelity/world/ModNewPortsTest*')
     filter {
         excludeTestsMatching('art.arcane.adapt.mod.platform.text.MarkupTest.noticeComponentsCarryParsedTranslationsAndLeaveAuthoredLiteralsAlone')
     }

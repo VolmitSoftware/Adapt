@@ -162,7 +162,7 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
     super.unregister();
   }
 
-  @ConfigDescription("A shadow decoy uses one loose block of dirt, sand or other soft ground from your pack to stand up to four times longer. Hold the block to choose its disguise.")
+  @ConfigDescription("A shadow decoy uses one loose block of dirt, sand or other soft ground from your pack to stand up to four times longer. A block in your main hand is used first.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times Phantom Decoy's lifetime a packed decoy stands, at levels 1, 2 and 3.", impact = "Higher values keep the decoy up longer.")
     double[] lifetimeByLevel = {2D, 3D, 4D};

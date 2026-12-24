@@ -61,6 +61,19 @@ class SkewerSlideTest {
   }
 
   @Test
+  void aCreatureASpearsLengthAheadIsCaught() {
+    zombie.teleport(zombie.location().add(0D, 0D, 1.2D), TeleportCause.PLUGIN);
+    learn(1);
+    try (KineticsCueSpy spy = new KineticsCueSpy()) {
+      slide();
+      move(0D, 0.1D);
+      k.bench.advance(1);
+
+      assertThat(spy.named("skewer_slide")).isNotEmpty();
+    }
+  }
+
+  @Test
   void aWallAtTheEndAddsTheBonusAndStunsIt() {
     learn(1);
     k.bench.world.set(0, Y, 2, "stone");

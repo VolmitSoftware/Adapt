@@ -5,6 +5,7 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 /** Who a right click on a block belongs to, decided the way vanilla decides it. */
 @ApiStatus.Experimental
@@ -21,5 +22,16 @@ public final class BlockClicks {
     BlockRef block = e.clickedBlock();
     return e.action() == InteractAction.RIGHT_CLICK_BLOCK && block != null && !e.player().isSneaking()
         && AdaptApi.platform().host().items().isInteractable(block.type());
+  }
+
+  /**
+   * The block a click is about: the one clicked, or for a click on air the one in sight within {@code reach}. Null when
+   * there is none, or when the click went to a creature in front of it or the block's use was denied.
+   */
+  public static @Nullable BlockRef aimed(PlayerInteractEvent e, double reach) {
+    if (e.clickedBlock() != null) {
+      return e.clickedBlock();
+    }
+    return e.blockWithheld() ? null : e.player().targetBlock(reach);
   }
 }

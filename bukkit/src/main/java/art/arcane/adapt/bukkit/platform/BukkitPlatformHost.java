@@ -205,7 +205,8 @@ public final class BukkitPlatformHost implements PlatformHost {
 
   @Override
   public long currentTick() {
-    return PaperApi.currentTick(server);
+    // Folia counts ticks per region and has none outside one, so its counts cannot be compared.
+    return scheduler.isRegionized() ? PaperApi.wallTick() : PaperApi.currentTick(server);
   }
 
   @Override

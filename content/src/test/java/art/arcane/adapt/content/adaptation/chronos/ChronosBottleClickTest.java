@@ -87,7 +87,8 @@ class ChronosBottleClickTest {
 
     assertThat(afterCalf).isLessThan(60D);
     assertThat(platform.host().animals().age(calf)).isGreaterThan(BABY_AGE);
-    assertThat(stored()).isEqualTo(afterCalf);
+    // A carried bottle recharges by the clock, so it may hold a little more by now.
+    assertThat(stored()).isGreaterThanOrEqualTo(afterCalf);
     assertThat(furnace.cookTime()).isZero();
   }
 

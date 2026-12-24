@@ -47,6 +47,26 @@ class BukkitPlatformHostTest {
     assertThat(host(plugins, false).has(Capability.FOLIA_REGIONS)).isFalse();
   }
 
+  /** Folia throws outside a region and counts each region on its own, so its counter cannot be the shared clock. */
+  @Test
+  void aRegionizedServerHasOneClockForEveryThread() {
+    Server server = mock(Server.class);
+    when(server.getCurrentTick()).thenThrow(new IllegalStateException("No currently ticking region"));
+
+    BukkitPlatformHost host = host(server, true);
+
+    long first = host.currentTick();
+    assertThat(host.currentTick()).isBetween(first, first + 20L);
+  }
+
+  @Test
+  void anOrdinaryPaperServerKeepsItsOwnTickCounter() {
+    Server server = mock(Server.class);
+    when(server.getCurrentTick()).thenReturn(1234);
+
+    assertThat(host(server, false).currentTick()).isEqualTo(1234L);
+  }
+
   @Test
   void everyProtectionPluginCounts() {
     for (String name : BukkitPlatformHost.PROTECTION_PLUGINS) {
@@ -87,6 +107,10 @@ class BukkitPlatformHostTest {
   private static BukkitPlatformHost host(PluginManager plugins, boolean regionized) {
     Server server = mock(Server.class);
     when(server.getPluginManager()).thenReturn(plugins);
+    return host(server, regionized);
+  }
+
+  private static BukkitPlatformHost host(Server server, boolean regionized) {
     AdaptScheduler scheduler = mock(AdaptScheduler.class);
     when(scheduler.isRegionized()).thenReturn(regionized);
     return new BukkitPlatformHost(server, mock(Plugin.class), mock(PlatformLog.class), scheduler);

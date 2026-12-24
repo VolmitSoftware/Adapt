@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 
 /** Hunter leading Discovery, third ability: Omniscience follows whatever your snare caught, however far you are. */
@@ -43,6 +44,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
   private static final String POINTER = "snare-pointer-";
   /** Each owner's catches still shown, by the caught creature. */
   private final Map<UUID, Map<UUID, Alarm>> alarms = playerState();
+  private final AtomicLong catches = new AtomicLong();
   private final BiConsumer<PlayerRef, LivingRef> listener = this::caught;
 
   public SnareAlarm(MutationSlot slot) {
@@ -73,7 +75,8 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
     if (caught == null || !within(use.player(), caught, reach)) {
       return Outcome.MISSED;
     }
-    Alarm alarm = new Alarm(System.currentTimeMillis() + byLevel(getConfig().shownMillisByLevel, use.level()), reach);
+    Alarm alarm = new Alarm(System.currentTimeMillis() + byLevel(getConfig().shownMillisByLevel, use.level()), reach,
+        catches.incrementAndGet());
     alarms.compute(use.player().uuid(), (UUID owner, Map<UUID, Alarm> mine) -> {
       Map<UUID, Alarm> held = mine == null ? new ConcurrentHashMap<>() : mine;
       held.put(caught.uuid(), alarm);
@@ -118,12 +121,12 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
         continue;
       }
       live.put(caught, alarm);
-      newest = Math.max(newest, alarm.until());
+      newest = Math.max(newest, alarm.order());
     }
     long latest = newest;
     AdaptApi.scheduler().runEntity(player, () -> live.forEach((EntityRef caught, Alarm alarm) -> {
       if (within(player, caught, alarm.reach())) {
-        show(player, caught, alarm.until() == latest);
+        show(player, caught, alarm.order() == latest);
       }
     }));
   }
@@ -167,7 +170,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
         && caught.location().distanceSquared(player.location()) <= reach * reach;
   }
 
-  private record Alarm(long until, double reach) {
+  private record Alarm(long until, double reach, long order) {
   }
 
   @ConfigDescription("Omniscience shows the direction and distance of whatever your snare caught for a while.")

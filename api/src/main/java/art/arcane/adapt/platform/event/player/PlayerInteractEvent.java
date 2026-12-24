@@ -28,11 +28,18 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
   private final BlockRef clickedBlock;
   private final BlockFace clickedFace;
   private final Vec3 clickedPosition;
+  private final boolean blockWithheld;
   private UseResult useBlock;
   private UseResult useItem;
 
   public PlayerInteractEvent(PlayerRef player, InteractAction action, Hand hand, ItemRef item, BlockRef clickedBlock,
                              BlockFace clickedFace, Vec3 clickedPosition, UseResult useBlock, UseResult useItem) {
+    this(player, action, hand, item, clickedBlock, clickedFace, clickedPosition, useBlock, useItem, false);
+  }
+
+  private PlayerInteractEvent(PlayerRef player, InteractAction action, Hand hand, ItemRef item, BlockRef clickedBlock,
+                              BlockFace clickedFace, Vec3 clickedPosition, UseResult useBlock, UseResult useItem,
+                              boolean blockWithheld) {
     this.player = Objects.requireNonNull(player, "player");
     this.action = Objects.requireNonNull(action, "action");
     this.hand = hand;
@@ -40,6 +47,7 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
     this.clickedBlock = clickedBlock;
     this.clickedFace = clickedFace;
     this.clickedPosition = clickedPosition;
+    this.blockWithheld = blockWithheld;
     this.useBlock = useBlock == null ? UseResult.DEFAULT : useBlock;
     this.useItem = useItem == null ? UseResult.DEFAULT : useItem;
   }
@@ -82,6 +90,14 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
   /** True when a block was clicked or stepped on. */
   public boolean hasBlock() {
     return clickedBlock != null;
+  }
+
+  /**
+   * True for a click on air that stands in for one on a block whose use was denied, such as the block behind a clicked
+   * creature. The block in sight is not what the player clicked, so a handler must not act on it.
+   */
+  public boolean blockWithheld() {
+    return blockWithheld;
   }
 
   /** True when the hand holds a non-empty item. */
@@ -136,6 +152,16 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
    */
   public boolean startsAirItemUse() {
     return startsItemUse() && (clickedBlock == null || useBlock == UseResult.DENY);
+  }
+
+  /** This right click on a block as a click on air, for handlers that may use the item but not the block. */
+  @ApiStatus.Internal
+  public PlayerInteractEvent withoutBlock() {
+    PlayerInteractEvent air = new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, hand, item, null, null, null,
+        UseResult.DENY, useItem, true);
+    air.setDispatchId(dispatchId());
+    air.setDispatchCancelled(this::dispatchCancelled);
+    return air;
   }
 
   /** {@code true} denies both uses; {@code false} resets each denied use to {@link UseResult#DEFAULT}. */

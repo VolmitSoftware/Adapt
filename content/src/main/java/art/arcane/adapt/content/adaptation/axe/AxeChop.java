@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.api.fx.BrushPath;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.fx.FxAttach;
@@ -136,7 +137,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
       return;
     }
 
-    BlockRef target = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
+    BlockRef target = BlockClicks.aimed(e, 5);
     if (chops(p, target)) {
       e.setCancelled(true);
       fell(p, target);

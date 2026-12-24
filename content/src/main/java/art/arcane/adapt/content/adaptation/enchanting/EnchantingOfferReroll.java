@@ -37,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -109,8 +110,7 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
       return;
     }
 
-    BlockRef table = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock()
-        : p.targetBlock(masterworked(p) ? getConfig().masterworkReach : 5);
+    BlockRef table = BlockClicks.aimed(e, masterworked(p) ? getConfig().masterworkReach : 5);
     if (reroll(p, table)) {
       e.setCancelled(true);
     }

@@ -84,6 +84,17 @@ if (gravityPresent) {
     logger.lifecycle("Optics gravity sources not found in ${wormholes}; this build carries Optics core only")
 }
 
+// The SRG step renames mixin members by class, and it runs on the relocated jar.
+if (gravityPresent && opticsLoader == 'forge' && opticsTargetProperties.forgeRuntimeMappings == 'srg') {
+    Provider<RegularFile> mixinNames = layout.buildDirectory.file('mixin/adapt.refmap.json.mappings.tsrg')
+    tasks.named('compileJava').configure {
+        doLast {
+            File names = mixinNames.get().asFile
+            names.text = names.text.replace('art/arcane/optics/', 'art/arcane/adapt/shadow/optics/')
+        }
+    }
+}
+
 tasks.named('shadowJar').configure {
     relocate('art.arcane.optics', 'art.arcane.adapt.shadow.optics')
     if (gravityPresent) {

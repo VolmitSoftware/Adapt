@@ -100,6 +100,20 @@ class AxeRuntimeTest {
   }
 
   @Test
+  void aClickOnACreatureLeavesTheTreeBehindItStanding() {
+    for (int y = 61; y <= 64; y++) {
+      world.set(0, y, 2, "oak_log");
+    }
+    player.holding(FakeItem.tool("iron_axe", 250));
+    player.setSneaking(true);
+
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, player.inventory().mainHand(),
+        world.blockAt(0, 62, 2), BlockFace.NORTH, null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(world.blockAt(0, 64, 2).type()).isEqualTo(OAK_LOG);
+  }
+
+  @Test
   void logSwapCountsOnlyClicksThatTakeTheResult() {
     ItemRef result = FakeItem.of("oak_log").copyWithAmount(8);
 

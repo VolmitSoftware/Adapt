@@ -298,7 +298,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
     BlockFace face = event.clickedFace();
     if (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR) {
-      BlockHit far = farHit(player);
+      BlockHit far = event.blockWithheld() ? null : farHit(player);
       if (far == null) {
         return;
       }
@@ -479,7 +479,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
     InteractAction action = event.action();
     boolean onBlock = action == InteractAction.LEFT_CLICK_BLOCK || action == InteractAction.RIGHT_CLICK_BLOCK;
-    boolean reached = (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR) && farHit(player) != null;
+    boolean reached = (action == InteractAction.LEFT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_AIR)
+        && !event.blockWithheld() && farHit(player) != null;
     if (onBlock || reached) {
       event.setCancelled(true);
     }
@@ -586,7 +587,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.architect.chalk_line.cleared").resolve());
         return;
       }
-      BlockHit far = farHit(player);
+      BlockHit far = event.blockWithheld() ? null : farHit(player);
       if (far == null) {
         if (action == InteractAction.RIGHT_CLICK_AIR) {
           WandData wand = plannedWand(player);

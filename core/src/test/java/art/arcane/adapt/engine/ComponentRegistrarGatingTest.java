@@ -228,7 +228,9 @@ class ComponentRegistrarGatingTest {
   }
 
   private static PlayerInteractEvent blockClick() {
-    return new PlayerInteractEvent(mock(PlayerRef.class), InteractAction.RIGHT_CLICK_BLOCK, null, null,
+    PlayerRef player = mock(PlayerRef.class);
+    when(player.uuid()).thenReturn(UUID.randomUUID());
+    return new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, null, null,
         mock(BlockRef.class), null, null, UseResult.DEFAULT, UseResult.DEFAULT);
   }
 
@@ -346,7 +348,7 @@ class ComponentRegistrarGatingTest {
   void gateSkipsVetoedBlockClicks() {
     registrar.register(mock(InteractAdaptation.class, CALLS_REAL_METHODS));
     PlayerInteractEvent event = blockClick();
-    event.setUseBlock(UseResult.DENY);
+    event.setCancelled(true);
     bus.post(event);
     assertEquals(0, InteractAdaptation.HITS.get());
   }

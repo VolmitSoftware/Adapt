@@ -39,6 +39,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -135,11 +136,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
       return;
     }
 
-    BlockRef target = e.clickedBlock();
-    if (target == null) {
-      target = p.targetBlock(5);
-    }
-
+    BlockRef target = BlockClicks.aimed(e, 5);
     if (target == null) {
       return;
     }

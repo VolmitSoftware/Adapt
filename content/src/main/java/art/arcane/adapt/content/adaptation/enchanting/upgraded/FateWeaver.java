@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingOffers;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
@@ -121,7 +122,7 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
       return;
     }
 
-    if (reroll(p, action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5))) {
+    if (reroll(p, BlockClicks.aimed(e, 5))) {
       e.setCancelled(true);
     }
   }

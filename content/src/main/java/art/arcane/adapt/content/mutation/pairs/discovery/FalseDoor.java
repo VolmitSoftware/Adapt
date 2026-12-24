@@ -362,7 +362,7 @@ public final class FalseDoor extends PairAbility<FalseDoor.Config> {
     return (int) Math.max(1L, millis / 50L);
   }
 
-  @ConfigDescription("Your Mason's Eraser opens a doorway through any wall of a structure you have found, and the wall closes behind you.")
+  @ConfigDescription("Your Mason's Eraser opens a doorway through the wall of a structure you have logged, and the wall closes behind you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Doorway width in blocks at levels 1, 2 and 3.", impact = "Higher values open wider doorways.")
     int[] widthByLevel = {1, 2, 2};

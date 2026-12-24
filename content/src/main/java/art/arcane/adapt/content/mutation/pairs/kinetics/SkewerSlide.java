@@ -292,9 +292,9 @@ public final class SkewerSlide extends PairAbility<SkewerSlide.Config> {
     @ConfigDoc(value = "Knockback of the end hit, in blocks per tick.", impact = "Higher values throw the target farther.")
     double endKnockback = 0.4D;
     @ConfigDoc(value = "Gap between your box and a creature's that counts as touching, in blocks.", impact = "Higher values skewer from farther.")
-    double contactReach = 0.3D;
+    double contactReach = 1.5D;
     @ConfigDoc(value = "Search reach for creatures near the slide, in blocks.", impact = "Higher values look farther for contacts.")
-    double contactRadius = 2.5D;
+    double contactRadius = 3.5D;
     @ConfigDoc(value = "How far ahead of the creature a wall or another creature counts as met, in blocks.", impact = "Higher values slam it sooner.")
     double wallReach = 0.35D;
 

@@ -41,6 +41,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.xp.ItemTransferXp;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.RiftDeclarations;
@@ -148,7 +149,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
       return;
     }
 
-    BlockRef target = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
+    BlockRef target = BlockClicks.aimed(e, 5);
     if (target == null) {
       return;
     }

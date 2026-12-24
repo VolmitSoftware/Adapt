@@ -1,8 +1,7 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
-import art.arcane.adapt.util.common.compat.PaperApi;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -25,7 +24,7 @@ final class EntityClickTranslations {
   }
 
   static List<Translation<?>> all() {
-    return of(PlayerInteractAtEntityEvent.class, () -> PaperApi.currentTick(Bukkit.getServer()));
+    return of(PlayerInteractAtEntityEvent.class, () -> AdaptApi.clock().tick());
   }
 
   static List<Translation<?>> of(Class<? extends PlayerInteractAtEntityEvent> positioned, LongSupplier ticks) {

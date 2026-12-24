@@ -84,7 +84,7 @@ public final class StoppedImpact extends PairAbility<StoppedImpact.Config> {
     long now = AdaptApi.clock().tick();
     zones.values().removeIf((Zone zone) -> zone.until() <= now);
     for (Zone zone : zones.values()) {
-      slowBosses(zone);
+      AdaptApi.scheduler().runAt(zone.center(), () -> slowBosses(zone));
     }
   }
 

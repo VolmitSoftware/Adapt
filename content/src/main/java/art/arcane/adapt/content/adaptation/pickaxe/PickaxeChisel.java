@@ -45,6 +45,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
@@ -226,7 +227,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       return;
     }
 
-    BlockRef target = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
+    BlockRef target = BlockClicks.aimed(e, 5);
     if (target == null) {
       return;
     }

@@ -310,8 +310,8 @@ back = "Back"
 
 [mutated.signature.discovery.architect.third]
 name = "False Door"
-description = "Your Mason's Eraser opens a doorway through any structure wall, and the wall closes behind you."
-usage = "Use the Mason's Eraser on the wall of a structure you have found"
+description = "Your Mason's Eraser opens a doorway through the wall of a structure you have logged, and the wall closes behind you."
+usage = "Log the structure with Trailblazer or Explorer's Luck, then use the Mason's Eraser on its wall"
 lore1 = "Wall depth"
 lore2 = "Doorway stays open"
 lore3 = "Cooldown"

@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.item.multiItems.OmniTool;
 import art.arcane.adapt.content.skill.ExcavationDeclarations;
@@ -194,7 +195,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
           return;
         }
         ItemRef hand = p.inventory().mainHand();
-        BlockRef block = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
+        BlockRef block = BlockClicks.aimed(e, 5);
         if (block != null) {
           if (OmniToolBlocks.isFarmable(block.type())) {
             if (!ItemKinds.isHoe(hand)) {

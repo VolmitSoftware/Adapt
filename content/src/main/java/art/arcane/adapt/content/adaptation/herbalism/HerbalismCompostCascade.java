@@ -41,6 +41,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.fx.NatureLooks;
@@ -170,8 +171,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
-    BlockRef clicked = e.clickedBlock();
-    cascade(p, clicked == null ? p.targetBlock(5) : clicked, clicked == null, e);
+    cascade(p, BlockClicks.aimed(e, 5), !e.hasBlock(), e);
   }
 
   private void cascade(PlayerRef p, @Nullable BlockRef composter, boolean probe, PlayerInteractEvent e) {

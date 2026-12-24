@@ -2,11 +2,14 @@ package art.arcane.adapt.client.theme;
 
 import org.junit.jupiter.api.Test;
 
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -143,10 +146,16 @@ class BandSceneTest {
                 for (PageTheme theme : themes()) {
                     for (BandStage stage : BandStage.of(geometry, theme)) {
                         Map<Long, Object[]> rects = spritesByRect(stage);
+                        List<int[]> strip = stage.behind() ? strip(stage) : List.of();
+                        Set<IntBuffer> checked = new HashSet<>();
                         for (long millis = 0; millis < loopMillis(stage) * 2; millis += STEP_MILLIS) {
                             for (int[] b : frame(List.of(stage), millis)) {
+                                // The same sprite in the same place gives the same answer on every frame.
+                                if (!checked.add(IntBuffer.wrap(b))) {
+                                    continue;
+                                }
                                 // a strip piece, whichever frame of its tile it shows
-                                if (stage.behind() && strip(stage).stream().anyMatch((int[] piece) -> Arrays.equals(piece, 0, 4, b, 0, 4))) {
+                                if (strip.stream().anyMatch((int[] piece) -> Arrays.equals(piece, 0, 4, b, 0, 4))) {
                                     continue;
                                 }
                                 String at = theme.lead().skill() + "/" + (theme.mutated() ? theme.partner().skill() : "") + " leaf " + leaf + " on "

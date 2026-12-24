@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.xp.XpProvenance;
@@ -492,7 +493,7 @@ public final class ChronosBottle {
       return;
     }
 
-    BlockRef clicked = action == InteractAction.RIGHT_CLICK_BLOCK ? e.clickedBlock() : p.targetBlock(5);
+    BlockRef clicked = BlockClicks.aimed(e, 5);
     if (clicked == null) {
       return;
     }

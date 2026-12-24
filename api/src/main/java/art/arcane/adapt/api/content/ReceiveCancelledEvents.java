@@ -15,7 +15,8 @@ import java.lang.annotation.Target;
  *
  * <p>Player interactions are the exception: Bukkit posts air clicks already cancelled, so a
  * {@code PlayerInteractEvent} handler always receives cancelled interactions. Without this annotation it only skips
- * those whose block or item use was denied.
+ * those whose block or item use was denied, and gets a right click that arrives with only its block use denied as a click
+ * on air. Paper posts such a click for one at a creature with a block behind it.
  */
 @ApiStatus.AvailableSince("1.0.0")
 @Documented

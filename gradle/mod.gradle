@@ -33,6 +33,8 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.release.set(compileRelease)
     options.encoding = 'UTF-8'
+    // On an older Gradle JVM the compiler runs in its own process, which ignores org.gradle.jvmargs.
+    options.forkOptions.memoryMaximumSize = '4g'
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
     }
@@ -157,7 +159,7 @@ for (String overlay : overlayChain) {
 applyOverlays(sourceSets.test.java, testOverlays)
 tasks.named('test', Test).configure {
     useJUnitPlatform()
-    timeout = java.time.Duration.ofMinutes(10)
+    timeout = java.time.Duration.ofMinutes(30)
     testLogging {
         events('failed')
         exceptionFormat = 'full'

@@ -78,7 +78,7 @@ lore1 = "Sprint speed kept"
 
 [mutated.signature.stealth.excavation.second]
 name = "Mound Decoy"
-description = "A shadow decoy uses one loose block of dirt, sand or other soft ground from your pack to stand up to four times longer. Hold the block to choose its disguise."
+description = "A shadow decoy uses one loose block of dirt, sand or other soft ground from your pack to stand up to four times longer. A block in your main hand is used first."
 usage = "Leave a decoy with a soft block in hand or in your pack"
 lore1 = "Decoy lifetime"
 
