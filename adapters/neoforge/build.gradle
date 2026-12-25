@@ -36,3 +36,6 @@ neoForge {
         }
     }
 }
+
+// Older NeoForge versions give a run only the libraries listed here.
+configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle)

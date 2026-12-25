@@ -66,17 +66,17 @@ if (gravityPresent) {
         }
     }
 
-    // Each loader finds the relocated config by its new name.
+    // Development runs read the config under its own name; shadowJar renames it together with these entries.
     tasks.named('processResources', ProcessResources).configure {
         filesMatching('fabric.mod.json') {
             filter { String line ->
-                line.contains('"mixins": [') ? line.replaceFirst(/]\s*,\s*$/, ", \"${relocatedGravityConfig}\"],") : line
+                line.contains('"mixins": [') ? line.replaceFirst(/]\s*,\s*$/, ", \"${gravityConfig}\"],") : line
             }
         }
         filesMatching('META-INF/neoforge.mods.toml') {
             filter { String line ->
                 line.trim() == 'config = "adapt.mixins.json"'
-                    ? line + "\n\n[[mixins]]\nconfig = \"${relocatedGravityConfig}\"" : line
+                    ? line + "\n\n[[mixins]]\nconfig = \"${gravityConfig}\"" : line
             }
         }
     }
@@ -106,6 +106,9 @@ tasks.named('shadowJar').configure {
                 String relocated = line.replace('art.arcane.optics.', 'art.arcane.adapt.shadow.optics.')
                 legacyRefmap && relocated.trim().startsWith('"required"') ? relocated + '\n  "refmap": "adapt.refmap.json",' : relocated
             }
+        }
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+            filter { String line -> line.replace("\"${gravityConfig}\"", "\"${relocatedGravityConfig}\"") }
         }
         filesMatching('*refmap.json') {
             filter { String line -> line.replace('art/arcane/optics/', 'art/arcane/adapt/shadow/optics/') }

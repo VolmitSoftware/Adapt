@@ -28,6 +28,7 @@ mixin {
 configurations.configureEach {
     resolutionStrategy.force("it.unimi.dsi:fastutil:${libs.versions.legacyFastutil.get()}")
 }
+configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle)
 dependencies {
     annotationProcessor(variantOf(libs.mixin) { classifier('processor') })
     compileOnly(libs.mixinextras.common)
