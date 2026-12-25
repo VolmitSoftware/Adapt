@@ -1,8 +1,8 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptPorts;
-import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.IconRef;
@@ -16,6 +16,7 @@ import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.engine.gui.MasterworkWords;
 import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.BuiltInText;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.GuideMessages;
@@ -34,6 +35,7 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.pack.text.TextScripts;
+import art.arcane.adapt.platform.PlatformLog;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -56,9 +58,14 @@ import art.arcane.volmlib.util.localization.VolmitLocales;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.AfterParameterizedClassInvocation;
+import org.junit.jupiter.params.BeforeParameterizedClassInvocation;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -75,8 +82,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the pack can move off the title line is drawn in the title, never cut; text in a script it cannot move (Japanese,
  * Korean, Chinese, Hebrew) is left out of the title and carried by the tooltip of a control on the page.
  */
-class PackLocalesTest extends AdaptTestBase {
+@ParameterizedClass(name = "{0}")
+@MethodSource("locales")
+class PackLocalesTest {
   private static final Path BUNDLES = Path.of("../src/main/resources");
+  private static final PackResources RESOURCES = PackSamples.resources();
   private static final String CUT = "..";
   private static final String AGILITY = "adapt:agility";
   private static final String SUPER_JUMP = "adapt:agility/super_jump";
@@ -86,44 +96,28 @@ class PackLocalesTest extends AdaptTestBase {
   private static final RecipeView.Item FEATHER = new RecipeView.Item(IconRef.item("minecraft:feather"), "", "", 2, List.of());
   private static final RecipeView.Item BOOTS = new RecipeView.Item(IconRef.item("minecraft:leather_boots"), "Springs", "", 1, List.of());
 
+  private static PlatformLog previousLog;
+
+  @Parameter
+  private String locale;
+
   private final FakePlayer player = new FakePlayer("Viewer", new Loc(new FakeWorld("world"), 0, 64, 0));
   private final FakePackWindows windows = new FakePackWindows();
-  private final PackResources resources = PackSamples.resources();
   private final ScreenFixtures.Server server = new ScreenFixtures.Server();
   private final ScreenFixtures.Prompts prompts = new ScreenFixtures.Prompts();
-  private final PackMenuHost host = new PackMenuHost(new FakeMenuHost(), windows, (PlayerRef ignored) -> true, () -> resources);
+  private final PackMenuHost host = new PackMenuHost(new FakeMenuHost(), windows, (PlayerRef ignored) -> true, () -> RESOURCES);
   private final PackScreens screens = new PackScreens(host, server, server, prompts, new ScreenFixtures.Clock(), new ScreenFixtures.Speaker());
 
   /** A label of the page and the slot of the control whose tooltip carries it when the title cannot, null for any control. */
   private record Label(String markup, PackSlot control) {
   }
 
-  @BeforeEach
-  void wire() {
-    server.screens = screens;
-    server.catalog = ScreenFixtures.withMasterwork(ScreenFixtures.catalog(), 10, 1);
-  }
-
-  @AfterEach
-  void uninstall() throws IOException {
-    AdaptPorts.uninstall(PackScreens.class);
-    AdaptConfig.selectLanguage("en_US");
-    AdaptLanguage.reloadPassive();
-  }
-
-  static List<Arguments> cases() {
-    List<String> locales = new ArrayList<>(List.of("en_US"));
-    locales.addAll(VolmitLocales.nonEnglish());
-    List<Arguments> cases = new ArrayList<>();
-    for (String locale : locales) {
-      cases.add(Arguments.of(locale, true));
-      cases.add(Arguments.of(locale, false));
-    }
-    return cases;
-  }
-
-  private void speak(String locale, boolean lower) throws IOException {
-    windows.support = lower ? PackSupport.FULL : PackSupport.NONE;
+  /** Loads {@code locale} once for all its cases: reading one language file takes far longer than the cases do. */
+  @BeforeParameterizedClassInvocation
+  static void load(String locale, @TempDir Path data) throws IOException {
+    previousLog = AdaptEnvironment.log();
+    AdaptEnvironment.install(previousLog, () -> data);
+    BuiltInText.install();
     if (!locale.equals("en_US")) {
       Path file = AdaptLanguage.languageFolder().toPath().resolve(locale + ".toml");
       Files.createDirectories(file.getParent());
@@ -132,12 +126,41 @@ class PackLocalesTest extends AdaptTestBase {
     AdaptConfig.selectLanguage(locale);
     assertThat(AdaptLanguage.reloadPassive()).isTrue();
     assertThat(AdaptLanguage.activeLocale()).isEqualTo(locale);
+  }
+
+  @AfterParameterizedClassInvocation
+  static void unload() throws IOException {
+    AdaptConfig.selectLanguage("en_US");
+    AdaptLanguage.reloadPassive();
+    BuiltInText.uninstall();
+    AdaptEnvironment.install(previousLog, () -> null);
+  }
+
+  @BeforeEach
+  void wire() {
+    server.screens = screens;
+    server.catalog = ScreenFixtures.withMasterwork(ScreenFixtures.catalog(), 10, 1);
     server.words = new MutationWords(plain(MutationMessages.MUTATE), plain(MutationMessages.LEAD_ROLE),
         plain(MutationMessages.PARTNER_ROLE), plain(MutationMessages.GAINS), plain(MutationMessages.LOSES), plain(MutationMessages.HOLD),
         plain(MutationMessages.PERMANENT), plain(MutationMessages.SWAP_LEAD),
         C.stripColor(AdaptLanguage.text(MutationMessages.LEVEL, args("level", "{level}"))));
     server.summary = C.stripColor(AdaptLanguage.text(MutationMessages.LEVEL, args("level", 4))) + " · "
         + C.stripColor(AdaptLanguage.text(MutationMessages.KNOWLEDGE, args("knowledge", 3)));
+  }
+
+  @AfterEach
+  void uninstall() {
+    AdaptPorts.uninstall(PackScreens.class);
+  }
+
+  static List<String> locales() {
+    List<String> locales = new ArrayList<>(List.of("en_US"));
+    locales.addAll(VolmitLocales.nonEnglish());
+    return locales;
+  }
+
+  private void show(boolean lower) {
+    windows.support = lower ? PackSupport.FULL : PackSupport.NONE;
   }
 
   private static String plain(TextKey key) {
@@ -161,7 +184,7 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   private ScreenLayout layout(String screen) {
-    return resources.layout().screen(screen, windows.support.lowerSlots());
+    return RESOURCES.layout().screen(screen, windows.support.lowerSlots());
   }
 
   private PackSlot slot(String screen, String role) {
@@ -208,7 +231,7 @@ class PackLocalesTest extends AdaptTestBase {
    * absent from it and shown in its control's tooltip. Lines of the title are joined by pen shifts, not spaces, so
    * both are left out of the comparison.
    */
-  private void assertComplete(String locale, List<Label> labels) {
+  private void assertComplete(List<Label> labels) {
     String title = window().surface.titleText();
     SoftAssertions softly = new SoftAssertions();
     softly.assertThat(cuts(title)).as("%s cut", locale).isEmpty();
@@ -244,12 +267,12 @@ class PackLocalesTest extends AdaptTestBase {
    * drawn whole in some leaf's title or, when its script cannot leave the title line, left out of every title and
    * carried by its control's tooltip on some leaf.
    */
-  private void assertCompleteOnSomeLeaf(String locale, List<Label> labels) {
-    assertCompleteOnSomeLeaf(locale, labels, (int leaf) -> screens.page(player, leaf));
+  private void assertCompleteOnSomeLeaf(List<Label> labels) {
+    assertCompleteOnSomeLeaf(labels, (int leaf) -> screens.page(player, leaf));
   }
 
-  /** {@link #assertCompleteOnSomeLeaf(String, List)} turning the leaves with {@code turn}, given the leaf to show. */
-  private void assertCompleteOnSomeLeaf(String locale, List<Label> labels, IntConsumer turn) {
+  /** {@link #assertCompleteOnSomeLeaf(List)} turning the leaves with {@code turn}, given the leaf to show. */
+  private void assertCompleteOnSomeLeaf(List<Label> labels, IntConsumer turn) {
     List<String> titles = new ArrayList<>();
     List<List<String>> tooltips = new ArrayList<>();
     for (int index = 0; index < labels.size(); index++) {
@@ -297,7 +320,7 @@ class PackLocalesTest extends AdaptTestBase {
         .add(MessageArgument.trusted("learned", 1)).add(MessageArgument.trusted("total", 2)).build());
     String plain = LegacyText.plain(words);
     TextSpec learned = layout(PackSkillScreen.SCREEN).text(learnedRole);
-    String shown = learned == null || (TextScripts.movable(plain) && resources.metrics().fits(plain, learned.width())) ? words : "1/2";
+    String shown = learned == null || (TextScripts.movable(plain) && RESOURCES.metrics().fits(plain, learned.width())) ? words : "1/2";
     return all(List.of(identityLevel(level), label(PackSkillScreen.SCREEN, learnedRole, shown, slot(PackSkillScreen.SCREEN, "icon"))));
   }
 
@@ -308,9 +331,9 @@ class PackLocalesTest extends AdaptTestBase {
   // The skills list.
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theSkillsListIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theSkillsListIsComplete(boolean lower) {
+    show(lower);
     screens.openSkills(player);
 
     List<Label> labels = new ArrayList<>(label(PackSkillsScreen.SCREEN, "search", text(GuiMessages.PACK_SEARCH),
@@ -318,30 +341,30 @@ class PackLocalesTest extends AdaptTestBase {
     List<Card> cards = layout(PackSkillsScreen.SCREEN).cards();
     labels.add(new Label(text(GuiMessages.PACK_LV, "level", 5), cards.get(0).icon()));
     labels.add(new Label(text(GuiMessages.PACK_LV, "level", 0), cards.get(1).icon()));
-    assertComplete(locale, labels);
+    assertComplete(labels);
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSearchWithoutMatchesIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSearchWithoutMatchesIsComplete(boolean lower) {
+    show(lower);
     prompts.answer = "zzz";
     screens.openSkills(player);
     assertThat(window().click(slot(PackSkillsScreen.SCREEN, "search"), ClickKind.LEFT)).isTrue();
 
-    assertComplete(locale, label(PackSkillsScreen.SCREEN, "empty", text(GuiMessages.PACK_NO_MATCHES), slot(PackSkillsScreen.SCREEN, "search")));
+    assertComplete(label(PackSkillsScreen.SCREEN, "empty", text(GuiMessages.PACK_NO_MATCHES), slot(PackSkillsScreen.SCREEN, "search")));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aListWithoutSkillsIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aListWithoutSkillsIsComplete(boolean lower) {
+    show(lower);
     PlayerView started = ScreenFixtures.player(0, 0L);
     server.player = new PlayerView(started.header(), List.of(), Map.of(), started.preferences(), started.access());
     server.inactive = false;
     screens.openSkills(player);
 
-    assertComplete(locale, all(List.of(
+    assertComplete(all(List.of(
         label(PackSkillsScreen.SCREEN, "search", text(GuiMessages.PACK_SEARCH), slot(PackSkillsScreen.SCREEN, "search")),
         label(PackSkillsScreen.SCREEN, "empty", text(GuiMessages.NO_SKILLS_AVAILABLE), slot(PackSkillsScreen.SCREEN, "search")))));
   }
@@ -349,13 +372,13 @@ class PackLocalesTest extends AdaptTestBase {
   // The skill page.
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMasterworkedSkillPageIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMasterworkedSkillPageIsComplete(boolean lower) {
+    show(lower);
     server.player = ScreenFixtures.masterwork(ScreenFixtures.player(1, 3L), MasterworkState.MASTERWORKED);
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MASTERWORKED, text(MasterworkMessages.MASTERWORKED),
             slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE_UNDER, text(GuiMessages.PACK_MUTATE),
@@ -363,100 +386,100 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSkillPageOfferingMasterworkIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSkillPageOfferingMasterworkIsComplete(boolean lower) {
+    show(lower);
     server.player = ScreenFixtures.masterwork(ScreenFixtures.player(1, 3L), MasterworkState.AVAILABLE);
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(MasterworkMessages.MASTERWORK), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE_UNDER, text(GuiMessages.PACK_MUTATE),
             slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE_UNDER)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSkillPageBelowTheMasterworkLevelIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSkillPageBelowTheMasterworkLevelIsComplete(boolean lower) {
+    show(lower);
     server.player = ScreenFixtures.masterwork(ScreenFixtures.player(1, 3L), MasterworkState.LEVEL_TOO_LOW);
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(MasterworkMessages.MASTERWORK), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMutatedSkillPageRefusingMasterworkIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMutatedSkillPageRefusingMasterworkIsComplete(boolean lower) {
+    show(lower);
     server.mutateOffered = false;
     server.player = ScreenFixtures.masterwork(ScreenFixtures.player(1, 3L), MasterworkState.MUTATED);
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(MasterworkMessages.MASTERWORK), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSkillPageWithAGuideIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSkillPageWithAGuideIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.catalog();
     server.guides = Map.of(AGILITY, guide());
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5, "learned.guide"),
+    assertComplete(all(List.of(skillPage(5, "learned.guide"),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(GuiMessages.PACK_MUTATE), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSkillPageOfferingMutateIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSkillPageOfferingMutateIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.catalog();
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(GuiMessages.PACK_MUTATE), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aSkillPageOfferingUnmutateIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aSkillPageOfferingUnmutateIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.catalog();
     server.unmutateOffered = true;
     screens.openSkill(player, AGILITY);
 
-    assertComplete(locale, all(List.of(skillPage(5),
+    assertComplete(all(List.of(skillPage(5),
         label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE, text(GuiMessages.PACK_UNMUTATE), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anArmedUnmutateIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anArmedUnmutateIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.catalog();
     server.unmutateOffered = true;
     screens.openSkill(player, AGILITY);
     assertThat(window().click(slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE), ClickKind.LEFT)).isTrue();
 
-    assertComplete(locale, all(List.of(skillPage(5), label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE,
+    assertComplete(all(List.of(skillPage(5), label(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE,
         text(GuiMessages.PACK_CONFIRM_UNMUTATE), slot(PackSkillScreen.SCREEN, PackSkillScreen.MUTATE)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theShelfLeafIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theShelfLeafIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.catalog();
     server.kept = List.of(new KeptView(AGILITY, "adapt:agility/wall_jump", 1));
     server.tools = List.of(new ToolView(SUPER_JUMP, "adapt:springs", "Springs", ScreenFixtures.JUMP_ICON, 2));
     screens.openSkill(player, AGILITY);
     screens.page(player, Integer.MAX_VALUE);
 
-    assertComplete(locale, all(List.of(identityLevel(5),
+    assertComplete(all(List.of(identityLevel(5),
         label(PackSkillScreen.SHELF, "kept.heading", text(MutatedMessages.KEPT), layout(PackSkillScreen.SHELF).slots("kept").get(0)),
         label(PackSkillScreen.SHELF, "tools.heading", text(GuiMessages.PACK_TOOLS), layout(PackSkillScreen.SHELF).slots("tools").get(0)))));
   }
@@ -475,12 +498,12 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aLearnedAdaptationIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aLearnedAdaptationIsComplete(boolean lower) {
+    show(lower);
     screens.openAdaptation(player, SUPER_JUMP);
 
-    assertComplete(locale, all(List.of(
+    assertComplete(all(List.of(
         adaptation(AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, MessageArgs.builder().add(MessageArgument.trusted("level", "I"))
             .add(MessageArgument.trusted("maximum", "III")).build()), 2),
         label(LEVELS, PackAdaptationScreen.LEARN, text(GuiMessages.PACK_LEARN, "level", "II"), slot(LEVELS, PackAdaptationScreen.LEARN)),
@@ -488,70 +511,70 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anAdaptationNotLearnedIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anAdaptationNotLearnedIsComplete(boolean lower) {
+    show(lower);
     server.player = ScreenFixtures.player(0, 3L);
     screens.openAdaptation(player, SUPER_JUMP);
 
-    assertComplete(locale, all(List.of(adaptation(text(GuiMessages.PACK_NOT_LEARNED), 1),
+    assertComplete(all(List.of(adaptation(text(GuiMessages.PACK_NOT_LEARNED), 1),
         label(LEVELS, PackAdaptationScreen.LEARN, text(GuiMessages.PACK_LEARN, "level", "I"), slot(LEVELS, PackAdaptationScreen.LEARN)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMaxedAdaptationIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMaxedAdaptationIsComplete(boolean lower) {
+    show(lower);
     server.player = ScreenFixtures.player(3, 3L);
     screens.openAdaptation(player, SUPER_JUMP);
 
-    assertComplete(locale, all(List.of(
+    assertComplete(all(List.of(
         adaptation(AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, MessageArgs.builder().add(MessageArgument.trusted("level", "III"))
             .add(MessageArgument.trusted("maximum", "III")).build()), 3),
         label(LEVELS, PackAdaptationScreen.UNLEARN, text(GuiMessages.PACK_UNLEARN), slot(LEVELS, PackAdaptationScreen.UNLEARN)))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anArmedLearnIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anArmedLearnIsComplete(boolean lower) {
+    show(lower);
     server.catalog = ScreenFixtures.withMasterwork(ScreenFixtures.catalog(true), 10, 1);
     screens.openAdaptation(player, SUPER_JUMP);
     assertThat(window().click(slot(LEVELS, PackAdaptationScreen.LEARN), ClickKind.LEFT)).isTrue();
 
-    assertComplete(locale, label(LEVELS, PackAdaptationScreen.LEARN, text(GuiMessages.PACK_CONFIRM_LEARN), slot(LEVELS, PackAdaptationScreen.LEARN)));
+    assertComplete(label(LEVELS, PackAdaptationScreen.LEARN, text(GuiMessages.PACK_CONFIRM_LEARN), slot(LEVELS, PackAdaptationScreen.LEARN)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theRecipesTabIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theRecipesTabIsComplete(boolean lower) {
+    show(lower);
     screens.openAdaptation(player, SUPER_JUMP);
     screens.tab(player, 1);
 
-    assertComplete(locale, label(RECIPES, PackAdaptationScreen.FOOT_COUNT, text(GuiMessages.PACK_RECIPE_COUNT, "count", 2),
+    assertComplete(label(RECIPES, PackAdaptationScreen.FOOT_COUNT, text(GuiMessages.PACK_RECIPE_COUNT, "count", 2),
         layout(RECIPES).slots("recipe.pick").get(0)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theSettingsTabIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theSettingsTabIsComplete(boolean lower) {
+    show(lower);
     screens.openAdaptation(player, SUPER_JUMP);
     screens.tab(player, 2);
 
-    assertComplete(locale, label(SETTINGS, PackAdaptationScreen.RESET, text(GuiMessages.PACK_RESET), slot(SETTINGS, PackAdaptationScreen.RESET)));
+    assertComplete(label(SETTINGS, PackAdaptationScreen.RESET, text(GuiMessages.PACK_RESET), slot(SETTINGS, PackAdaptationScreen.RESET)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anArmedResetIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anArmedResetIsComplete(boolean lower) {
+    show(lower);
     screens.openAdaptation(player, SUPER_JUMP);
     screens.tab(player, 2);
     assertThat(window().click(slot(SETTINGS, PackAdaptationScreen.RESET), ClickKind.LEFT)).isTrue();
 
-    assertComplete(locale, label(SETTINGS, PackAdaptationScreen.RESET, text(GuiMessages.PACK_CONFIRM_RESET),
+    assertComplete(label(SETTINGS, PackAdaptationScreen.RESET, text(GuiMessages.PACK_CONFIRM_RESET),
         slot(SETTINGS, PackAdaptationScreen.RESET)));
   }
 
@@ -567,22 +590,22 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theLeadPickerIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theLeadPickerIsComplete(boolean lower) {
+    show(lower);
     screens.openMutateLeads(player);
 
-    assertComplete(locale, all(List.of(picks(5),
+    assertComplete(all(List.of(picks(5),
         label(PackMutateScreen.PICK, "heading", text(MutationMessages.PICK_LEAD), layout(PackMutateScreen.PICK).cards().get(0).icon()))));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void thePartnerPickerIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void thePartnerPickerIsComplete(boolean lower) {
+    show(lower);
     screens.openMutate(player, AGILITY);
 
-    assertComplete(locale, all(List.of(picks(4, 5),
+    assertComplete(all(List.of(picks(4, 5),
         label(PackMutateScreen.PICK, "heading", text(MutationMessages.PICK_PARTNER), layout(PackMutateScreen.PICK).cards().get(0).icon()))));
   }
 
@@ -591,7 +614,7 @@ class PackLocalesTest extends AdaptTestBase {
     String screen = PackMutateScreen.SCREEN;
     String brief = text(MutationMessages.SEAL_SHORT);
     TextSpec warning = layout(screen).text("seal.warning");
-    String shown = warning != null && resources.namesWhole(warning, LegacyText.plain(brief)) ? brief : server.words.permanent();
+    String shown = warning != null && RESOURCES.namesWhole(warning, LegacyText.plain(brief)) ? brief : server.words.permanent();
     return all(List.of(
         label(screen, "lead.role", server.words.lead(), slot(screen, "lead")),
         label(screen, "partner.role", server.words.partner(), slot(screen, "partner")),
@@ -602,19 +625,19 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theSpreadIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theSpreadIsComplete(boolean lower) {
+    show(lower);
     screens.openMutate(player, AGILITY);
     screens.partner(player, AGILITY, "adapt:rift");
 
-    assertComplete(locale, spread(server.words.title()));
+    assertComplete(spread(server.words.title()));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anArmedSealIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anArmedSealIsComplete(boolean lower) {
+    show(lower);
     screens.openMutate(player, AGILITY);
     screens.partner(player, AGILITY, "adapt:rift");
     PackSlot mark = slot(PackMutateScreen.SCREEN, "seal.mark");
@@ -622,7 +645,7 @@ class PackLocalesTest extends AdaptTestBase {
       assertThat(window().click(mark, ClickKind.LEFT)).isTrue();
     }
 
-    assertComplete(locale, spread(text(GuiMessages.PACK_CONFIRM_MUTATE)));
+    assertComplete(spread(text(GuiMessages.PACK_CONFIRM_MUTATE)));
   }
 
   // The guide.
@@ -638,23 +661,23 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theGuideIndexIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theGuideIndexIsComplete(boolean lower) {
+    show(lower);
     server.guides = Map.of(AGILITY, guide());
     screens.openGuide(player, AGILITY, "");
 
-    assertComplete(locale, label(PackGuideScreen.INDEX, "title", text(GuideMessages.TITLE), slot(PackGuideScreen.INDEX, "icon")));
+    assertComplete(label(PackGuideScreen.INDEX, "title", text(GuideMessages.TITLE), slot(PackGuideScreen.INDEX, "icon")));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aGuidePageIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aGuidePageIsComplete(boolean lower) {
+    show(lower);
     server.guides = Map.of(AGILITY, guide());
     screens.openGuide(player, AGILITY, "springs");
 
-    assertComplete(locale, label(PackGuideScreen.SCREEN, "title", "Springs", slot(PackGuideScreen.SCREEN, "icon")));
+    assertComplete(label(PackGuideScreen.SCREEN, "title", "Springs", slot(PackGuideScreen.SCREEN, "icon")));
   }
 
   // Masterwork.
@@ -696,61 +719,61 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void theMasterworkOfferIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void theMasterworkOfferIsComplete(boolean lower) {
+    show(lower);
     openMasterwork(MasterworkState.AVAILABLE);
 
     List<Label> labels = masterwork(MasterworkState.AVAILABLE);
     labels.add(new Label(text(MasterworkMessages.MASTERWORK), masterworkAction()));
-    assertCompleteOnSomeLeaf(locale, labels);
+    assertCompleteOnSomeLeaf(labels);
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMasterworkBelowItsLevelIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMasterworkBelowItsLevelIsComplete(boolean lower) {
+    show(lower);
     openMasterwork(MasterworkState.LEVEL_TOO_LOW);
 
     List<Label> labels = masterwork(MasterworkState.LEVEL_TOO_LOW);
     labels.add(new Label(text(GuiMessages.PACK_LEVEL, "level", 10), masterworkAction()));
-    assertCompleteOnSomeLeaf(locale, labels);
+    assertCompleteOnSomeLeaf(labels);
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMasterworkDoneIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMasterworkDoneIsComplete(boolean lower) {
+    show(lower);
     openMasterwork(MasterworkState.MASTERWORKED);
 
     List<Label> labels = masterwork(MasterworkState.MASTERWORKED);
     labels.add(new Label(text(MasterworkMessages.MASTERWORKED), masterworkAction()));
-    assertCompleteOnSomeLeaf(locale, labels);
+    assertCompleteOnSomeLeaf(labels);
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aMasterworkUndoIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aMasterworkUndoIsComplete(boolean lower) {
+    show(lower);
     server.unmasterworkOffered = true;
     openMasterwork(MasterworkState.MASTERWORKED);
 
     List<Label> labels = masterwork(MasterworkState.MASTERWORKED);
     labels.add(new Label(text(GuiMessages.PACK_UNMASTERWORK), masterworkAction()));
-    assertCompleteOnSomeLeaf(locale, labels);
+    assertCompleteOnSomeLeaf(labels);
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anArmedUndoIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anArmedUndoIsComplete(boolean lower) {
+    show(lower);
     server.unmasterworkOffered = true;
     openMasterwork(MasterworkState.MASTERWORKED);
     assertThat(window().click(masterworkAction(), ClickKind.LEFT)).isTrue();
 
     List<Label> labels = masterwork(MasterworkState.MASTERWORKED);
     labels.add(new Label(text(GuiMessages.PACK_CONFIRM_UNMASTERWORK), masterworkAction()));
-    assertCompleteOnSomeLeaf(locale, labels);
+    assertCompleteOnSomeLeaf(labels);
   }
 
   // Panel pages: the list and form menus of the server's own menus, with Adapt's words.
@@ -761,9 +784,9 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelListIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelListIsComplete(boolean lower) {
+    show(lower);
     String heading = text(GuiMessages.PREFERENCE_RESET);
     String name = text(GuiMessages.PREFERENCE_SERVER_CONTROLLED);
     String value = text(MutationMessages.LEVEL, "level", 3);
@@ -776,14 +799,14 @@ class PackLocalesTest extends AdaptTestBase {
         .build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(header, null), new Label(summary, null), new Label(heading, null), new Label(name, null),
+    assertComplete(List.of(new Label(header, null), new Label(summary, null), new Label(heading, null), new Label(name, null),
         new Label(value, null), new Label(text(GuiMessages.CANCEL), null)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelListWithoutHeaderIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelListWithoutHeaderIsComplete(boolean lower) {
+    show(lower);
     String heading = text(GuiMessages.PREFERENCE_RESET);
     String name = text(GuiMessages.PREFERENCE_SERVER_CONTROLLED);
     String value = text(MutationMessages.LEVEL, "level", 3);
@@ -793,14 +816,14 @@ class PackLocalesTest extends AdaptTestBase {
         .build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(heading, null), new Label(name, null), new Label(value, null),
+    assertComplete(List.of(new Label(heading, null), new Label(name, null), new Label(value, null),
         new Label(text(GuiMessages.CANCEL), null)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelFormIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelFormIsComplete(boolean lower) {
+    show(lower);
     String toggle = text(GuiMessages.PREFERENCE_RESET);
     String choice = text(GuiMessages.PREFERENCE_SERVER_CONTROLLED);
     String value = text(GuiMessages.PACK_ON);
@@ -810,25 +833,25 @@ class PackLocalesTest extends AdaptTestBase {
         .build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(toggle, null), new Label(choice, null), new Label(value, null)));
+    assertComplete(List.of(new Label(toggle, null), new Label(choice, null), new Label(value, null)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void anEmptyPanelIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void anEmptyPanelIsComplete(boolean lower) {
+    show(lower);
     String empty = text(GuiMessages.NO_SKILLS_AVAILABLE);
     ChestMenu menu = ChestMenu.builder(text(GuiMessages.SKILLS), 1).layout(MenuLayout.LIST)
         .set(4, MenuButton.display(MenuIcon.of(Id.minecraft("paper"), empty, List.of()))).build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(empty, null)));
+    assertComplete(List.of(new Label(empty, null)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelHeaderNamedAsItsMenuIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelHeaderNamedAsItsMenuIsComplete(boolean lower) {
+    show(lower);
     String title = text(GuiMessages.PACK_SETTINGS);
     String summary = text(GuiMessages.APPLY_CHANGE);
     String heading = text(GuiMessages.PREFERENCE_RESET);
@@ -839,13 +862,13 @@ class PackLocalesTest extends AdaptTestBase {
         .build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(summary, null), new Label(heading, null), new Label(name, null)));
+    assertComplete(List.of(new Label(summary, null), new Label(heading, null), new Label(name, null)));
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelHeadedByActionsIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelHeadedByActionsIsComplete(boolean lower) {
+    show(lower);
     String title = text(GuiMessages.APPLY_CHANGE);
     String name = text(GuiMessages.PREFERENCE_SERVER_CONTROLLED);
     String value = text(GuiMessages.PACK_ON);
@@ -856,7 +879,7 @@ class PackLocalesTest extends AdaptTestBase {
         .build();
     host.open(player, menu);
 
-    assertComplete(locale, List.of(new Label(title, null), new Label(name, null), new Label(value, null)));
+    assertComplete(List.of(new Label(title, null), new Label(name, null), new Label(value, null)));
   }
 
   /** Short words as rows, enough to need more than one column. */
@@ -867,9 +890,9 @@ class PackLocalesTest extends AdaptTestBase {
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelInColumnsIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelInColumnsIsComplete(boolean lower) {
+    show(lower);
     String heading = text(GuiMessages.PREFERENCE_RESET);
     ChestMenu.Builder builder = ChestMenu.builder(text(GuiMessages.SKILLS), 3).layout(MenuLayout.LIST)
         .set(0, row(text(GuiMessages.CONFIRM), MenuRole.HEADER, "", ""));
@@ -881,13 +904,13 @@ class PackLocalesTest extends AdaptTestBase {
     }
     host.open(player, builder.build());
 
-    assertCompleteOnSomeLeaf(locale, labels, (int ignored) -> nextLeaf());
+    assertCompleteOnSomeLeaf(labels, (int ignored) -> nextLeaf());
   }
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void aPanelOverSeveralLeavesIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void aPanelOverSeveralLeavesIsComplete(boolean lower) {
+    show(lower);
     String first = text(GuiMessages.PREFERENCE_RESET);
     String second = text(GuiMessages.PACK_SETTINGS);
     String name = text(GuiMessages.PREFERENCE_SERVER_CONTROLLED);
@@ -899,7 +922,7 @@ class PackLocalesTest extends AdaptTestBase {
     }
     host.open(player, builder.build());
 
-    assertCompleteOnSomeLeaf(locale, List.of(new Label(first, null), new Label(second, null), new Label(name, null), new Label(value, null)),
+    assertCompleteOnSomeLeaf(List.of(new Label(first, null), new Label(second, null), new Label(name, null), new Label(value, null)),
         (int ignored) -> nextLeaf());
   }
 
@@ -923,9 +946,9 @@ class PackLocalesTest extends AdaptTestBase {
   // The ledger: every other server menu, its title on the ribbon, which is on the title line and draws every script.
 
   @ParameterizedTest
-  @MethodSource("cases")
-  void everyLedgerIsComplete(String locale, boolean lower) throws IOException {
-    speak(locale, lower);
+  @ValueSource(booleans = {true, false})
+  void everyLedgerIsComplete(boolean lower) {
+    show(lower);
     List<String> titles = List.of(text(MutationMessages.MUTATE), text(MutatedMessages.KEPT), text(GuiMessages.PACK_RECIPES),
         text(GuideMessages.TITLE), text(GuiMessages.PACK_SETTINGS), text(MasterworkMessages.MASTERWORK));
     SoftAssertions softly = new SoftAssertions();
