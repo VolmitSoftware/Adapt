@@ -474,13 +474,13 @@
       "class": "ArchitectGravityShift",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectGravityShift.java",
       "availability": {
-        "kind": "always"
+        "kind": "feature",
+        "feature": "GRAVITY_FRAMES"
       },
       "triggers": [
         "EntityDamageEvent",
         "PlayerChangedWorldEvent",
         "PlayerDeathEvent",
-        "PlayerInteractEvent",
         "PlayerQuitEvent",
         "tick"
       ],

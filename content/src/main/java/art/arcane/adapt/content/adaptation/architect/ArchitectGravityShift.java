@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -26,25 +25,19 @@ import art.arcane.adapt.api.motion.ShiftSpec;
 import art.arcane.adapt.api.motion.Turn;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.declare.GravityDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
-import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -67,12 +60,10 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   private final Map<UUID, Shift> shifts = playerState();
   private final List<Subscription> subscriptions = new ArrayList<>();
-  private final ArchitectCeilingGravity ceiling = new ArchitectCeilingGravity(ID.toString());
 
   public ArchitectGravityShift() {
     super(ID);
-    needs(PlatformNeed.partialFeature(EngineFeature.GRAVITY_FRAMES, "ceiling turns only, by sneak-clicking a ceiling"),
-        PlatformNeed.partialAttribute(Attributes.GRAVITY, "no ceiling turns"));
+    needs(PlatformNeed.feature(EngineFeature.GRAVITY_FRAMES));
     registerConfiguration(ArchitectGravityShift.Config.class);
     setIcon(Id.minecraft("ender_eye"));
     setInterval(250);
@@ -108,33 +99,8 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
   }
 
   void press(PlayerRef player, Binding binding) {
-    press(player, ArchitectGravityShiftRules.turn(binding));
-  }
-
-  /** The current gravity frames, or the ceiling flip where the platform has none. */
-  private GravityPort gravity() {
-    GravityPort frames = GravityPort.current();
-    return frames.available() ? frames : ceiling;
-  }
-
-  /**
-   * Without gravity frames there are no gravity keys: sneaking and right-clicking the underside of a block empty-handed
-   * falls up onto it, and the same click while on the ceiling drops back to world gravity.
-   */
-  @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerInteractEvent e) {
-    PlayerRef player = e.player();
-    if (GravityPort.current().available() || e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND
-        || !player.isSneaking() || !player.inventory().mainHand().isEmpty() || BlockClicks.opensBlock(e)
-        || ceiling.depth(player) == 0 && e.clickedFace() != BlockFace.DOWN) {
-      return;
-    }
-    e.setUseBlock(UseResult.DENY);
-    press(player, Turn.AHEAD);
-  }
-
-  private void press(PlayerRef player, @Nullable Turn turn) {
-    GravityPort port = gravity();
+    GravityPort port = GravityPort.current();
+    Turn turn = ArchitectGravityShiftRules.turn(binding);
     int level = getActiveLevel(player);
     if (!port.available() || turn == null || level <= 0) {
       return;
@@ -169,7 +135,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   @Override
   public void onTick() {
-    GravityPort port = gravity();
+    GravityPort port = GravityPort.current();
     if (!port.available()) {
       return;
     }
@@ -201,7 +167,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   @Override
   public void unregister() {
-    GravityPort port = gravity();
+    GravityPort port = GravityPort.current();
     if (port.available()) {
       for (UUID id : shifts.keySet()) {
         PlayerRef player = AdaptApi.platform().host().player(id);
@@ -283,7 +249,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
   }
 
   private void returnHome(PlayerRef player, RestoreReason reason, boolean grace) {
-    gravity().restore(player, reason);
+    GravityPort.current().restore(player, reason);
     returned(player, grace, 8);
   }
 
@@ -352,14 +318,14 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
   @Handle
   public void on(PlayerChangedWorldEvent e) {
     PlayerRef player = e.player();
-    if (gravity().available() && gravity().depth(player) > 0) {
+    if (GravityPort.current().available() && GravityPort.current().depth(player) > 0) {
       returnHome(player, RestoreReason.DIMENSION, true);
     }
   }
 
   @Handle
   public void on(PlayerDeathEvent e) {
-    GravityPort port = gravity();
+    GravityPort port = GravityPort.current();
     if (port.available() && port.depth(e.player()) > 0) {
       port.restore(e.player(), RestoreReason.DEATH);
     }
@@ -373,7 +339,7 @@ public class ArchitectGravityShift extends SimpleAdaptation<ArchitectGravityShif
 
   @Handle
   public void on(PlayerQuitEvent e) {
-    GravityPort port = gravity();
+    GravityPort port = GravityPort.current();
     if (port.available() && port.depth(e.player()) > 0) {
       port.restore(e.player(), RestoreReason.HOME);
     }

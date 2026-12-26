@@ -9434,8 +9434,8 @@ failed = "The infusion failed and your levels were returned"
 
 [architect.gravity_shift]
 name = "Gravity Shift"
-description = "Turn your own gravity onto a wall or the ceiling. Without the Adapt client mod, the ceiling only."
-usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity. Without the mod, sneak and right-click the underside of a block empty-handed to fall up onto it, and again to drop back"
+description = "Turn your own gravity onto a wall or the ceiling. Needs the Adapt client mod."
+usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity"
 lore1 = "Seconds off world gravity"
 lore2 = "Blocks of fall forgiven after a shift"
 lore3 = "Turns onto a wall within 3 blocks"
