@@ -235,7 +235,7 @@ public final class ViewerStates {
         }
     }
 
-    record GlowEntry(GlowColor color, String member) {
+    record GlowEntry(GlowColor color, String member, boolean coloured) {
     }
 
     static final class ViewerState {

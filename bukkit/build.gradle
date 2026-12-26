@@ -401,7 +401,7 @@ shadowJarTask.configure {
             return false
         }
         String relative = path.substring(nativePrefix.length())
-        return relative.contains('/') && !relative.matches('(?:common/|v26_[234]_R1/)?(?:(?:player|entity|advancement)/.*|chunk/(?:GeneratedChunkStructures|ChunkPosition).*)')
+        return relative.contains('/') && !relative.matches('(?:common/|v26_[234]_R1/)?(?:(?:player|entity|advancement)/.*|chunk/(?:GeneratedChunkStructures|ChunkPosition).*|item/BukkitItemCopy.*)')
     }
 }
 

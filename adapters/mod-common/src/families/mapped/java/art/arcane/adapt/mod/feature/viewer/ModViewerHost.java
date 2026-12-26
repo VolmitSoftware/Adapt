@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
@@ -97,15 +96,18 @@ public final class ModViewerHost implements ViewerHost {
         }
         ViewerStates.ViewerState state = ViewerStates.state(player);
         String member = target.getScoreboardName();
-        ViewerStates.GlowEntry previous = ViewerStates.putGlow(state, target.getId(), new ViewerStates.GlowEntry(color, member));
-        if (previous != null && previous.color() == color && previous.member().equals(member)) {
+        Scoreboard board = target.level().getScoreboard();
+        ViewerStates.GlowEntry entry = new ViewerStates.GlowEntry(color, member, !GlowTeams.onRealTeam(board, member));
+        ViewerStates.GlowEntry previous = ViewerStates.putGlow(state, target.getId(), entry);
+        if (entry.equals(previous)) {
             return;
         }
-        PlayerTeam team = TEAMS.get(color);
-        if (ViewerStates.markTeam(state, color)) {
-            player.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
+        if (previous != null && previous.coloured() && (!entry.coloured() || !previous.member().equals(member))) {
+            GlowTeams.leave(board, TEAMS.get(previous.color()), previous.member(), player.connection::send);
         }
-        player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(team, member, ClientboundSetPlayerTeamPacket.Action.ADD));
+        if (entry.coloured()) {
+            GlowTeams.enter(TEAMS.get(color), member, ViewerStates.markTeam(state, color), player.connection::send);
+        }
         EntityDataAccessor<Byte> flags = ViewerEntityDataAccess.adapt$sharedFlags();
         byte current = target.getEntityData().get(flags);
         player.connection.send(new ClientboundSetEntityDataPacket(target.getId(),
@@ -126,14 +128,12 @@ public final class ModViewerHost implements ViewerHost {
         if (removed == null) {
             return;
         }
-        player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(TEAMS.get(removed.color()), removed.member(),
-                ClientboundSetPlayerTeamPacket.Action.REMOVE));
+        if (removed.coloured()) {
+            GlowTeams.leave(player.level().getScoreboard(), TEAMS.get(removed.color()), removed.member(), player.connection::send);
+        }
         Entity target = player.level().getEntity(entityId);
         if (target == null) {
             return;
-        }
-        if (target.getTeam() instanceof PlayerTeam realTeam) {
-            player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(realTeam, removed.member(), ClientboundSetPlayerTeamPacket.Action.ADD));
         }
         EntityDataAccessor<Byte> flags = ViewerEntityDataAccess.adapt$sharedFlags();
         player.connection.send(new ClientboundSetEntityDataPacket(entityId,
