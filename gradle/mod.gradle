@@ -9,7 +9,7 @@ buildscript {
         maven { url = uri('https://jitpack.io') }
     }
     dependencies {
-        classpath('com.github.VolmitSoftware.VolmLib:packaging:master-SNAPSHOT')
+        classpath("com.github.VolmitSoftware.VolmLib:packaging:${gradle.ext.volmLibVersion}")
     }
 }
 
@@ -51,9 +51,6 @@ configurations {
     }
 }
 configurations.implementation.extendsFrom(configurations.bundle)
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
 dependencies {
     bundle(libs.adventure.minimessage) {
         exclude(group: 'org.jetbrains')
@@ -63,9 +60,7 @@ dependencies {
         exclude(group: 'org.jetbrains')
         exclude(group: 'org.jspecify')
     }
-    bundle(volmLibCoordinate) {
-        transitive = false
-    }
+    bundle("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     bundle(libs.gson) {
         transitive = false
     }

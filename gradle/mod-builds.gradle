@@ -13,10 +13,10 @@ modPlatforms.each { String loader, String platform ->
             List<String> arguments = [new File(projectDir, System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'gradlew.bat' : 'gradlew').absolutePath,
                 '-p', "adapters/${loader}", '--project-cache-dir', file("adapters/${loader}/build/gradle-cache/${target}").absolutePath,
                 '--no-daemon', '--console=plain', 'build', "-PminecraftVersion=${target}".toString()]
-            for (String key : ['adaptVersion', 'includeCoreSources']) {
+            for (String key : ['adaptVersion', 'includeCoreSources', 'useLocalVolmLib', 'localVolmLibDirectory']) {
                 String value = providers.gradleProperty(key).orNull
                 if (value != null) {
-                    arguments.add("-P${key}=${value}".toString())
+                    arguments.add("-P${key}=${key == 'localVolmLibDirectory' ? file(value).absolutePath : value}".toString())
                 }
             }
             commandLine(arguments)

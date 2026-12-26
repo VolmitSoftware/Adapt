@@ -10,9 +10,6 @@ concurrency:
   group: publish-resource-pack
   cancel-in-progress: false
 
-env:
-  VOLMLIB_DIR: ${{ github.workspace }}/.deps/VolmLib
-
 jobs:
   publish:
     name: Bake and upload Adapt.Pack.zip
@@ -21,11 +18,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
-      - name: Check out VolmLib
-        uses: actions/checkout@v6
-        with:
-          repository: VolmitSoftware/VolmLib
-          path: .deps/VolmLib
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

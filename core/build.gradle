@@ -7,16 +7,9 @@ plugins {
     id 'io.freefair.lombok'
 }
 
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
-
 dependencies {
     api(project(':api'))
-    compileOnly(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    compileOnly("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     compileOnly(libs.gson)
     compileOnly(libs.toml4j) {
         transitive = false
@@ -24,19 +17,13 @@ dependencies {
     compileOnly('org.jetbrains:annotations:26.0.2-1')
 
     testImplementation(project(':content'))
-    testImplementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    testImplementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     testImplementation(libs.gson)
     testCompileOnly('org.jetbrains:annotations:26.0.2-1')
     testImplementation(libs.toml4j) {
         transitive = false
     }
-    testFixturesCompileOnly(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    testFixturesCompileOnly("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     testFixturesImplementation('org.mockito:mockito-core:5.14.2')
 
     testImplementation('org.junit.jupiter:junit-jupiter:5.13.4')

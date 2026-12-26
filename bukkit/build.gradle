@@ -46,9 +46,6 @@ def main = 'art.arcane.adapt.Adapt'
 String paperDevBundleVersion = providers.gradleProperty('paperDevBundleVersion')
     .orElse('26.1.2.build.74-stable')
     .get()
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
 String hiddenOreCoordinate = providers.gradleProperty('hiddenOreCoordinate')
     .orElse('com.github.VolmitSoftware:HiddenOre:master-SNAPSHOT')
     .get()
@@ -200,26 +197,13 @@ dependencies {
     implementation(project(':content'))
     implementation(project(':pack'))
     implementation(project(':bukkit-native'))
-    implementation('com.github.VolmitSoftware.VolmLib:native-api:master-SNAPSHOT') {
-        transitive = false
-    }
-    implementation('com.github.VolmitSoftware.VolmLib:native-common:master-SNAPSHOT') {
-        transitive = false
-    }
-    implementation('com.github.VolmitSoftware.VolmLib:native-v26_2_R1:master-SNAPSHOT') {
-        transitive = false
-    }
-    implementation('com.github.VolmitSoftware.VolmLib:native-v26_3_R1:master-SNAPSHOT') {
-        transitive = false
-    }
-    implementation('com.github.VolmitSoftware.VolmLib:native-v26_4_R1:master-SNAPSHOT') {
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:native-api:${gradle.ext.volmLibVersion}") { transitive = false }
+    implementation("com.github.VolmitSoftware.VolmLib:native-common:${gradle.ext.volmLibVersion}") { transitive = false }
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_2_R1:${gradle.ext.volmLibVersion}") { transitive = false }
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_3_R1:${gradle.ext.volmLibVersion}") { transitive = false }
+    implementation("com.github.VolmitSoftware.VolmLib:native-v26_4_R1:${gradle.ext.volmLibVersion}") { transitive = false }
 
-    implementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     compileOnly(hiddenOreCoordinate) {
         changing = true
         transitive = false
@@ -398,7 +382,8 @@ shadowJarTask.configure {
     manifest.attributes('paperweight-mappings-namespace': 'mojang')
     minimize {
         exclude(dependency('de.crazydev22.slimjar.helper:.*:.*'))
-        exclude(dependency('com.github.VolmitSoftware.VolmLib:.*:.*'))
+        // A checkout names the natives v26_2_R1, the published modules native-v26_2_R1.
+        exclude(dependency('com.github.VolmitSoftware.VolmLib:(native-.*|v\\d+_.*):.*'))
         exclude(project(':core'))
         exclude(project(':content'))
         exclude(project(':api'))

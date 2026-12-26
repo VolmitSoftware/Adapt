@@ -7,10 +7,6 @@ plugins {
 
 evaluationDependsOn(':core')
 
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
-
 dependencies {
     api(project(':api'))
     compileOnly('org.jetbrains:annotations:26.0.2-1')
@@ -19,10 +15,7 @@ dependencies {
     testImplementation(testFixtures(project(':core')))
     testImplementation(rootProject.project(':core').sourceSets.test.output)
     testImplementation('org.jetbrains:annotations:26.0.2-1')
-    testImplementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    testImplementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     testImplementation(libs.gson)
     testImplementation(libs.toml4j) {
         transitive = false

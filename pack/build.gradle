@@ -44,10 +44,6 @@ sourceSets {
     }
 }
 
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
-
 evaluationDependsOn(':core')
 SourceSetOutput coreTests = project(':core').sourceSets.test.output
 
@@ -61,10 +57,7 @@ dependencies {
     implementation(libs.gson)
 
     // The pack screens localize through VolmLib, and test content compiles against it; core only compiles against it.
-    testImplementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    testImplementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     testRuntimeOnly(libs.toml4j) {
         transitive = false
     }

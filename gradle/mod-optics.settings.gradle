@@ -27,6 +27,24 @@ if (wormholesDirectory == null || !new File(wormholesDirectory, 'optics/src/main
 }
 gradle.ext.localWormholesDirectory = wormholesDirectory.canonicalFile
 
+Closure<String> opticsVersionOf = { File propertiesFile ->
+    Properties properties = new Properties()
+    if (propertiesFile.isFile()) {
+        propertiesFile.withInputStream { InputStream input -> properties.load(input) }
+    }
+    properties.getProperty('opticsVersion')?.trim()
+}
+File expectedOpticsFile = new File(buildscript.sourceFile.parentFile.parentFile, 'gradle.properties')
+File checkoutOpticsFile = new File(wormholesDirectory.canonicalFile, 'optics/gradle.properties')
+String expectedOptics = opticsVersionOf(expectedOpticsFile)
+String checkoutOptics = opticsVersionOf(checkoutOpticsFile)
+if (expectedOptics == null || expectedOptics != checkoutOptics) {
+    throw new GradleException("Optics versions differ: ${expectedOpticsFile.absolutePath} has opticsVersion=${expectedOptics}, " +
+        "${checkoutOpticsFile.absolutePath} has opticsVersion=${checkoutOptics}. " +
+        "Make the two lines equal, " +
+        "or move that submodule to the commit of version ${expectedOptics}.")
+}
+
 // The subproject has no files of its own; mod-optics.gradle points it at the Wormholes sources.
 File opticsProjectDirectory = new File(settingsDir, 'build/optics')
 opticsProjectDirectory.mkdirs()

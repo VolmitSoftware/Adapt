@@ -4,56 +4,10 @@ rootProject.name = 'Adapt'
 include(':api', ':core', ':content', ':bukkit-native', ':bukkit')
 include(':pack')
 
-boolean hasVolmLibSettings(File directory) {
+apply from: new File(settingsDir, 'gradle/volmlib.settings.gradle')
+
+boolean hasSettingsScript(File directory) {
     new File(directory, 'settings.gradle.kts').exists() || new File(directory, 'settings.gradle').exists()
-}
-
-File resolveLocalVolmLibDirectory() {
-    String configuredPath = providers.gradleProperty('localVolmLibDirectory')
-        .orElse(providers.environmentVariable('VOLMLIB_DIR'))
-        .orNull
-    if (configuredPath != null && !configuredPath.isBlank()) {
-        File configuredDirectory = file(configuredPath)
-        if (hasVolmLibSettings(configuredDirectory)) {
-            return configuredDirectory
-        }
-    }
-
-    File currentDirectory = settingsDir
-    while (currentDirectory != null) {
-        File candidate = new File(currentDirectory, 'VolmLib')
-        if (hasVolmLibSettings(candidate)) {
-            return candidate
-        }
-
-        currentDirectory = currentDirectory.parentFile
-    }
-
-    null
-}
-
-boolean useLocalVolmLib = providers.gradleProperty('useLocalVolmLib')
-    .orElse('true')
-    .map { String value -> value.equalsIgnoreCase('true') }
-    .get()
-File localVolmLibDirectory = resolveLocalVolmLibDirectory()
-
-if (useLocalVolmLib && localVolmLibDirectory != null) {
-    includeBuild(localVolmLibDirectory) {
-        dependencySubstitution {
-            substitute(module('com.github.VolmitSoftware:VolmLib')).using(project(':shared'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:shared')).using(project(':shared'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:packaging')).using(project(':packaging'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-api')).using(project(':native-api'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-terrain-api')).using(project(':native-terrain-api'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-common')).using(project(':native-common'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-minecraft26_2-sources')).using(project(':native-minecraft26_2-sources'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_2_R1')).using(project(':native:v26_2_R1'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_3_R1')).using(project(':native:v26_3_R1'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:native-v26_4_R1')).using(project(':native:v26_4_R1'))
-            substitute(module('com.github.VolmitSoftware.VolmLib:volmlib-shared')).using(project(':shared'))
-        }
-    }
 }
 
 File resolveLocalHiddenOreDirectory() {
@@ -62,7 +16,7 @@ File resolveLocalHiddenOreDirectory() {
         .orNull
     if (configuredPath != null && !configuredPath.isBlank()) {
         File configuredDirectory = file(configuredPath)
-        if (hasVolmLibSettings(configuredDirectory)) {
+        if (hasSettingsScript(configuredDirectory)) {
             return configuredDirectory
         }
     }
@@ -70,7 +24,7 @@ File resolveLocalHiddenOreDirectory() {
     File currentDirectory = settingsDir
     while (currentDirectory != null) {
         File candidate = new File(currentDirectory, 'HiddenOre')
-        if (hasVolmLibSettings(candidate)) {
+        if (hasSettingsScript(candidate)) {
             return candidate
         }
 
@@ -100,7 +54,7 @@ File resolveLocalIrisDirectory() {
         .orNull
     if (configuredPath != null && !configuredPath.isBlank()) {
         File configuredDirectory = file(configuredPath)
-        if (hasVolmLibSettings(configuredDirectory)) {
+        if (hasSettingsScript(configuredDirectory)) {
             return configuredDirectory
         }
     }
@@ -108,7 +62,7 @@ File resolveLocalIrisDirectory() {
     File currentDirectory = settingsDir
     while (currentDirectory != null) {
         File candidate = new File(currentDirectory, 'Iris')
-        if (hasVolmLibSettings(candidate)) {
+        if (hasSettingsScript(candidate)) {
             return candidate
         }
 
