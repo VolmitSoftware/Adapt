@@ -284,8 +284,9 @@ final class PackMasterworkScreen {
 
   /**
    * {@code blocks} on leaves of {@code size} body lines, two lines to a row, as many to a leaf as fit. An entry opens a
-   * row, so its icon heads it, and stays whole on its leaf, with the members under it when a leaf holds them all. A
-   * heading takes the half row above its first entry and never ends a leaf. Always one leaf at least.
+   * row, so its icon heads it, and stays whole on its leaf, with the members under it when a leaf holds them all. An
+   * entry longer than a leaf runs on to the next ones. A heading takes the half row above its first entry and never ends
+   * a leaf that has room for an entry. Always one leaf at least.
    */
   static List<List<Placed>> leaves(List<Block> blocks, int size) {
     List<List<Placed>> leaves = new ArrayList<>();
@@ -311,7 +312,8 @@ final class PackMasterworkScreen {
       int count = block.lines().size();
       boolean led = index > 0 && blocks.get(index - 1).heading();
       boolean apart = !led && !block.member() && span(blocks, index, start) > size && span(blocks, index, 0) <= size;
-      if (!leaf.isEmpty() && (start + count > size || apart)) {
+      boolean runsOn = !block.member() && count > (led ? size - ROW_LINES : size) && start + ROW_LINES <= size;
+      if (!leaf.isEmpty() && !runsOn && (start + count > size || apart)) {
         leaves.add(leaf);
         leaf = new ArrayList<>();
         start = 0;
@@ -320,6 +322,11 @@ final class PackMasterworkScreen {
         leaf.add(new Placed(start, "", block.members().get(member), true, member + 1));
       }
       for (int line = 0; line < count && !block.member(); line++) {
+        if (start + line >= size) {
+          leaves.add(leaf);
+          leaf = new ArrayList<>();
+          start = -line;
+        }
         leaf.add(new Placed(start + line, block.lines().get(line), line == 0 ? block.entry() : null, true, 0));
       }
       cursor = start + count;

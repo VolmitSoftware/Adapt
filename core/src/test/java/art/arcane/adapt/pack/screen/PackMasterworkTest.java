@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -276,6 +277,28 @@ class PackMasterworkTest {
     assertThat(text.toString()).contains("Everymemberofset1sharesajointeffectfartoolongforonelineofthepage",
         "Swingwithin0.25sbeforeahitlandstonegateitandarmthenextstrike,ona2scooldown",
         "alsoknocksarrowsoutoftheairandwidensitstimingto0.35s");
+  }
+
+  @Test
+  void aPerkLongerThanALeafStartsUnderItsHeadingAndRunsOn() {
+    String perk = String.join(" ", IntStream.range(0, 90).mapToObj((int word) -> "word" + word).toList());
+    CatalogView view = server.catalog.catalog();
+    MasterworkView rules = new MasterworkView(10, 1, 20, 30, List.of(new MasterworkView.Entry("adapt:agility", "Windborne", "Windborne: " + perk, List.of())));
+    server.catalog = new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), view.preferences(), rules),
+        server.catalog.shortNames());
+    state(MasterworkState.AVAILABLE);
+    screens.openSkill(player, "adapt:agility");
+    click(PackSkillScreen.MUTATE);
+
+    assertThat(page()).contains("Perk", "Word0 ", "Cost: Skill level 10, Knowledge 0", "Can never be mutated", "This cannot be undone");
+    StringBuilder text = new StringBuilder();
+    leafNames(text);
+    String[] leaves = text.toString().split("\\|");
+    assertThat(leaves).hasSizeGreaterThan(2);
+    assertThat(leaves).allSatisfy((String leaf) -> assertThat(leaf).contains("word", "Canneverbemutated", "Thiscannotbeundone"));
+    for (int word = 1; word < 90; word++) {
+      assertThat(text).contains("word" + word);
+    }
   }
 
   @Test
