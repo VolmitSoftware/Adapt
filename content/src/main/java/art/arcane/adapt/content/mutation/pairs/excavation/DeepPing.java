@@ -47,7 +47,7 @@ public final class DeepPing extends PairAbility<DeepPing.Config> {
     if (ores.isEmpty()) {
       return Outcome.MISSED;
     }
-    Ores.show(this, use.player(), ores, getConfig().pulses, 20);
+    Ores.show(this, use.player(), ores, Math.max(1, getConfig().pulses) * 20);
     return Outcome.INSTANT;
   }
 
@@ -59,7 +59,7 @@ public final class DeepPing extends PairAbility<DeepPing.Config> {
     int[] extraRangeByLevel = {6, 8, 10};
     @ConfigDoc(value = "Most ores one ping outlines.", impact = "Higher values show more ores.")
     int maxMarks = 8;
-    @ConfigDoc(value = "Times the outline flashes, a second apart.", impact = "Higher values keep it up longer.")
+    @ConfigDoc(value = "Seconds the outline stays up.", impact = "Higher values keep it up longer.")
     int pulses = 3;
 
     public Config() {

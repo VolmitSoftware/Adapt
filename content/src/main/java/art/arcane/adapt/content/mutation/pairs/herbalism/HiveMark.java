@@ -15,6 +15,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.GlowLayer;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
@@ -39,6 +41,7 @@ import java.util.List;
  * it, follow it wherever it runs and sting it. Wild bees come back to you after; conjured ones fade.
  */
 public final class HiveMark extends PairAbility<HiveMark.Config> {
+  private static final GlowLayer GLOW = new GlowLayer(Id.adapt("glow/herbalism_hive_mark"), 345);
   private static final Rgb SWARM = new Rgb(240, 200, 60);
   private static final int STING_TICKS = 10;
   private static final double STING_REACH = 1.8D;
@@ -86,7 +89,7 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
     if (plant != null) {
       HerbalismBees.rise(this, player, plant, bees, false, life);
     }
-    ExcavationFidelity.outline(getId().toString(), player, target, SWARM, rounds * STING_TICKS + APPROACH_TICKS);
+    outline(player, target, rounds * STING_TICKS + APPROACH_TICKS);
     approach(player, target, bees, rounds, 0);
     return Outcome.lasting(target, rounds * STING_TICKS + APPROACH_TICKS);
   }
@@ -116,7 +119,7 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
       end(player, bees);
       return;
     }
-    ExcavationFidelity.outline(getId().toString(), player, target, SWARM, left * STING_TICKS + STING_TICKS);
+    outline(player, target, left * STING_TICKS + STING_TICKS);
     for (MobRef bee : bees) {
       if (!live(bee) || !bee.location().sameWorld(target.location())) {
         continue;
@@ -132,6 +135,12 @@ public final class HiveMark extends PairAbility<HiveMark.Config> {
               .sound(Sounds.ENTITY_BEE_STING, 0.5F, 1.2F));
     }
     AdaptApi.scheduler().runEntity(target, () -> chase(player, target, bees, left - 1), STING_TICKS);
+  }
+
+  private void outline(PlayerRef player, LivingRef target, int ticks) {
+    if (!ExcavationFidelity.outline(getId().toString(), player, target, SWARM, ticks)) {
+      AdaptApi.scheduler().runEntity(player, () -> ViewerGlowPort.current().setFor(GLOW, target, player, SWARM, ticks));
+    }
   }
 
   private static boolean hunting(PlayerRef player, LivingRef target) {

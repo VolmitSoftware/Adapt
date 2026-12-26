@@ -8,12 +8,16 @@ import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeDisplay;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeViewers;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -67,6 +71,18 @@ public final class SignatureBench {
   public void close() {
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  /** Whether the player, whose client draws no marks, sees {@code entity} glow. */
+  public boolean glows(EntityRef entity) {
+    return ((FakeViewers) platform.platform().viewers()).glows(player, entity);
+  }
+
+  /** The corners of the glowing block copies the player, whose client draws no marks, sees. */
+  public List<Vec3> glowingBlocks() {
+    return world.displays().stream().filter((FakeDisplay display) -> display.isValid() && display.isGlowing()
+            && display.shownTo(player))
+        .map((FakeDisplay display) -> display.location().position()).toList();
   }
 
   /** Mutates the pair and learns its first ability at {@code level}. */

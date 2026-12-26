@@ -2,10 +2,8 @@ package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.fx.Fx;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.content.adaptation.discovery.MarkViews;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationMotion;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSpelunker;
@@ -51,37 +49,18 @@ final class Ores {
   }
 
   /**
-   * Through-wall outlines in each ore's own colour, lit as a ripple from the player reaches them; false where the
-   * client draws no marks.
+   * Outlines {@code ores} through walls in their Spelunker colours for {@code player} only, each lit as a ripple from
+   * the player reaches it.
    */
-  static boolean outline(Adaptation<?> owner, PlayerRef player, List<BlockRef> ores, int ticks) {
-    if (!ExcavationFidelity.marks(player) || ores.isEmpty()) {
-      return false;
-    }
+  static void show(Adaptation<?> owner, PlayerRef player, List<BlockRef> ores, int ticks) {
     Loc origin = player.location();
     for (BlockRef ore : ores) {
       int delay = ExcavationMotion.shellDelay(origin.distance(ore.center()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK);
-      Runnable mark = () -> ExcavationFidelity.outline(owner.getId().toString(), "ore-" + ore.x() + ":" + ore.y()
-          + ":" + ore.z(), player, ore.location(), ExcavationSpelunker.markerColor(ore.type()), ticks);
+      Runnable mark = () -> MarkViews.block(owner.getId().toString(), "ore-" + ore.x() + ":" + ore.y() + ":" + ore.z(),
+          player, ore.location(), ore.state(), ExcavationSpelunker.markerColor(ore.type()), ticks);
       if (delay <= 0 || !AdaptApi.scheduler().runEntity(player, mark, delay)) {
         mark.run();
       }
-    }
-    return true;
-  }
-
-  /** Outlines {@code ores} in their Spelunker colors for {@code player} only, {@code pulses} times, {@code period} ticks apart. */
-  static void show(Adaptation<?> owner, PlayerRef player, List<BlockRef> ores, int pulses, int period) {
-    if (outline(owner, player, ores, Math.max(1, pulses) * Math.max(1, period))) {
-      return;
-    }
-    for (int pulse = 0; pulse < Math.max(1, pulses); pulse++) {
-      AdaptApi.scheduler().runEntity(player, () -> {
-        for (BlockRef ore : ores) {
-          Fx.now(owner, ore.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).only(player)
-              .dustBurst(ExcavationSpelunker.markerColor(ore.type()), 6, 0.35D, 1.2F);
-        }
-      }, (long) pulse * Math.max(1, period));
     }
   }
 }

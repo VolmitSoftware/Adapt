@@ -105,6 +105,22 @@ class HiveMarkTest {
   }
 
   @Test
+  void theMarkGlowsForTheWholeChaseWithoutTheMod() {
+    learn(1);
+    grassAtFeet();
+
+    shoot(zombie);
+    bench.advance(2);
+    assertThat(bench.glows(zombie)).as("while the bees fly out").isTrue();
+    arrive(summoned().get(0), zombie);
+    bench.advance(100);
+    assertThat(bench.glows(zombie)).as("while they sting").isTrue();
+    bench.advance(120);
+
+    assertThat(bench.glows(zombie)).as("after the chase").isFalse();
+  }
+
+  @Test
   void theBeesFollowTheMarkAroundACorner() {
     learn(3);
     grassAtFeet();

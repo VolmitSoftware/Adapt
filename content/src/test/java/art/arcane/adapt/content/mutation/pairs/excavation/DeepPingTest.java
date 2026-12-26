@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -73,6 +74,21 @@ class DeepPingTest {
     Ground.dig(bench, 0, 60, 3, "dirt");
 
     assertThat(cued()).isTrue();
+  }
+
+  @Test
+  void everyOreGlowsForAPlayerWithoutTheMod() {
+    bench.world.spawnDisplays();
+    learn(1);
+    bench.world.set(2, 58, 3, "iron_ore");
+    bench.world.set(-2, 59, 4, "diamond_ore");
+
+    Ground.dig(bench, 0, 60, 3, "dirt");
+    bench.advance(20);
+
+    assertThat(bench.glowingBlocks()).containsExactlyInAnyOrder(new Vec3(2D, 58D, 3D), new Vec3(-2D, 59D, 4D));
+    bench.advance(80);
+    assertThat(bench.glowingBlocks()).isEmpty();
   }
 
   @Test

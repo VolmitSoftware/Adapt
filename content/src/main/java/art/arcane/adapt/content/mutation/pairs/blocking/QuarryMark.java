@@ -19,7 +19,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.MarkPort;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -46,6 +48,7 @@ import java.util.UUID;
  */
 public final class QuarryMark extends ShieldAbility<QuarryMark.Config> {
   private static final String CHANNEL = "blocking-quarry-mark";
+  private static final GlowLayer GLOW = new GlowLayer(Id.adapt("glow/blocking_quarry_mark"), 630);
   private static final Id CHIME = Id.minecraft("entity.arrow.hit_player");
   private final Map<UUID, Mark> marks = playerState();
 
@@ -93,10 +96,12 @@ public final class QuarryMark extends ShieldAbility<QuarryMark.Config> {
     boolean same = before != null && before.target().uuid().equals(shooter.uuid()) && now <= before.until();
     marks.put(p.uuid(), new Mark(shooter, now + millis, same && before.spent(), same ? before.distance() : -1D));
     if (before != null && !same) {
-      MarkPort.current().clearViewerKey(CHANNEL, before.target().uuid().toString(), p.uuid());
+      unmark(p, before.target());
     }
     int ticks = (int) Math.max(1L, millis / 50L);
-    GuardFx.outline(CHANNEL, p, shooter, SkillMaterial.HUNTER_BLOOD, ticks);
+    if (!GuardFx.outline(CHANNEL, p, shooter, SkillMaterial.HUNTER_BLOOD, ticks)) {
+      ViewerGlowPort.current().setFor(GLOW, shooter, p, SkillMaterial.HUNTER_BLOOD, ticks);
+    }
     Vec3 toward = shooter.location().position().subtract(p.location().position());
     GuardFx.cue(this, (EntityRef) p, BlockingDeclarations.CUE_QUARRY_MARK, FxArgs.builder().vector("direction", toward)
             .number("distance", toward.length()).entity("viewer", p.uuid()).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p,
@@ -128,7 +133,7 @@ public final class QuarryMark extends ShieldAbility<QuarryMark.Config> {
     LivingRef target = mark.target();
     if (level <= 0 || now > mark.until() || !target.isValid() || target.isDead()) {
       marks.remove(p.uuid());
-      MarkPort.current().clearViewerKey(CHANNEL, target.uuid().toString(), p.uuid());
+      unmark(p, target);
       return;
     }
     double distance = p.location().distance(target.location());
@@ -138,6 +143,11 @@ public final class QuarryMark extends ShieldAbility<QuarryMark.Config> {
           byLevel(c.speedByLevel, level), AttributeOperation.ADD_MULTIPLIED_TOTAL, c.speedTicks);
     }
     marks.put(p.uuid(), new Mark(target, mark.until(), mark.spent(), distance));
+  }
+
+  private static void unmark(PlayerRef p, LivingRef target) {
+    MarkPort.current().clearViewerKey(CHANNEL, target.uuid().toString(), p.uuid());
+    ViewerGlowPort.current().unset(GLOW, target, p);
   }
 
   @Handle(priority = EventPriority.HIGH)

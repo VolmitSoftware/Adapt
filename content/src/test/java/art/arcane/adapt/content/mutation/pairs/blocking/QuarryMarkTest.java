@@ -110,6 +110,34 @@ class QuarryMarkTest {
   }
 
   @Test
+  void theShooterGlowsWithoutTheModUntilAnotherIsMarked() {
+    shield.ability(AbilitySlot.THIRD, 1, QuarryMark.class);
+    FakeLiving first = shield.zombie(0.5D, 10.5D);
+    FakeLiving second = shield.zombie(3.5D, 10.5D);
+
+    blockShotBy(first);
+    assertThat(shield.bench.glows(first)).isTrue();
+    blockShotBy(second);
+
+    assertThat(shield.bench.glows(first)).isFalse();
+    assertThat(shield.bench.glows(second)).isTrue();
+  }
+
+  @Test
+  void theGlowEndsWithTheMark() throws InterruptedException {
+    QuarryMark mark = shield.ability(AbilitySlot.THIRD, 1, QuarryMark.class);
+    mark.getConfig().markMillis = 200L;
+    FakeLiving archer = shield.zombie(0.5D, 10.5D);
+    blockShotBy(archer);
+    assertThat(shield.bench.glows(archer)).isTrue();
+
+    Thread.sleep(250L);
+    check(mark);
+
+    assertThat(shield.bench.glows(archer)).isFalse();
+  }
+
+  @Test
   void anExpiredMarkGivesNoBonus() throws InterruptedException {
     QuarryMark mark = shield.ability(AbilitySlot.THIRD, 1, QuarryMark.class);
     mark.getConfig().markMillis = 30L;

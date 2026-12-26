@@ -80,6 +80,23 @@ class KnockingFistTest {
   }
 
   @Test
+  void aFoundChestAndCaveGlowForAPlayerWithoutTheMod() {
+    bench.world.spawnDisplays();
+    learn(1);
+    wall();
+    bench.world.set(new BlockPos(1, SignatureBench.Y + 1, 5), FakeBlockState.of("chest"));
+    bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 7), FakeBlockState.of("air"));
+
+    moves.punch(bench.world.blockAt(0, SignatureBench.Y + 1, 1));
+    bench.advance(2);
+
+    assertThat(bench.glowingBlocks()).containsExactlyInAnyOrder(new Vec3(1D, SignatureBench.Y + 1D, 5D),
+        new Vec3(0D, SignatureBench.Y + 1D, 7D));
+    bench.advance(80);
+    assertThat(bench.glowingBlocks()).isEmpty();
+  }
+
+  @Test
   void punchingDirtSoundsNothing() {
     learn(3);
     bench.world.set(new BlockPos(0, SignatureBench.Y, 1), FakeBlockState.of("dirt"));

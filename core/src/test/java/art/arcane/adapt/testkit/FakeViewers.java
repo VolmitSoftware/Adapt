@@ -11,11 +11,20 @@ import art.arcane.adapt.platform.viewer.VirtualPlayer;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
-/** Viewer host that does nothing but note on each {@link FakeDisplay} which players it was shown to. */
+/** Viewer host that notes on each {@link FakeDisplay} which players it was shown to, and which glows each player sees. */
 public final class FakeViewers implements ViewerHost {
+  private final Map<UUID, Map<Integer, GlowColor>> glows = new HashMap<>();
+
+  /** Whether {@code viewer} was sent a glow on {@code entity} that has not been lifted. */
+  public boolean glows(PlayerRef viewer, EntityRef entity) {
+    return glows.getOrDefault(viewer.uuid(), Map.of()).containsKey(entity.entityId());
+  }
+
   @Override
   public void showEntity(PlayerRef viewer, EntityRef entity) {
     if (entity instanceof FakeDisplay display) {
@@ -34,10 +43,12 @@ public final class FakeViewers implements ViewerHost {
 
   @Override
   public void setGlow(PlayerRef viewer, EntityRef entity, GlowColor color) {
+    glows.computeIfAbsent(viewer.uuid(), (UUID id) -> new HashMap<>()).put(entity.entityId(), color);
   }
 
   @Override
   public void clearGlow(PlayerRef viewer, int entityId) {
+    glows.getOrDefault(viewer.uuid(), new HashMap<>()).remove(entityId);
   }
 
   @Override
