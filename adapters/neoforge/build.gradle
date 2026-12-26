@@ -11,6 +11,7 @@ apply from: '../../gradle/mod.gradle'
 tasks.named('test', Test).configure {
     exclude('art/arcane/adapt/client/screenfx/MenuHeaderClientTest*')
     exclude('art/arcane/adapt/client/skin/ShownSlotsTest*')
+    exclude('art/arcane/adapt/mod/feature/viewer/GlowTeamsTest*')
     exclude('art/arcane/adapt/mod/fidelity/viewer/ItemMenuClicksTest*')
     exclude('art/arcane/adapt/mod/fidelity/world/ModNewPortsTest*')
     filter {

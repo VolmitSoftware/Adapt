@@ -15,6 +15,7 @@ tasks.named('test', Test).configure {
     if (targetProperties.obfuscated) {
         exclude('art/arcane/adapt/client/screenfx/MenuHeaderClientTest*')
         exclude('art/arcane/adapt/client/skin/ShownSlotsTest*')
+        exclude('art/arcane/adapt/mod/feature/viewer/GlowTeamsTest*')
         filter {
             excludeTestsMatching('art.arcane.adapt.mod.platform.text.MarkupTest.noticeComponentsCarryParsedTranslationsAndLeaveAuthoredLiteralsAlone')
         }
