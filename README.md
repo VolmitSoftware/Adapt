@@ -123,7 +123,7 @@ cd Adapt
 ./gradlew build
 ```
 
-A `VolmLib` checkout beside this folder is used when its `volmLibVersion` is the same as in `gradle.properties` here; another version stops the build. `-PuseLocalVolmLib=false` takes the published VolmLib.
+A `VolmLib` checkout beside this folder is used when its `volmLibVersion` is the same as in `gradle.properties` here; another version stops the build. `-PuseLocalVolmLib=false` takes the published VolmLib. The mods do the same with an Optics checkout, `Wormholes/optics` or `Optics` beside this folder, and `opticsVersion`.
 
 `./gradlew build` runs checks and creates the packed runtime jar in `build/libs`. `./gradlew shadowJar` creates the intermediate shaded jar. Multiplexor reads `gradle/multiplexor.gradle` to build the runtime jar in an isolated workspace and deliver it to a selected destination. Locale sources remain outside the jar; the build embeds a manifest naming the repository, branch, source folder, and locale list that the runtime downloads from.
 

@@ -1,91 +1,92 @@
 import groovy.json.JsonSlurper
 
-// Builds Optics core in the :optics subproject and compiles the optics-gravity source module, both from the Wormholes
-// checkout that mod-optics.settings.gradle resolved; every output stays under this build's directory. Adapt's copy
-// lives under art.arcane.adapt.shadow.optics, so it never shares a package with the copy Wormholes carries.
-File wormholes = (File) gradle.ext.localWormholesDirectory
+// Bundles Optics and compiles its gravity sources for this loader and Minecraft version. Adapt's copy lives under
+// art.arcane.adapt.shadow.optics, so it never shares a package with the copy Wormholes carries.
+File opticsCheckout = (File) gradle.ext.opticsDirectory
 String opticsTarget = adapt.minecraftVersion
 String opticsLoader = projectDir.name
 Map<String, Object> opticsTargetProperties = (Map<String, Object>) project.ext.targetProperties
 String gravityConfig = 'optics_gravity.mixins.json'
 String relocatedGravityConfig = 'adapt.optics_gravity.mixins.json'
-Provider<Directory> opticsBuildDirectory = layout.buildDirectory.dir('optics')
-Provider<JavaLanguageVersion> opticsLanguage = java.toolchain.languageVersion
-Provider<MinimalExternalModuleDependency> opticsFastutil = libs.fastutil
 
-project(':optics') { Project optics ->
-    optics.apply(plugin: 'java-library')
-    optics.layout.buildDirectory.set(opticsBuildDirectory)
-    optics.repositories.mavenCentral()
-    JavaPluginExtension opticsJava = optics.extensions.getByType(JavaPluginExtension)
-    opticsJava.toolchain.languageVersion.set(opticsLanguage)
-    // Main sources only. Minecraft ships fastutil at runtime, the one library Optics core needs.
-    opticsJava.sourceSets.named('main').configure { SourceSet main -> main.java.srcDirs = [new File(wormholes, 'optics/src/main/java')] }
-    optics.dependencies.addProvider('compileOnly', opticsFastutil)
-    optics.tasks.withType(JavaCompile).configureEach { JavaCompile task ->
-        task.options.release.set(opticsLanguage.map { JavaLanguageVersion language -> language.asInt() })
-        task.options.encoding = 'UTF-8'
-        task.options.compilerArgs.add('-parameters')
+if (opticsCheckout != null) {
+    Provider<Directory> opticsBuildDirectory = layout.buildDirectory.dir('optics')
+    project(':optics') { Project optics -> optics.layout.buildDirectory.set(opticsBuildDirectory) }
+}
+dependencies {
+    // Minecraft ships fastutil, the one library Optics needs.
+    bundle(opticsCheckout == null ? "com.github.VolmitSoftware.Optics:optics:${gradle.ext.opticsVersion}" : project(':optics')) {
+        transitive = false
     }
 }
 
-dependencies {
-    bundle(project(':optics'))
+// The published gravity archive unpacks to the layout of gravity/ in an Optics checkout.
+String overlayFileName = 'optics-gravity-overlays.json'
+File gravity
+File gravityOverlayFile
+List<TaskProvider<Sync>> gravityProducers = []
+if (opticsCheckout == null) {
+    // Detached: ForgeGradle changes every named configuration later, which fails on one that is already resolved.
+    Configuration gravityArchive = configurations.detachedConfiguration(
+        dependencies.create("com.github.VolmitSoftware.Optics:optics-gravity:${gradle.ext.opticsVersion}"))
+    gravity = layout.buildDirectory.dir('optics-gravity').get().asFile
+    gravityOverlayFile = zipTree(gravityArchive.singleFile).matching { include(overlayFileName) }.singleFile
+    gravityProducers.add(tasks.register('unpackOpticsGravity', Sync) {
+        from(zipTree(gravityArchive.singleFile)) { exclude('META-INF/**') }
+        into(gravity)
+    })
+} else {
+    gravity = new File(opticsCheckout, 'gravity')
+    gravityOverlayFile = new File(gravity, overlayFileName)
+}
+Map<String, List<String>> gravityOverlays = (Map<String, List<String>>) new JsonSlurper().parse(gravityOverlayFile)
+if (!gravityOverlays.containsKey(opticsTarget)) {
+    throw new GradleException("Optics ${gradle.ext.opticsVersion} has no gravity sources for Minecraft ${opticsTarget}, only for ${gravityOverlays.keySet().join(', ')}")
 }
 
-File gravity = new File(wormholes, 'optics-gravity')
-boolean gravityPresent = gravity.isDirectory()
-if (gravityPresent) {
-    // Same order as Wormholes: main, the loader, then each version overlay and its loader variant. A later folder
-    // replaces the same path in earlier ones; `<file>.removed` drops a file from the target.
-    File versionFile = new File(wormholes, "gradle/minecraft-versions/${opticsTarget}.json")
-    List<String> overlays = versionFile.isFile()
-        ? (List<String>) (((Map<String, Object>) new JsonSlurper().parse(versionFile)).overlays ?: [opticsTarget])
-        : [opticsTarget]
-    List<String> folders = ['main', opticsLoader]
-    overlays.each { String overlay -> folders.addAll([overlay, "${opticsLoader}-${overlay}".toString()]) }
-    for (String kind : ['java', 'resources']) {
-        SourceDirectorySet directories = kind == 'java' ? sourceSets.main.java : sourceSets.main.resources
-        List<File> roots = folders.collect { String folder -> new File(gravity, "src/${folder}/${kind}") }
-        roots.each { File root -> directories.srcDir(root) }
-        directories.exclude { FileTreeElement entry ->
-            int own = roots.findIndexOf { File root -> entry.file.toPath().startsWith(root.toPath()) }
-            if (own < 0) {
-                return false
-            }
-            if (entry.name.endsWith('.removed')) {
+// Main, the loader, then each version overlay and its loader variant. A later folder replaces the same path in
+// earlier ones; `<file>.removed` drops a file from the target.
+List<String> gravityFolders = ['main', opticsLoader]
+gravityOverlays[opticsTarget].each { String overlay -> gravityFolders.addAll([overlay, "${opticsLoader}-${overlay}".toString()]) }
+for (String kind : ['java', 'resources']) {
+    SourceDirectorySet directories = kind == 'java' ? sourceSets.main.java : sourceSets.main.resources
+    List<File> roots = gravityFolders.collect { String folder -> new File(gravity, "src/${folder}/${kind}") }
+    directories.srcDir(files(roots).builtBy(gravityProducers))
+    directories.exclude { FileTreeElement entry ->
+        int own = roots.findIndexOf { File root -> entry.file.toPath().startsWith(root.toPath()) }
+        if (own < 0) {
+            return false
+        }
+        if (entry.name.endsWith('.removed')) {
+            return true
+        }
+        for (int index = roots.size() - 1; index > own; index--) {
+            String path = entry.relativePath.pathString
+            if (new File(roots[index], path + '.removed').isFile() || new File(roots[index], path).isFile()) {
                 return true
             }
-            for (int index = roots.size() - 1; index > own; index--) {
-                String path = entry.relativePath.pathString
-                if (new File(roots[index], path + '.removed').isFile() || new File(roots[index], path).isFile()) {
-                    return true
-                }
-            }
-            false
         }
+        false
     }
+}
 
-    // Development runs read the config under its own name; shadowJar renames it together with these entries.
-    tasks.named('processResources', ProcessResources).configure {
-        filesMatching('fabric.mod.json') {
-            filter { String line ->
-                line.contains('"mixins": [') ? line.replaceFirst(/]\s*,\s*$/, ", \"${gravityConfig}\"],") : line
-            }
-        }
-        filesMatching('META-INF/neoforge.mods.toml') {
-            filter { String line ->
-                line.trim() == 'config = "adapt.mixins.json"'
-                    ? line + "\n\n[[mixins]]\nconfig = \"${gravityConfig}\"" : line
-            }
+// Development runs read the config under its own name; shadowJar renames it together with these entries.
+tasks.named('processResources', ProcessResources).configure {
+    filesMatching('fabric.mod.json') {
+        filter { String line ->
+            line.contains('"mixins": [') ? line.replaceFirst(/]\s*,\s*$/, ", \"${gravityConfig}\"],") : line
         }
     }
-} else {
-    logger.lifecycle("Optics gravity sources not found in ${wormholes}; this build carries Optics core only")
+    filesMatching('META-INF/neoforge.mods.toml') {
+        filter { String line ->
+            line.trim() == 'config = "adapt.mixins.json"'
+                ? line + "\n\n[[mixins]]\nconfig = \"${gravityConfig}\"" : line
+        }
+    }
 }
 
 // The SRG step renames mixin members by class, and it runs on the relocated jar.
-if (gravityPresent && opticsLoader == 'forge' && opticsTargetProperties.forgeRuntimeMappings == 'srg') {
+if (opticsLoader == 'forge' && opticsTargetProperties.forgeRuntimeMappings == 'srg') {
     Provider<RegularFile> mixinNames = layout.buildDirectory.file('mixin/adapt.refmap.json.mappings.tsrg')
     tasks.named('compileJava').configure {
         doLast {
@@ -97,27 +98,25 @@ if (gravityPresent && opticsLoader == 'forge' && opticsTargetProperties.forgeRun
 
 tasks.named('shadowJar').configure {
     relocate('art.arcane.optics', 'art.arcane.adapt.shadow.optics')
-    if (gravityPresent) {
-        // Relocation rewrites classes only: the gravity mixin config and the refmap keys follow it here.
-        boolean legacyRefmap = opticsLoader == 'forge' && opticsTargetProperties.forgeRuntimeMappings == 'srg'
-        filesMatching(gravityConfig) { FileCopyDetails details ->
-            details.name = relocatedGravityConfig
-            details.filter { String line ->
-                String relocated = line.replace('art.arcane.optics.', 'art.arcane.adapt.shadow.optics.')
-                legacyRefmap && relocated.trim().startsWith('"required"') ? relocated + '\n  "refmap": "adapt.refmap.json",' : relocated
-            }
+    // Relocation rewrites classes only: the gravity mixin config and the refmap keys follow it here.
+    boolean legacyRefmap = opticsLoader == 'forge' && opticsTargetProperties.forgeRuntimeMappings == 'srg'
+    filesMatching(gravityConfig) { FileCopyDetails details ->
+        details.name = relocatedGravityConfig
+        details.filter { String line ->
+            String relocated = line.replace('art.arcane.optics.', 'art.arcane.adapt.shadow.optics.')
+            legacyRefmap && relocated.trim().startsWith('"required"') ? relocated + '\n  "refmap": "adapt.refmap.json",' : relocated
         }
-        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
-            filter { String line -> line.replace("\"${gravityConfig}\"", "\"${relocatedGravityConfig}\"") }
-        }
-        filesMatching('*refmap.json') {
-            filter { String line -> line.replace('art/arcane/optics/', 'art/arcane/adapt/shadow/optics/') }
-        }
-        if (opticsLoader == 'forge') {
-            doFirst {
-                String listed = (String) manifest.attributes.get('MixinConfigs')
-                manifest.attributes('MixinConfigs': listed == null || listed.isEmpty() ? relocatedGravityConfig : listed + ',' + relocatedGravityConfig)
-            }
+    }
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+        filter { String line -> line.replace("\"${gravityConfig}\"", "\"${relocatedGravityConfig}\"") }
+    }
+    filesMatching('*refmap.json') {
+        filter { String line -> line.replace('art/arcane/optics/', 'art/arcane/adapt/shadow/optics/') }
+    }
+    if (opticsLoader == 'forge') {
+        doFirst {
+            String listed = (String) manifest.attributes.get('MixinConfigs')
+            manifest.attributes('MixinConfigs': listed == null || listed.isEmpty() ? relocatedGravityConfig : listed + ',' + relocatedGravityConfig)
         }
     }
 }

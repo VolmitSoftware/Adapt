@@ -1,31 +1,16 @@
-// Optics comes from the local Wormholes checkout, like VolmLib: -PlocalWormholesDirectory, WORMHOLES_DIR, or a
-// Wormholes folder beside any ancestor of the Adapt checkout. Nothing is published. The sources compile in the
-// adapter's own :optics subproject, never as an included build: that would share the adapter's project cache dir,
-// where its root tasks (`:compileJava`) collide with the adapter's own and Gradle deletes one's outputs as stale.
-File opticsAdaptRoot = new File(settingsDir, '../..').canonicalFile
-String configuredWormholes = providers.gradleProperty('localWormholesDirectory')
-    .orElse(providers.environmentVariable('WORMHOLES_DIR'))
-    .orNull
-File wormholesDirectory = null
-if (configuredWormholes != null && !configuredWormholes.isBlank()) {
-    File configured = new File(configuredWormholes)
-    wormholesDirectory = configured.isAbsolute() ? configured : new File(opticsAdaptRoot, configuredWormholes)
-} else {
-    File ancestor = opticsAdaptRoot
-    while (ancestor != null && wormholesDirectory == null) {
-        File candidate = new File(ancestor, 'Wormholes')
-        if (new File(candidate, 'optics/src/main/java').isDirectory()) {
-            wormholesDirectory = candidate
-        }
-        ancestor = ancestor.parentFile
-    }
-}
-if (wormholesDirectory == null || !new File(wormholesDirectory, 'optics/src/main/java').isDirectory()) {
-    throw new GradleException("Adapt mod builds shade Optics from a Wormholes checkout, and none was found"
-        + (wormholesDirectory == null ? '' : " at ${wormholesDirectory}")
-        + ". Pass -PlocalWormholesDirectory=<path>, set WORMHOLES_DIR, or put Wormholes beside Adapt.")
-}
-gradle.ext.localWormholesDirectory = wormholesDirectory.canonicalFile
+/*
+ * Optics for the mod builds: the projection library and the gravity sources, both of the version in the line
+ * `opticsVersion=` of Adapt's gradle.properties.
+ *
+ * An Optics checkout replaces the published artifacts when one is found:
+ *   -PlocalOpticsDirectory=<path> or OPTICS_DIR=<path>; otherwise `Wormholes/optics` or `Optics` beside Adapt or
+ *   beside any parent folder. -PuseLocalOptics=false always takes the published artifacts.
+ * The checkout must have the same opticsVersion. gradle.ext.opticsDirectory is the checkout in use, or null.
+ */
+
+import java.util.regex.Pattern
+
+Pattern opticsVersionPattern = Pattern.compile('\\d+\\.\\d+\\.\\d+\\.\\d+')
 
 Closure<String> opticsVersionOf = { File propertiesFile ->
     Properties properties = new Properties()
@@ -34,19 +19,68 @@ Closure<String> opticsVersionOf = { File propertiesFile ->
     }
     properties.getProperty('opticsVersion')?.trim()
 }
-File expectedOpticsFile = new File(buildscript.sourceFile.parentFile.parentFile, 'gradle.properties')
-File checkoutOpticsFile = new File(wormholesDirectory.canonicalFile, 'optics/gradle.properties')
-String expectedOptics = opticsVersionOf(expectedOpticsFile)
-String checkoutOptics = opticsVersionOf(checkoutOpticsFile)
-if (expectedOptics == null || expectedOptics != checkoutOptics) {
-    throw new GradleException("Optics versions differ: ${expectedOpticsFile.absolutePath} has opticsVersion=${expectedOptics}, " +
-        "${checkoutOpticsFile.absolutePath} has opticsVersion=${checkoutOptics}. " +
-        "Make the two lines equal, " +
-        "or move that submodule to the commit of version ${expectedOptics}.")
+
+Closure<Boolean> isOpticsCheckout = { File directory ->
+    new File(directory, 'build.gradle').isFile() && new File(directory, 'gravity/src').isDirectory()
 }
 
-// The subproject has no files of its own; mod-optics.gradle points it at the Wormholes sources.
-File opticsProjectDirectory = new File(settingsDir, 'build/optics')
-opticsProjectDirectory.mkdirs()
-include(':optics')
-project(':optics').projectDir = opticsProjectDirectory
+File adaptDirectory = buildscript.sourceFile.parentFile.parentFile
+
+Closure<File> findOpticsCheckout = {
+    String configuredPath = providers.gradleProperty('localOpticsDirectory')
+        .orElse(providers.environmentVariable('OPTICS_DIR'))
+        .getOrElse('')
+    if (!configuredPath.isBlank()) {
+        File configured = new File(configuredPath)
+        if (!configured.isAbsolute()) {
+            configured = new File(adaptDirectory, configuredPath)
+        }
+        if (!isOpticsCheckout(configured)) {
+            throw new GradleException("Optics checkout not found at ${configured.absolutePath} (localOpticsDirectory or OPTICS_DIR).")
+        }
+        return configured.canonicalFile
+    }
+    File current = adaptDirectory
+    while (current != null) {
+        for (String name : ['Wormholes/optics', 'Optics']) {
+            File candidate = new File(current, name)
+            if (isOpticsCheckout(candidate)) {
+                return candidate.canonicalFile
+            }
+        }
+        current = current.parentFile
+    }
+    return null
+}
+
+File opticsVersionFile = new File(adaptDirectory, 'gradle.properties')
+String opticsVersion = opticsVersionOf(opticsVersionFile)
+if (opticsVersion == null || !opticsVersionPattern.matcher(opticsVersion).matches()) {
+    throw new GradleException("${opticsVersionFile.absolutePath} needs a line opticsVersion=<four numbers>, found: ${opticsVersion}.")
+}
+
+boolean useOpticsCheckout = providers.gradleProperty('useLocalOptics')
+    .orElse('true')
+    .map { String value -> value.equalsIgnoreCase('true') }
+    .get()
+File opticsDirectory = useOpticsCheckout ? findOpticsCheckout() : null
+
+if (opticsDirectory != null) {
+    File checkoutVersionFile = new File(opticsDirectory, 'gradle.properties')
+    String checkoutVersion = opticsVersionOf(checkoutVersionFile)
+    if (checkoutVersion != opticsVersion) {
+        throw new GradleException(
+            "Optics versions differ: ${opticsVersionFile.absolutePath} names ${opticsVersion}, " +
+            "${checkoutVersionFile.absolutePath} names ${checkoutVersion}. " +
+            "Make the two opticsVersion lines equal, " +
+            "or build with -PuseLocalOptics=false to take the published ${opticsVersion}.")
+    }
+    // Never an included build: it would share the adapter's project cache directory, where the root tasks of both
+    // (`:compileJava`, `:processResources`) overwrite each other's history.
+    include(':optics')
+    project(':optics').projectDir = opticsDirectory
+}
+
+gradle.ext.opticsVersion = opticsVersion
+gradle.ext.opticsDirectory = opticsDirectory
+logger.lifecycle("Optics ${opticsVersion}: ${opticsDirectory == null ? 'published' : opticsDirectory.absolutePath}")
