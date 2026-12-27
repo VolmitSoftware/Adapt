@@ -1,15 +1,15 @@
 package art.arcane.adapt.util.common.io;
 
 import art.arcane.adapt.AdaptConfig;
+import com.mysql.cj.jdbc.Driver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
+import org.mockito.MockedConstruction;
 
 import java.lang.reflect.Field;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -21,6 +21,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -135,7 +136,7 @@ class SQLManagerTest {
     when(closed.isClosed()).thenReturn(true);
     setConnection(manager, closed);
 
-    try (MockedStatic<DriverManager> driverManager = mockDriverConnection(replacement)) {
+    try (MockedConstruction<Driver> drivers = mockDriverConnection(replacement)) {
       manager.checkAndReestablishConnection();
     }
 
@@ -152,7 +153,7 @@ class SQLManagerTest {
     when(invalid.isValid(5)).thenReturn(false);
     setConnection(manager, invalid);
 
-    try (MockedStatic<DriverManager> driverManager = mockDriverConnection(replacement)) {
+    try (MockedConstruction<Driver> drivers = mockDriverConnection(replacement)) {
       manager.checkAndReestablishConnection();
     }
 
@@ -166,7 +167,7 @@ class SQLManagerTest {
     Connection replacement = mock(Connection.class);
     when(replacement.isValid(5)).thenReturn(false);
 
-    try (MockedStatic<DriverManager> driverManager = mockDriverConnection(replacement)) {
+    try (MockedConstruction<Driver> drivers = mockDriverConnection(replacement)) {
       assertThat(manager.establishConnection()).isFalse();
     }
 
@@ -183,7 +184,7 @@ class SQLManagerTest {
     when(connection.createStatement()).thenReturn(statement);
     stubTableEngines(statement, "InnoDB", "InnoDB");
 
-    try (MockedStatic<DriverManager> driverManager = mockDriverConnection(connection)) {
+    try (MockedConstruction<Driver> drivers = mockDriverConnection(connection)) {
       assertThat(manager.establishConnection()).isTrue();
     }
 
@@ -214,7 +215,7 @@ class SQLManagerTest {
     when(connection.createStatement()).thenReturn(statement);
     stubTableEngines(statement, "MyISAM", "InnoDB");
 
-    try (MockedStatic<DriverManager> driverManager = mockDriverConnection(connection)) {
+    try (MockedConstruction<Driver> drivers = mockDriverConnection(connection)) {
       assertThat(manager.establishConnection()).isFalse();
     }
 
@@ -840,14 +841,13 @@ class SQLManagerTest {
     return connection;
   }
 
-  private static MockedStatic<DriverManager> mockDriverConnection(Connection connection) {
-    MockedStatic<DriverManager> driverManager = mockStatic(DriverManager.class);
-    driverManager.when(() -> DriverManager.getConnection(
+  private static MockedConstruction<Driver> mockDriverConnection(Connection connection) {
+    Properties account = new Properties();
+    account.setProperty("user", "user");
+    account.setProperty("password", "password");
+    return mockConstruction(Driver.class, (Driver driver, MockedConstruction.Context context) -> when(driver.connect(
         "jdbc:mysql://localhost:3306/adapt?connectTimeout=5000&socketTimeout=5000&rewriteBatchedStatements=true",
-        "user",
-        "password"
-    )).thenReturn(connection);
-    return driverManager;
+        account)).thenReturn(connection));
   }
 
   private static Connection getConnection(SQLManager manager) throws Exception {

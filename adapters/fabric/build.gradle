@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryContext
 import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor
 import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager
@@ -67,6 +68,30 @@ tasks.named('shadowJar').configure {
             }
             module + '.jar'
         }
+    }
+}
+// Fabric Loader only loads a nested jar that carries a fabric.mod.json. The id is the one Loom gives the library, so
+// another mod that nests the same driver shares one copy.
+((List<MinimalExternalModuleDependency>) nestedDriverLibraries).each { MinimalExternalModuleDependency library ->
+    String libraryName = library.name
+    String descriptor = JsonOutput.toJson([schemaVersion: 1, id: "${library.group}_${libraryName}".toString().replace('.', '_'),
+        version: library.version, name: libraryName])
+    Provider<RegularFile> descriptorFile = layout.buildDirectory.file("generated/drivers/${libraryName}/fabric.mod.json")
+    TaskProvider<Task> descriptorTask = tasks.register("${libraryName}-descriptor") {
+        inputs.property('descriptor', descriptor)
+        outputs.file(descriptorFile)
+        doLast { descriptorFile.get().asFile.text = descriptor }
+    }
+    TaskProvider<Zip> nestedDriver = tasks.register("${libraryName}-nested", Zip) {
+        from(configurations.nestedDrivers.elements.map { Set<FileSystemLocation> files ->
+            zipTree(files.find { FileSystemLocation file -> file.asFile.name.startsWith(libraryName + '-') })
+        })
+        from(descriptorTask)
+        archiveFileName.set("${libraryName}.jar".toString())
+        destinationDirectory.set(layout.buildDirectory.dir('nested-drivers'))
+    }
+    tasks.named('shadowJar').configure {
+        from(nestedDriver) { into('META-INF/jars') }
     }
 }
 if (targetProperties.obfuscated) {

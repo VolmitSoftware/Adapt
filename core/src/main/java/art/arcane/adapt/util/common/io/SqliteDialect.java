@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.Driver;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -63,19 +62,14 @@ final class SqliteDialect implements SqlDialect {
 
   /** Opens {@code database} with the pragmas every Adapt connection uses. */
   static Connection open(Path database, AdaptConfig.SqlSettings.JournalMode journalMode) throws SQLException {
-    Path dataFolder = AdaptEnvironment.dataDirectory();
     try {
       Files.createDirectories(database.getParent());
     } catch (IOException failure) {
       throw new SQLException("Could not create the folder for " + database, failure);
     }
-    Driver driver = SqliteDriver.driver(dataFolder == null ? null : dataFolder.resolve("libraries"));
     Properties properties = new Properties();
     properties.setProperty("transaction_mode", "IMMEDIATE");
-    Connection connection = driver.connect("jdbc:sqlite:" + database, properties);
-    if (connection == null) {
-      throw new SQLException("The SQLite driver refused " + database);
-    }
+    Connection connection = JdbcDriver.SQLITE.connect("jdbc:sqlite:" + database, properties);
     try {
       applyPragmas(connection, journalMode, database);
       return connection;

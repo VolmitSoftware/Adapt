@@ -1,10 +1,13 @@
 import groovy.json.JsonSlurper
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.JarInputStream
 import java.util.regex.Matcher
 import java.util.regex.Pattern
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 
 String platform = projectDir.name
 Map<String, String> metadataPaths = [fabric: 'fabric.mod.json', forge: 'META-INF/mods.toml', neoforge: 'META-INF/neoforge.mods.toml']
@@ -33,6 +36,8 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
     inputs.property('minecraftTargets', minecraftTargets)
     inputs.property('packSources', packSources)
     inputs.property('fabricEntrypoints', expectedFabricEntrypoints)
+    FileCollection drivers = configurations.nestedDrivers
+    inputs.files(drivers)
     if (platform == 'fabric') {
         inputs.property('fabricModuleVersions', providers.provider { project.ext.fabricModuleVersions })
     }
@@ -43,6 +48,17 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                 throw new GradleException("${artifact.name}: ${message}")
             }
             null
+        }
+        Closure<Map<String, String>> contents = { InputStream stream ->
+            Map<String, String> hashes = [:]
+            ZipInputStream zip = new ZipInputStream(stream)
+            ZipEntry nestedEntry
+            while ((nestedEntry = zip.nextEntry) != null) {
+                if (!nestedEntry.directory) {
+                    hashes[nestedEntry.name] = MessageDigest.getInstance('SHA-256').digest(zip.readAllBytes()).encodeHex().toString()
+                }
+            }
+            hashes
         }
         String metadataPath = metadataPaths[platform]
         String entrypoint = entrypoints[platform]
@@ -89,6 +105,7 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                         int major = bytes.readUnsignedShort()
                         require(classPath.startsWith('art/arcane/adapt/util/arcane/volmlib/') || major == (int) target.javaVersion + 44, "${entry.name} must target Java ${target.javaVersion}")
                         String constants = new String(bytecode, StandardCharsets.ISO_8859_1)
+                        require(!constants.contains('java/net/URLClassLoader') && !constants.contains('repo1.maven.org'), "${entry.name} loads code from outside the jar, which mod sites forbid")
                         require(dormantBukkitReferences.contains(classPath) || !constants.contains('org/bukkit/'), "Bukkit reference in ${entry.name}")
                         // A dedicated server must never load client code: only client packages may name it. The protocol, view, link and server packages are shared with the server, as is the theme kit model.
                         if (!classPath.contains('/client/')) {
@@ -103,6 +120,17 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                             "${entry.name} hands relocated Gson to Minecraft")
                     }
                 }
+            }
+            // The drivers ship unchanged; only Fabric needs a descriptor added to them.
+            drivers.files.each { File driver ->
+                String driverName = nestedDriverLibraries.find { MinimalExternalModuleDependency library -> driver.name.startsWith(library.name + '-') }.name
+                String nestedPath = platform == 'fabric' ? "META-INF/jars/${driverName}.jar" : "META-INF/jarjar/${driver.name}"
+                JarEntry nestedDriver = archive.getJarEntry(nestedPath)
+                require(nestedDriver != null, "missing database driver ${nestedPath}")
+                Map<String, String> shipped = archive.getInputStream(nestedDriver).withCloseable { InputStream stream -> contents(stream) }
+                boolean described = shipped.remove('fabric.mod.json') != null
+                require(described == (platform == 'fabric'), "${nestedPath} has the wrong mod descriptor")
+                require(shipped == driver.withInputStream { InputStream stream -> contents(stream) }, "${nestedPath} differs from ${driver.name}")
             }
             String metadata = archive.getInputStream(archive.getJarEntry(metadataPath)).withCloseable { InputStream stream -> stream.getText('UTF-8') }
             require(!metadata.contains('${'), "unexpanded properties in ${metadataPath}")
@@ -121,10 +149,11 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                 require(parsed.depends.minecraft == adapt.minecraftVersion && parsed.depends.fabricloader == ">=${target.fabricLoader}" && parsed.depends.java == ">=${target.javaVersion}", 'incorrect Fabric runtime requirements')
                 Map<String, String> moduleVersions = (Map<String, String>) project.ext.fabricModuleVersions
                 Set<String> modules = moduleVersions.keySet()
-                Set<String> expected = modules.collect { String module -> "META-INF/jars/${module}.jar".toString() }.toSet()
+                Set<String> expected = (modules + nestedDriverLibraries.collect { MinimalExternalModuleDependency library -> library.name })
+                    .collect { String nested -> "META-INF/jars/${nested}.jar".toString() }.toSet()
                 Set<String> declared = ((List<Map<String, String>>) parsed.jars).collect { Map<String, String> nested -> nested.file }.toSet()
                 Set<String> bundled = archive.entries().findAll { JarEntry entry -> entry.name.startsWith('META-INF/jars/') && entry.name.endsWith('.jar') }.collect { JarEntry entry -> entry.name }.toSet()
-                require(declared == expected && bundled == expected, 'Fabric nested jars must match the target Fabric API modules')
+                require(declared == expected && bundled == expected, 'Fabric nested jars must be the target Fabric API modules and the database drivers')
                 modules.each { String module ->
                     Map<String, Object> nestedMetadata = null
                     new JarInputStream(archive.getInputStream(archive.getJarEntry("META-INF/jars/${module}.jar"))).withCloseable { JarInputStream nested ->

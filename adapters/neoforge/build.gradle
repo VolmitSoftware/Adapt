@@ -38,5 +38,10 @@ neoForge {
     }
 }
 
+configurations.jarJar.extendsFrom(configurations.nestedDrivers)
+tasks.named('shadowJar').configure {
+    from(tasks.named('jarJar'))
+}
+
 // Older NeoForge versions give a run only the libraries listed here.
-configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle)
+configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle, configurations.nestedDrivers)

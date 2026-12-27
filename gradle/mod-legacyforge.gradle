@@ -1,8 +1,8 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
-// Forge targets with SRG runtime names: ModDevGradle's legacy Forge plugin, a mixin refmap, MixinExtras shipped through
-// jarJar, and the packaged jar reobfuscated to SRG.
+// Forge targets with SRG runtime names: ModDevGradle's legacy Forge plugin, a mixin refmap, MixinExtras and the database drivers
+// shipped through jarJar, and the packaged jar reobfuscated to SRG.
 apply plugin: 'net.neoforged.moddev.legacyforge'
 
 String refmap = 'adapt.refmap.json'
@@ -28,7 +28,8 @@ mixin {
 configurations.configureEach {
     resolutionStrategy.force("it.unimi.dsi:fastutil:${libs.versions.legacyFastutil.get()}")
 }
-configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle)
+configurations.additionalRuntimeClasspath.extendsFrom(configurations.bundle, configurations.nestedDrivers)
+configurations.jarJar.extendsFrom(configurations.nestedDrivers)
 dependencies {
     annotationProcessor(variantOf(libs.mixin) { classifier('processor') })
     compileOnly(libs.mixinextras.common)

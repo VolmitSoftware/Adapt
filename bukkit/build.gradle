@@ -214,7 +214,7 @@ dependencies {
     }
     implementation('de.crazydev22.slimjar.helper:spigot:2.1.9')
     add(distributionShrinkLibraries.name, 'com.googlecode.concurrentlinkedhashmap:concurrentlinkedhashmap-lru:1.4.2')
-    add(distributionShrinkLibraries.name, 'org.xerial:sqlite-jdbc:3.49.1.0')
+    add(distributionShrinkLibraries.name, libs.sqlite)
     add('platformUtilsLibrary', libs.platformUtils) {
         transitive = false
     }

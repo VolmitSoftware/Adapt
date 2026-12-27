@@ -58,40 +58,41 @@ if (targetProperties.forgeRuntimeMappings == 'srg') {
     dependencies {
         implementation minecraft.dependency("net.minecraftforge:forge:${targetProperties.forge}")
     }
+    configurations {
+        nestedLibraries { transitive = false }
+    }
+    configurations.nestedLibraries.extendsFrom(configurations.nestedDrivers)
+    List<MinimalExternalModuleDependency> jarJarLibraries = new ArrayList<>((List<MinimalExternalModuleDependency>) nestedDriverLibraries)
     if (targetProperties.obfuscated) {
+        // Forge 52 lists a macOS LWJGL native classifier that was never published; unit tests need no LWJGL.
+        configurations.testRuntimeClasspath { exclude(group: 'org.lwjgl') }
         // Forge before 64 does not bundle MixinExtras, so the jar carries it as a JarJar library.
-        configurations {
-            mixinExtrasJar { transitive = false }
-            // Forge 52 lists a macOS LWJGL native classifier that was never published; unit tests need no LWJGL.
-            testRuntimeClasspath { exclude(group: 'org.lwjgl') }
-        }
         dependencies {
             compileOnly(libs.mixinextras.common)
-            mixinExtrasJar(libs.mixinextras.forge)
+            nestedLibraries(libs.mixinextras.forge)
         }
-        String mixinExtrasVersion = libs.versions.mixinextras.get()
-        String nestedPath = "META-INF/jarjar/mixinextras-forge-${mixinExtrasVersion}.jar"
-        Provider<RegularFile> jarJarMetadata = layout.buildDirectory.file('generated/jarJar/metadata.json')
-        TaskProvider<Task> jarJarMetadataTask = tasks.register('generateJarJarMetadata') {
-            inputs.property('mixinExtrasVersion', mixinExtrasVersion)
-            outputs.file(jarJarMetadata)
-            doLast {
-                Map<String, Object> entry = [
-                    identifier: [group: 'io.github.llamalad7', artifact: 'mixinextras-forge'],
-                    version: [range: "[${mixinExtrasVersion},)".toString(), artifactVersion: mixinExtrasVersion],
-                    path: nestedPath,
-                    isObfuscated: false
-                ]
-                jarJarMetadata.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([jars: [entry]]))
-            }
+        jarJarLibraries.add(libs.mixinextras.forge.get())
+    }
+    String jarJarMetadata = JsonOutput.prettyPrint(JsonOutput.toJson([jars: jarJarLibraries.collect { MinimalExternalModuleDependency library ->
+        [
+            identifier: [group: library.group, artifact: library.name],
+            version: [range: "[${library.version},)".toString(), artifactVersion: library.version],
+            path: "META-INF/jarjar/${library.name}-${library.version}.jar".toString(),
+            isObfuscated: false
+        ]
+    }]))
+    Provider<RegularFile> jarJarMetadataFile = layout.buildDirectory.file('generated/jarJar/metadata.json')
+    TaskProvider<Task> jarJarMetadataTask = tasks.register('generateJarJarMetadata') {
+        inputs.property('metadata', jarJarMetadata)
+        outputs.file(jarJarMetadataFile)
+        doLast { jarJarMetadataFile.get().asFile.text = jarJarMetadata }
+    }
+    tasks.named('shadowJar').configure {
+        from(project.configurations.nestedLibraries) {
+            into('META-INF/jarjar')
         }
-        tasks.named('shadowJar').configure {
-            from(project.configurations.mixinExtrasJar) {
-                into('META-INF/jarjar')
-            }
-            from(jarJarMetadataTask) {
-                into('META-INF/jarjar')
-            }
+        from(jarJarMetadataTask) {
+            into('META-INF/jarjar')
         }
     }
 }

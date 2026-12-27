@@ -3,11 +3,11 @@ package art.arcane.adapt.util.common.io;
 import art.arcane.adapt.AdaptConfig;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashSet;
+import java.util.Properties;
 import java.util.Set;
 
 /** MySQL-compatible servers with InnoDB tables, so fence rows lock with {@code FOR UPDATE}. */
@@ -39,11 +39,10 @@ final class MySqlDialect implements SqlDialect {
 
   @Override
   public Connection open(AdaptConfig config) throws SQLException {
-    return DriverManager.getConnection(
-        url(config),
-        config.getSql().getUsername(),
-        config.getSql().getPassword()
-    );
+    Properties account = new Properties();
+    account.setProperty("user", config.getSql().getUsername());
+    account.setProperty("password", config.getSql().getPassword());
+    return JdbcDriver.MYSQL.connect(url(config), account);
   }
 
   static String url(AdaptConfig config) {

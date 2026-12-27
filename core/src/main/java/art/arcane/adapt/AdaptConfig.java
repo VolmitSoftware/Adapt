@@ -723,7 +723,7 @@ public class AdaptConfig {
 
   @Getter
   public static class SqlSettings {
-    @ConfigDoc(value = "Player data store: SQLITE, JSON or MYSQL.", impact = "SQLITE keeps every profile in the file named by sql.file. JSON writes players/<uuid>.json. MYSQL uses the server settings below. Changing it converts every profile into the new store at the next start and archives the old one under archive/; a MySQL source is left in place. Converting into MYSQL keeps a MySQL profile whose last login or logout is not older than the converted copy and saves every row it replaces under archive/. If conversion fails Adapt does not start.")
+    @ConfigDoc(value = "Player data store: SQLITE, JSON or MYSQL.", impact = "SQLITE keeps every profile in the file named by sql.file. JSON writes players/<uuid>.json. MYSQL uses the server settings below. Changing it converts every profile into the new store at the next start and archives the old one under archive/; a MySQL source is left in place. Converting into MYSQL only adds players the schema does not have yet; an existing MySQL profile is never replaced. If conversion fails Adapt does not start.")
     private Mode mode = Mode.SQLITE;
     @ConfigDoc(value = "SQLite database file, relative to the Adapt data folder unless absolute.", impact = "Only read while sql.mode is SQLITE or while converting from or to it. Missing folders are created.")
     private String file = "adapt.db";

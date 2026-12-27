@@ -49,8 +49,16 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+    // Shipped whole through the loader's own nested jars: mod sites do not let a mod download libraries.
+    nestedDrivers {
+        canBeResolved = true
+        canBeConsumed = false
+        transitive = false
+    }
 }
 configurations.implementation.extendsFrom(configurations.bundle)
+configurations.runtimeOnly.extendsFrom(configurations.nestedDrivers)
+ext.nestedDriverLibraries = [libs.sqlite.get(), libs.mysql.get()]
 dependencies {
     bundle(libs.adventure.minimessage) {
         exclude(group: 'org.jetbrains')
@@ -67,6 +75,7 @@ dependencies {
     bundle(libs.toml4j) {
         transitive = false
     }
+    nestedDriverLibraries.each { MinimalExternalModuleDependency library -> nestedDrivers(library) }
     compileOnly('org.jetbrains:annotations:26.0.2-1')
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
@@ -258,8 +267,9 @@ Map<String, String> metadata = adapt + [
     javaVersion: targetProperties.javaVersion.toString(),
     dataPackFormat: targetProperties.dataPackFormat.toString(),
     fabricEntrypoints: JsonOutput.toJson(ext.fabricEntrypoints),
-    fabricNestedJars: groovy.json.JsonOutput.toJson(((List<String>) targetProperties.fabricModules)
-            .collect { String module -> [file: "META-INF/jars/${module}.jar".toString()] })
+    fabricNestedJars: JsonOutput.toJson((((List<String>) targetProperties.fabricModules)
+            + nestedDriverLibraries.collect { MinimalExternalModuleDependency library -> library.name })
+            .collect { String nested -> [file: "META-INF/jars/${nested}.jar".toString()] })
 ]
 // The build id a modded server and client compare at join: a hash of this jar's compiled classes, so two builds of the
 // same sources agree and any other build does not.
