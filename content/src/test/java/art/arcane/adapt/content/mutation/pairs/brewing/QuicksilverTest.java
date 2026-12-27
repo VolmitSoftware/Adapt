@@ -17,7 +17,10 @@ import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -29,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -159,6 +163,49 @@ class QuicksilverTest {
     speedEnds();
 
     assertThat(spendAll()).isEqualTo(full - 1);
+    assertThat(scaled(AgilityAirDash.ID)).isEqualTo(COOLDOWN);
+  }
+
+  @Test
+  void extraDashChargesSurviveAWorldChangeOnTheGround() {
+    quicksilver(3);
+    int full = skyrunner();
+    bench.player.setOnGround(true);
+    step();
+    drink(BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness"));
+
+    bench.adapt.post(new PlayerChangedWorldEvent(bench.player, bench.world));
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full + 2);
+  }
+
+  @Test
+  void aSpeedThatBeganAndEndedMidAirGivesNothingOnTheNextTakeOff() {
+    quicksilver(1);
+    int full = skyrunner();
+    sprintJump();
+    drink(BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness"));
+    step();
+    assertThat(AgilityDash.spendAirCharge(bench.player)).isTrue();
+
+    speedEnds();
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full);
+  }
+
+  @Test
+  void deathEndsTheBrewSoALaterVanillaSpeedGivesNothing() {
+    quicksilver(1);
+    drink(BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness"));
+
+    bench.adapt.post(new PlayerDeathEvent(bench.player, null, null, null, DamageCause.FALL, new ArrayList<>(), 0,
+        false, false, 0, 0, 0));
+    // A respawn on a mod loader drops the effects without an event.
+    bench.player.removeEffect(BrewTestKit.SPEED);
+    drink(Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")));
+
     assertThat(scaled(AgilityAirDash.ID)).isEqualTo(COOLDOWN);
   }
 

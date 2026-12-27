@@ -84,7 +84,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   private final Map<UUID, Long> horizontalIntentTime = playerState();
   private final Map<UUID, Boolean> sneakState = playerState();
   private final Map<UUID, BlockRef> latchedWalls = playerState();
-  private final AgilityWallLatch latch = new AgilityWallLatch(this, latchedWalls);
+  final AgilityWallLatch latch = new AgilityWallLatch(this, latchedWalls);
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_WALL_JUMP);
   private static final List<Consumer<PlayerRef>> KICK_WATCHERS = new CopyOnWriteArrayList<>();
 

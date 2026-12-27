@@ -251,6 +251,19 @@ class SlideSlamTest {
   }
 
   @Test
+  void levelThreeKeepsSkyrunnerChargesAboveTheMaximum() {
+    learn(3);
+    Skyrunner skyrunner = bench.upgrade("agility", Skyrunner.class, 1);
+    int full = skyrunner.getMidAirCharges(1);
+    slide();
+    skyrunner.setCharges(bench.player, full + 2, full);
+    click();
+    bench.advance(80);
+
+    assertThat(skyrunner.charges.get(bench.player.uuid())).isEqualTo(full + 2);
+  }
+
+  @Test
   void belowLevelThreeTheRideLeavesChargesAlone() {
     learn(2);
     Skyrunner skyrunner = bench.upgrade("agility", Skyrunner.class, 1);

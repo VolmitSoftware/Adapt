@@ -143,6 +143,14 @@ public final class AgilityDash {
     return dash != null && dash.giveBackCharge(player);
   }
 
+  /** Adjusts the player's held Skyrunner charges after a {@link Skyrunner#chargeSource} changed what it gives them. */
+  public static void extraChargesChanged(PlayerRef player) {
+    Skyrunner sky = skyrunner(player);
+    if (sky != null) {
+      sky.recountSources(player);
+    }
+  }
+
   private static @Nullable Skyrunner skyrunner(PlayerRef player) {
     Skyrunner sky = AdaptApi.content().adaptation(Skyrunner.ID).filter(Skyrunner.class::isInstance)
         .map(Skyrunner.class::cast).orElse(null);

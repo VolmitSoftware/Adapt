@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Box;
@@ -45,6 +47,13 @@ public final class AgilityWallLatch {
   public AgilityWallLatch(Adaptation<?> owner, Map<UUID, BlockRef> latchedWalls) {
     this.owner = owner;
     this.latchedWalls = latchedWalls;
+  }
+
+  /** Whether Skyrunner or Wall Jump holds the player on a wall; false where a movement kernel runs the latch. */
+  public static boolean holds(PlayerRef p) {
+    return (AdaptApi.content().adaptation(Skyrunner.ID).orElse(null) instanceof Skyrunner sky && sky.latch.latched(p.uuid()))
+        || (AdaptApi.content().adaptation(AgilityWallJump.ID).orElse(null) instanceof AgilityWallJump jump
+        && jump.latch.latched(p.uuid()));
   }
 
   public boolean latched(UUID id) {

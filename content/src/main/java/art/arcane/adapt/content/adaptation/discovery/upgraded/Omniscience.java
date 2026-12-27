@@ -87,6 +87,7 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   private final Map<UUID, AtlasRecord> records = playerState();
   private final Map<UUID, Search> searching = playerState();
   private final Map<UUID, String> covers = playerState();
+  private final Map<UUID, Note> notes = playerState();
   private final Set<UUID> showing = ConcurrentHashMap.newKeySet();
   private final Cooldowns readoutThrottle = cooldowns();
   private final Cooldowns pulseThrottle = cooldowns();
@@ -193,6 +194,7 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     records.clear();
     searching.clear();
     covers.clear();
+    notes.clear();
     showing.clear();
     super.unregister();
   }
@@ -213,6 +215,18 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
       recordOwned(player);
     }
 
+    show(player, level);
+
+    Loc origin = player.location();
+    if (!sense.running(id, origin.world().uid()) && pulseThrottle.isReady(id, getConfig().structurePulseMillis)) {
+      pulseThrottle.mark(id);
+      sense.begin(player, origin, getStructureRange(level), DiscoveryStructures.SENSED,
+          (StructureSense.Sensed found) -> acceptStructure(player, found));
+    }
+  }
+
+  private void show(PlayerRef player, int level) {
+    UUID id = player.uuid();
     String text = readout(player, level);
     covers.put(id, text);
     if (text.isEmpty()) {
@@ -223,21 +237,31 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
       showing.add(id);
       HudStatus.ambient(player, HUD_GROUP, text);
     }
+  }
 
-    Loc origin = player.location();
-    if (!sense.running(id, origin.world().uid()) && pulseThrottle.isReady(id, getConfig().structurePulseMillis)) {
-      pulseThrottle.mark(id);
-      sense.begin(player, origin, getStructureRange(level), DiscoveryStructures.SENSED,
-          (StructureSense.Sensed found) -> acceptStructure(player, found));
+  /**
+   * Shows {@code text} on the player's readout for {@code millis}, in place of their last note and of the creature's
+   * full details, which would push it off the screen. Call on the player's thread.
+   */
+  public void note(PlayerRef player, Text text, long millis) {
+    int level = getActiveLevel(player);
+    if (level > 0) {
+      notes.put(player.uuid(), new Note(TextFormat.WHITE + text.resolve(player), AdaptApi.clock().millis() + millis));
+      readoutThrottle.mark(player.uuid());
+      show(player, level);
     }
   }
 
   String readout(PlayerRef player, int level) {
     List<String> parts = new ArrayList<>(4);
     double range = getReadoutRange(level);
+    Note note = notes.get(player.uuid());
+    if (note != null && AdaptApi.clock().millis() >= note.until()) {
+      note = null;
+    }
     LivingRef creature = InsightLens.lookTarget(player, player.eyeLocation(), range);
     if (creature != null && !(creature instanceof PlayerRef other && !AdaptApi.platform().viewers().canSee(player, other))) {
-      parts.add(InsightLens.actionBar(player, creature, InsightTier.of(getLevelPercent(level), true)));
+      parts.add(InsightLens.actionBar(player, creature, InsightTier.of(getLevelPercent(level), note == null)));
       parts.addAll(creatureLines(player, creature));
       UUID previous = focus.put(player.uuid(), creature.uuid());
       if (!creature.uuid().equals(previous)) {
@@ -252,6 +276,9 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
       }
     } else {
       current.remove(player.uuid());
+    }
+    if (note != null) {
+      parts.add(note.text());
     }
 
     int chests = 0;
@@ -828,6 +855,7 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     records.remove(playerId);
     searching.remove(playerId);
     covers.remove(playerId);
+    notes.remove(playerId);
     showing.remove(playerId);
   }
 
@@ -853,6 +881,9 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   }
 
   private record Search(UUID worldId, Id type) {
+  }
+
+  private record Note(String text, long until) {
   }
 
   @ConfigDescription("The creature you look at, nearby chests and spawners, and the nearest structure on one readout, with an Atlas of your finds.")

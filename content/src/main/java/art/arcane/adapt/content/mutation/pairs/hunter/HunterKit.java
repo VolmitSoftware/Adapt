@@ -1,10 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.content.SimpleAdaptation;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.hunter.HunterAdrenaline;
 import art.arcane.adapt.content.adaptation.hunter.HunterRegen;
 import art.arcane.adapt.content.adaptation.hunter.HunterSpeed;
@@ -55,6 +55,7 @@ public final class HunterKit {
   public static final Id STRENGTH = Id.minecraft("strength");
   private static final Set<Id> FRENZY_SOURCES = Set.of(HunterAdrenaline.ID, HunterStrength.ID, HunterSpeed.ID,
       HunterRegen.ID);
+  private static final long READOUT_MILLIS = 2_500L;
   private static final String[] BEARINGS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
   private HunterKit() {
@@ -147,14 +148,21 @@ public final class HunterKit {
     return stalkers == null ? null : stalkers.trailedPrey(hunter);
   }
 
-  /** Shows the ability's {@code readout} line: the target's kind, its distance in blocks and its compass bearing. */
+  /**
+   * Puts the ability's {@code readout} line on the player's Omniscience readout: the target's kind, its distance in
+   * blocks and its compass bearing.
+   */
   public static void readout(PairAbility<?> ability, PlayerRef player, EntityRef target) {
+    Omniscience omniscience = PairAbility.owned(Omniscience.ID, Omniscience.class);
+    if (omniscience == null) {
+      return;
+    }
     Loc from = player.location();
     Loc to = target.location();
-    HudStatus.show(player, ability, Text.key(PairMessages.signatureKey(ability.getSlot()) + ".readout")
+    omniscience.note(player, Text.key(PairMessages.signatureKey(ability.getSlot()) + ".readout")
         .with("name", Format.capitalizeWords(target.type().path().replace('_', ' ')).trim())
         .with("distance", (int) Math.round(from.distance(to)))
-        .with("bearing", bearing(from, to)));
+        .with("bearing", bearing(from, to)), READOUT_MILLIS);
   }
 
   /** The eight-point compass bearing from {@code from} to {@code to}, north first. */

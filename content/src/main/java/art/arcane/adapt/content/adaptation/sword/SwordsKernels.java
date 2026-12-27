@@ -25,6 +25,8 @@ public final class SwordsKernels {
   public static final String VX = "vx";
   public static final String VY = "vy";
   public static final String VZ = "vz";
+  /** Tuning scalar: 1 ends a {@link #queued} push of several ticks at a standstill instead of letting it slide on. */
+  public static final String STOP = "stop";
   static final int DASHING = 1;
 
   private SwordsKernels() {
@@ -89,8 +91,11 @@ public final class SwordsKernels {
       MotionState aged = state.aged();
       int length = Math.max(1, (int) Math.round(tuning.scalar(TICKS, 1D)));
       if (aged.phase() == DASHING) {
-        return aged.phaseTicks() < length ? MotionResult.act(aged, aged.memory()).withGravity(0D)
-            : MotionResult.pass(aged.enter(0, Vec3.ZERO));
+        if (aged.phaseTicks() < length) {
+          return MotionResult.act(aged, aged.memory()).withGravity(0D);
+        }
+        MotionState ended = aged.enter(0, Vec3.ZERO);
+        return tuning.scalar(STOP, 0D) >= 1D ? MotionResult.act(ended, Vec3.ZERO) : MotionResult.pass(ended);
       }
       if (aged.charges() < 1) {
         return MotionResult.pass(aged);

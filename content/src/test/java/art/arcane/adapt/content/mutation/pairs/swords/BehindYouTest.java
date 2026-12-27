@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.mutation.pairs.ClosedLanding;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.nio.file.Path;
 
@@ -64,6 +66,21 @@ class BehindYouTest {
     swords.bench.advance(1);
 
     assertThat(swords.bench.player.location().z()).isGreaterThan(swords.zombie.location().z() + 3.5D);
+  }
+
+  @Test
+  void lungeStrikeDoesNotPushYouOnFromThere() {
+    swords.ability(1);
+    swords.learn("swords", SwordsLungeStrike.ID, SwordsLungeStrike.class, 1);
+    swords.armByBlock();
+    swords.bench.player.setSprinting(true);
+
+    swords.hit(swords.zombie, 4D);
+    swords.bench.advance(5);
+
+    assertThat(swords.bench.player.location().z()).isGreaterThan(swords.zombie.location().z() + 1.5D);
+    assertThat(swords.bench.player.velocity()).isEqualTo(Vec3.ZERO);
+    assertThat(swords.bench.profile.getData().getStat("swords.lunge-strike.lunges")).isZero();
   }
 
   @Test

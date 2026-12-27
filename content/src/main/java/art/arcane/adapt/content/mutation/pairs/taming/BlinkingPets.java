@@ -4,21 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -111,10 +105,7 @@ public final class BlinkingPets extends PairAbility<BlinkingPets.Config> {
     Loc from = pet.location();
     pet.teleport(landing, TeleportCause.PLUGIN);
     pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0).withParticles(false));
-    GuardFx.cue(this, from.add(0, 0.5D, 0), TamingDeclarations.CUE_RIFT_TEAR,
-        FxArgs.builder().vector("to", landing.position()).flag("trail", true).build(), FxPriority.TRANSITION, use.player(),
-        (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 10, 0.4D));
-    PetFx.arrive(landing, TamingDeclarations.CUE_RIFT_TEAR);
+    PetFx.rift(this, from.add(0, 0.5D, 0), landing, true, use.player());
     return Outcome.INSTANT;
   }
 

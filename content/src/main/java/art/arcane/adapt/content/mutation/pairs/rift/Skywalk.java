@@ -139,10 +139,8 @@ public final class Skywalk extends PairAbility<Skywalk.Config> {
       return;
     }
     Skyrunner skyrunner = PairAbility.owned(Skyrunner.ID, Skyrunner.class);
-    int level = skyrunner == null || !skyrunner.isEnabled() ? 0 : skyrunner.getActiveLevel(player);
-    if (level > 0) {
-      int full = skyrunner.getMidAirCharges(level);
-      skyrunner.setCharges(player, full, full);
+    if (skyrunner != null && skyrunner.isEnabled()) {
+      skyrunner.fillCharges(player);
     }
   }
 

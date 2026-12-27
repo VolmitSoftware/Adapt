@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -31,6 +32,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestPlatform;
 
 import java.nio.file.Path;
@@ -142,6 +144,17 @@ final class PetBench {
     @SuppressWarnings("unchecked")
     MutationTool<CustomItem.Plain> tool = (MutationTool<CustomItem.Plain>) mind.getTools().getFirst();
     return tool.create(CustomItem.Plain.INSTANCE);
+  }
+
+  /** Portal particles sent within half a block of the column at {@code x}, {@code z}. */
+  int portalsAt(double x, double z) {
+    int count = 0;
+    for (RecordingFx.Particle particle : bench.platform.fx().particles()) {
+      if (particle.spec().equals(Particles.REVERSE_PORTAL) && Math.hypot(particle.x() - x, particle.z() - z) <= 0.5D) {
+        count += particle.count();
+      }
+    }
+    return count;
   }
 
   PetMob wolf(double x, double z) {

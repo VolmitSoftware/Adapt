@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.skill.SkillRift;
@@ -71,6 +72,22 @@ class BlinkingPetsTest {
     pets.bench.advance(2);
 
     assertThat(wolf.location().x()).isEqualTo(4.5D);
+  }
+
+  @Test
+  void aBlinkShowsWhereThePetLeftAndWhereItLanded() {
+    pets.learn(1);
+    pets.upgrade("rift", PhaseStep.class, 1);
+    floor();
+    pets.wolf(20.5D, 0.5D);
+
+    pets.handler(BlinkingPets.class).onTick();
+    pets.bench.advance(2);
+
+    assertThat(pets.portalsAt(20.5D, 0.5D)).isPositive();
+    assertThat(pets.portalsAt(17.5D, 0.5D)).as("the way between").isPositive();
+    assertThat(pets.portalsAt(14.5D, 0.5D)).isPositive();
+    assertThat(pets.player.heardSounds()).contains(Sounds.ENTITY_ENDERMAN_TELEPORT);
   }
 
   private void floor() {

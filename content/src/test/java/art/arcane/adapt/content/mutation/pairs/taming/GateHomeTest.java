@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
@@ -57,6 +58,19 @@ class GateHomeTest {
     pets.bench.advance(5);
 
     assertThat(wolf.location().distance(pets.player.location())).isLessThan(3D);
+  }
+
+  @Test
+  void theArrivalAtTheEyeIsSeenAndHeard() {
+    pets.learn(1);
+    pets.upgrade("taming", BloodBond.class, 1);
+    pets.player.inventory().addItem(BoundEyeOfEnder.withData(new Loc(pets.bench.world, 12D, 60D, 12D)));
+
+    savedWolf();
+    pets.bench.advance(5);
+
+    assertThat(pets.portalsAt(12.5D, 12.5D)).isPositive();
+    assertThat(pets.player.heardSounds()).contains(Sounds.ENTITY_ENDERMAN_TELEPORT);
   }
 
   private PetMob savedWolf() {

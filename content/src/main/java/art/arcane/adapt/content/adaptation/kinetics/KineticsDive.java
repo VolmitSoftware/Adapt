@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
 import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
@@ -55,8 +56,15 @@ public final class KineticsDive {
   public record Pull(double gravityBoost, double dragCut, double acceleration, double terminalFallSpeed) {
   }
 
-  /** Keeps the dive going for a few more ticks; true only on the first refresh of a dive. */
+  /**
+   * Keeps the dive going for a few more ticks; true only on the first refresh of a dive. A player who holds on to a
+   * wall is not pulled: the dive ends there.
+   */
   public boolean refresh(PlayerRef p, Pull pull) {
+    if (AgilityWallLatch.holds(p)) {
+      end(p);
+      return false;
+    }
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.applyTimed(p, owner.getId().toString(), SLOT_GRAVITY, Attributes.GRAVITY, pull.gravityBoost(), AttributeOperation.ADD_MULTIPLIED_TOTAL, REFRESH_TICKS);
     if (attributeExists(Attributes.AIR_DRAG_MODIFIER)) {
@@ -123,6 +131,9 @@ public final class KineticsDive {
   /** Stops the dive's pull and its vapour cone; a later refresh starts both again. */
   public void release(PlayerRef p) {
     endMeteor(p);
+    if (diveMarked.containsKey(p.uuid())) {
+      MotionGrant.of(KineticsMotionIds.KERNEL_METEOR).charge(p, 0, 0);
+    }
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.remove(p, owner.getId().toString(), SLOT_GRAVITY, Attributes.GRAVITY);
     if (attributeExists(Attributes.AIR_DRAG_MODIFIER)) {

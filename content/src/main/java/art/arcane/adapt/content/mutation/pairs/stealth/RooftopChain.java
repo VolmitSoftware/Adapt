@@ -73,8 +73,7 @@ public final class RooftopChain extends PairAbility<RooftopChain.Config> {
     boolean air = !player.isOnGround();
     if (sky != null && sky.getActiveLevel(player) > 0) {
       if (air) {
-        int full = sky.getMidAirCharges(sky.getActiveLevel(player));
-        sky.setCharges(player, full, full);
+        sky.fillCharges(player);
       } else {
         sky.bonusCharges(player, byLevel(config.bankByLevel, level), System.currentTimeMillis() + config.bankMillis);
       }

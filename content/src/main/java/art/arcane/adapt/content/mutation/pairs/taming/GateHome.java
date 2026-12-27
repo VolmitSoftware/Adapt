@@ -4,22 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -83,10 +77,7 @@ public final class GateHome extends PairAbility<GateHome.Config> {
     sentAt.put(pet.uuid(), now);
     Loc home = gate.add(0.5D, 1D, 0.5D);
     AdaptApi.scheduler().runEntity(pet, () -> pet.teleport(home, TeleportCause.PLUGIN), getConfig().delayTicks);
-    GuardFx.cue(this, pet.location().add(0, 1, 0), TamingDeclarations.CUE_RIFT_TEAR,
-        FxArgs.builder().vector("to", home.position()).build(), FxPriority.TRANSITION, use.player(),
-        (FxEmitter emitter) -> emitter.burst(Particles.PORTAL, 16, 0.5D));
-    PetFx.arrive(home, TamingDeclarations.CUE_RIFT_TEAR);
+    PetFx.rift(this, pet.location().add(0, 1, 0), home, false, use.player());
     return Outcome.INSTANT;
   }
 

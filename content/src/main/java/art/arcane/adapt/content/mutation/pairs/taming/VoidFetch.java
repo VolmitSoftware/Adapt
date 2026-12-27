@@ -3,12 +3,21 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.world.FlyInRig;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
+import art.arcane.adapt.content.adaptation.taming.PetFx;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -18,12 +27,16 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
 
 /** Taming leading Rift, second ability: what your wolves fetch goes straight into your ender chest. */
 public final class VoidFetch extends WolfErrandAbility<VoidFetch.Config> {
+  private static final double FOLD_HEIGHT = 0.1D;
+  private static final int CLOSE_TICKS = 8;
+  private static final FlyInSpec SWALLOW = new FlyInSpec(1, CLOSE_TICKS, 0.15D, null).endingAt(FlyInSpec.FlightEnd.POINT);
   private final Map<UUID, Window> sentThisMinute = playerState();
 
   public VoidFetch(MutationSlot slot) {
@@ -71,10 +84,29 @@ public final class VoidFetch extends WolfErrandAbility<VoidFetch.Config> {
   }
 
   private void intoEnderChest(PlayerRef owner, MobRef wolf, ItemRef carried) {
-    GuardFx.accent(this, wolf, TamingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().flag("swallow", true).build(), owner);
+    swallow(owner, wolf, carried.copyWithAmount(1));
     for (ItemRef left : owner.enderChest().addItem(carried)) {
       WolfErrands.drop(wolf.location(), owner.uuid(), left);
     }
+  }
+
+  /** The mouthful drops into a fold at the wolf's feet; the puff is around its body, where the owner can see it. */
+  private void swallow(PlayerRef owner, MobRef wolf, ItemRef shown) {
+    Loc muzzle = PetFx.muzzle(wolf);
+    Loc fold = muzzle.withY(wolf.location().y() + FOLD_HEIGHT);
+    GuardFx.cue(this, wolf, TamingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().flag("swallow", true).build(),
+        FxPriority.COMBAT, owner, (FxEmitter emitter) -> {
+          emitter.particle(Particles.REVERSE_PORTAL, 24, 0D, wolf.height() * 0.5D, 0D, 0.4D, 0.05D)
+              .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.5F, 1.4F);
+          timeline(fold, FxKind.AESTHETIC, owner).duration(CLOSE_TICKS + 1).priority(FxPriority.COMBAT)
+              .frame((FxEmitter fx, int tick, double progress) -> {
+                if (tick == CLOSE_TICKS) {
+                  fx.sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5F, 1.4F);
+                }
+              })
+              .start();
+        });
+    FlyInRig.fly(this, shown, muzzle, fold, SWALLOW, owner, DisplayRig::fallbackViewer);
   }
 
   private static final class Window {

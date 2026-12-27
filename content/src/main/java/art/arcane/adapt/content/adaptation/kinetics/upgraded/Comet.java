@@ -5,7 +5,6 @@ import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
@@ -204,7 +203,8 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     landing.soften(p, e, new KineticsCushion.Softening(getPocketLandingCut(level), 0D, 0D));
   }
 
-  @Handle
+  /** Runs after the wall latches, which the same sneak press may start and which the dive leaves alone. */
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     if (BindingRoute.vanilla(e.player(), KineticsDeclarations.METEOR_DIVE)) {
       diveKey(e.player(), e.isSneaking());
@@ -228,7 +228,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     }
 
     PlayerRef p = e.player();
-    if (p.isOnGround() || p.vehicle() != null) {
+    if (p.isOnGround() || p.vehicle() != null || !ItemKinds.isMace(p.inventory().mainHand())) {
       dive.end(p);
       return;
     }
@@ -295,7 +295,6 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     heldUntilTick.put(p.uuid(), AdaptApi.clock().tick() + ticks);
     if (meteors.containsKey(p.uuid())) {
       dive.release(p);
-      MotionGrant.of(KineticsMotionIds.KERNEL_METEOR).charge(p, 0, 0);
     }
   }
 

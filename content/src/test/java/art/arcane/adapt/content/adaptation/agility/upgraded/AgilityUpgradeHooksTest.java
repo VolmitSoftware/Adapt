@@ -151,6 +151,99 @@ class AgilityUpgradeHooksTest {
   }
 
   @Test
+  void skyrunnerChargeSourcesCountAtEveryTakeOffUntilCancelled() {
+    mutate();
+    Skyrunner sky = learn(Skyrunner.class, 1);
+    int full = sky.getMidAirCharges(1);
+    AtomicInteger extra = new AtomicInteger(2);
+    Subscription source = Skyrunner.chargeSource(OWNER, (PlayerRef p) -> extra.get());
+    subscriptions.add(source);
+    takeOff();
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(full + 2);
+
+    extra.set(1);
+    AgilityDash.extraChargesChanged(player);
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(full + 1);
+
+    source.cancel();
+    player.setOnGround(true);
+    run();
+    takeOff();
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(full);
+  }
+
+  @Test
+  void skyrunnerWallLatchLeavesExtraChargesAlone() {
+    mutate();
+    Skyrunner sky = learn(Skyrunner.class, 1);
+    int full = sky.getMidAirCharges(1);
+    subscriptions.add(Skyrunner.chargeSource(OWNER, (PlayerRef p) -> 2));
+    takeOff();
+
+    latch();
+
+    assertThat(sky.latch.latched(player.uuid())).isTrue();
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(full + 2);
+  }
+
+  @Test
+  void skyrunnerKeepsAWallsChargeWhenTheExtraThatHidItEnds() {
+    mutate();
+    Skyrunner sky = learn(Skyrunner.class, 1);
+    AtomicInteger extra = new AtomicInteger(1);
+    subscriptions.add(Skyrunner.chargeSource(OWNER, (PlayerRef p) -> extra.get()));
+    takeOff();
+    assertThat(AgilityDash.spendAirCharge(player)).isTrue();
+    latch();
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(1);
+
+    extra.set(0);
+    AgilityDash.extraChargesChanged(player);
+
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(1);
+  }
+
+  @Test
+  void skyrunnerKeepsARefundWhenTheExtraWasAlreadySpent() {
+    mutate();
+    Skyrunner sky = learn(Skyrunner.class, 1);
+    AtomicInteger extra = new AtomicInteger(1);
+    subscriptions.add(Skyrunner.chargeSource(OWNER, (PlayerRef p) -> extra.get()));
+    takeOff();
+    assertThat(AgilityDash.spendAirCharge(player)).isTrue();
+    assertThat(AgilityDash.spendAirCharge(player)).isTrue();
+    assertThat(sky.refundCharge(player)).isTrue();
+
+    extra.set(0);
+    AgilityDash.extraChargesChanged(player);
+
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(1);
+  }
+
+  @Test
+  void skyrunnerSpentExtrasAreNeitherGivenAgainNorTakenBelowZero() {
+    mutate();
+    Skyrunner sky = learn(Skyrunner.class, 1);
+    AtomicInteger extra = new AtomicInteger(2);
+    subscriptions.add(Skyrunner.chargeSource(OWNER, (PlayerRef p) -> extra.get()));
+    takeOff();
+    while (AgilityDash.spendAirCharge(player)) {
+      assertThat(sky.charges.get(player.uuid())).isNotNegative();
+    }
+
+    AgilityDash.extraChargesChanged(player);
+    assertThat(sky.charges.get(player.uuid())).isZero();
+
+    extra.set(3);
+    AgilityDash.extraChargesChanged(player);
+    assertThat(sky.charges.get(player.uuid())).isEqualTo(1);
+
+    extra.set(0);
+    AgilityDash.extraChargesChanged(player);
+    assertThat(sky.charges.get(player.uuid())).isZero();
+  }
+
+  @Test
   void skyrunnerFreeHungerSkipsTheDashCost() {
     mutate();
     Skyrunner sky = learn(Skyrunner.class, 1);
@@ -477,6 +570,12 @@ class AgilityUpgradeHooksTest {
     run();
     player.setOnGround(false);
     run();
+  }
+
+  private void latch() {
+    platform.world().set(1, 64, 0, "stone");
+    player.setSneaking(true);
+    adapt.post(new PlayerToggleSneakEvent(player, true));
   }
 
   private boolean dash() {

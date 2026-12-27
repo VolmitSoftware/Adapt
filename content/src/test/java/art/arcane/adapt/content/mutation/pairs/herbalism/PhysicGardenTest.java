@@ -1,22 +1,30 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.MasterDistiller;
+import art.arcane.adapt.content.mutation.pairs.brewing.BrewFx;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillHerbalism;
+import art.arcane.adapt.platform.AdaptPlatform;
+import art.arcane.adapt.platform.PlatformFamily;
+import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.testkit.CueClients;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeItem;
@@ -24,15 +32,22 @@ import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.AdditionalAnswers.delegatesTo;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 /** Herbalism leading Brewing, third ability: Physic Garden grows a lingering potion into a flower bed. */
 class PhysicGardenTest {
@@ -43,6 +58,7 @@ class PhysicGardenTest {
   private static final Id LINGERING = Id.minecraft("lingering_potion");
   private static final Id POPPY = Id.minecraft("poppy");
   private static final Id ALLIUM = Id.minecraft("allium");
+  private static final Id SPLASH_BREAK = Id.minecraft("entity.splash_potion.break");
   private static final double Y = SignatureBench.Y;
   private static final int GROWN = 15;
 
@@ -130,6 +146,66 @@ class PhysicGardenTest {
     assertThat(event.cloud().isValid()).isFalse();
     assertThat(flowers(POPPY)).isBetween(8, 29);
     assertThat(farthest(POPPY, 0.5D, 0.5D)).isLessThanOrEqualTo(3D);
+  }
+
+  @Test
+  void onPaperTheBottleStillSplashesInThePotionsColour() {
+    learn(1);
+    FakeItem potion = potion(EffectInstance.of(REGENERATION, 900, 0));
+
+    try (MockedStatic<AdaptApi> paper = paper()) {
+      splash(bench.player, potion);
+      bench.advance(200);
+    }
+
+    assertThat(sent(BrewFx.swirl(Rgb.of(0xCD5CAB)))).isPositive();
+    assertThat(sent(Particles.itemCrack(potion))).isPositive();
+    assertThat(bench.player.heardSounds()).as("once, not on every pulse").containsOnlyOnce(SPLASH_BREAK);
+  }
+
+  @Test
+  void onPaperPlayersWithTheModHearTheBottleBreakToo() {
+    learn(1);
+    CueClients clients = CueClients.install(bench.adapt, bench.player);
+    FakePlayer plain = clients.plain(2D, Y, 2D);
+
+    try (MockedStatic<AdaptApi> paper = paper()) {
+      splash(bench.player, potion(EffectInstance.of(REGENERATION, 900, 0)));
+    }
+
+    assertThat(bench.player.heardSounds()).containsOnlyOnce(SPLASH_BREAK);
+    assertThat(plain.heardSounds()).containsOnlyOnce(SPLASH_BREAK);
+  }
+
+  @Test
+  void onAModServerTheGameSplashesTheBottleItself() {
+    learn(1);
+    FakeItem potion = potion(EffectInstance.of(REGENERATION, 900, 0));
+
+    splash(bench.player, potion);
+    bench.advance(200);
+
+    assertThat(sent(Particles.itemCrack(potion))).isZero();
+    assertThat(bench.player.heardSounds()).doesNotContain(SPLASH_BREAK);
+  }
+
+  private static MockedStatic<AdaptApi> paper() {
+    AdaptPlatform real = AdaptApi.platform();
+    PlatformHost host = mock(PlatformHost.class, delegatesTo(real.host()));
+    doReturn(PlatformFamily.BUKKIT).when(host).family();
+    AdaptPlatform platform = new AdaptPlatform(host, real.scheduler(), real.fx(), real.viewers(), real.menus(),
+        real.permissions(), real.protection(), real.recipes());
+    MockedStatic<AdaptApi> api = mockStatic(AdaptApi.class, CALLS_REAL_METHODS);
+    api.when(AdaptApi::platform).thenReturn(platform);
+    return api;
+  }
+
+  private int sent(ParticleSpec spec) {
+    int count = 0;
+    for (RecordingFx.Particle particle : bench.platform.fx().particles()) {
+      count += particle.spec().equals(spec) ? particle.count() : 0;
+    }
+    return count;
   }
 
   @Test

@@ -83,13 +83,14 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
   private final Cooldowns lungeCooldown = cooldowns();
   private static final Map<String, ToDoubleFunction<PlayerRef>> REACH_BONUSES = new ConcurrentHashMap<>();
   private static final Map<Id, LungeShaper> SHAPERS = new ConcurrentHashMap<>();
+  private static final Map<Id, LungeTakeover> TAKEOVERS = new ConcurrentHashMap<>();
   /** Ticks after a targeted lunge starts before its strike lands. */
   private static final long LAND_TICKS = 4L;
   private static final List<BiConsumer<PlayerRef, Vec3>> LUNGE_LISTENERS = new CopyOnWriteArrayList<>();
   /** The queued lunge kernel that plays server-decided lunges, shared by every ability that lunges. */
   public static final KernelGrants PUSH = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE_PUSH);
   private final KernelGrants lunges = new KernelGrants(SwordsDeclarations.KERNEL_LUNGE, this::lungeTuning)
-      .armedWhile((PlayerRef p) -> ItemKinds.isSword(p.inventory().mainHand()))
+      .armedWhile((PlayerRef p) -> ItemKinds.isSword(p.inventory().mainHand()) && !takeoverReady(p))
       .onAct(this::lunged);
 
   public SwordsLungeStrike() {
@@ -132,7 +133,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     }
 
     PlayerRef p = combat.attacker();
-    if (!p.isSprinting() || (preferenceEnabled(p, SwordPreferences.AIRBORNE) && p.isOnGround())) {
+    if (!p.isSprinting() || (preferenceEnabled(p, SwordPreferences.AIRBORNE) && p.isOnGround()) || taken(p)) {
       return;
     }
 
@@ -143,7 +144,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     lungeCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
     Bladedance.surge(this, p);
     LivingRef target = combat.target();
-    if (!lunges.granted(p)) {
+    if (!lunges.armed(p)) {
       surge(p, getSurge(p, combat.level()), getConfig().verticalBoost);
       applyBonusReach(p, combat.level());
     }
@@ -159,19 +160,30 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     addStat(p, "swords.lunge-strike.lunges", 1);
   }
 
-  /** Masterwork: a sprinting swing at a creature a few blocks past your reach lunges you to it. */
+  /**
+   * Masterwork: a sprinting swing at a creature a few blocks past your reach lunges you to it. Without it, a swing whose
+   * predicted lunge was withheld for a {@link LungeTakeover} that did not come is lunged from here.
+   */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || e.hand() != Hand.MAIN_HAND) {
       return;
     }
     PlayerRef p = e.player();
-    if (!p.isSprinting() || !ItemKinds.isSword(p.inventory().mainHand()) || !masterworked(p)
+    if (!p.isSprinting() || !ItemKinds.isSword(p.inventory().mainHand()) || taken(p)
         || (preferenceEnabled(p, SwordPreferences.AIRBORNE) && p.isOnGround())) {
       return;
     }
     int level = getActiveLevel(p);
     if (level <= 0 || !lungeCooldown.isReady(p.uuid(), (long) getConfig().cooldownMillis)) {
+      return;
+    }
+    if (!masterworked(p)) {
+      if (lunges.granted(p) && !lunges.armed(p)) {
+        lungeCooldown.mark(p.uuid(), (long) getConfig().cooldownMillis);
+        surge(p, getSurge(p, level), getConfig().verticalBoost, PUSH);
+        applyBonusReach(p, level);
+      }
       return;
     }
     Loc eye = p.eyeLocation();
@@ -280,6 +292,49 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
         p.setVelocity(p.velocity().add(applied));
       }
     }, SURGE_DELAY_TICKS);
+  }
+
+  /**
+   * Lets an ability carry the player to their target in place of the lunge: a swing it took is neither pushed nor
+   * charged to Lunge Strike's cooldown. Registering again under {@code key} replaces it.
+   */
+  public static Subscription takeover(Id key, LungeTakeover takeover) {
+    TAKEOVERS.put(key, takeover);
+    return () -> TAKEOVERS.remove(key, takeover);
+  }
+
+  public interface LungeTakeover {
+    /** Whether it may take the player's next swing; their client's own lunge is withheld meanwhile. */
+    default boolean ready(PlayerRef player) {
+      return false;
+    }
+
+    /** Whether it took the swing being handled. */
+    boolean took(PlayerRef player);
+  }
+
+  /** Whether a {@link LungeTakeover} took the swing being handled, so no other lunge may push the player. */
+  public static boolean taken(PlayerRef p) {
+    for (LungeTakeover takeover : TAKEOVERS.values()) {
+      if (takeover.took(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean takeoverReady(PlayerRef p) {
+    for (LungeTakeover takeover : TAKEOVERS.values()) {
+      if (takeover.ready(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Has the player's client lunge, or not, by what a {@link LungeTakeover} answers now instead of at the next pulse. */
+  public void rearm(PlayerRef player) {
+    lunges.arm(player);
   }
 
   /**

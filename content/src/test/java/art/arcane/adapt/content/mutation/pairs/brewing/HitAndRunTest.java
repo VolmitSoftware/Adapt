@@ -1,18 +1,33 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.api.motion.MotionListener;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionState;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.agility.AgilityDash;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -29,6 +44,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +72,7 @@ class HitAndRunTest {
   @AfterEach
   void stop() {
     bench.close();
+    AdaptPorts.uninstall(MotionPort.class);
   }
 
   /** Hit and Run at {@code level} with Blast Vault at level 1 beside it. */
@@ -175,6 +193,137 @@ class HitAndRunTest {
   }
 
   @Test
+  void aSplashAfterAWorldChangePaysTheNextTakeOff() {
+    hitAndRun(1);
+    int full = skyrunner();
+    bench.player.setOnGround(true);
+    step();
+    splash(poison(), zombie(0.5D));
+
+    bench.adapt.post(new PlayerChangedWorldEvent(bench.player, bench.world));
+    splash(poison(), zombie(1.5D));
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full + 1);
+  }
+
+  @Test
+  void aSplashAfterDeathPaysTheNextTakeOff() {
+    hitAndRun(1);
+    int full = skyrunner();
+    bench.player.setOnGround(true);
+    step();
+    splash(poison(), zombie(0.5D));
+
+    bench.adapt.post(new PlayerDeathEvent(bench.player, null, null, null, DamageCause.FALL, new ArrayList<>(), 0,
+        false, false, 0, 0, 0));
+    splash(poison(), zombie(1.5D));
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full + 1);
+  }
+
+  @Test
+  void chargesThatExpireMidAirDoNotComeBackOnTheNextTakeOff() {
+    hitAndRun(1);
+    int full = skyrunner();
+    sprintJump();
+    splash(poison(), zombie(0.5D));
+    step();
+
+    bench.advance(161);
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full);
+  }
+
+  @Test
+  void chargesGivenMidAirComeOnceAndOnceMoreOnTheNextTakeOff() {
+    hitAndRun(1);
+    int full = skyrunner();
+    sprintJump();
+    splash(poison(), zombie(0.5D));
+    step();
+    step();
+    assertThat(spendAll()).isEqualTo(full + 1);
+
+    sprintJump();
+    splash(poison(), zombie(1.5D));
+    step();
+
+    assertThat(spendAll()).isEqualTo(full + 1);
+  }
+
+  @Test
+  void chargesAnotherAbilityBankedComeOnTopOfTheExtraOnes() {
+    hitAndRun(1);
+    Skyrunner sky = bench.upgrade("agility", Skyrunner.class, 1);
+    bench.player.setOnGround(true);
+    step();
+    sky.bonusCharges(bench.player, 2, System.currentTimeMillis() + 60_000L);
+
+    splash(poison(), zombie(0.5D));
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(sky.getMidAirCharges(1) + 3);
+  }
+
+  @Test
+  void whereKernelsRunTheExtraChargeReachesThePredictedMovesAtEveryTakeOff() {
+    AdaptPorts.install(MotionPort.class, new Kernels());
+    hitAndRun(1);
+    int full = skyrunner();
+    MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER);
+    bench.player.setOnGround(true);
+    step();
+    splash(poison(), zombie(0.5D));
+    bench.adapt.post(new PlayerChangedWorldEvent(bench.player, bench.world));
+    // A world change drops every grant until the next pulse.
+    kernel.sync(bench.player, Id.adapt("test/grant"), MotionTuning.ofLevel(1));
+
+    for (int jump = 0; jump < 2; jump++) {
+      sprintJump();
+      assertThat(kernel.state(bench.player).charges()).isEqualTo(full + 1);
+    }
+
+    bench.advance(161);
+    assertThat(kernel.state(bench.player).charges()).isEqualTo(full);
+    sprintJump();
+    assertThat(kernel.state(bench.player).charges()).isEqualTo(full);
+  }
+
+  @Test
+  void whereKernelsRunAWallLatchLeavesTheExtraChargeAlone() {
+    Kernels kernels = new Kernels();
+    AdaptPorts.install(MotionPort.class, kernels);
+    hitAndRun(1);
+    int full = skyrunner();
+    MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SKYRUNNER);
+    kernel.sync(bench.player, Id.adapt("test/grant"), MotionTuning.ofLevel(1));
+    sprintJump();
+    splash(poison(), zombie(0.5D));
+
+    kernels.act(bench.player, AgilityMotionIds.CUE_WALL_LATCH);
+
+    assertThat(spendAll()).isEqualTo(full + 1);
+  }
+
+  @Test
+  void theExtraChargesEndWithYourDeath() {
+    hitAndRun(1);
+    int full = skyrunner();
+    bench.player.setOnGround(true);
+    step();
+    splash(poison(), zombie(0.5D));
+
+    bench.adapt.post(new PlayerDeathEvent(bench.player, null, null, null, DamageCause.FALL, new ArrayList<>(), 0,
+        false, false, 0, 0, 0));
+    sprintJump();
+
+    assertThat(spendAll()).isEqualTo(full);
+  }
+
+  @Test
   void extraChargesExpireAfterEightSeconds() {
     hitAndRun(3);
     int full = skyrunner();
@@ -259,5 +408,42 @@ class HitAndRunTest {
     bench.adapt.post(new AreaEffectCloudApplyEvent(cloud, bench.player, Id.minecraft("poison"), List.of(), List.of(zombie)));
 
     assertThat(BlastVault.coolingDown(bench.player)).isTrue();
+  }
+
+  /** Keeps the charges each kernel is sent and lets a test play a Skyrunner cue. */
+  private static final class Kernels implements MotionPort {
+    private final Map<Id, Integer> charged = new HashMap<>();
+    private final List<MotionListener> skyrunner = new ArrayList<>();
+
+    @Override
+    public boolean available() {
+      return true;
+    }
+
+    @Override
+    public MotionState state(PlayerRef player, Id kernel) {
+      return MotionState.IDLE.withCharges(charged.getOrDefault(kernel, 0));
+    }
+
+    @Override
+    public void charge(PlayerRef player, Id kernel, int charges, int cooldownTicks) {
+      charged.put(kernel, charges);
+    }
+
+    @Override
+    public Subscription onAct(Id kernel, MotionListener listener) {
+      if (kernel.equals(AgilityMotionIds.KERNEL_SKYRUNNER)) {
+        skyrunner.add(listener);
+      }
+      return () -> skyrunner.remove(listener);
+    }
+
+    void act(PlayerRef player, Id cue) {
+      MotionResult result = MotionResult.act(state(player, AgilityMotionIds.KERNEL_SKYRUNNER), Vec3.ZERO)
+          .withCue(new FxCue(cue, FxArgs.builder().build()));
+      for (MotionListener listener : List.copyOf(skyrunner)) {
+        listener.acted(player, result);
+      }
+    }
   }
 }

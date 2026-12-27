@@ -152,10 +152,8 @@ public final class Retake extends PairAbility<Retake.Config> {
     }
     player.setFallDistance(0F);
     Skyrunner skyrunner = owned(Skyrunner.ID, Skyrunner.class);
-    int skyLevel = skyrunner == null || !skyrunner.isEnabled() ? 0 : skyrunner.getActiveLevel(player);
-    if (skyLevel > 0) {
-      int full = skyrunner.getMidAirCharges(skyLevel);
-      skyrunner.setCharges(player, full, full);
+    if (skyrunner != null && skyrunner.isEnabled()) {
+      skyrunner.fillCharges(player);
     }
     HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     arrive(player, edge, path);

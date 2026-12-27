@@ -80,6 +80,21 @@ class RetakeTest {
   }
 
   @Test
+  void keepsSkyrunnerChargesAboveTheMaximum() {
+    bench.ability("chronos", "agility", AbilitySlot.SECOND, 1);
+    Skyrunner skyrunner = bench.upgrade("agility", Skyrunner.class, 2);
+    int full = skyrunner.getMidAirCharges(2);
+    jumpFrom(EDGE_X);
+    skyrunner.setCharges(bench.player, full + 2, full);
+    flyTo(3.5D);
+
+    swap(false);
+
+    assertThat(bench.player.location().x()).isCloseTo(EDGE_X, within(1.0E-6D));
+    assertThat(skyrunner.charges.get(bench.player.uuid())).isEqualTo(full + 2);
+  }
+
+  @Test
   void keepsTheSlipstreamBonus() {
     bench.ability("chronos", "agility", AbilitySlot.SECOND, 1);
     Slipstream stream = bench.upgrade("agility", Slipstream.class, 1);

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -19,7 +20,9 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.mutation.pairs.TemporaryTerrain;
+import art.arcane.adapt.content.mutation.pairs.brewing.BrewFx;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
+import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -31,6 +34,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.LingeringPotionSplashEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
@@ -65,6 +69,7 @@ public final class PhysicGarden extends PairAbility<PhysicGarden.Config> {
   private static final Id HARM_FLOWER = Id.minecraft("allium");
   private static final List<Id> HEALING_EFFECTS = List.of(INSTANT_HEALTH, Id.minecraft("regeneration"),
       Id.minecraft("absorption"), Id.minecraft("health_boost"));
+  private static final Id SPLASH_BREAK = Id.minecraft("entity.splash_potion.break");
   private static final Rgb FALLBACK_TINT = new Rgb(150, 90, 200);
 
   private final TemporaryTerrain terrain = new TemporaryTerrain(this, JOURNAL);
@@ -169,6 +174,7 @@ public final class PhysicGarden extends PairAbility<PhysicGarden.Config> {
     garden.pulse = AdaptApi.scheduler().repeatAt(ground, () -> pulse(garden), getConfig().growTicks,
         getConfig().pulseTicks);
     AdaptApi.scheduler().runAt(ground, () -> end(garden), life + getConfig().growTicks);
+    splash(player, ground, e.item());
     cue(garden, false);
     addStat(player, "herbalism.physic_garden.gardens", 1);
     return Outcome.QUIET;
@@ -325,6 +331,17 @@ public final class PhysicGarden extends PairAbility<PhysicGarden.Config> {
         FxKind.AESTHETIC, garden.owner, (FxEmitter fx) -> {
           fx.ring(Particles.HAPPY_VILLAGER, Math.max(1D, garden.radius * 0.6D), 8, 0.2D);
         });
+  }
+
+  /** Paper leaves the breaking bottle out when the splash event is cancelled; mod servers still show it. */
+  private void splash(PlayerRef thrower, Loc ground, ItemRef bottle) {
+    if (AdaptApi.platform().host().family() != PlatformFamily.BUKKIT) {
+      return;
+    }
+    Fx.now(this, ground, FxPriority.GAMEPLAY, FxKind.AESTHETIC, thrower)
+        .particle(Particles.itemCrack(bottle), 8, 0D, 0.2D, 0D, 0.1D, 0.15D)
+        .particle(BrewFx.swirl(BrewFx.color(bottle)), 32, 0D, 0.2D, 0D, 0.3D, 0.3D)
+        .sound(SPLASH_BREAK, 1F, 0.95F);
   }
 
   /** Ends the bed: the flowers go, the pulse stops and the owner's slot frees. */

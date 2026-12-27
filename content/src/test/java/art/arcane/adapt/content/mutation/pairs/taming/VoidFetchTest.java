@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.adaptation.taming.TameFetcher;
@@ -10,8 +12,10 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,6 +58,26 @@ class VoidFetchTest {
     trip(wolf, spot);
 
     assertThat(pets.player.enderChest().contains(Id.minecraft("diamond"), 1)).isTrue();
+  }
+
+  @Test
+  void theOwnerSeesAndHearsTheDropGoIntoTheEnderChest() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("rift", PocketRealm.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    Loc spot = new Loc(pets.bench.world, 6.5D, 61D, 0.5D);
+    pets.bench.world.add(new FakeItemEntity(spot, FakeItem.of("diamond")));
+
+    pets.handler(VoidFetch.class).onTick();
+    pets.bench.advance(1);
+    trip(wolf, spot);
+
+    assertThat(pets.bench.platform.fx().particles()).anySatisfy((RecordingFx.Particle particle) -> {
+      assertThat(particle.spec()).isEqualTo(Particles.REVERSE_PORTAL);
+      assertThat(new Vec3(particle.x(), particle.y(), particle.z()).distance(wolf.location().position())).isLessThan(2D);
+    });
+    assertThat(pets.player.heardSounds()).containsOnlyOnce(Sounds.BLOCK_ENDER_CHEST_OPEN);
   }
 
   @Test

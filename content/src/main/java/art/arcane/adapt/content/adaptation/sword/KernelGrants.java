@@ -91,6 +91,11 @@ public final class KernelGrants {
     return granted.containsKey(player.uuid());
   }
 
+  /** Whether the player holds the kernel with a charge on it, so their client may act on it alone. */
+  public boolean armed(PlayerRef player) {
+    return granted(player) && MotionLedger.port().state(player, kernel).charges() > 0;
+  }
+
   /** Grants, retunes or revokes the kernel for every online player. */
   public synchronized void sync() {
     MotionPort port = MotionLedger.port();
@@ -138,12 +143,17 @@ public final class KernelGrants {
 
   /** As {@link #push(PlayerRef, Vec3)}, holding the velocity without gravity for {@code ticks} ticks. */
   public boolean push(PlayerRef player, Vec3 velocity, int ticks) {
+    return push(player, velocity, ticks, false);
+  }
+
+  private boolean push(PlayerRef player, Vec3 velocity, int ticks, boolean stop) {
     MotionPort port = MotionLedger.port();
     if (!port.available()) {
       return false;
     }
     MotionTuning pushed = new MotionTuning(1, Map.of(SwordsKernels.VX, velocity.x(), SwordsKernels.VY, velocity.y(),
-        SwordsKernels.VZ, velocity.z(), SwordsKernels.TICKS, (double) Math.max(1, ticks)));
+        SwordsKernels.VZ, velocity.z(), SwordsKernels.TICKS, (double) Math.max(1, ticks),
+        SwordsKernels.STOP, stop ? 1D : 0D));
     port.grant(player, kernel, pushed);
     granted.put(player.uuid(), pushed);
     players.put(player.uuid(), player);
@@ -152,13 +162,14 @@ public final class KernelGrants {
   }
 
   /**
-   * Moves the player to {@code destination} as a short predicted dash; if they have not arrived a few ticks later the
-   * server puts them there. False where the kernel cannot run, and the caller teleports as before.
+   * Moves the player to {@code destination} as a short predicted dash of at least two ticks that ends at a standstill;
+   * if they have not arrived a few ticks later the server puts them there. False where the kernel cannot run, and the
+   * caller teleports as before.
    */
   public boolean moveTo(PlayerRef player, Loc destination, int ticks) {
-    int length = Math.max(1, ticks);
+    int length = Math.max(2, ticks);
     Vec3 gap = destination.position().subtract(player.location().position());
-    if (!push(player, gap.multiply(1D / length), length)) {
+    if (!push(player, gap.multiply(1D / length), length, true)) {
       return false;
     }
     AdaptApi.scheduler().runEntity(player, () -> {

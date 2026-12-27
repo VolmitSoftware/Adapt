@@ -17,6 +17,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.AgilityDash;
 import art.arcane.adapt.content.adaptation.agility.AgilityRecharge;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -50,12 +52,13 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
   private static final int CLOUD_SHARE = 4;
   private static volatile @Nullable Quicksilver live;
   private final Map<UUID, Run> running = playerState();
+  private final Subscription chargeSource;
   private final Subscription moves;
 
   public Quicksilver(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sugar"));
     AgilityRecharge.contribute(getId(), this::faster);
-    SkyCharges.contribute(getId(), this::extraCharges);
+    chargeSource = Skyrunner.chargeSource(getId(), this::extraCharges);
     moves = Skyrunner.onMove(this::moved);
     live = this;
   }
@@ -64,7 +67,7 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
   public void unregister() {
     super.unregister();
     AgilityRecharge.contribute(getId(), (PlayerRef p) -> 0D);
-    SkyCharges.remove(getId());
+    chargeSource.cancel();
     moves.cancel();
     if (live == this) {
       live = null;
@@ -133,8 +136,14 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
     if (e.action() == EntityPotionEffectEvent.Action.REMOVED || e.action() == EntityPotionEffectEvent.Action.CLEARED) {
       stop(player);
     } else {
-      AdaptApi.scheduler().runEntity(player, () -> SkyCharges.sync(player), 1L);
+      AdaptApi.scheduler().runEntity(player, () -> AgilityDash.extraChargesChanged(player), 1L);
     }
+  }
+
+  /** Mod loaders respawn a player without their effects and send no event for it. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    stop(e.player());
   }
 
   @Override
@@ -151,7 +160,7 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
     }
     running.put(player.uuid(), new Run(start.until(), trail));
     // The drink and splash events come before the Speed lands on the player.
-    AdaptApi.scheduler().runEntity(player, () -> SkyCharges.sync(player), 1L);
+    AdaptApi.scheduler().runEntity(player, () -> AgilityDash.extraChargesChanged(player), 1L);
     expireAt(player, start.until());
     return Outcome.QUIET;
   }
@@ -189,7 +198,7 @@ public final class Quicksilver extends PairAbility<Quicksilver.Config> {
     Run run = running.remove(player.uuid());
     if (run != null) {
       run.trail().end();
-      SkyCharges.sync(player);
+      AgilityDash.extraChargesChanged(player);
     }
   }
 

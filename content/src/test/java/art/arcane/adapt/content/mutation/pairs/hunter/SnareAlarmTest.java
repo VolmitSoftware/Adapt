@@ -136,7 +136,8 @@ class SnareAlarmTest {
 
   private SnareAlarm learn() {
     hunter.learn(AbilitySlot.THIRD, 1);
-    hunter.bench.upgrade("discovery", Omniscience.class, 1);
+    // Omniscience redraws its readout by the real clock, which would show the line more often than the alarm pulses.
+    hunter.bench.upgrade("discovery", Omniscience.class, 1).setInterval(3_600_000L);
     return hunter.bench.handler("hunter", "discovery", AbilitySlot.THIRD, SnareAlarm.class);
   }
 

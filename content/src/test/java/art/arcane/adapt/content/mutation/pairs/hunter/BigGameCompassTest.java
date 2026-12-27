@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
@@ -8,6 +10,7 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.TrackersCompass;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -158,6 +161,31 @@ class BigGameCompassTest {
   }
 
   @Test
+  void theQuarryStaysReadableWhileOmniscienceReadsACreature() {
+    learn(1);
+    Omniscience omniscience = hunter.bench.upgrade("discovery", Omniscience.class, 3);
+    omniscience.pinPoint(hunter.bench.player, new Loc(hunter.bench.world, 900D, 61D, 0D), Text.literal("Mill by the old river"));
+    omniscience.pinPoint(hunter.bench.player, new Loc(hunter.bench.world, 0D, 61D, 900D), Text.literal("Storehouse on a hill"));
+    HunterMob zombie = hunter.zombie(0.5D, 4.5D);
+    zombie.setAttributeBase(Attributes.ARMOR, 2D);
+    zombie.setAttributeBase(Attributes.ATTACK_DAMAGE, 3D);
+    zombie.setAttributeBase(Attributes.MOVEMENT_SPEED, 0.23D);
+    zombie.setAttributeBase(Attributes.FOLLOW_RANGE, 35D);
+    hunter.mob("ravager", 0.5D, 40.5D, EntityTrait.MONSTER);
+    AdaptHud.start();
+    try {
+      omniscience.onTick();
+      hunter.bench.advance(1);
+      tick(1);
+
+      assertThat(hunter.bench.player.actionBars().getLast()).contains("Zombie").contains("Ravager: 40 blocks")
+          .contains("Mill by the old river");
+    } finally {
+      AdaptHud.stop();
+    }
+  }
+
+  @Test
   void theTrackersCompassKindIsSkipped() {
     learn(1);
     hunter.bench.upgrade("hunter", ApexPredator.class, 1);
@@ -254,7 +282,8 @@ class BigGameCompassTest {
 
   private BigGameCompass learn(int level) {
     hunter.learn(AbilitySlot.FIRST, level);
-    hunter.bench.upgrade("discovery", Omniscience.class, 1);
+    // Omniscience redraws its readout by the real clock, which would show the line more often than the compass pulses.
+    hunter.bench.upgrade("discovery", Omniscience.class, 1).setInterval(3_600_000L);
     return hunter.bench.handler("hunter", "discovery", BigGameCompass.class);
   }
 

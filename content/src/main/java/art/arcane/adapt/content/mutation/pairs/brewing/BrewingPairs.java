@@ -24,8 +24,6 @@ public final class BrewingPairs {
     registrar.listener(new PairStateCleanup(BlastVault::forget, BlastVault::clear));
     registrar.listener(new PairStateCleanup(HomingDraught::forget, HomingDraught::clear));
     registrar.listener(new PairStateCleanup(AdrenalBrew::forget, AdrenalBrew::clear));
-    registrar.listener(new PairStateCleanup(SkyCharges::forget, SkyCharges::clear));
-    registrar.listener(new SkyCharges.Watch());
     registrar.listener(new BrewHits.Listener());
     registrar.listener(new BrewThrows.Listener());
     registrar.listener(new PotionRecord.Listener());

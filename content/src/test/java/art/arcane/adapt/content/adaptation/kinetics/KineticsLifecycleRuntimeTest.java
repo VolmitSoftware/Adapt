@@ -180,6 +180,50 @@ class KineticsLifecycleRuntimeTest {
   }
 
   @Test
+  void lettingGoOfTheDiveKeyTakesThePredictedPullBack() {
+    Kernels kernels = predictedDive();
+
+    player.setSneaking(false);
+    adapt.post(new PlayerToggleSneakEvent(player, false));
+
+    assertThat(kernels.charges.get(KineticsMotionIds.KERNEL_METEOR)).isZero();
+  }
+
+  @Test
+  void puttingTheMaceAwayTakesThePredictedPullBack() {
+    Kernels kernels = predictedDive();
+
+    player.holding(FakeItem.of("iron_sword"));
+    fall();
+    int away = kernels.charges.get(KineticsMotionIds.KERNEL_METEOR);
+    player.holding(FakeItem.of("mace"));
+    fall();
+
+    assertThat(away).isZero();
+    assertThat(kernels.charges.get(KineticsMotionIds.KERNEL_METEOR)).isEqualTo(1);
+  }
+
+  /** A Meteor Cadence dive on a client that predicts it, one fall step in. */
+  private Kernels predictedDive() {
+    Kernels kernels = new Kernels();
+    AdaptPorts.install(MotionPort.class, kernels);
+    learn(KineticsMeteorCadence.class, 3);
+    player.holding(FakeItem.of("mace"));
+    player.setOnGround(false);
+    player.setSneaking(true);
+    fall();
+    assertThat(kernels.charges.get(KineticsMotionIds.KERNEL_METEOR)).isEqualTo(1);
+    return kernels;
+  }
+
+  private void fall() {
+    Loc from = player.location();
+    Loc to = from.add(0D, -0.5D, 0D);
+    player.moveTo(to);
+    adapt.post(new PlayerMoveEvent(player, from, to));
+  }
+
+  @Test
   void mountedShockScoresHowFastTheMountMoves() {
     KineticsMountedShock shock = learn(KineticsMountedShock.class, 5);
     player.holding(FakeItem.of("iron_spear"));

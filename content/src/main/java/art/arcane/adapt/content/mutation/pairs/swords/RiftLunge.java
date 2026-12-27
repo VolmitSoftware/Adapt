@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -9,10 +10,13 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.AgilityDash;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -21,7 +25,6 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -31,6 +34,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.UUID;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -40,7 +44,11 @@ import art.arcane.adapt.content.skill.SwordsDeclarations;
  * Swords leading Rift, first ability: a sprinting sword swing at a creature beyond your reach blinks you the rest of
  * the way to it, and the swing lands on arrival.
  */
-public final class RiftLunge extends PairAbility<RiftLunge.Config> {
+public final class RiftLunge extends PairAbility<RiftLunge.Config> implements SwordsLungeStrike.LungeTakeover {
+  /** The tick of the player's life their last blink was accepted at or struck in. */
+  private final Map<UUID, Integer> blinkedAt = playerState();
+  private Subscription takeover = Subscription.NONE;
+
   public RiftLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
     requires(SwordsLungeStrike.ID);
@@ -51,7 +59,33 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
     statLore(v, Format.f(byLevel(getConfig().blinkBlocksByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH)
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    takeover = SwordsLungeStrike.takeover(getId(), this);
+    AgilityDash.yieldTo(getId(), this::took);
+  }
+
+  @Override
+  public void unregister() {
+    takeover.cancel();
+    AgilityDash.yieldTo(getId(), null);
+    super.unregister();
+  }
+
+  @Override
+  public boolean ready(PlayerRef player) {
+    return readyToFire(player);
+  }
+
+  @Override
+  public boolean took(PlayerRef player) {
+    Integer tick = blinkedAt.get(player.uuid());
+    return tick != null && tick == player.ticksLived();
+  }
+
+  /** Runs before the abilities that lunge on the same swing, which give way to a blink. */
+  @Handle
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || e.hand() != Hand.MAIN_HAND) {
       return;
@@ -62,8 +96,17 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
       return;
     }
     LivingRef target = aimed(player, getConfig().reach + byLevel(getConfig().blinkBlocksByLevel, level));
-    if (target != null) {
-      fire(player, target, target.location(), false);
+    if (target != null && fire(player, target, target.location(), false)) {
+      rearmLunge(player, level);
+    }
+  }
+
+  /** Gives the client its own lunge back for the cooldown and takes it away again once the next blink is ready. */
+  private void rearmLunge(PlayerRef player, int level) {
+    SwordsLungeStrike lunge = owned(SwordsLungeStrike.ID, SwordsLungeStrike.class);
+    if (lunge != null && KernelGrants.available()) {
+      lunge.rearm(player);
+      AdaptApi.scheduler().runEntity(player, () -> lunge.rearm(player), cooldownMillis(level) / 50L + 1L);
     }
   }
 
@@ -79,8 +122,12 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
       return Outcome.MISSED;
     }
     Loc from = player.location();
-    return LungeHelpers.blink(this, LungeHelpers.RIFT_LUNGE, player, arrival,
-        () -> strike(player, target, from, arrival)) ? Outcome.INSTANT : Outcome.MISSED;
+    if (!LungeHelpers.blink(this, LungeHelpers.RIFT_LUNGE, player, arrival,
+        () -> strike(player, target, from, arrival))) {
+      return Outcome.MISSED;
+    }
+    blinkedAt.put(player.uuid(), player.ticksLived());
+    return Outcome.INSTANT;
   }
 
   private void strike(PlayerRef player, LivingRef target, Loc from, Loc arrival) {
@@ -89,6 +136,8 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
         || !canDamageTarget(player, target) || getActiveLevel(player) <= 0) {
       return;
     }
+    // On Folia the strike lands ticks after the click, so it is marked again.
+    blinkedAt.put(player.uuid(), player.ticksLived());
     double swing = player.hasAttribute(Attributes.ATTACK_DAMAGE) ? player.attributeValue(Attributes.ATTACK_DAMAGE) : 1D;
     target.damage(swing, player);
     cue(from.add(0D, 1D, 0D), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()

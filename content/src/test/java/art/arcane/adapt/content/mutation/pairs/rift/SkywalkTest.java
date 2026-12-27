@@ -123,6 +123,18 @@ class SkywalkTest {
   }
 
   @Test
+  void anAirBlinkKeepsChargesAboveTheMaximum() {
+    learn(1);
+    airborne();
+    int full = skyrunner.getMidAirCharges(1);
+    skyrunner.setCharges(bench.player, full + 2, full);
+
+    blink();
+
+    assertThat(skyrunner.charges.get(bench.player.uuid())).isEqualTo(full + 2);
+  }
+
+  @Test
   void aBlinkFromTheGroundChainsNothingAndRefillsNothing() {
     learn(1);
     land();

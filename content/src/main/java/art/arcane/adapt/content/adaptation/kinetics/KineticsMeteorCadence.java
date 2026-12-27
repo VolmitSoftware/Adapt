@@ -3,10 +3,12 @@ package art.arcane.adapt.content.adaptation.kinetics;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -17,6 +19,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -83,7 +86,8 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     super.unregister();
   }
 
-  @Handle
+  /** Runs after the wall latches, which the same sneak press may start and which the dive leaves alone. */
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
     if (BindingRoute.vanilla(e.player(), KineticsDeclarations.METEOR_DIVE)) {
       diveKey(e.player(), e.isSneaking());
@@ -106,6 +110,20 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
         : BindingRoute.down(p, KineticsDeclarations.METEOR_DIVE);
   }
 
+  /**
+   * Whether a sneak press in mid-air is the player's mace dive: a mace in the main hand, the dive still on the sneak
+   * key, and Meteor Cadence or Comet active and set to Sneak.
+   */
+  public static boolean claimsSneak(PlayerRef p) {
+    return ItemKinds.isMace(p.inventory().mainHand()) && BindingRoute.vanilla(p, KineticsDeclarations.METEOR_DIVE)
+        && PlatformNeed.usable(KineticsDive.NEEDS) && (divesOnSneak(ID, p) || divesOnSneak(Comet.ID, p));
+  }
+
+  private static boolean divesOnSneak(Id dive, PlayerRef p) {
+    return AdaptApi.content().adaptation(dive).filter((Adaptation<?> owner) -> owner.getActiveLevel(p) > 0
+        && owner.preference(p, CONTROL) == Control.SNEAK).isPresent();
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     Loc to = e.to();
@@ -114,7 +132,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     }
 
     PlayerRef p = e.player();
-    if (p.isOnGround() || p.vehicle() != null) {
+    if (p.isOnGround() || p.vehicle() != null || !ItemKinds.isMace(p.inventory().mainHand())) {
       endDive(p);
       return;
     }

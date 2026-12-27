@@ -14,11 +14,14 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.agility.AgilityDash;
 import art.arcane.adapt.content.adaptation.agility.AgilityRecharge;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.brewing.BrewHits;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
@@ -29,6 +32,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.AreaEffectCloudApplyEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
@@ -52,17 +56,18 @@ public final class HitAndRun extends PairAbility<HitAndRun.Config> {
   private static volatile @Nullable HitAndRun live;
   private final Map<UUID, Bonus> bonuses = playerState();
   private final Map<UUID, Counted> clouds = new ConcurrentHashMap<>();
+  private final Subscription chargeSource;
 
   public HitAndRun(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass_bottle"));
-    SkyCharges.contribute(getId(), this::bonusCharges);
+    chargeSource = Skyrunner.chargeSource(getId(), this::bonusCharges);
     live = this;
   }
 
   @Override
   public void unregister() {
     super.unregister();
-    SkyCharges.remove(getId());
+    chargeSource.cancel();
     clouds.clear();
     if (live == this) {
       live = null;
@@ -112,6 +117,11 @@ public final class HitAndRun extends PairAbility<HitAndRun.Config> {
     land(thrower, fresh, e.cloud().location(), false);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    bonuses.remove(e.player().uuid());
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     Payout payout = context(Payout.class);
@@ -154,7 +164,7 @@ public final class HitAndRun extends PairAbility<HitAndRun.Config> {
     int count = Math.min(byLevel(getConfig().bonusChargesByLevel, level), before + hits);
     long until = now + ticks;
     bonuses.put(player.uuid(), new Bonus(count, until));
-    SkyCharges.sync(player);
+    AgilityDash.extraChargesChanged(player);
     AdaptApi.scheduler().runEntity(player, () -> expire(player, until), ticks);
     return count;
   }
@@ -163,7 +173,7 @@ public final class HitAndRun extends PairAbility<HitAndRun.Config> {
     Bonus held = bonuses.get(player.uuid());
     if (held != null && held.until() == until) {
       bonuses.remove(player.uuid(), held);
-      SkyCharges.sync(player);
+      AgilityDash.extraChargesChanged(player);
     }
   }
 

@@ -8,11 +8,13 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,8 +31,15 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
+import java.util.Map;
+import java.util.UUID;
+
 /** Swords leading Rift, third ability: a riposte hit blinks you behind the target. */
-public final class BehindYou extends PairAbility<BehindYou.Config> {
+public final class BehindYou extends PairAbility<BehindYou.Config> implements SwordsLungeStrike.LungeTakeover {
+  /** The tick of the player's life their last riposte blink was accepted at. */
+  private final Map<UUID, Integer> blinkedAt = playerState();
+  private Subscription takeover = Subscription.NONE;
+
   public BehindYou(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("popped_chorus_fruit"));
     requires(SwordsRiposteWindow.ID);
@@ -41,6 +50,25 @@ public final class BehindYou extends PairAbility<BehindYou.Config> {
     statLore(v, Format.f(byLevel(getConfig().blocksBehindByLevel, level), 0), 1);
   }
 
+  @Override
+  protected void onRuntimeActivated() {
+    super.onRuntimeActivated();
+    takeover = SwordsLungeStrike.takeover(getId(), this);
+  }
+
+  @Override
+  public void unregister() {
+    takeover.cancel();
+    super.unregister();
+  }
+
+  @Override
+  public boolean took(PlayerRef player) {
+    Integer tick = blinkedAt.get(player.uuid());
+    return tick != null && tick == player.ticksLived();
+  }
+
+  /** Runs before Lunge Strike, which gives way to a blink. */
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = Ripostes.riposteHit(this, e);
@@ -74,7 +102,11 @@ public final class BehindYou extends PairAbility<BehindYou.Config> {
             (FxEmitter fx) -> fx.particle(Particles.PORTAL, 16, 0.3D, 0.5D, 0.3D, 0.2D, 0D));
       }
     });
-    return scheduled ? Outcome.INSTANT : Outcome.MISSED;
+    if (!scheduled) {
+      return Outcome.MISSED;
+    }
+    blinkedAt.put(player.uuid(), player.ticksLived());
+    return Outcome.INSTANT;
   }
 
   /** The spot {@code blocks} past the target on the far side from the player, facing it, or null without room. */

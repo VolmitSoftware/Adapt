@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -17,11 +16,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.GlowLayer;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.hunter.HunterBoons;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * if it had landed, scaled by level and at most once per cadence, and the attacker glows for you alone.
  */
 public final class GuardedInstinct extends ShieldAbility<GuardedInstinct.Config> {
-  private static final Id GLOWING = Id.minecraft("glowing");
+  private static final GlowLayer GLOW = new GlowLayer(Id.adapt("glow/blocking_guarded_instinct"), 605);
   private static final Id ROAR = Id.minecraft("entity.ravager.roar");
 
   public GuardedInstinct(MutationSlot slot) {
@@ -74,7 +74,7 @@ public final class GuardedInstinct extends ShieldAbility<GuardedInstinct.Config>
     int glow = getConfig().glowTicks;
     if (attacker != null && attacker.isValid() && !GuardFx.outline("blocking-guarded-instinct", p, attacker,
         SkillMaterial.HUNTER_BLOOD, glow)) {
-      AdaptApi.scheduler().runEntity(attacker, () -> attacker.addEffect(EffectInstance.of(GLOWING, glow, 0)));
+      ViewerGlowPort.current().setFor(GLOW, attacker, p, SkillMaterial.HUNTER_BLOOD, glow);
     }
     HudStatus.cooldown(p, this, cooldownMillis(level));
     Vec3 look = GuardFx.level(p);

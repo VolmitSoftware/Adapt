@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
@@ -10,6 +11,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeViewers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +50,20 @@ class GuardedInstinctTest {
     BloodFrenzy.Grant grant = frenzy.lastGrant(shield.bench.player);
     assertThat(grant).isNotNull();
     assertThat(grant.cause()).isEqualTo(BloodFrenzy.Cause.ABILITY);
-    assertThat(attacker.hasEffect(Id.minecraft("glowing"))).isTrue();
+    assertThat(shield.bench.glows(attacker)).isTrue();
+  }
+
+  @Test
+  void theAttackerGlowsForTheDefenderAlone() {
+    shield.ability(AbilitySlot.FIRST, 1, GuardedInstinct.class);
+    FakePlayer bystander = shield.bench.platform.player("Bystander", 3.5D, SignatureBench.Y, 0.5D);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    credit(attacker, 10D);
+
+    assertThat(attacker.hasEffect(Id.minecraft("glowing"))).isFalse();
+    assertThat(shield.bench.glows(attacker)).isTrue();
+    assertThat(((FakeViewers) shield.bench.platform.platform().viewers()).glows(bystander, attacker)).isFalse();
   }
 
   @Test
@@ -87,7 +103,7 @@ class GuardedInstinctTest {
     credit(second, 10D);
 
     assertThat(frenzy.lastGrant(shield.bench.player)).isSameAs(before);
-    assertThat(second.hasEffect(Id.minecraft("glowing"))).isFalse();
+    assertThat(shield.bench.glows(second)).isFalse();
   }
 
   @Test
@@ -100,7 +116,7 @@ class GuardedInstinctTest {
     credit(farmed, 10D);
 
     assertThat(frenzy.lastGrant(shield.bench.player)).isNull();
-    assertThat(farmed.hasEffect(Id.minecraft("glowing"))).isFalse();
+    assertThat(shield.bench.glows(farmed)).isFalse();
   }
 
   @Test
@@ -114,7 +130,7 @@ class GuardedInstinctTest {
 
     BloodFrenzy.Grant grant = frenzy.lastGrant(shield.bench.player);
     assertThat(grant == null || grant.cause() != BloodFrenzy.Cause.ABILITY).isTrue();
-    assertThat(attacker.hasEffect(Id.minecraft("glowing"))).isFalse();
+    assertThat(shield.bench.glows(attacker)).isFalse();
   }
 
   /** A hit the shield blocked, credited to the ability without the Hunter's own struck handler seeing a damage event. */

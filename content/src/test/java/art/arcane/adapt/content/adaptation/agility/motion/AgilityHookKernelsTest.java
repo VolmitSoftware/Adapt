@@ -114,6 +114,19 @@ class AgilityHookKernelsTest {
   }
 
   @Test
+  void aSneakPressInTheAirNeitherJumpsNorSpendsForSkyrunner() {
+    MotionAbility kernel = AgilityKernels.skyrunner(AgilityMotionIds.BIND_WALL_JUMP, AgilityMotionIds.BIND_AIR_DASH);
+    KernelFakes.Body body = airborne(new Vec3(0D, -0.5D, 0D));
+
+    MotionResult sneaked = kernel.step(body, new KernelFakes.Input().action(VanillaAction.SNEAK)
+        .press(AgilityMotionIds.BIND_SUPER_JUMP).press(AgilityMotionIds.BIND_WALL_JUMP), charged(2), TUNING);
+
+    assertThat(sneaked.acted()).isFalse();
+    assertThat(sneaked.chargeSpend()).isZero();
+    assertThat(sneaked.state().charges()).isEqualTo(2);
+  }
+
+  @Test
   void grantedSurfacesLatchTheWallKernel() {
     Map<String, Double> scalars = new HashMap<>(WallJumpKernel.scalars(List.of(new Box(1.0D, 64.0D, 0.0D, 2.0D, 66.0D, 1.0D))));
     MotionTuning tuning = new MotionTuning(1, scalars);

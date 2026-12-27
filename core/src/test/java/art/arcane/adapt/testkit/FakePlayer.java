@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /** Online survival player. Records chat, action bar and titles; permissions are granted explicitly or by op. */
@@ -83,6 +85,8 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private final List<Riptide> riptides = new ArrayList<>();
   private final Map<Id, Integer> mined = new HashMap<>();
   private int pingMillis;
+  private boolean slowTeleports;
+  private Runnable pendingTeleport;
 
   public FakePlayer(String name, Loc location) {
     super(Id.minecraft("player"), location);
@@ -93,6 +97,29 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   public FakePlayer(FakePlayer account, Loc location) {
     super(Id.minecraft("player"), location, account.uuid());
     this.name = account.name();
+  }
+
+  /** Holds every later teleport back until {@link #arrive}, as Folia does for a player who changes region. */
+  public void slowTeleports() {
+    slowTeleports = true;
+  }
+
+  /** Completes the teleport {@link #slowTeleports} held back. */
+  public void arrive() {
+    pendingTeleport.run();
+  }
+
+  @Override
+  public CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause) {
+    if (!slowTeleports) {
+      return super.teleport(destination, cause);
+    }
+    CompletableFuture<Boolean> moved = new CompletableFuture<>();
+    pendingTeleport = () -> {
+      moveTo(destination);
+      moved.complete(true);
+    };
+    return moved;
   }
 
   /** Movement the client reported, kept apart from the server velocity as on servers before 1.21.2. */

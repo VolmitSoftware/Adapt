@@ -212,10 +212,8 @@ public final class SlideSlam extends PairAbility<SlideSlam.Config> {
     }
     if (ride.level >= getConfig().chargeRefillFromLevel) {
       Skyrunner skyrunner = owned(Skyrunner.ID, Skyrunner.class);
-      int level = skyrunner == null ? 0 : skyrunner.getActiveLevel(p);
-      if (level > 0) {
-        int full = skyrunner.getMidAirCharges(level);
-        skyrunner.setCharges(p, full, full);
+      if (skyrunner != null) {
+        skyrunner.fillCharges(p);
       }
     }
   }

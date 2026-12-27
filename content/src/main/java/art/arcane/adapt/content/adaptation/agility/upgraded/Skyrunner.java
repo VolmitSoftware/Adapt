@@ -38,6 +38,7 @@ import art.arcane.adapt.content.adaptation.agility.AgilityStamina;
 import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
 import art.arcane.adapt.content.adaptation.agility.WallJumpKernel;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsMeteorCadence;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -69,6 +70,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 /**
  * Wall Jump, Super Jump and Air Dash fused: leaving the ground fills the mid-air charges, spent by a wall jump, a
@@ -82,12 +84,14 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   private static final Map<Id, Predicate<PlayerRef>> LATCH_HOLDS = new ConcurrentHashMap<>();
   private static final Map<Id, Predicate<PlayerRef>> WALL_JUMP_CLAIMS = new ConcurrentHashMap<>();
   private static final Map<Id, GrappleHook> GRAPPLE_HOOKS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToIntFunction<PlayerRef>> CHARGE_SOURCES = new ConcurrentHashMap<>();
   private static final List<LatchSource> LATCH_SOURCES = new CopyOnWriteArrayList<>();
   private static final List<Consumer<PlayerRef>> RELEASE_WATCHERS = new CopyOnWriteArrayList<>();
   private static final List<BiConsumer<PlayerRef, Move>> MOVE_WATCHERS = new CopyOnWriteArrayList<>();
   private static final List<Consumer<PlayerRef>> DASH_WATCHERS = new CopyOnWriteArrayList<>();
 
   public final Map<UUID, Integer> charges = playerState();
+  private final Map<UUID, Sourced> sourced = playerState();
   private final Map<UUID, Boolean> groundGrapples = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   public final Map<UUID, Integer> wallRefreshes = playerState();
@@ -180,14 +184,12 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     int full = getMidAirCharges(level);
     if (p.isOnGround()) {
       wallRefreshes.remove(id);
-      if (charges.remove(id) != null) {
-        HudStatus.clear(id, this, HudGlyph.CHARGES);
-      }
+      dropCharges(id);
       if (kernel.state(p).charges() != full) {
         kernel.charge(p, full, 0);
       }
     } else if (!charges.containsKey(id)) {
-      setCharges(p, (groundGrapples.remove(id) == null ? full : full - 1) + takeBanked(id), full);
+      takeOff(p, full);
     }
     int lineCharge = grapple.is(p.inventory().mainHand()) && (p.isOnGround() || charges.getOrDefault(id, 0) > 0)
         ? 1 : 0;
@@ -207,7 +209,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     if (played.equals(AgilityMotionIds.CUE_WALL_LATCH)) {
       if (wallRefreshes.getOrDefault(id, 0) < getConfig().wallRefreshesPerJump) {
         wallRefreshes.merge(id, 1, Integer::sum);
-        setCharges(p, Math.min(full, charges.getOrDefault(id, 0) + 1), full);
+        regain(p, 1);
       }
       // A hold that began since the last pulse must reach the kernel before the latch slips or the kick spends.
       grantKernels(p);
@@ -223,7 +225,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
       return;
     }
     int left = Math.max(0, result.state().charges() - result.chargeSpend());
-    charges.put(id, left);
+    store(id, left);
     HudStatus.charges(id, this, left, full);
     cue(p, MutationCue.WORK);
     if (played.equals(AgilityMotionIds.CUE_WALL_KICK)) {
@@ -342,8 +344,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     }
     if (groundBefore) {
       wallRefreshes.remove(id);
-      int full = getMidAirCharges(level);
-      setCharges(p, (groundGrapples.remove(id) == null ? full : full - 1) + takeBanked(id), full);
+      takeOff(p, getMidAirCharges(level));
     }
     boolean holdingWall = BindingRoute.vanilla(p, AgilityDeclarations.WALL_JUMP)
         ? p.isSneaking() : BindingRoute.down(p, AgilityDeclarations.WALL_JUMP);
@@ -380,7 +381,8 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
       return;
     }
 
-    if (!airborneEligible(p) || (wall && canLatch() && hold(p)) || !jump || latch.latched(p.uuid())) {
+    if (!airborneEligible(p) || (wall && canLatch() && hold(p)) || !jump || latch.latched(p.uuid())
+        || KineticsMeteorCadence.claimsSneak(p)) {
       return;
     }
     if (canHighJump() && spend(p)) {
@@ -500,31 +502,29 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     return spend(p);
   }
 
+  /** Fills the normal mid-air charges wherever the player is; one who holds more than the maximum keeps them. */
+  public void fillCharges(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    int full = getMidAirCharges(level);
+    if (charges.containsKey(p.uuid())) {
+      regain(p, full);
+    } else {
+      startAirtime(p, full, full);
+    }
+  }
+
   /** Fills an airborne holder's mid-air charges; false on the ground, without Skyrunner or with them already full. */
   public boolean refreshCharge(PlayerRef p) {
     int level = getActiveLevel(p);
-    Integer left = charges.get(p.uuid());
-    if (level <= 0 || p.isOnGround() || left == null || left >= getMidAirCharges(level)) {
-      return false;
-    }
-    int full = getMidAirCharges(level);
-    setCharges(p, full, full);
-    return true;
+    return level > 0 && !p.isOnGround() && charges.containsKey(p.uuid()) && regain(p, getMidAirCharges(level));
   }
 
   /** Gives back one airborne holder's mid-air charge up to full; false on the ground, without Skyrunner or when full. */
   public boolean refundCharge(PlayerRef p) {
-    int level = getActiveLevel(p);
-    Integer left = charges.get(p.uuid());
-    if (level <= 0 || p.isOnGround() || left == null) {
-      return false;
-    }
-    int full = getMidAirCharges(level);
-    if (left >= full) {
-      return false;
-    }
-    setCharges(p, left + 1, full);
-    return true;
+    return getActiveLevel(p) > 0 && !p.isOnGround() && charges.containsKey(p.uuid()) && regain(p, 1);
   }
 
   /** Adds one mid-air charge up to full; false on the ground, without Skyrunner or when already full. */
@@ -542,6 +542,81 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
       return;
     }
     banked.put(p.uuid(), new BankedCharges(extra, untilMillis));
+  }
+
+  /**
+   * Adds what {@code extra} returns above {@link #getMidAirCharges} at every take-off; report a change to
+   * {@link AgilityDash#extraChargesChanged}.
+   */
+  public static Subscription chargeSource(Id source, ToIntFunction<PlayerRef> extra) {
+    CHARGE_SOURCES.put(source, extra);
+    return () -> CHARGE_SOURCES.remove(source, extra);
+  }
+
+  /** Moves an airborne player's charges by what their sources gained or lost and sends the predicted tuning again. */
+  public void recountSources(PlayerRef p) {
+    UUID id = p.uuid();
+    int extra = fromSources(p);
+    Sourced before = sourced.getOrDefault(id, Sourced.NONE);
+    Integer held = charges.get(id);
+    if (held != null && extra != before.given() && !p.isOnGround()) {
+      int change = Math.max(extra - before.given(), -before.left());
+      sourced.put(id, new Sourced(extra, before.left() + change));
+      setCharges(p, held + change, getMidAirCharges(getActiveLevel(p)));
+    }
+    regrant(p);
+  }
+
+  private static int fromSources(PlayerRef p) {
+    int extra = 0;
+    for (ToIntFunction<PlayerRef> source : CHARGE_SOURCES.values()) {
+      extra += Math.max(0, source.applyAsInt(p));
+    }
+    return extra;
+  }
+
+  private void takeOff(PlayerRef p, int full) {
+    UUID id = p.uuid();
+    startAirtime(p, (groundGrapples.remove(id) == null ? full : full - 1) + takeBanked(id), full);
+  }
+
+  private void startAirtime(PlayerRef p, int normal, int full) {
+    int extra = fromSources(p);
+    sourced.put(p.uuid(), new Sourced(extra, extra));
+    setCharges(p, normal + extra, full);
+  }
+
+  /**
+   * Gives back up to {@code count} normal charges without lowering what the player holds; false when that adds none.
+   * Extras standing in for a charge given back turn into normal ones, so it stays when their source ends.
+   */
+  private boolean regain(PlayerRef p, int count) {
+    UUID id = p.uuid();
+    int full = getMidAirCharges(getActiveLevel(p));
+    int held = charges.getOrDefault(id, 0);
+    int next = Math.max(held, Math.min(full, held + count));
+    sourced.computeIfPresent(id, (UUID key, Sourced from) -> {
+      int normal = held - from.left();
+      return new Sourced(from.given(), next - Math.max(normal, Math.min(full, normal + count)));
+    });
+    if (next == held) {
+      return false;
+    }
+    setCharges(p, next, full);
+    return true;
+  }
+
+  /** Normal charges are spent before the extras, so no more extras are left than charges are held. */
+  private @Nullable Integer store(UUID id, int held) {
+    sourced.computeIfPresent(id, (UUID key, Sourced from) -> new Sourced(from.given(), Math.min(from.left(), held)));
+    return charges.put(id, held);
+  }
+
+  private void dropCharges(UUID id) {
+    sourced.remove(id);
+    if (charges.remove(id) != null) {
+      HudStatus.clear(id, this, HudGlyph.CHARGES);
+    }
   }
 
   private int takeBanked(UUID id) {
@@ -770,8 +845,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     }
     if (latch.hold(p, wall) && wallRefreshes.getOrDefault(p.uuid(), 0) < getConfig().wallRefreshesPerJump) {
       wallRefreshes.merge(p.uuid(), 1, Integer::sum);
-      int full = getMidAirCharges(getActiveLevel(p));
-      setCharges(p, Math.min(full, charges.getOrDefault(p.uuid(), 0) + 1), full);
+      regain(p, 1);
     }
     return true;
   }
@@ -797,7 +871,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   public void setCharges(PlayerRef p, int count, int full) {
     UUID id = p.uuid();
     int next = Math.max(0, count);
-    Integer previous = charges.put(id, next);
+    Integer previous = store(id, next);
     kernel.charge(p, next, 0);
     HudStatus.charges(id, this, next, full);
     if (previous != null && next > previous) {
@@ -823,9 +897,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     if (!p.isOnGround()) {
       groundGrapples.remove(id);
     }
-    if (charges.remove(id) != null) {
-      HudStatus.clear(id, this, HudGlyph.CHARGES);
-    }
+    dropCharges(id);
   }
 
   private static boolean airborneEligible(PlayerRef p) {
@@ -906,6 +978,11 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   }
 
   private record BankedCharges(int extra, long untilMillis) {
+  }
+
+  /** What the charge sources gave this airtime and how much of it the player still holds. */
+  private record Sourced(int given, int left) {
+    private static final Sourced NONE = new Sourced(0, 0);
   }
 
   @ConfigDescription("Wall jump, high jump and air dash share one mid-air charge that a wall refreshes a few times per jump.")

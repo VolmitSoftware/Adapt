@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
@@ -11,6 +12,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.AfterEach;
@@ -75,6 +77,34 @@ class RooftopChainTest {
     unseenKill();
 
     assertThat(sky.charges.get(bench.player.uuid())).isEqualTo(sky.getMidAirCharges(1));
+  }
+
+  @Test
+  void anUnseenKillInTheAirKeepsChargesAboveTheMaximum() {
+    learn(1);
+    int full = sky.getMidAirCharges(1);
+    bench.player.setOnGround(false);
+    sky.setCharges(bench.player, full + 2, full);
+
+    unseenKill();
+
+    assertThat(sky.charges.get(bench.player.uuid())).isEqualTo(full + 2);
+  }
+
+  @Test
+  void anUnseenKillBeforeTheFirstMoveOfAnAirtimeCountsTheExtraCharges() {
+    learn(1);
+    int full = sky.getMidAirCharges(1);
+    Subscription source = Skyrunner.chargeSource(Id.adapt("test/rooftop"), (PlayerRef player) -> 2);
+    try {
+      bench.player.setOnGround(false);
+
+      unseenKill();
+
+      assertThat(sky.charges.get(bench.player.uuid())).isEqualTo(full + 2);
+    } finally {
+      source.cancel();
+    }
   }
 
   @Test

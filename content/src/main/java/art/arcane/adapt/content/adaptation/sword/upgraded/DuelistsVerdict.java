@@ -152,7 +152,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     }
 
     PlayerRef p = e.player();
-    if (!p.isSprinting()) {
+    if (!p.isSprinting() || SwordsLungeStrike.taken(p)) {
       return;
     }
     int level = getActiveLevel(p);

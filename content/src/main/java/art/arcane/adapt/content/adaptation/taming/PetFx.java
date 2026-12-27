@@ -7,11 +7,14 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -45,6 +48,8 @@ public final class PetFx {
   /** Longer than any trip home; {@link #release} ends it sooner. */
   private static final int CARRY_TICKS = 1_200;
   private static final int CARRY_EASE = 3;
+  private static final double RIFT_HEIGHT = 0.5D;
+  private static final int MAX_TRAIL_STEPS = 12;
   private static final Map<UUID, DisplayRig> MOUTHS = new ConcurrentHashMap<>();
 
   private PetFx() {
@@ -89,16 +94,22 @@ public final class PetFx {
     });
   }
 
-  /** The item laid crosswise at the pet's muzzle, seen from {@code anchor}; sized for a wolf and scaled to the pet. */
-  static Transform muzzle(EntityRef pet, Loc anchor) {
+  /** The spot at the pet's muzzle where a carried item is held, scaled from a wolf to the pet. */
+  public static Loc muzzle(EntityRef pet) {
     Loc at = pet.location();
     double size = pet.height() / WOLF_HEIGHT;
-    Vec3 forward = Vec3.fromRotation(at.yaw(), 0F);
+    return at.add(Vec3.fromRotation(at.yaw(), 0F).multiply(0.72D * size)).add(0D, 0.46D * size, 0D);
+  }
+
+  /** The item laid crosswise at the pet's muzzle, seen from {@code anchor}; sized for a wolf and scaled to the pet. */
+  static Transform muzzle(EntityRef pet, Loc anchor) {
+    double size = pet.height() / WOLF_HEIGHT;
+    Vec3 forward = Vec3.fromRotation(pet.location().yaw(), 0F);
     Vec3 up = new Vec3(0D, 1D, 0D);
     Vec3 tilt = up.subtract(forward).normalize();
     Vec3 face = up.add(forward).normalize();
     Quat turn = DisplayRig.multiply(DisplayRig.basis(tilt.cross(face), tilt, face), Quat.axisAngle(0F, 0F, 1F, (float) (-Math.PI / 4D)));
-    Vec3 spot = at.position().subtract(anchor.position()).add(forward.multiply(0.72D * size)).add(0D, 0.46D * size, 0D);
+    Vec3 spot = muzzle(pet).position().subtract(anchor.position());
     return new Transform(spot, turn, new Vec3(0.5D * size, 0.5D * size, 0.5D * size), Quat.IDENTITY);
   }
 
@@ -179,6 +190,32 @@ public final class PetFx {
     FxArgs args = FxArgs.builder().vector("to", to.position()).build();
     GuardFx.cue(owner, from, cue, args, FxPriority.TRANSITION, cause, fallback);
     arrive(to, cue);
+  }
+
+  /**
+   * A pet torn from {@code from} to {@code to} through the rift; {@code trail} marks the way between. The fallback
+   * draws the far end itself, since only modded servers have the anchor that holds it.
+   */
+  public static void rift(ContentComponent owner, Loc from, Loc to, boolean trail, @Nullable PlayerRef cause) {
+    FxArgs.Builder args = FxArgs.builder().vector("to", to.position());
+    if (trail) {
+      args.flag("trail", true);
+    }
+    GuardFx.cue(owner, from, TamingDeclarations.CUE_RIFT_TEAR, args.build(), FxPriority.TRANSITION, cause, (FxEmitter emitter) -> {
+      Loc landing = to.add(0D, RIFT_HEIGHT, 0D);
+      emitter.particle(Particles.REVERSE_PORTAL, 24, 0D, 0D, 0D, 0.3D, 0.05D).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.35F, 1.3F);
+      if (trail) {
+        Vec3 path = landing.position().subtract(from.position());
+        int steps = Math.min(MAX_TRAIL_STEPS, (int) Math.ceil(path.length()));
+        for (int step = 1; step < steps; step++) {
+          Vec3 at = path.multiply(step / (double) steps);
+          emitter.particle(Particles.REVERSE_PORTAL, 4, at.x(), at.y(), at.z(), 0.15D, 0.02D);
+        }
+      }
+      Fx.now(owner, landing, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+          .particle(Particles.REVERSE_PORTAL, 24, 0D, 0D, 0D, 0.3D, 0.05D).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1F);
+    });
+    arrive(to, TamingDeclarations.CUE_RIFT_TEAR);
   }
 
   /** The re-forming end of a recall, held by an anchor where anchors exist. */

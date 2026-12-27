@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.api.text.Text;
@@ -156,6 +157,33 @@ class OmniscienceHooksTest {
     zombie.remove();
     omniscience.readout(player, 1);
     assertThat(omniscience.focus(player)).isNull();
+  }
+
+  @Test
+  void aNoteStaysOnTheReadoutUntilItsTimeIsUp() {
+    learn(1);
+
+    omniscience.note(player, Text.literal("Ravager near"), 60_000L);
+    assertThat(omniscience.readout(player, 1)).contains("Ravager near");
+
+    omniscience.note(player, Text.literal("Warden near"), 0L);
+    assertThat(omniscience.readout(player, 1)).doesNotContain("Ravager near").doesNotContain("Warden near");
+  }
+
+  @Test
+  void aNoteLeavesOnlyTheCreaturesBaseStatsBesideIt() {
+    learn(3);
+    FakeLiving zombie = new FakeLiving(Id.minecraft("zombie"), new Loc(platform.world(), 0.5D, 61D, 4D));
+    zombie.setAttributeBase(Attributes.FOLLOW_RANGE, 31.8D);
+    platform.world().add(zombie);
+    String range = "31.8";
+    assertThat(omniscience.readout(player, 3)).contains("Zombie").contains(range);
+
+    omniscience.note(player, Text.literal("Ravager near"), 60_000L);
+    assertThat(omniscience.readout(player, 3)).contains("Zombie").contains("Ravager near").doesNotContain(range);
+
+    omniscience.note(player, Text.literal("Ravager near"), 0L);
+    assertThat(omniscience.readout(player, 3)).contains(range);
   }
 
   @Test
