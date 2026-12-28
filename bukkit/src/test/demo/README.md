@@ -2,7 +2,7 @@
 
 Records Adapt gameplay and UI clips with real Minecraft 26.1 clients on isolated Paper 26.4 stages. Every take plays on one of the natural sites of a frozen world template. The actor is always Magic_Psycho and the opponent Psycho_Magic. The recorder builds a queue of jobs from the scenario files, records them on parallel stages, checks each take against its evidence and assertions, and writes receipts and clips.
 
-Run everything from `bukkit/src/test/demo` with `/opt/homebrew/bin/python3.14`. The operator runbook with jar paths and crash cleanup is `build/realism/sitesrec/RUNBOOK.md`.
+Run everything from `bukkit/src/test/demo` with `/opt/homebrew/bin/python3.14`. After a crash run `python3.14 -m recorder clean`; the next `run` returns the jobs of dead processes to the queue.
 
 ## Commands
 
@@ -26,9 +26,9 @@ Global options go before the command: `--queue <file>` (default `build/demo/queu
 | Variable | What |
 |---|---|
 | `ADAPT_DEMO_SERVER_JAR` | Adapt plugin jar the stages load. |
-| `ADAPT_DEMO_FIXTURE_JAR` | Gameplay fixture jar. Its `sitesSha256` must equal `sites.py sha`, or the stage is torn down with `rebuild the fixture jar`. |
+| `ADAPT_DEMO_FIXTURE_JAR` | Gameplay fixture jar, built by `./gradlew :bukkit:gameplayFixtureJar`. Its `sitesSha256` must equal `sites.py sha`, or the stage is torn down with `rebuild the fixture jar`. |
 | `ADAPT_DEMO_CLIENT_JAR` | Adapt Fabric mod for modded lanes. |
-| `ADAPT_DEMO_BRIDGE_JAR` | Client bridge, with `bridge.json` beside it. |
+| `ADAPT_DEMO_BRIDGE_JAR` | Client bridge, built by `bukkit/src/test/client/ui/build_bridge.py`, with `bridge.json` beside it. |
 | `ADAPT_DEMO_QUIET_AGENT` | Java agent that keeps clients hidden, unfocused, muted and off the cursor. |
 | `ADAPT_DEMO_MULTIPLEXOR` | Multiplexor workspace. Defaults to `ServerMultiplexor` beside the checkout. |
 | `ADAPT_DEMO_SKIN` | Skin cache folder for the studio accounts. |
@@ -60,7 +60,7 @@ A stage takes jobs on its current site first, so takes on one site record back t
 | L24 | Assertion selectors that are not the actor or a tagged entity. |
 | L25 | Absolute coordinates or console-relative positions instead of positions relative to the actor or the set origin. |
 
-`build/realism/scenarios/check.py <file> <population> [key ...]` runs shape and lint over one file or some of its entries.
+`python3.14 check.py <file> <population> [key ...]` runs shape and lint over one file or some of its entries.
 
 ## Scenario files
 
@@ -225,8 +225,12 @@ Camera turns and cursor travel execute inside the client as single eased animati
 | `screenKey` | `key`, optional `action` (`tap`, `down`, `up`), `mods` (`shift`, `control`, `alt`, `super`) | Press a key on the open screen: `escape`, `enter`, `tab`, `space`, `left`, `right`, `up`, `down`, `backspace`, or one lowercase letter or digit. |
 | `scroll` | `amount` | Scroll the open screen at the cursor. |
 | `waitUi` | `screen`, or `widget`, `widgetPrefix` or `label`; optional `timeout` (default 100), `closed: true` | Wait until the Adapt UI probe shows the named screen and a matching widget, or with `closed` until the screen is gone. On timeout the take fails. |
-| `approach` | `to` or `target`, `stop`, `sprint`, `face` (point or `false`), `carry` | Walk up to a point or a moving entity. See `build/realism/CONTRACT.md` section 2 for these realism verbs. |
-| `glance`, `track`, `idle`, `watch` | see CONTRACT section 2 | Look at something and back, pursue an entity (`wait: false` runs under later beats), hold with drift (`drift` amplitude), hold on the result. |
+| `approach` | `to` `[x, y, z]` or `target` (a moving entity), optional `stop` (blocks, default 1.5, 2.5 for a target), `sprint`, `face` (`[x, y, z]` or `false`), `carry` | Walk to within `stop` of a point or a moving entity, then turn to `face` (default `to`, or the target's body). `face: false` skips that turn. `carry: true` keeps the keys down 6 ticks past arrival so the next beat takes over without a stop. The take fails after `40 + 8 * distance` ticks. |
+| `glance` | one of `at` `[x, y, z]`, `target`, or `yaw`/`pitch`; optional `hold` (ticks, default 8), `calm` | Turn to it, hold, and return to the previous aim. |
+| `track` | `target` (`opponent`, `tag:<scoreboard tag>`, `projectile`, or `point` with `[x, y, z]`), `ticks`, optional `offset`, `lag`, `wait` | Follow it with the view for `ticks`. `projectile` is the nearest projectile in flight within 64 blocks. `wait: false` starts the pursuit and lets later beats run under it. |
+| `spar` | `target`, optional `swings` (1 to 6, default 1), `range` `[near, far]` (default `[2, 3.2]`), `trigger` (the swing that sets the `trigger` mark, default the last), `timeout` (ticks, default 160), `gap` `[fewest, most]` (ticks between swings, default 13 to 19) | Fight a moving mob: turn onto it, keep the distance inside `range`, and swing when it is in reach under the crosshair. The take fails if the swings are not done within `timeout`. |
+| `idle` | `ticks`, optional `drift` (degrees, up to 4) | Wait with a small view drift. |
+| `watch` | `at` `[x, y, z]` or `target` as for `track`, `ticks` (4 to 45), optional `drift`, `aimError`, `calm` | Turn to the result after the `trigger` mark and hold on it. |
 
 Keys: `forward`, `back`, `left`, `right`, `jump`, `sneak`, `sprint`, `attack`, `use`, `swapHands`, `drop`, `inventory`.
 
