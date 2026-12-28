@@ -16,6 +16,14 @@ dependencies {
     testRuntimeOnly('org.junit.platform:junit-platform-launcher')
 }
 
+// VolmLib prepares the same Paper bundle, and paperweight fails when two tasks do that at once.
+if (gradle.ext.volmLibDirectory != null) {
+    tasks.named('paperweightUserdevSetup').configure {
+        dependsOn(gradle.includedBuild('VolmLib').task(':native-common:paperweightUserdevSetup'))
+        dependsOn(gradle.includedBuild('VolmLib').task(':native:v26_2_R1:paperweightUserdevSetup'))
+    }
+}
+
 tasks.named('jar', Jar).configure {
     manifest.attributes('paperweight-mappings-namespace': 'mojang')
 }
