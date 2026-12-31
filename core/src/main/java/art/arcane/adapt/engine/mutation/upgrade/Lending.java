@@ -73,8 +73,14 @@ public final class Lending {
     if (own > 0 || skill == null || original instanceof SkillUpgrade<?>) {
       return own;
     }
-    List<SkillUpgrade<?>> fusing = UpgradeCaches.FUSING.computeIfAbsent(original,
-        (Adaptation<?> key) -> upgrades(skill, (SkillUpgrade<?> upgrade) -> upgrade.fuses(key)));
+    List<SkillUpgrade<?>> fusing = UpgradeCaches.FUSING.get(original);
+    if (fusing == null) {
+      fusing = UpgradeCaches.FUSING.computeIfAbsent(original,
+          (Adaptation<?> key) -> upgrades(skill, (SkillUpgrade<?> upgrade) -> upgrade.fuses(key)));
+    }
+    if (fusing.isEmpty()) {
+      return 0;
+    }
     int lent = 0;
     for (SkillUpgrade<?> upgrade : fusing) {
       lent = Math.max(lent, upgrade.lend(original, upgradeLevel.applyAsInt(upgrade)));

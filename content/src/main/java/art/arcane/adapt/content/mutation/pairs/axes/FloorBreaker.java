@@ -68,6 +68,7 @@ public final class FloorBreaker extends PairAbility<FloorBreaker.Config> {
   }
 
   /** Scale the charged portion of a pick strike. Shield breaking still requires a real axe. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent hit) {
     Adaptation.MeleeContext attack = resolveMeleeContext(hit, ItemKinds::isPickaxe);

@@ -69,6 +69,7 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
     statLore(v, byLevel(getConfig().petsByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

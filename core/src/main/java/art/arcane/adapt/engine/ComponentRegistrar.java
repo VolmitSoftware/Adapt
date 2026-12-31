@@ -6,18 +6,29 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
+import art.arcane.adapt.api.content.SimpleAdaptation;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.damage.DamageEventDispatcher;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.telemetry.AbilityCheckTelemetry;
 import art.arcane.adapt.engine.telemetry.AdaptRuntimeTelemetry;
 import art.arcane.adapt.engine.world.AdaptServer;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.AnnotatedHandlers;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.event.EventListener;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.GameplayListener;
 import art.arcane.adapt.platform.event.HandlerMethod;
+import art.arcane.adapt.platform.event.LearnerRoutes;
+import art.arcane.adapt.platform.event.LearnerRoutes.OptIn.Actor;
+import art.arcane.adapt.platform.event.LearnerRoutes.OptIn.LearnerOnly;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerEvent;
@@ -31,6 +42,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -229,25 +241,103 @@ public class ComponentRegistrar {
     EventListener<AdaptEvent> call = cancellationFilter(method, handler);
     String ability = abilityOf(owner);
     if (ability == null) {
-      return event -> {
+      return (GameplayListener) event -> {
         if (!event.protectionProbe()) {
           call.handle(event);
         }
       };
     }
     boolean gated = gatesOnLearner(owner, method);
-    return event -> {
-      if (event.protectionProbe() || gated && missingLearner(ability, event) && !raisedForNonLearner(owner, event)) {
+    boolean dynamic = gated && overridesEffectiveLevel(owner.getClass());
+    Participant participant = requiredLearner(owner, method);
+    boolean rememberClick = participant != null && enforcesInteractionValidity(method);
+    AbilityCheckTelemetry.Execution execution = new AbilityCheckTelemetry.Execution(ability);
+    GameplayListener listener = event -> {
+      if (event.protectionProbe()
+          || gated && missingLearner(ability, event) && !(dynamic && raisedForNonLearner(owner, event))) {
+        return;
+      }
+      if (participant != null && !participant.canParticipate(ability, event)) {
+        if (rememberClick) {
+          // Keep the original arrival verdict even if a later handler changes the click before its first learner.
+          WithheldBlockClicks.arrivedWithheld((PlayerInteractEvent) event);
+        }
         return;
       }
       AdaptRuntimeTelemetry.recordEventHandlerOp();
-      long started = AbilityCheckTelemetry.beginExecution(ability);
+      long started = execution.begin();
       try {
         call.handle(event);
       } finally {
-        AbilityCheckTelemetry.endExecution(ability, started);
+        execution.end(started);
       }
     };
+    return gated && !dynamic ? new LearnerHandler(ability, listener) : listener;
+  }
+
+  private static @Nullable Participant requiredLearner(Object owner, HandlerMethod method) {
+    if (!(owner instanceof Signature<?> signature) || !(owner instanceof LearnerRoutes.OptIn)) {
+      return null;
+    }
+    LearnerOnly gate = method.method().getAnnotation(LearnerOnly.class);
+    if (gate == null || overridesEffectiveLevel(owner.getClass())) {
+      return null;
+    }
+    boolean supported = switch (gate.value()) {
+      case DAMAGER -> method.eventType() == EntityDamageByEntityEvent.class;
+      case VICTIM -> EntityDamageEvent.class.isAssignableFrom(method.eventType());
+      case PLAYER -> method.eventType() == PlayerInteractEvent.class || method.eventType() == BlockBreakEvent.class;
+    };
+    MutationSlot slot = signature.getSlot();
+    return supported ? new Participant(gate.value(), MutationAdaptation.id(slot.pair(), slot.ability()).toString()) : null;
+  }
+
+  private record Participant(Actor actor, String slot) {
+    private boolean canParticipate(String ability, AdaptEvent event) {
+      Object subject = switch (actor) {
+        case DAMAGER -> ((EntityDamageByEntityEvent) event).damager();
+        case VICTIM -> ((EntityDamageEvent) event).entity();
+        case PLAYER -> event instanceof PlayerInteractEvent click ? click.player() : ((BlockBreakEvent) event).player();
+      };
+      if (!(subject instanceof PlayerRef player)) {
+        return false;
+      }
+      AdaptCore core = AdaptCore.current();
+      AdaptServer server = core == null ? null : core.getAdaptServer();
+      LearnerRoutes routes = server == null ? null : server.learnerRoutes(player.uuid());
+      // A signature installed after login can fill an already learned slot before its grant is reindexed.
+      return routes == null || routes.mayHave(ability) || routes.mayHave(slot);
+    }
+  }
+
+  /** The default cannot raise zero. Only an override, including one inherited from a base class, needs a live check. */
+  private static boolean overridesEffectiveLevel(Class<?> type) {
+    for (Class<?> current = type; current != null && current != SimpleAdaptation.class; current = current.getSuperclass()) {
+      try {
+        current.getDeclaredMethod("effectiveLevel", PlayerRef.class, int.class);
+        return true;
+      } catch (NoSuchMethodException absent) {
+        // Keep looking up the hierarchy.
+      } catch (LinkageError | SecurityException inaccessible) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private record LearnerHandler(String ability, EventListener<AdaptEvent> listener)
+      implements GameplayListener, LearnerRoutes.Listener {
+    @Override
+    public @Nullable LearnerRoutes routes(UUID player) {
+      AdaptCore core = AdaptCore.current();
+      AdaptServer server = core == null ? null : core.getAdaptServer();
+      return server == null ? null : server.learnerRoutes(player);
+    }
+
+    @Override
+    public void handle(AdaptEvent event) throws Exception {
+      listener.handle(event);
+    }
   }
 
   private static String abilityOf(Object owner) {

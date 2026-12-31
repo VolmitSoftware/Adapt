@@ -45,6 +45,7 @@ public final class RockSkinGhost extends PairAbility<RockSkinGhost.Config> {
     statLore(v, Format.f(byLevel(getConfig().bufferPerStackByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

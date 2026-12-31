@@ -55,6 +55,7 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
   }
 
   /** The opening cut counts as a critical for other sword abilities. Vanilla criticals keep their own damage. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.NORMAL, ignoreCancelled = true)
   public void openingCut(EntityDamageByEntityEvent e) {
     if (e.damage() <= 0D || MAGIC.equals(e.damageType()) || CritMarks.isCritical(e)) {

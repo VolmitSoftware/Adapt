@@ -65,6 +65,7 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
     statLore(v, Format.duration(byLevel(getConfig().sharpMillisByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -40,6 +40,7 @@ public final class DiveBurrow extends PairAbility<DiveBurrow.Config> {
     statLore(v, byLevel(getConfig().depthByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.cause() != DamageCause.FALL || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

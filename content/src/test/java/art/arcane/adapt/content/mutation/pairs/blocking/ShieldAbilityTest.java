@@ -31,6 +31,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -64,6 +67,22 @@ class ShieldAbilityTest {
     blocking();
 
     assertThat(shield.hitAlly(ally, shield.zombie(2.5D, 2.5D), 10D).damage()).isCloseTo(6D, within(0.001D));
+  }
+
+  @Test
+  void guardLookupIgnoresBystandersAndStopsWhenTheLastGuardUnlearns() {
+    SignatureBench bench = shield.bench;
+    InterposedMark mark = bench.handler("blocking", "swords", AbilitySlot.SECOND, InterposedMark.class);
+    FakePlayer ally = bench.platform.player("Ally", 2.5D, SignatureBench.Y, 0.5D);
+    FakePlayer other = bench.world.add(spy(new FakePlayer("Other", new Loc(bench.world, 2D, SignatureBench.Y, 0.5D))));
+    other.setBlocking(true);
+    other.inventory().setOffHand(FakeItem.tool("shield", 336));
+    blocking();
+
+    assertThat(ShieldAbility.Guard.guardFor(mark, ally, 6D, false, (guard, target) -> 6D)).isSameAs(bench.player);
+    bench.kit.learn("blocking", "swords", AbilitySlot.SECOND, 0);
+    assertThat(ShieldAbility.Guard.guardFor(mark, ally, 6D, false, (guard, target) -> 6D)).isNull();
+    verify(other, never()).location();
   }
 
   @Test

@@ -63,6 +63,7 @@ public final class HotFlow extends PairAbility<HotFlow.Config> {
     AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.ATTACK_SPEED);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isSword);

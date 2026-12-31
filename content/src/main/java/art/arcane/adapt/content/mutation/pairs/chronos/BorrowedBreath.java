@@ -62,6 +62,7 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
     statLore(v, Format.pc(byLevel(getConfig().deferShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.DROWNING || !(e.entity() instanceof PlayerRef player)

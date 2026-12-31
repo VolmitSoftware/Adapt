@@ -53,6 +53,16 @@ class WithheldBlockClickTest {
   }
 
   @Test
+  void nestedClickCannotReplaceTheOuterArrivalVerdict() throws Exception {
+    PlayerInteractEvent outer = click(Hand.MAIN_HAND, UseResult.DENY, UseResult.DEFAULT);
+    plain(event -> { }).handle(outer);
+    plain(event -> { }).handle(click(Hand.MAIN_HAND, UseResult.DEFAULT, UseResult.DEFAULT));
+    plain(seen::add).handle(outer);
+    assertThat(seen).hasSize(1);
+    assertThat(seen.getFirst().blockWithheld()).isTrue();
+  }
+
+  @Test
   void aClickAtACreatureInFrontOfABlockArrivesAsAClickOnAir() throws Exception {
     PlayerInteractEvent click = click(Hand.MAIN_HAND, UseResult.DENY, UseResult.DEFAULT);
 

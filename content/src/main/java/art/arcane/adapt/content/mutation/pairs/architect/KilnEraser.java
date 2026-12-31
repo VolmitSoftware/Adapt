@@ -63,6 +63,7 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

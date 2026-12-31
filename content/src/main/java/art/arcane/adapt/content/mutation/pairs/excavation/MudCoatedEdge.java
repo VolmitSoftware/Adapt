@@ -47,6 +47,7 @@ public final class MudCoatedEdge extends PairAbility<MudCoatedEdge.Config> {
     statLore(v, Format.duration(byLevel(getConfig().poisonTicksByLevel, level) * 50D, 1), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());

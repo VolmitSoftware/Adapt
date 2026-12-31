@@ -40,6 +40,7 @@ public final class BarbedReturn extends PairAbility<BarbedReturn.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof ProjectileRef) || !(e.entity() instanceof PlayerRef player)

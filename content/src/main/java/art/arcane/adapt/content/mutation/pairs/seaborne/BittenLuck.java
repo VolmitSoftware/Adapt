@@ -40,6 +40,7 @@ public final class BittenLuck extends PairAbility<BittenLuck.Config> {
     statLore(v, Format.duration(byLevel(getConfig().ticksByLevel, level) * 50L, 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && e.damage() > 0D && getActiveLevel(player) > 0

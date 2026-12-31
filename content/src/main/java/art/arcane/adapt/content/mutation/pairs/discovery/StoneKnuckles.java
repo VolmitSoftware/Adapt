@@ -30,6 +30,7 @@ public final class StoneKnuckles extends PairAbility<StoneKnuckles.Config> {
     statLore(v, Format.f(cap(level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && e.entity() instanceof LivingRef victim

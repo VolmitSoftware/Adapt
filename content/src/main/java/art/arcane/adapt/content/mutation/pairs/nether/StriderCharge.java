@@ -55,6 +55,7 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isSpear);

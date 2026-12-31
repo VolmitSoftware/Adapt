@@ -141,6 +141,7 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
     return StealthExecution.cap(player, target) * byLevel(getConfig().capMultByLevel, level);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);

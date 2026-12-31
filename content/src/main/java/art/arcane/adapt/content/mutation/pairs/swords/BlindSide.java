@@ -59,6 +59,7 @@ public final class BlindSide extends PairAbility<BlindSide.Config> {
     statLore(v, Format.pc(byLevel(getConfig().extraThresholdByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

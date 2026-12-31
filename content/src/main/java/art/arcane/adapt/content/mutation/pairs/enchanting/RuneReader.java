@@ -56,6 +56,7 @@ public final class RuneReader extends PairAbility<RuneReader.Config> {
     statLore(v, byLevel(getConfig().ignoredByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef)

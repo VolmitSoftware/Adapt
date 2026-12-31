@@ -41,6 +41,7 @@ public final class QuarryKnuckles extends PairAbility<QuarryKnuckles.Config> {
     statLore(v, byLevel(getConfig().maxStoredByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {
@@ -59,6 +60,7 @@ public final class QuarryKnuckles extends PairAbility<QuarryKnuckles.Config> {
         now + getConfig().storeMillis));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !player.inventory().mainHand().isEmpty()

@@ -56,6 +56,7 @@ public final class SparePlates extends PairAbility<SparePlates.Config> {
   }
 
   /** After Untouchable's sidestep, which cancels a shot before it lands. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.damage() <= 0D || getActiveLevel(player) <= 0

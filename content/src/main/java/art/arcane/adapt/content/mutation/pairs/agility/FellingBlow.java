@@ -63,6 +63,7 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 4);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target) || e.isCancelled()

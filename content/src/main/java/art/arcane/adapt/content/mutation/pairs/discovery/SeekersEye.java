@@ -63,6 +63,7 @@ public final class SeekersEye extends PairAbility<SeekersEye.Config> {
     statLore(v, reach(level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

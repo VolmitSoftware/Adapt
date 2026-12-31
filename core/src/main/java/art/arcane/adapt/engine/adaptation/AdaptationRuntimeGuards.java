@@ -638,23 +638,20 @@ final class AdaptationRuntimeGuards {
         return 0;
       }
 
-      if (Tasks.isFoliaThreading() && !Tasks.isOwnedByCurrentRegion(p)) {
-        return 0;
-      }
-
-      long nowMs = M.ms();
-      long tick = nowMs / 50L;
-      int learnedLevel = getLevel(adaptation, p);
-      AdaptPlayer preferenceOwner = runtimePlayer(p);
+      AdaptPlayer preferenceOwner = levelOwner(adaptation, p);
+      int learnedLevel = getLevel(adaptation, preferenceOwner);
       if (learnedLevel <= 0 || preferenceOwner == null
           || !PlayerPreferences.isEnabled(adaptation, preferenceOwner.getData(), learnedLevel)) {
         return 0;
       }
+      long nowMs = M.ms();
+      long tick = nowMs / 50L;
+      String abilityId = adaptation.getId().toString();
       Map<String, ActiveLevelCacheEntry> playerCache = ACTIVE_LEVEL_CACHE.computeIfAbsent(
           p.uuid(),
           ignored -> new ConcurrentHashMap<>()
       );
-      ActiveLevelCacheEntry cached = playerCache.get(adaptation.getId().toString());
+      ActiveLevelCacheEntry cached = playerCache.get(abilityId);
       int cachedLevel = cached == null ? -1 : cached.readLevel(tick, learnedLevel);
       if (cachedLevel >= 0) {
         AbilityCheckTelemetry.recordCacheHit(nowMs);
@@ -667,14 +664,14 @@ final class AdaptationRuntimeGuards {
         level = resolveActiveLevelUncached(adaptation, p, learnedLevel);
       } finally {
         AbilityCheckTelemetry.recordUncachedCheck(
-            adaptation.getId().toString(),
+            abilityId,
             nowMs,
             System.nanoTime() - startNs,
             level > 0
         );
       }
       if (cached == null) {
-        playerCache.put(adaptation.getId().toString(), new ActiveLevelCacheEntry(tick, learnedLevel, level));
+        playerCache.put(abilityId, new ActiveLevelCacheEntry(tick, learnedLevel, level));
       } else {
         cached.update(tick, learnedLevel, level);
       }
@@ -693,9 +690,9 @@ final class AdaptationRuntimeGuards {
 
   /** The learned level raised as the active level is, for an effect with no live query. */
   static int getEffectLevel(Adaptation<?> adaptation, PlayerRef p) {
-    int learned = getLevel(adaptation, p);
-    AdaptPlayer owner = learned > 0 ? runtimePlayer(p) : null;
-    return owner == null ? learned : SkillMasterworks.effectLevel(owner.getData(), adaptation, learned);
+    AdaptPlayer owner = levelOwner(adaptation, p);
+    int learned = getLevel(adaptation, owner);
+    return learned <= 0 || owner == null ? learned : SkillMasterworks.effectLevel(owner.getData(), adaptation, learned);
   }
 
   static boolean canEvaluateActiveLevel(PlayerRef p, boolean allowDead) {
@@ -703,25 +700,23 @@ final class AdaptationRuntimeGuards {
   }
 
   static int getLevel(Adaptation<?> adaptation, PlayerRef p) {
+    return getLevel(adaptation, levelOwner(adaptation, p));
+  }
+
+  /** Resolve one session for both the level and any preferences or masterwork bonuses it controls. */
+  private static AdaptPlayer levelOwner(Adaptation<?> adaptation, PlayerRef p) {
     if (adaptation == null || p == null) {
-      return 0;
+      return null;
     }
     if (Tasks.isFoliaThreading() && !Tasks.isOwnedByCurrentRegion(p)) {
-      return 0;
+      return null;
     }
     if (!isServerPlayer(p)) {
       AdaptLog.verbose(() -> "Skipped adaptation level lookup for unsupported native player type "
           + p.name() + ".");
-      return 0;
+      return null;
     }
-    if (!adaptation.isEnabled()) {
-      return 0;
-    }
-    if (!adaptation.getSkill().isEnabled()) {
-      return 0;
-    }
-    AdaptPlayer adaptPlayer = runtimePlayer(p);
-    return getLevel(adaptation, adaptPlayer);
+    return runtimePlayer(p);
   }
 
   static int getLevel(Adaptation<?> adaptation, AdaptPlayer adaptPlayer) {

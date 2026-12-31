@@ -21,7 +21,6 @@ package art.arcane.adapt.engine.skill;
 import art.arcane.adapt.engine.adaptation.AdaptationUsage;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
-import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.AdaptationGroup;
@@ -40,6 +39,7 @@ import art.arcane.adapt.engine.gui.MasterworkGui;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.component.EffectToggle;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
@@ -57,7 +57,6 @@ import art.arcane.adapt.util.common.inventorygui.GuiWindow;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,12 +83,12 @@ final class SkillGuiSupport {
 
     Object config = skill.getConfig();
     if (config != null) {
-      Boolean directToggle = readBooleanField(config, "showParticles");
+      Boolean directToggle = EffectToggle.PARTICLES.read(config);
       if (directToggle != null && !directToggle) {
         return false;
       }
 
-      Boolean genericToggle = readBooleanField(config, "showParticleEffects");
+      Boolean genericToggle = EffectToggle.PARTICLE_EFFECTS.read(config);
       if (genericToggle != null && !genericToggle) {
         return false;
       }
@@ -105,7 +104,7 @@ final class SkillGuiSupport {
 
     Object config = skill.getConfig();
     if (config != null) {
-      Boolean directToggle = readBooleanField(config, "showSounds");
+      Boolean directToggle = EffectToggle.SOUNDS.read(config);
       if (directToggle != null && !directToggle) {
         return false;
       }
@@ -264,33 +263,5 @@ final class SkillGuiSupport {
         parent.run();
       }
     }, 1);
-  }
-
-  private static Boolean readBooleanField(Object source, String fieldName) {
-    if (source == null || fieldName == null || fieldName.isBlank()) {
-      return null;
-    }
-
-    Class<?> current = source.getClass();
-    while (current != null) {
-      try {
-        Field field = current.getDeclaredField(fieldName);
-        field.setAccessible(true);
-        Object value = field.get(source);
-        if (value instanceof Boolean bool) {
-          return bool;
-        }
-        return null;
-      } catch (NoSuchFieldException ex) {
-        current = current.getSuperclass();
-      } catch (Throwable ex) {
-        AdaptLog.verbose("Failed reading boolean field '" + fieldName + "' from " + source.getClass().getName()
-            + ": " + ex.getClass().getSimpleName()
-            + (ex.getMessage() == null ? "" : " - " + ex.getMessage()));
-        return null;
-      }
-    }
-
-    return null;
   }
 }

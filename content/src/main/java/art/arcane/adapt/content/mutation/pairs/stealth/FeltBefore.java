@@ -43,6 +43,7 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
     statLore(v, byLevel(getConfig().hitsByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void armed(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && e.damage() > 0D

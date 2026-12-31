@@ -51,6 +51,7 @@ public final class Guardbreaker extends PairAbility<Guardbreaker.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 1), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

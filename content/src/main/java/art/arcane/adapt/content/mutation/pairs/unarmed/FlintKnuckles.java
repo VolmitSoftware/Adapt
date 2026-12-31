@@ -47,6 +47,7 @@ public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
     statLore(v, byLevel(getConfig().punchesPerFeedByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

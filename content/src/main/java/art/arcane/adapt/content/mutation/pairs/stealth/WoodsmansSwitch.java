@@ -170,6 +170,7 @@ public final class WoodsmansSwitch extends PairAbility<WoodsmansSwitch.Config> {
     return mob.location().position().subtract(player.location().position()).lengthSquared() <= reach * reach;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isAxe);

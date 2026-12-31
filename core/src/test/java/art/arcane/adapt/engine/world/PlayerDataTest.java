@@ -9,11 +9,15 @@ import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.engine.addon.GolemData;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.util.common.io.Json;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.util.AbstractList;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -93,6 +97,93 @@ class PlayerDataTest extends AdaptTestBase {
         PlayerData back = PlayerData.fromJson(d.toJson(false));
         assertThat(back.getStat("mined")).isEqualTo(10.0);
         assertThat(back.getStat("crafted")).isEqualTo(2.5);
+    }
+
+    @Test
+    void compactAndPrettySnapshotsMatchTheTreeFormatWithSavedAndLiveSections() {
+        String source = """
+                {
+                  "masteries": {},
+                  "mutations": ["adapt:swords+adapt:stealth"],
+                  "absent:addon": {"nested": [null, {"revision": 9007199254740993, "text": "<&>"}]},
+                  "adapt:golemancy": {"servantChannel": "RED"}
+                }
+                """;
+        PlayerData data = PlayerData.fromJson(source);
+        GolemRoster roster = data.section(GolemRoster.section());
+        roster.setServantChannel("LIME");
+        data.getSeenChunks().isNewDiscovery(UUID.randomUUID(), -17, 32);
+        data.getItemTransferXp().claim("stone", 12, 64, 5000L, 1000L);
+        data.getXpEarnings().claim("adapt:mining", 12D, 1D, 1000L);
+        data.addStat("unicode-雪", 1.25D);
+
+        JsonObject expected = Json.NORMAL.toJsonTree(data).getAsJsonObject();
+        expected.add("absent:addon", JsonParser.parseString(source).getAsJsonObject().get("absent:addon"));
+        expected.add(GolemRoster.section().id().toString(), Json.NORMAL.toJsonTree(roster));
+
+        assertThat(data.toJson(true)).isEqualTo(Json.NORMAL.toJson(expected));
+        assertThat(data.toJson(false)).isEqualTo(Json.PRETTY.toJson(expected));
+        roster.setServantChannel("BLUE");
+        PlayerData restored = PlayerData.fromJson(data.toJson(true));
+        assertThat(restored.section(GolemRoster.section()).servantChannel()).contains("BLUE");
+    }
+
+    @Test
+    void repeatedSnapshotsCommitPooledXpOnceAndLeaveTheNotificationForTheOwner() {
+        PlayerData data = new PlayerData();
+        PlayerSkillLine line = new PlayerSkillLine();
+        line.setLine("adapt:mining");
+        line.setXp(3D);
+        line.setPooledXp(8D);
+        line.setPooledNotifyXp(5D);
+        data.getSkillLines().put(line.getLine(), line);
+
+        String first = data.toJson(false);
+        line.setPooledXp(2D);
+        String second = data.toJson(true);
+
+        assertThat(PlayerData.fromJson(first).getSkillLines().get(line.getLine()).getXp()).isEqualTo(11D);
+        assertThat(PlayerData.fromJson(second).getSkillLines().get(line.getLine()).getXp()).isEqualTo(13D);
+        assertThat(line.getPooledXp()).isZero();
+        assertThat(line.getPooledNotifyXp()).isEqualTo(5D);
+        assertThat(data.toJson(true)).isEqualTo(second);
+    }
+
+    @Test
+    void snapshotsReadLiveSkillStorageOnTheCallerUnderTheLedgerLocks() {
+        PlayerData data = new PlayerData();
+        PlayerSkillLine line = new PlayerSkillLine();
+        line.getStorage().put("probe", new StorageProbe(data));
+        data.getSkillLines().put("adapt:mining", line);
+
+        assertThat(data.toJson(true)).contains("checked");
+        assertThat(data.toJson(false)).contains("checked");
+    }
+
+    /** Gson reads the list while traversing the live skill line. */
+    private static final class StorageProbe extends AbstractList<String> {
+        private final PlayerData data;
+        private final Thread caller = Thread.currentThread();
+
+        private StorageProbe(PlayerData data) {
+            this.data = data;
+        }
+
+        @Override
+        public String get(int index) {
+            assertThat(Thread.currentThread()).isSameAs(caller);
+            assertThat(Thread.holdsLock(data.getSkillLines())).isTrue();
+            assertThat(Thread.holdsLock(data.getXpNovelty())).isTrue();
+            assertThat(Thread.holdsLock(data.getCombatXp())).isTrue();
+            assertThat(Thread.holdsLock(data.getXpEarnings())).isTrue();
+            assertThat(Thread.holdsLock(data.getItemTransferXp())).isTrue();
+            return "checked";
+        }
+
+        @Override
+        public int size() {
+            return 1;
+        }
     }
 
     @Test
@@ -273,6 +364,7 @@ class PlayerDataTest extends AdaptTestBase {
         assertThat(data.getInspiredSkill()).isEqualTo("adapt:crafting");
         long firstAssignment = data.getInspiredAssignedAt();
         assertThat(firstAssignment).isPositive();
+        assertThat(swords.recoveredAt).isPositive().isEqualTo(crafting.recoveredAt);
 
         crafting.inspiredPressure = 100.0D;
         data.noteActivity("adapt:swords");
@@ -321,6 +413,7 @@ class PlayerDataTest extends AdaptTestBase {
 
     private static final class CountingSkillLine extends PlayerSkillLine {
         private int recoveryCalls;
+        private long recoveredAt;
         private double inspiredPressure;
 
         private CountingSkillLine(String name) {
@@ -330,6 +423,7 @@ class PlayerDataTest extends AdaptTestBase {
         @Override
         public double recoverStaleness(long now) {
             recoveryCalls++;
+            recoveredAt = now;
             return inspiredPressure;
         }
     }

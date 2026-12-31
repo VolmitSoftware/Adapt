@@ -92,6 +92,7 @@ public final class BulwarkCall extends PairAbility<BulwarkCall.Config> {
     runs.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

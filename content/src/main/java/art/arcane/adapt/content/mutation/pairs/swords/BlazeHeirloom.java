@@ -63,6 +63,7 @@ public final class BlazeHeirloom extends PairAbility<BlazeHeirloom.Config> {
     killer.inventory().setMainHand(hand);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);

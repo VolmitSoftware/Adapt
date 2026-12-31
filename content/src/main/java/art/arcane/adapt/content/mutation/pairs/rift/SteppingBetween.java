@@ -16,6 +16,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
@@ -40,6 +41,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -97,24 +99,33 @@ public final class SteppingBetween extends PairAbility<SteppingBetween.Config> {
     if (!covers.isEmpty() && cover(ally, e)) {
       return;
     }
+    List<PlayerProfile> candidates = learnedCandidates(AdaptApi.clock().millis());
+    if (candidates.isEmpty() || ally.has(EntityTrait.VILLAGER)) {
+      return;
+    }
     LivingRef attacker = BlockingParry.attacker(e.damager());
     if (attacker == null || attacker.uuid().equals(ally.uuid())) {
       return;
     }
     long now = AdaptApi.clock().tick();
-    for (PlayerRef guard : ally.world().players()) {
+    Loc at = ally.location();
+    for (PlayerProfile candidate : candidates) {
+      PlayerRef guard = candidate.player();
+      if (guard == null || !guard.isOnline() || !AdaptApi.scheduler().owns(guard)
+          || attacker.uuid().equals(guard.uuid()) || ally.uuid().equals(guard.uuid())) {
+        continue;
+      }
       int level = getActiveLevel(guard);
-      if (level > 0 && allyOf(guard, ally) && !allyOf(guard, attacker) && !attacker.uuid().equals(guard.uuid())
-          && inRange(guard, ally, level)) {
+      if (level > 0 && inRange(guard, at, level) && allyOf(guard, ally) && !allyOf(guard, attacker)) {
         strikes.put(guard.uuid(), new Strike(ally, attacker, now));
       }
     }
   }
 
-  private boolean inRange(PlayerRef guard, LivingRef ally, int level) {
+  private boolean inRange(PlayerRef guard, Loc at, int level) {
     double range = byLevel(getConfig().rangeByLevel, level);
-    Loc at = ally.location();
-    return guard.location().sameWorld(at) && guard.location().distanceSquared(at) <= range * range;
+    Loc from = guard.location();
+    return from.sameWorld(at) && from.distanceSquared(at) <= range * range;
   }
 
   /** A covered ally's frontal hit lands on the guard's shield; true when it did. */
@@ -122,8 +133,8 @@ public final class SteppingBetween extends PairAbility<SteppingBetween.Config> {
     long now = AdaptApi.clock().tick();
     for (Cover cover : covers.values()) {
       PlayerRef guard = cover.guard;
-      if (!cover.ally.uuid().equals(ally.uuid()) || now > cover.until || !guard.isOnline() || !guard.isBlocking()
-          || !BlockingShields.held(this, guard) || getActiveLevel(guard) <= 0
+      if (!cover.ally.uuid().equals(ally.uuid()) || now > cover.until || !guard.isOnline()
+          || !AdaptApi.scheduler().owns(guard) || !guard.isBlocking() || getActiveLevel(guard) <= 0
           || ShieldAbility.Guard.covered(e) != null || !inFront(guard, e.damager())) {
         continue;
       }
@@ -176,7 +187,7 @@ public final class SteppingBetween extends PairAbility<SteppingBetween.Config> {
       return;
     }
     LivingRef ally = strike.ally;
-    if (!ally.isValid() || ally.isDead() || !inRange(guard, ally, level)) {
+    if (!ally.isValid() || ally.isDead() || !inRange(guard, ally.location(), level)) {
       return;
     }
     if (fire(guard, ally, ally.location(), false, strike)) {

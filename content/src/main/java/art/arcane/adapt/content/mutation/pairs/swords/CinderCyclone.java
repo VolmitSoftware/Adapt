@@ -59,6 +59,7 @@ public final class CinderCyclone extends PairAbility<CinderCyclone.Config> {
     statLore(v, Format.duration(byLevel(getConfig().burnMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

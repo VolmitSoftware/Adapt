@@ -41,6 +41,7 @@ public final class BoneDirt extends PairAbility<BoneDirt.Config> {
     statLore(v, byLevel(getConfig().bonesByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());

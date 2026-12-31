@@ -52,6 +52,7 @@ public final class FishBones extends PairAbility<FishBones.Config> {
     statLore(v, Format.duration((double) cooldownMillis(level), 1), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && MarrowSpends.level(player) > 0) {

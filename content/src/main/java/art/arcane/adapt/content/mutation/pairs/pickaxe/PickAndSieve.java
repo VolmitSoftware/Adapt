@@ -78,6 +78,7 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

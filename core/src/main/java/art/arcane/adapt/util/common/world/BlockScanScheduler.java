@@ -153,10 +153,13 @@ public final class BlockScanScheduler {
         MAX_READS_PER_JOB_TICK,
         selected.size()
     );
+    int unused = 0;
     for (int i = 0; i < selected.size(); i++) {
-      int grant = allocation.grant(i, 0);
+      // Give the unused tail of a short job to later jobs without exceeding either read limit.
+      unused += allocation.grant(i, (int) currentTick);
+      int grant = Math.min(MAX_READS_PER_JOB_TICK, unused);
       if (grant > 0) {
-        selected.get(i).dispatch(grant);
+        unused -= selected.get(i).dispatch(grant);
       }
     }
 
@@ -401,7 +404,8 @@ public final class BlockScanScheduler {
     }
 
     private void expire(long currentTick) {
-      if (currentTick < expiresAtTick || cancelled.get() || completed.get()) {
+      // The first pass is tickSequence + 1. Include the hundredth pass in the advertised window.
+      if (currentTick <= expiresAtTick || cancelled.get() || completed.get()) {
         return;
       }
       budgetExpired = true;
@@ -412,17 +416,19 @@ public final class BlockScanScheduler {
       }
     }
 
-    private void dispatch(int budget) {
+    private int dispatch(int budget) {
       if (!isEligible()) {
-        return;
+        return 0;
       }
 
       LinkedHashMap<Long, ChunkBatch> batches = new LinkedHashMap<>();
+      int minHeight = request.world.minHeight();
+      int maxHeight = request.world.maxHeight();
       int consumed = 0;
       while (consumed < budget && additionalIndex < request.additionalMatches.size()) {
         AdditionalMatch additional = request.additionalMatches.get(additionalIndex++);
         consumed++;
-        if (additional.y < request.world.minHeight() || additional.y >= request.world.maxHeight()) {
+        if (additional.y < minHeight || additional.y >= maxHeight) {
           continue;
         }
         addToBatch(batches, additional.x, additional.y, additional.z, additional.material, additional.distanceSquared, true);
@@ -435,7 +441,7 @@ public final class BlockScanScheduler {
         }
         consumed++;
         int blockY = request.originY + cursor.y();
-        if (blockY < request.world.minHeight() || blockY >= request.world.maxHeight()) {
+        if (blockY < minHeight || blockY >= maxHeight) {
           continue;
         }
         int blockX = request.originX + cursor.x();
@@ -443,11 +449,15 @@ public final class BlockScanScheduler {
         addToBatch(batches, blockX, blockY, blockZ, null, cursor.distanceSquared(), false);
       }
 
+      // A scan that used the last sample exactly at a slice boundary needs no extra queue turn.
+      if (cursor.samples() >= request.maxSamples) {
+        cursorExhausted = true;
+      }
       if (batches.isEmpty()) {
         if (isFinished()) {
           complete();
         }
-        return;
+        return consumed;
       }
 
       inFlight = true;
@@ -455,6 +465,7 @@ public final class BlockScanScheduler {
       for (ChunkBatch batch : batches.values()) {
         dispatch(batch);
       }
+      return consumed;
     }
 
     private void addToBatch(Map<Long, ChunkBatch> batches, int x, int y, int z, Id material,
@@ -609,7 +620,8 @@ public final class BlockScanScheduler {
 
     private synchronized void offer(int blockX, int blockY, int blockZ, Id blockMaterial,
                                     double blockDistanceSquared, boolean suppliedMatch) {
-      if (contains(blockX, blockY, blockZ)) {
+      if (size == x.length && !nearer(blockDistanceSquared, blockY, blockX, blockZ, size - 1)
+          || contains(blockX, blockY, blockZ)) {
         return;
       }
 

@@ -49,6 +49,7 @@ public final class AmbushCleave extends PairAbility<AmbushCleave.Config> {
     statLore(v, byLevel(getConfig().targetsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

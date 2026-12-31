@@ -85,6 +85,7 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> implements Sw
   }
 
   /** Runs before the abilities that lunge on the same swing, which give way to a blink. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || e.hand() != Hand.MAIN_HAND) {

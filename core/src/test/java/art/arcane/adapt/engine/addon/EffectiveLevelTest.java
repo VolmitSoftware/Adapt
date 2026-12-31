@@ -80,13 +80,22 @@ class EffectiveLevelTest {
 
   @Test
   void moveHandlersReachAPlayerWhoseLevelIsOnlyRaised() {
+    Booster booster = (Booster) AdaptApi.content().adaptation(BOOSTER).orElseThrow();
+    assertThat(adapt.core().getAdaptServer().learnerRoutes(player.uuid())).isNotNull();
     adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(1D, 0D, 0D)));
     assertThat(lifted.moves.get()).isZero();
+    assertThat(booster.moves).isZero();
 
     learn(BOOSTER, 1);
     adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(1D, 0D, 0D)));
 
     assertThat(lifted.moves.get()).isEqualTo(1);
+    assertThat(booster.moves).isEqualTo(1);
+
+    AdaptApi.players().require(player).unlearn(BOOSTER, 0, LearnOptions.forced().quietly());
+    adapt.post(new PlayerMoveEvent(player, player.location(), player.location().add(1D, 0D, 0D)));
+    assertThat(lifted.moves.get()).isEqualTo(1);
+    assertThat(booster.moves).isEqualTo(1);
   }
 
   private void learn(Id adaptation, int level) {
@@ -122,9 +131,16 @@ class EffectiveLevelTest {
   }
 
   public static final class Booster extends SimpleAdaptation<AdaptationConfig> {
+    private int moves;
+
     public Booster() {
       super(BOOSTER);
       registerConfiguration(AdaptationConfig.class);
+    }
+
+    @Handle
+    public void on(PlayerMoveEvent event) {
+      moves++;
     }
 
     @Override

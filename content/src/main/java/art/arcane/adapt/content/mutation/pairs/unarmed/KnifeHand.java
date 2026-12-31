@@ -93,6 +93,7 @@ public final class KnifeHand extends PairAbility<KnifeHand.Config> {
     swings.put(player.uuid(), new Swing(target.uuid(), AdaptApi.clock().tick(), player.attackStrength()));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

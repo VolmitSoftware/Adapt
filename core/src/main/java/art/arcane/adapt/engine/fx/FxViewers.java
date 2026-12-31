@@ -197,6 +197,7 @@ public final class FxViewers {
     private final Map<UUID, Map<Long, int[]>> cells;
     private final Map<UUID, Integer> dispatchIndices;
     private final AtomicLongArray emissions;
+    private final AtomicLongArray sounds;
     private final AtomicReferenceArray<FxDispatch.ViewerBatch> dispatches;
 
     private Snapshot(long stamp, PlayerRef[] players, double[] xs, double[] ys, double[] zs, Map<UUID, Map<Long, int[]>> cells, Map<UUID, Integer> dispatchIndices) {
@@ -208,6 +209,7 @@ public final class FxViewers {
       this.cells = cells;
       this.dispatchIndices = dispatchIndices;
       this.emissions = new AtomicLongArray(players.length);
+      this.sounds = new AtomicLongArray(players.length);
       this.dispatches = new AtomicReferenceArray<>(players.length);
     }
 
@@ -229,23 +231,35 @@ public final class FxViewers {
       return filled[0];
     }
 
-    boolean tryEmit(int index) {
-      if (index < 0 || index >= emissions.length()) {
+    PlayerRef player(int index) {
+      return players[index];
+    }
+
+    /** Counts one emission for the viewer unless they already had {@code ceiling} of them this tick. */
+    boolean tryEmit(int index, int ceiling) {
+      return count(emissions, index, (int) TICK_STAMP.get(), 1, ceiling);
+    }
+
+    /** Counts {@code notes} sounds played as one unless the listener already had {@code ceiling} in this snapshot. */
+    boolean tryHear(int index, int notes, int ceiling) {
+      return count(sounds, index, 0, notes, ceiling);
+    }
+
+    /** Each counter holds its window in the high half and starts over in the next one. */
+    private static boolean count(AtomicLongArray counters, int index, int window, int amount, int ceiling) {
+      if (index < 0 || index >= counters.length()) {
         return false;
       }
 
-      int tick = (int) TICK_STAMP.get();
       while (true) {
-        long current = emissions.get(index);
-        int currentTick = (int) (current >>> 32);
-        int count = (int) current;
-        if (currentTick == tick && count >= FxBudget.PER_VIEWER_EMISSION_CAP) {
+        long current = counters.get(index);
+        int used = (int) (current >>> 32) == window ? (int) current : 0;
+        if (used >= ceiling) {
           return false;
         }
 
-        int nextCount = currentTick == tick ? count + 1 : 1;
-        long next = (Integer.toUnsignedLong(tick) << 32) | Integer.toUnsignedLong(nextCount);
-        if (emissions.compareAndSet(index, current, next)) {
+        long next = (Integer.toUnsignedLong(window) << 32) | Integer.toUnsignedLong(used + amount);
+        if (counters.compareAndSet(index, current, next)) {
           return true;
         }
       }
@@ -292,14 +306,11 @@ public final class FxViewers {
       return dispatchIndices.getOrDefault(viewer.uuid(), UNINDEXED_VIEWER_INDEX);
     }
 
-    boolean withinRange(int index, double x, double y, double z, double radius) {
-      if (index < 0 || index >= players.length) {
-        return false;
-      }
+    double distance(int index, double x, double y, double z) {
       double dx = xs[index] - x;
       double dy = ys[index] - y;
       double dz = zs[index] - z;
-      return dx * dx + dy * dy + dz * dz <= radius * radius;
+      return Math.sqrt((dx * dx) + (dy * dy) + (dz * dz));
     }
 
     boolean shouldFallback(PlayerRef viewer) {

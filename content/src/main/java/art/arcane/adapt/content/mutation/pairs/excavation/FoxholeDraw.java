@@ -51,6 +51,7 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     statLore(v, Format.pc(byLevel(getConfig().drawByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -33,6 +33,7 @@ public final class SalvageScan extends PairAbility<SalvageScan.Config> {
     statLore(v, byLevel(getConfig().containersByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {

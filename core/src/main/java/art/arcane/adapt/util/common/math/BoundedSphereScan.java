@@ -72,6 +72,9 @@ public final class BoundedSphereScan {
         samples++;
         return true;
       }
+      if (denseRadius == radius) {
+        return false;
+      }
       while (permutationVisited < volume) {
         long encoded = permutationIndex;
         permutationIndex += permutationStep;
@@ -126,7 +129,10 @@ public final class BoundedSphereScan {
           encoded /= denseSide;
           int candidateY = (int) (encoded % denseSide) - denseShell;
           int candidateZ = (int) (encoded / denseSide) - denseShell;
-          if (Math.max(Math.abs(candidateX), Math.max(Math.abs(candidateY), Math.abs(candidateZ))) != denseShell) {
+          if (Math.abs(candidateY) < denseShell && Math.abs(candidateZ) < denseShell
+              && Math.abs(candidateX) < denseShell) {
+            // The interior of this row was visited on earlier shells. Resume at the far face.
+            denseIndex += denseShell - candidateX - 1L;
             continue;
           }
 

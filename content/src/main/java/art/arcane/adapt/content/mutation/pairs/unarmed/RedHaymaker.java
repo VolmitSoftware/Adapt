@@ -49,6 +49,7 @@ public final class RedHaymaker extends PairAbility<RedHaymaker.Config> {
     statLore(v, Format.f(byLevel(getConfig().heartsByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

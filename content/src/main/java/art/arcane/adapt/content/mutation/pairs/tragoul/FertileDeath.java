@@ -65,6 +65,7 @@ public final class FertileDeath extends PairAbility<FertileDeath.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void plant(PlayerInteractEvent event) {
     PlayerRef player = event.player();

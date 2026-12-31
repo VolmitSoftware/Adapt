@@ -63,6 +63,7 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
     runs.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

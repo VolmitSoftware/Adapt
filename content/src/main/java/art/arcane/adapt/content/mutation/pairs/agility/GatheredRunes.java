@@ -158,6 +158,7 @@ public final class GatheredRunes extends PairAbility<GatheredRunes.Config> {
         && (player.isSprinting() || AgilityMoves.now() - charge.sprintedAt <= getConfig().fadeTicks);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

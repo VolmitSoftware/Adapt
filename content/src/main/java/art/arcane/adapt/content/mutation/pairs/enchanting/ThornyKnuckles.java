@@ -44,6 +44,7 @@ public final class ThornyKnuckles extends PairAbility<ThornyKnuckles.Config> {
     statLore(v, byLevel(getConfig().maximumThornsByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0

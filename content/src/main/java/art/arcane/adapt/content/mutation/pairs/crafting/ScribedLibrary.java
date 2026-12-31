@@ -157,6 +157,7 @@ public final class ScribedLibrary extends PairAbility<ScribedLibrary.Config> {
     record(e.player(), new ArrayList<>(e.enchantsToAdd().entrySet()));
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -83,6 +83,7 @@ public final class CoatedEdge extends PairAbility<CoatedEdge.Config> {
     statLore(v, Format.f(byLevel(getConfig().secondsByLevel, level), 0) + " s", 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -78,6 +78,7 @@ public final class BorrowedWeight extends PairAbility<BorrowedWeight.Config> {
     runs.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || e.damage() <= 0D) {

@@ -92,6 +92,7 @@ public final class RunDown extends PairAbility<RunDown.Config> {
   }
 
   /** Before Apex Predator counts it: a melee hit landed while the server still holds the swing's sprint. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW)
   public void sprintHit(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.cause() == DamageCause.ENTITY_ATTACK && e.damager() instanceof PlayerRef player

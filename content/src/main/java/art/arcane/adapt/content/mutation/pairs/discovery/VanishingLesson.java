@@ -34,6 +34,7 @@ public final class VanishingLesson extends PairAbility<VanishingLesson.Config> {
     statLore(v, Format.duration(cloudSeconds(level) * 1000D, 1), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

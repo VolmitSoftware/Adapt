@@ -34,6 +34,7 @@ public final class LapisHone extends PairAbility<LapisHone.Config> {
     statLore(v, byLevel(getConfig().lapisPerLevelByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

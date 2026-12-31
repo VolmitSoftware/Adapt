@@ -73,7 +73,8 @@ public final class ViewerDisplayDirector {
   private static final Map<String, Long> CHANNEL_GENERATIONS = new HashMap<>();
   private static final Map<UUID, Long> VIEWER_GENERATIONS = new HashMap<>();
   private static final Map<ViewerChannelKey, Long> VIEWER_CHANNEL_GENERATIONS = new HashMap<>();
-  private static final Map<ViewerKey, Long> VIEWER_KEY_GENERATIONS = new HashMap<>();
+  // Only pending requests can still install a cleared key. Forget its version when the last request settles.
+  private static final Map<ViewerKey, PendingKey> PENDING_KEYS = new HashMap<>();
   private static final Map<UUID, Integer> PENDING_REQUESTS = new HashMap<>();
   private static final Map<DisplayKey, PendingRequest> PENDING_DISPLAY_REQUESTS = new HashMap<>();
   private static final Set<RequestTicket> ACTIVE_REQUESTS = new HashSet<>();
@@ -169,7 +170,6 @@ public final class ViewerDisplayDirector {
     synchronized (LOCK) {
       CHANNEL_GENERATIONS.merge(channel, 1L, Long::sum);
       VIEWER_CHANNEL_GENERATIONS.keySet().removeIf(key -> channel.equals(key.channel()));
-      VIEWER_KEY_GENERATIONS.keySet().removeIf(key -> channel.equals(key.channel()));
       removed = removeIndexedLocked(LEASE_KEYS_BY_CHANNEL.get(channel));
     }
     removeDisplays(removed);
@@ -182,8 +182,6 @@ public final class ViewerDisplayDirector {
     List<DisplayLease> removed;
     synchronized (LOCK) {
       VIEWER_CHANNEL_GENERATIONS.merge(new ViewerChannelKey(channel, viewerId), 1L, Long::sum);
-      VIEWER_KEY_GENERATIONS.keySet().removeIf(
-          key -> channel.equals(key.channel()) && viewerId.equals(key.viewerId()));
       removed = removeIndexedLocked(LEASE_KEYS_BY_VIEWER_CHANNEL.get(new ViewerChannelKey(channel, viewerId)));
     }
     removeDisplays(removed);
@@ -196,7 +194,10 @@ public final class ViewerDisplayDirector {
     List<DisplayLease> removed;
     synchronized (LOCK) {
       ViewerKey viewerKey = new ViewerKey(channel, key, viewerId);
-      VIEWER_KEY_GENERATIONS.merge(viewerKey, 1L, Long::sum);
+      PendingKey pending = PENDING_KEYS.get(viewerKey);
+      if (pending != null) {
+        pending.generation++;
+      }
       removed = removeIndexedLocked(LEASE_KEYS_BY_VIEWER_KEY.get(viewerKey));
     }
     removeDisplays(removed);
@@ -237,7 +238,6 @@ public final class ViewerDisplayDirector {
     synchronized (LOCK) {
       VIEWER_GENERATIONS.merge(viewerId, 1L, Long::sum);
       VIEWER_CHANNEL_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
-      VIEWER_KEY_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
       removed = removeIndexedLocked(LEASE_KEYS_BY_VIEWER.get(viewerId));
     }
     removeDisplays(removed);
@@ -252,7 +252,6 @@ public final class ViewerDisplayDirector {
       RETIRING_VIEWERS.add(viewerId);
       VIEWER_GENERATIONS.merge(viewerId, 1L, Long::sum);
       VIEWER_CHANNEL_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
-      VIEWER_KEY_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
       if (!PENDING_REQUESTS.containsKey(viewerId)) {
         clearViewerGenerationsLocked(viewerId);
       }
@@ -338,6 +337,12 @@ public final class ViewerDisplayDirector {
         new Vector3f((float) thickness, (float) thickness, (float) delta.length()),
         new Quaternionf()
     );
+  }
+
+  static int pendingKeyCount() {
+    synchronized (LOCK) {
+      return PENDING_KEYS.size();
+    }
   }
 
   static int activeCount() {
@@ -436,7 +441,7 @@ public final class ViewerDisplayDirector {
         return true;
       }
       if (existing != null) {
-        PENDING_DISPLAY_REQUESTS.remove(spec.key(), existing);
+        removePendingLocked(existing);
       }
       if (ACTIVE_REQUESTS.size() >= MAX_ACTIVE_DISPLAYS
           || PENDING_REQUESTS.getOrDefault(spec.key().viewerId(), 0) >= MAX_DISPLAYS_PER_VIEWER) {
@@ -450,6 +455,7 @@ public final class ViewerDisplayDirector {
       DisplayRequest request = displayRequest(spec, generation, ticket);
       pending = new PendingRequest(ticket, request);
       PENDING_DISPLAY_REQUESTS.put(spec.key(), pending);
+      PENDING_KEYS.computeIfAbsent(spec.key().viewerKey(), ignored -> new PendingKey()).count++;
       PENDING_REQUESTS.merge(spec.key().viewerId(), 1, Integer::sum);
       ACTIVE_REQUESTS.add(ticket);
     }
@@ -531,7 +537,7 @@ public final class ViewerDisplayDirector {
         if (pending.latest() != processed) {
           reschedule = true;
         } else {
-          PENDING_DISPLAY_REQUESTS.remove(ticket.key(), pending);
+          removePendingLocked(pending);
         }
       }
     }
@@ -642,7 +648,7 @@ public final class ViewerDisplayDirector {
       CHANNEL_GENERATIONS.clear();
       VIEWER_GENERATIONS.clear();
       VIEWER_CHANNEL_GENERATIONS.clear();
-      VIEWER_KEY_GENERATIONS.clear();
+      PENDING_KEYS.clear();
       PENDING_REQUESTS.clear();
       PENDING_DISPLAY_REQUESTS.clear();
       RETIRING_VIEWERS.clear();
@@ -877,7 +883,7 @@ public final class ViewerDisplayDirector {
     LEASE_KEYS_BY_VIEWER_CHANNEL.computeIfAbsent(
         new ViewerChannelKey(key.channel(), key.viewerId()), ignored -> new HashSet<>()).add(key);
     LEASE_KEYS_BY_VIEWER_KEY.computeIfAbsent(
-        new ViewerKey(key.channel(), key.key(), key.viewerId()), ignored -> new HashSet<>()).add(key);
+        key.viewerKey(), ignored -> new HashSet<>()).add(key);
   }
 
   private static void unindexLeaseLocked(DisplayKey key) {
@@ -886,7 +892,7 @@ public final class ViewerDisplayDirector {
     removeIndexKeyLocked(LEASE_KEYS_BY_VIEWER_CHANNEL,
         new ViewerChannelKey(key.channel(), key.viewerId()), key);
     removeIndexKeyLocked(LEASE_KEYS_BY_VIEWER_KEY,
-        new ViewerKey(key.channel(), key.key(), key.viewerId()), key);
+        key.viewerKey(), key);
   }
 
   private static <K> void removeIndexKeyLocked(Map<K, Set<DisplayKey>> index, K scope, DisplayKey key) {
@@ -943,8 +949,23 @@ public final class ViewerDisplayDirector {
         CHANNEL_GENERATIONS.getOrDefault(key.channel(), 0L),
         VIEWER_GENERATIONS.getOrDefault(key.viewerId(), 0L),
         VIEWER_CHANNEL_GENERATIONS.getOrDefault(new ViewerChannelKey(key.channel(), key.viewerId()), 0L),
-        VIEWER_KEY_GENERATIONS.getOrDefault(new ViewerKey(key.channel(), key.key(), key.viewerId()), 0L)
+        keyGenerationLocked(key)
     );
+  }
+
+  private static long keyGenerationLocked(DisplayKey key) {
+    PendingKey pending = PENDING_KEYS.get(key.viewerKey());
+    return pending == null ? 0L : pending.generation;
+  }
+
+  private static void removePendingLocked(PendingRequest pending) {
+    DisplayKey key = pending.ticket().key();
+    if (PENDING_DISPLAY_REQUESTS.remove(key, pending)) {
+      ViewerKey viewerKey = key.viewerKey();
+      if (--PENDING_KEYS.get(viewerKey).count == 0) {
+        PENDING_KEYS.remove(viewerKey);
+      }
+    }
   }
 
   private static void finishRequest(RequestTicket ticket) {
@@ -955,7 +976,7 @@ public final class ViewerDisplayDirector {
       ACTIVE_REQUESTS.remove(ticket);
       PendingRequest pending = PENDING_DISPLAY_REQUESTS.get(ticket.key());
       if (pending != null && pending.ticket() == ticket) {
-        PENDING_DISPLAY_REQUESTS.remove(ticket.key());
+        removePendingLocked(pending);
       }
       if (finishReservationLocked(ticket)) {
         releaseLocked(ticket.viewerId());
@@ -977,7 +998,6 @@ public final class ViewerDisplayDirector {
   private static void clearViewerGenerationsLocked(UUID viewerId) {
     VIEWER_GENERATIONS.remove(viewerId);
     VIEWER_CHANNEL_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
-    VIEWER_KEY_GENERATIONS.keySet().removeIf(key -> viewerId.equals(key.viewerId()));
     RETIRING_VIEWERS.remove(viewerId);
   }
 
@@ -988,8 +1008,7 @@ public final class ViewerDisplayDirector {
         && generation.viewer() == VIEWER_GENERATIONS.getOrDefault(request.key().viewerId(), 0L)
         && generation.viewerChannel() == VIEWER_CHANNEL_GENERATIONS.getOrDefault(
             new ViewerChannelKey(request.key().channel(), request.key().viewerId()), 0L)
-        && generation.viewerKey() == VIEWER_KEY_GENERATIONS.getOrDefault(
-            new ViewerKey(request.key().channel(), request.key().key(), request.key().viewerId()), 0L);
+        && generation.viewerKey() == keyGenerationLocked(request.key());
   }
 
   private static void scheduleOrphanPurge() {
@@ -1065,6 +1084,14 @@ public final class ViewerDisplayDirector {
 
   private record DisplayKey(String channel, String key, UUID viewerId, UUID worldId,
                             int anchorX, int anchorY, int anchorZ) {
+    private ViewerKey viewerKey() {
+      return new ViewerKey(channel, key, viewerId);
+    }
+  }
+
+  private static final class PendingKey {
+    private int count;
+    private long generation;
   }
 
   private record DisplayRequest(DisplayKey key, Player viewer, Location location, BlockData blockData,

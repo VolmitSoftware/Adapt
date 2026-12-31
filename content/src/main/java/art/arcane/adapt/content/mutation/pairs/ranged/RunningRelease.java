@@ -161,6 +161,7 @@ public final class RunningRelease extends PairAbility<RunningRelease.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {

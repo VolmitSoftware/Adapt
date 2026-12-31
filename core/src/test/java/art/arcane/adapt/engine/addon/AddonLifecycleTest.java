@@ -99,11 +99,15 @@ class AddonLifecycleTest {
     FakePlayer player = platform.player("Tinkerer", 0.5D, 61D, 0.5D);
     adapt = TestAdapt.start(platform);
     AdaptPlayer profile = adapt.join(player);
+    assertThat(AdaptApi.content().adaptation(COG)).isEmpty();
 
     AddonHandle handle = AdaptApi.addons().install(new GizmoAddon(true));
 
     assertThat(handle.state()).isEqualTo(AddonState.ACTIVE);
     Adaptation<?> cog = registry().getAdaptation(COG);
+    assertThat(AdaptApi.content().adaptation(COG).orElseThrow()).isSameAs(cog);
+    assertThat(((Cog) cog).listedOnActivation).isTrue();
+    assertThat(AdaptApi.content().adaptations()).isSameAs(AdaptApi.content().adaptations());
     profile.getData().getSkillLine(GIZMOS.toString()).setAdaptation(cog, 2);
     assertThat(cog.getLevel(player)).isEqualTo(2);
     long installed = AdaptApi.content().revision();
@@ -113,6 +117,8 @@ class AddonLifecycleTest {
     assertThat(handle.state()).isEqualTo(AddonState.UNINSTALLED);
     assertThat(registry().getAnySkill(GIZMOS)).isNull();
     assertThat(registry().getAdaptation(COG)).isNull();
+    assertThat(AdaptApi.content().adaptation(COG)).isEmpty();
+    assertThat(AdaptApi.content().adaptations()).noneMatch(candidate -> candidate == cog);
     assertThat(((SimpleAdaptation<?>) cog).isRuntimeRegistered()).isFalse();
     assertThat(AdaptApi.content().revision()).isGreaterThan(installed);
     assertThat(AdaptLanguage.texts().bundle("gizmo")).isEmpty();
@@ -124,6 +130,7 @@ class AddonLifecycleTest {
 
     Adaptation<?> returned = registry().getAdaptation(COG);
     assertThat(returned).isNotSameAs(cog);
+    assertThat(AdaptApi.content().adaptation(COG).orElseThrow()).isSameAs(returned);
     assertThat(returned.getLevel(player)).isEqualTo(2);
   }
 
@@ -428,10 +435,17 @@ class AddonLifecycleTest {
   }
 
   public static final class Cog extends SimpleAdaptation<AdaptationConfig> {
+    private boolean listedOnActivation;
+
     public Cog() {
       super(COG);
       registerConfiguration(AdaptationConfig.class);
       setLocalizationKey("pickaxe.chisel");
+    }
+
+    @Override
+    protected void onRuntimeActivated() {
+      listedOnActivation = AdaptApi.content().adaptations().contains(this);
     }
 
     @Override

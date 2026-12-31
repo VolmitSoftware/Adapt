@@ -74,6 +74,7 @@ public final class SplashCut extends PairAbility<SplashCut.Config> {
     statLore(v, Format.duration(getConfig().slashClockMillis, 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

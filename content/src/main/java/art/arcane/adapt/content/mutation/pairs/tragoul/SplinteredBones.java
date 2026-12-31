@@ -103,6 +103,7 @@ public final class SplinteredBones extends PairAbility<SplinteredBones.Config> {
     NovaBursts.scale(corpse, 1D + stacks * byLevel(getConfig().bonusPerStackByLevel, getActiveLevel(killer)), 0D);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

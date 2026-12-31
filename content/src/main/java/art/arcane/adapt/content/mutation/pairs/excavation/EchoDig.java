@@ -87,6 +87,7 @@ public final class EchoDig extends PairAbility<EchoDig.Config> {
     statLore(v, byLevel(getConfig().echoesByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

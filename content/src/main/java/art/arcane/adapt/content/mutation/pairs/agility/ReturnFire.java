@@ -114,6 +114,7 @@ public final class ReturnFire extends PairAbility<ReturnFire.Config> {
     statLore(v, Format.f(getConfig().extraPierce), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

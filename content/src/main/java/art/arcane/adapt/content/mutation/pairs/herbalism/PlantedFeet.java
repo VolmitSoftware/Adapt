@@ -62,6 +62,7 @@ public final class PlantedFeet extends PairAbility<PlantedFeet.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void before(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !HerbalismParts.onSoil(player)) {

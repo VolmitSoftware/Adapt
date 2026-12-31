@@ -57,6 +57,7 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
     statLore(v, Format.pc(byLevel(getConfig().damageShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

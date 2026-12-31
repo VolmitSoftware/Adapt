@@ -47,6 +47,7 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
     statLore(v, Format.pc(byLevel(getConfig().echoShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef player)

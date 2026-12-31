@@ -159,6 +159,7 @@ public final class Unlost extends PairAbility<Unlost.Config> {
     return items;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -40,6 +40,7 @@ public final class IronBrace extends PairAbility<IronBrace.Config> {
     statLore(v, Format.duration(byLevel(getConfig().braceTicksByLevel, level) * 50D, 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0

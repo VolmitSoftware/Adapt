@@ -50,6 +50,7 @@ public final class BuriedLibrary extends PairAbility<BuriedLibrary.Config> {
     statLore(v, byLevel(getConfig().maxBookLevelByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

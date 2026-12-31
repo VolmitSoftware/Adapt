@@ -72,6 +72,7 @@ public final class BouncePad extends PairAbility<BouncePad.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void rebound(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

@@ -117,6 +117,28 @@ class AbilityCheckTelemetryTest {
   }
 
   @Test
+  void boundHandlersShareNestedScopesAndRebindAfterResetAndPruning() {
+    String id = "adapt:agility/wall_jump";
+    AbilityCheckTelemetry.Execution first = new AbilityCheckTelemetry.Execution(id);
+    AbilityCheckTelemetry.Execution second = new AbilityCheckTelemetry.Execution(id);
+    for (int i = 0; i < 40; i++) {
+      long outer = first.begin();
+      second.end(second.begin());
+      first.end(outer);
+      second.end(second.begin());
+    }
+    long now = System.currentTimeMillis();
+    assertThat(AbilityCheckTelemetry.abilitySnapshots(now).get(id).executionOps()).isEqualTo(80L);
+    AbilityCheckTelemetry.clear();
+    first.end(first.begin());
+    second.end(second.begin());
+    assertThat(AbilityCheckTelemetry.abilitySnapshots(System.currentTimeMillis()).get(id).executionOps()).isEqualTo(2L);
+    assertThat(AbilityCheckTelemetry.abilitySnapshots(now + 65_000L)).isEmpty();
+    second.end(second.begin());
+    assertThat(AbilityCheckTelemetry.abilitySnapshots(System.currentTimeMillis()).get(id).executionOps()).isEqualTo(1L);
+  }
+
+  @Test
   void sampledExecutionTimingKeepsOperationCountsExact() {
     for (int i = 0; i < 32; i++) {
       long started = AbilityCheckTelemetry.beginExecution("adapt:agility/wall_jump");

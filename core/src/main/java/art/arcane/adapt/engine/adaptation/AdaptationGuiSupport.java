@@ -20,7 +20,6 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
-import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.AdaptationRequirement;
@@ -31,6 +30,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.component.EffectToggle;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.engine.masterwork.Masteries;
@@ -75,7 +75,6 @@ import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.volmlib.util.format.Form;
 import art.arcane.volmlib.util.math.M;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -115,12 +114,12 @@ final class AdaptationGuiSupport {
       return shared.showParticles;
     }
 
-    Boolean directToggle = readBooleanField(config, "showParticles");
+    Boolean directToggle = EffectToggle.PARTICLES.read(config);
     if (directToggle != null) {
       return directToggle;
     }
 
-    Boolean genericToggle = readBooleanField(config, "showParticleEffects");
+    Boolean genericToggle = EffectToggle.PARTICLE_EFFECTS.read(config);
     if (genericToggle != null) {
       return genericToggle;
     }
@@ -142,7 +141,7 @@ final class AdaptationGuiSupport {
       return shared.showSounds;
     }
 
-    Boolean directToggle = readBooleanField(config, "showSounds");
+    Boolean directToggle = EffectToggle.SOUNDS.read(config);
     if (directToggle != null) {
       return directToggle;
     }
@@ -569,35 +568,6 @@ final class AdaptationGuiSupport {
   static AdaptationLearningTransaction.Result unlearn(Adaptation<?> adaptation, PlayerRef player, int lvl, boolean force) {
     boolean debugLearning = AdaptDebugMode.isActive(player);
     return AdaptationLearningTransaction.unlearn(adaptation, player, lvl - 1, force || debugLearning);
-  }
-
-
-  private static Boolean readBooleanField(Object source, String fieldName) {
-    if (source == null || fieldName == null || fieldName.isBlank()) {
-      return null;
-    }
-
-    Class<?> current = source.getClass();
-    while (current != null) {
-      try {
-        Field field = current.getDeclaredField(fieldName);
-        field.setAccessible(true);
-        Object value = field.get(source);
-        if (value instanceof Boolean bool) {
-          return bool;
-        }
-        return null;
-      } catch (NoSuchFieldException ex) {
-        current = current.getSuperclass();
-      } catch (Throwable ex) {
-        AdaptLog.verbose("Failed reading boolean field '" + fieldName + "' from " + source.getClass().getName()
-            + ": " + ex.getClass().getSimpleName()
-            + (ex.getMessage() == null ? "" : " - " + ex.getMessage()));
-        return null;
-      }
-    }
-
-    return null;
   }
 
   private static void openAdaptationPage(Adaptation<?> adaptation, PlayerRef player, int page) {

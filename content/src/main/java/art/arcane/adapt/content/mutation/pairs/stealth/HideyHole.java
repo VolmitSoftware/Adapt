@@ -61,6 +61,7 @@ public final class HideyHole extends PairAbility<HideyHole.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holeMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

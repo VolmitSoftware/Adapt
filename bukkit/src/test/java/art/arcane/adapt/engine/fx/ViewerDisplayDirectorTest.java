@@ -171,6 +171,80 @@ class ViewerDisplayDirectorTest extends AdaptTestBase {
   }
 
   @Test
+  void clearingAnUnusedKeyKeepsNoHistoryAndClearingAQueuedKeyStopsEveryAnchor() {
+    World world = mock(World.class);
+    when(world.getUID()).thenReturn(UUID.randomUUID());
+    Player viewer = mock(Player.class);
+    UUID viewerId = UUID.randomUUID();
+    when(viewer.getUniqueId()).thenReturn(viewerId);
+    BlockData block = mock(BlockData.class);
+    when(block.clone()).thenReturn(block);
+    for (int index = 0; index < 10_000; index++) {
+      ViewerDisplayDirector.clearViewerKey("sense", "ore-" + index, viewerId);
+    }
+    assertThat(ViewerDisplayDirector.pendingKeyCount()).isZero();
+    Queue<Runnable> requests = new ArrayDeque<>();
+    try (MockedStatic<J> scheduling = mockStatic(J.class)) {
+      scheduling.when(() -> J.runAt(any(Location.class), any(Runnable.class)))
+          .thenAnswer(invocation -> requests.add(invocation.getArgument(1)));
+      for (int x = 0; x < 2; x++) {
+        assertThat(ViewerDisplayDirector.showPersistentBlock(
+            "sense", "same", viewer, new Location(world, x, 60, 0), block, null)).isTrue();
+      }
+      assertThat(ViewerDisplayDirector.pendingKeyCount()).isOne();
+      ViewerDisplayDirector.clearViewerKey("sense", "same", viewerId);
+      requests.remove().run();
+      assertThat(ViewerDisplayDirector.pendingKeyCount()).isOne();
+      requests.remove().run();
+      assertThat(ViewerDisplayDirector.pendingKeyCount()).isZero();
+      assertThat(ViewerDisplayDirector.activeCount()).isZero();
+    }
+  }
+
+  @Test
+  void clearDuringSpawnRejectsTheOldDisplayButAllowsASameTickReplacement() {
+    World world = mock(World.class);
+    Location location = mock(Location.class);
+    Player viewer = mock(Player.class);
+    UUID viewerId = UUID.randomUUID();
+    BlockData block = mock(BlockData.class);
+    BlockDisplay stale = display();
+    BlockDisplay fresh = display();
+    when(world.getUID()).thenReturn(UUID.randomUUID());
+    when(location.getWorld()).thenReturn(world);
+    when(location.clone()).thenReturn(location);
+    when(viewer.getUniqueId()).thenReturn(viewerId);
+    when(viewer.isOnline()).thenReturn(true);
+    when(block.clone()).thenReturn(block);
+    AtomicBoolean first = new AtomicBoolean(true);
+    TestVersion.answerSpawn(world, location, BlockDisplay.class, configure -> {
+      if (first.getAndSet(false)) {
+        ViewerDisplayDirector.clearViewerKey("sense", "ore", viewerId);
+        ViewerDisplayDirector.showPersistentBlock("sense", "ore", viewer, location, block, null);
+        return stale;
+      }
+      return fresh;
+    });
+    try (MockedStatic<J> scheduling = mockStatic(J.class)) {
+      scheduling.when(() -> J.runAt(same(location), any(Runnable.class))).thenAnswer(invocation -> {
+        invocation.<Runnable>getArgument(1).run();
+        return true;
+      });
+      scheduling.when(() -> J.runEntity(any(Entity.class), any(Runnable.class))).thenAnswer(invocation -> {
+        invocation.<Runnable>getArgument(1).run();
+        return true;
+      });
+      assertThat(ViewerDisplayDirector.showPersistentBlock("sense", "ore", viewer, location, block, null)).isTrue();
+      verify(stale).remove();
+      verify(fresh, never()).remove();
+      assertThat(ViewerDisplayDirector.isLeased(fresh)).isTrue();
+      assertThat(ViewerDisplayDirector.pendingKeyCount()).isZero();
+      ViewerDisplayDirector.clearViewerKey("sense", "ore", viewerId);
+      verify(fresh).remove();
+    }
+  }
+
+  @Test
   void indexedClearsRemoveOnlyTheirViewerChannelAndKeyScopes() {
     World world = mock(World.class);
     Location location = mock(Location.class);

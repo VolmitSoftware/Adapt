@@ -43,6 +43,7 @@ public final class PlungingCut extends PairAbility<PlungingCut.Config> {
     statLore(v, Format.f(byLevel(getConfig().maxBonusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

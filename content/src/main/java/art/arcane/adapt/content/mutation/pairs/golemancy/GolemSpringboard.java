@@ -51,6 +51,7 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
     statLore(v, Format.pc(byLevel(getConfig().arcByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.FALL || !(e.entity() instanceof PlayerRef player)

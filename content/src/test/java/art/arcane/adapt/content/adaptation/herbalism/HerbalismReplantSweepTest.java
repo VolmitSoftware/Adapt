@@ -90,9 +90,11 @@ class HerbalismReplantSweepTest {
   void anAreaReplantSpreadsOutwardOneRingAtATime() {
     learn(3);
     int perRing = ((HerbalismReplant.Config) replant.getConfig()).sweepTicksPerRing;
+    int before = platform.scheduler().regionTaskLocations().size();
 
     click();
 
+    assertThat(platform.scheduler().regionTaskLocations()).hasSize(before + 2);
     assertThat(age(CENTRE_X, 0)).isZero();
     assertThat(age(CENTRE_X + 1, 1)).isEqualTo(7);
     assertThat(age(CENTRE_X + 2, -2)).isEqualTo(7);
@@ -106,6 +108,43 @@ class HerbalismReplantSweepTest {
     platform.scheduler().advance(perRing);
     assertThat(age(CENTRE_X + 2, -2)).isZero();
     assertThat(age(CENTRE_X, 2)).isZero();
+  }
+
+  @Test
+  void onFoliaEachRingReachesBothChunksAndChecksTheCropWhenItRuns() {
+    platform.scheduler().regionized(true);
+    learn(3);
+    int perRing = ((HerbalismReplant.Config) replant.getConfig()).sweepTicksPerRing;
+    int before = platform.scheduler().regionTaskLocations().size();
+
+    click();
+
+    // The centre is z=0 and the sweep crosses the boundary into the chunk to the north.
+    assertThat(platform.scheduler().regionTaskLocations()).hasSize(before + 4);
+    BlockPos above = new BlockPos(CENTRE_X, CROP_Y + 2, 0);
+    platform.world().set(above, FakeBlockState.of("wheat").with("age", "7"));
+    platform.world().set(new BlockPos(CENTRE_X, CROP_Y, -2), FakeBlockState.of("wheat").with("age", "3"));
+    platform.scheduler().advance(perRing);
+    assertThat(age(CENTRE_X, -1)).isZero();
+    assertThat(age(CENTRE_X, 1)).isZero();
+    assertThat(platform.world().blockAt(above).state().age()).isEqualTo(7);
+    platform.scheduler().advance(perRing);
+    assertThat(age(CENTRE_X, -2)).isEqualTo(3);
+    assertThat(age(CENTRE_X, 2)).isZero();
+    assertThat(platform.world().blockAt(above).state().age()).isZero();
+  }
+
+  @Test
+  void delayedRingsSkipHarvestIfThePlayerMovedToAnotherRegion() {
+    platform.scheduler().regionized(true);
+    learn(3);
+    click();
+    platform.scheduler().foreign(player);
+    platform.scheduler().advance(6);
+    assertThat(age(CENTRE_X, 0)).isZero();
+    assertThat(age(CENTRE_X, -1)).isEqualTo(7);
+    assertThat(age(CENTRE_X, 2)).isEqualTo(7);
+    platform.host().quit(player);
   }
 
   @Test

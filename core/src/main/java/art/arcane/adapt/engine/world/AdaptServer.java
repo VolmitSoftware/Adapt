@@ -62,6 +62,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.LearnerRoutes;
 import art.arcane.adapt.platform.event.block.CrafterCraftEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
@@ -136,6 +137,7 @@ public class AdaptServer extends TickedObject {
   private final ConcurrentMap<UUID, PlayerRef> runtimeSessions = new ConcurrentHashMap<>();
   private final Map<UUID, AdaptPlayer> onlineAdaptPlayers = new ConcurrentHashMap<>();
   private final Map<UUID, Set<String>> learnedAdaptationsByPlayer = new ConcurrentHashMap<>();
+  private final Map<UUID, LearnerRoutes> learnerRoutes = new ConcurrentHashMap<>();
   private final Map<UUID, Map<String, Integer>> learnedAdaptationLevelsByPlayer = new ConcurrentHashMap<>();
   private final Map<String, Set<UUID>> playersByLearnedAdaptation = new ConcurrentHashMap<>();
   private final Map<String, List<AdaptPlayer>> learnedAdaptPlayerSnapshots = new ConcurrentHashMap<>();
@@ -539,6 +541,8 @@ public class AdaptServer extends TickedObject {
     resetFenceEpochs.invalidateAll();
     runtimeSessions.clear();
     onlineAdaptPlayers.clear();
+    learnerRoutes.values().forEach(LearnerRoutes::invalidate);
+    learnerRoutes.clear();
     learnedAdaptationsByPlayer.clear();
     learnedAdaptationLevelsByPlayer.clear();
     playersByLearnedAdaptation.clear();
@@ -1092,6 +1096,7 @@ public class AdaptServer extends TickedObject {
         if (player == null) {
           iterator.remove();
           onlineAdaptPlayers.remove(entry.getKey());
+          invalidateRoutes(entry.getKey());
           prefetchedPlayerData.invalidate(entry.getKey());
           continue;
         }
@@ -1105,6 +1110,7 @@ public class AdaptServer extends TickedObject {
         player.unregister();
         iterator.remove();
         onlineAdaptPlayers.remove(entry.getKey(), player);
+        invalidateRoutes(entry.getKey());
         prefetchedPlayerData.invalidate(entry.getKey());
       }
 
@@ -1196,6 +1202,11 @@ public class AdaptServer extends TickedObject {
     return (playerIds != null && !playerIds.isEmpty()) || (holders != null && !holders.isEmpty());
   }
 
+  /** The player's movement listener index, or null during a change so each handler checks the live index. */
+  public @Nullable LearnerRoutes learnerRoutes(UUID playerId) {
+    return playerId == null ? null : learnerRoutes.get(playerId);
+  }
+
   public boolean hasOnlineLearner(UUID playerId, String adaptationName) {
     if (playerId == null || adaptationName == null || adaptationName.isBlank()) {
       return false;
@@ -1252,6 +1263,7 @@ public class AdaptServer extends TickedObject {
     }
 
     UUID playerId = player.getPlayer().uuid();
+    invalidateRoutes(playerId);
     Set<String> learned = learnedAdaptationsByPlayer.computeIfAbsent(playerId, unused -> ConcurrentHashMap.newKeySet());
     Map<String, Integer> levels = learnedAdaptationLevelsByPlayer.computeIfAbsent(playerId, unused -> new ConcurrentHashMap<>());
     if (level > 0) {
@@ -1303,6 +1315,7 @@ public class AdaptServer extends TickedObject {
 
     Set<String> indexed = ConcurrentHashMap.newKeySet();
     indexed.addAll(refreshed);
+    invalidateRoutes(playerId);
     Set<String> previous = learnedAdaptationsByPlayer.put(playerId, indexed);
     if (refreshedLevels.isEmpty()) {
       learnedAdaptationLevelsByPlayer.remove(playerId);
@@ -1956,6 +1969,7 @@ public class AdaptServer extends TickedObject {
   }
 
   private void removeLearnedPlayer(UUID playerId) {
+    invalidateRoutes(playerId);
     indexGranted(playerId, Set.of());
     mutationHolders.remove(playerId);
     Set<String> learned = learnedAdaptationsByPlayer.remove(playerId);
@@ -1989,6 +2003,19 @@ public class AdaptServer extends TickedObject {
       mutationHolders.remove(playerId);
     } else {
       mutationHolders.add(playerId);
+    }
+    if (onlineAdaptPlayers.containsKey(playerId)) {
+      // Include signatures, kept originals and upgrades' loans as well as the player's own purchases.
+      Set<String> active = new HashSet<>(learnedAdaptationsByPlayer.getOrDefault(playerId, Set.of()));
+      active.addAll(grantedByPlayer.getOrDefault(playerId, Set.of()));
+      learnerRoutes.put(playerId, new LearnerRoutes(active::contains));
+    }
+  }
+
+  private void invalidateRoutes(UUID playerId) {
+    LearnerRoutes previous = learnerRoutes.remove(playerId);
+    if (previous != null) {
+      previous.invalidate();
     }
   }
 

@@ -73,8 +73,8 @@ import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.collection.KSet;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonWriter;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -83,6 +83,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.io.IOException;
+import java.io.StringWriter;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -94,6 +96,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
@@ -1035,23 +1038,39 @@ public class PlayerData {
     }
 
     last = currentSkill;
-    String inspiredCandidate = null;
-    double inspiredPressure = 0.0D;
-    for (Map.Entry<String, PlayerSkillLine> entry : skillLines.entrySet()) {
-      String lineId = entry.getKey();
-      PlayerSkillLine line = entry.getValue();
-      if (line == null || lineId == null || lineId.isBlank() || currentSkill.equals(lineId)) {
-        continue;
-      }
+    SkillRecovery recovery = new SkillRecovery(currentSkill, System.currentTimeMillis());
+    skillLines.forEach(recovery);
+    assignInspiredCandidate(recovery.candidate);
+  }
 
-      double recoveredPressure = line.recoverStaleness(System.currentTimeMillis());
-      if (isBetterInspiredCandidate(lineId, recoveredPressure, inspiredCandidate, inspiredPressure)) {
-        inspiredCandidate = lineId;
-        inspiredPressure = recoveredPressure;
-      }
+  /** One instant for the switch. ConcurrentHashMap.forEach visits the lines without wrapping each in a map entry. */
+  private static final class SkillRecovery implements BiConsumer<String, PlayerSkillLine> {
+    private final String currentSkill;
+    private final long now;
+    private String candidate;
+    private double pressure;
+
+    private SkillRecovery(String currentSkill, long now) {
+      this.currentSkill = currentSkill;
+      this.now = now;
     }
 
-    assignInspiredCandidate(inspiredCandidate);
+    @Override
+    public void accept(String lineId, PlayerSkillLine line) {
+      if (line == null || lineId == null || lineId.isBlank() || currentSkill.equals(lineId)) {
+        return;
+      }
+
+      double recovered = line.recoverStaleness(now);
+      if (recovered <= 0.0D) {
+        return;
+      }
+      int comparison = Double.compare(recovered, pressure);
+      if (candidate == null || comparison > 0 || (comparison == 0 && lineId.compareTo(candidate) < 0)) {
+        candidate = lineId;
+        pressure = recovered;
+      }
+    }
   }
 
   private void assignInspiredCandidate(String candidate) {
@@ -1082,18 +1101,6 @@ public class PlayerData {
 
     long elapsed = now - inspiredAssignedAt;
     return elapsed >= 0 && elapsed >= cooldownMillis;
-  }
-
-  private boolean isBetterInspiredCandidate(String lineId, double pressure, String currentCandidate, double currentPressure) {
-    if (pressure <= 0.0D) {
-      return false;
-    }
-    if (currentCandidate == null) {
-      return true;
-    }
-
-    int pressureComparison = Double.compare(pressure, currentPressure);
-    return pressureComparison > 0 || (pressureComparison == 0 && lineId.compareTo(currentCandidate) < 0);
   }
 
   private void pulseInspired(AdaptPlayer p) {
@@ -1285,7 +1292,9 @@ public class PlayerData {
         synchronized (getCombatXp()) {
           synchronized (getXpEarnings()) {
             synchronized (getItemTransferXp()) {
-              return (raw ? Json.NORMAL : Json.PRETTY).toJson(withSections());
+              StringWriter output = new StringWriter();
+              Json.NORMAL.toJson(this, getClass(), new ProfileWriter(output, raw));
+              return output.toString();
             }
           }
         }
@@ -1293,17 +1302,44 @@ public class PlayerData {
     }
   }
 
-  private JsonObject withSections() {
-    JsonObject tree = Json.NORMAL.toJsonTree(this).getAsJsonObject();
-    synchronized (sections) {
-      for (Map.Entry<String, JsonElement> saved : savedSections.entrySet()) {
-        tree.add(saved.getKey(), saved.getValue());
-      }
-      for (Map.Entry<String, Object> live : sections.entrySet()) {
-        tree.add(live.getKey(), Json.NORMAL.toJsonTree(live.getValue()));
+  /**
+   * Append addon fields just before Gson closes the profile. This keeps the original lock order and streams the
+   * skill lines, discoveries and XP ledgers directly into the snapshot without building a second copy as a JSON tree.
+   */
+  private final class ProfileWriter extends JsonWriter {
+    private int objectDepth;
+
+    private ProfileWriter(StringWriter output, boolean raw) {
+      super(output);
+      if (!raw) {
+        setIndent("  ");
       }
     }
-    return tree;
+
+    @Override
+    public JsonWriter beginObject() throws IOException {
+      objectDepth++;
+      return super.beginObject();
+    }
+
+    @Override
+    public JsonWriter endObject() throws IOException {
+      if (objectDepth == 1) {
+        synchronized (sections) {
+          for (Map.Entry<String, JsonElement> saved : savedSections.entrySet()) {
+            name(saved.getKey());
+            Json.NORMAL.toJson(saved.getValue(), this);
+          }
+          for (Map.Entry<String, Object> live : sections.entrySet()) {
+            name(live.getKey());
+            Object value = live.getValue();
+            Json.NORMAL.toJson(value, value.getClass(), this);
+          }
+        }
+      }
+      objectDepth--;
+      return super.endObject();
+    }
   }
 
   /** An adaptation taking a power slot, the skill line it is stored in, and its stored level. */

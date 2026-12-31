@@ -69,6 +69,7 @@ public final class PackedEarth extends PairAbility<PackedEarth.Config> {
    * explosions and other players post no break for this player, and placed blocks never count. A tamp a face block
    * earns lands a tick later, since abilities do not fire inside another ability's bonus breaks.
    */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

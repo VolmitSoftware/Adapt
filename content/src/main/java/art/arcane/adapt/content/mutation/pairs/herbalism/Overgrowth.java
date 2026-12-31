@@ -103,6 +103,7 @@ public final class Overgrowth extends PairAbility<Overgrowth.Config> {
    * Sneak and right-click the air with bone meal to step through the living palettes and back to the off-hand block.
    * Runs before Wrecking Hand's undo click, which the same gesture would otherwise reach.
    */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

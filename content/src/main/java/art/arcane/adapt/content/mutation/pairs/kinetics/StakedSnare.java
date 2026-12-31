@@ -71,6 +71,7 @@ public final class StakedSnare extends PairAbility<StakedSnare.Config> {
     statLore(v, Format.f(byLevel(getConfig().catchesByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || e.damage() <= 0D) {

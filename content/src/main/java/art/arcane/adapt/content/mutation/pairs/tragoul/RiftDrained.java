@@ -112,6 +112,7 @@ public final class RiftDrained extends PairAbility<RiftDrained.Config> {
         .particle(Particles.dust(SkillMaterial.TRAGOUL_BLOOD, 1F), 1, 0D, 0D, 0D, 0D, 0D);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || OverflowHeal.drain(player) <= 0D) {

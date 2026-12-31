@@ -52,6 +52,7 @@ public final class ReapingMachete extends PairAbility<ReapingMachete.Config> {
     statLore(v, Format.pc(byLevel(getConfig().replantChanceByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0) {

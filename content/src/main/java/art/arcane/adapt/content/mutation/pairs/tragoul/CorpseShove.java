@@ -46,6 +46,7 @@ public final class CorpseShove extends PairAbility<CorpseShove.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

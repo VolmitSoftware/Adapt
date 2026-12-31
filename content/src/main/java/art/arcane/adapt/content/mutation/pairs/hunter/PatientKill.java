@@ -45,6 +45,7 @@ public final class PatientKill extends PairAbility<PatientKill.Config> {
     statLore(v, Format.pc(byLevel(getConfig().capByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

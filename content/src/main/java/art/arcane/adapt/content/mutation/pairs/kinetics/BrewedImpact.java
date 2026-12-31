@@ -69,6 +69,7 @@ public final class BrewedImpact extends PairAbility<BrewedImpact.Config> {
     statLore(v, Format.f(byLevel(getConfig().blocksPerJumpLevelByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)

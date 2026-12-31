@@ -105,6 +105,7 @@ public final class Reckoning extends PairAbility<Reckoning.Config> {
    * Notes a hit before Second Chance's killing-blow save can cancel it. {@link #settled} drops it again when something
    * else cancelled the hit.
    */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void taken(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

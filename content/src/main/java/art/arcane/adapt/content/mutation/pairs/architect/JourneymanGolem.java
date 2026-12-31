@@ -108,6 +108,7 @@ public final class JourneymanGolem extends PairAbility<JourneymanGolem.Config> {
   }
 
   /** Where the last template click set the stamp down, kept for {@code previewSeconds}. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_BLOCK

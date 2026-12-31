@@ -129,6 +129,7 @@ public final class LiftShaft extends PairAbility<LiftShaft.Config> {
     statLore(v, byLevel(getConfig().maxExistingHeightByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

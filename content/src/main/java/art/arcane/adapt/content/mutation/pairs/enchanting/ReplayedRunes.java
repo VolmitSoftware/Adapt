@@ -127,6 +127,7 @@ public final class ReplayedRunes extends PairAbility<ReplayedRunes.Config> {
   }
 
   /** Doubles the enchantment bonus of a hit in the window, and adds the replayed bonus to the first one. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void boost(EntityDamageByEntityEvent e) {
     if (windows.isEmpty() || e.isCancelled() || AbilityDamage.fixed(e) || AbilityDamage.dealing()) {
@@ -169,6 +170,7 @@ public final class ReplayedRunes extends PairAbility<ReplayedRunes.Config> {
   }
 
   /** Records each melee hit's enchantment bonus so a rewind can replay the ones it takes back. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void record(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing()) {

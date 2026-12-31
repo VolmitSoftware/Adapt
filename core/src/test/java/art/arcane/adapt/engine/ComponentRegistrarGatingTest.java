@@ -10,17 +10,29 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.TestCores;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.telemetry.AbilityCheckTelemetry;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.AnnotatedHandlers;
 import art.arcane.adapt.platform.event.CancellableEvent;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.HandlerMethod;
+import art.arcane.adapt.platform.event.LearnerRoutes;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Loc;
@@ -42,8 +54,12 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ComponentRegistrarGatingTest {
@@ -154,6 +170,11 @@ class ComponentRegistrarGatingTest {
       HITS.incrementAndGet();
     }
 
+    @Handle
+    public void onJump(PlayerJumpEvent event) {
+      HITS.incrementAndGet();
+    }
+
     @Override
     public Id getId() {
       return Id.adapt("gated-move-listener");
@@ -183,6 +204,36 @@ class ComponentRegistrarGatingTest {
     @Override
     public Id getId() {
       return Id.adapt("gated-move-skill");
+    }
+  }
+
+  public abstract static class BoundSignature extends Signature<Signature.Config> implements LearnerRoutes.OptIn {
+    protected BoundSignature(MutationSlot slot) {
+      super(slot);
+    }
+
+    @LearnerOnly(Actor.DAMAGER)
+    @Handle(priority = EventPriority.HIGHEST)
+    public void strike(EntityDamageByEntityEvent event) {
+    }
+
+    @LearnerOnly(Actor.VICTIM)
+    @Handle
+    public void protect(EntityDamageEvent event) {
+    }
+
+    @LearnerOnly(Actor.PLAYER)
+    @Handle
+    public void mine(BlockBreakEvent event) {
+    }
+
+    @LearnerOnly(Actor.PLAYER)
+    @Handle
+    public void use(PlayerInteractEvent event) {
+    }
+
+    @Handle
+    public void observe(EntityDamageByEntityEvent event) {
     }
   }
 
@@ -410,6 +461,119 @@ class ComponentRegistrarGatingTest {
     assertFalse(ComponentRegistrar.gatesOnLearner(skill, handler(MoveSkillListener.class, "onMove")));
     assertFalse(ComponentRegistrar.gatesOnLearner(plain, handler(PublicListener.class, "onTest")));
     assertFalse(ComponentRegistrar.gatesOnLearner(adaptation, handler(MeasuredAdaptationListener.class, "onTest")));
+  }
+
+  @Test
+  void onlyMarkedHandlersRequireTheirOwnParticipantAndProjectilesKeepTheirObservers() {
+    AdaptServer server = installServer();
+    UUID holder = UUID.randomUUID();
+    UUID other = UUID.randomUUID();
+    PlayerRef learned = learner(holder);
+    PlayerRef missing = learner(other);
+    BoundSignature signature = mock(BoundSignature.class);
+    when(signature.getId()).thenReturn(Id.adapt("combat-role"));
+    MutationSlot slot = new MutationSlot(new SkillPair(Id.adapt("axes"), Id.adapt("blocking")), AbilitySlot.FIRST);
+    when(signature.getSlot()).thenReturn(slot);
+    when(server.learnerRoutes(holder)).thenReturn(new LearnerRoutes("adapt:combat-role"::equals));
+    when(server.learnerRoutes(other)).thenReturn(new LearnerRoutes(name -> false));
+    registrar.register(signature);
+
+    EntityDamageByEntityEvent outgoing = bus.post(new EntityDamageByEntityEvent(missing, learned, learned,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, null));
+    verify(signature).strike(outgoing);
+    verify(signature, never()).protect(outgoing);
+    verify(signature).observe(outgoing);
+    EntityDamageByEntityEvent incoming = bus.post(new EntityDamageByEntityEvent(learned, missing, missing,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, null));
+    verify(signature, never()).strike(incoming);
+    verify(signature).protect(incoming);
+    EntityDamageByEntityEvent arrow = bus.post(new EntityDamageByEntityEvent(missing, mock(ProjectileRef.class), learned,
+        DamageCause.PROJECTILE, Id.minecraft("arrow"), 1D, false, null));
+    verify(signature, never()).strike(arrow);
+    verify(signature, never()).protect(arrow);
+    verify(signature).observe(arrow);
+
+    UUID lateHolder = UUID.randomUUID();
+    String learnedSlot = slot.pair().child(slot.adaptationKey()).toString();
+    when(server.learnerRoutes(lateHolder)).thenReturn(new LearnerRoutes(learnedSlot::equals));
+    EntityDamageByEntityEvent late = bus.post(new EntityDamageByEntityEvent(learner(lateHolder), missing, missing,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, null));
+    verify(signature).protect(late);
+
+    for (PlayerRef player : List.of(learned, missing)) {
+      BlockBreakEvent broken = bus.post(new BlockBreakEvent(player, mock(BlockRef.class), true, 0));
+      PlayerInteractEvent click = bus.post(new PlayerInteractEvent(player, InteractAction.LEFT_CLICK_AIR, null,
+          null, null, null, null, UseResult.DENY, UseResult.DEFAULT));
+      if (player == learned) {
+        verify(signature).mine(broken);
+        verify(signature).use(click);
+      } else {
+        verify(signature, never()).mine(broken);
+        verify(signature, never()).use(click);
+      }
+    }
+  }
+
+  @Test
+  void twentyMovesWithOneOfAHundredAbilitiesOnlyCheckTheOtherNinetyNineOnce() {
+    AdaptServer server = installServer();
+    UUID id = UUID.randomUUID();
+    AtomicInteger checks = new AtomicInteger();
+    when(server.hasOnlineLearner(eq(id), anyString())).thenAnswer(call -> {
+      checks.incrementAndGet();
+      return "adapt:move-42".equals(call.getArgument(1));
+    });
+    LearnerRoutes routes = new LearnerRoutes(name -> server.hasOnlineLearner(id, name));
+    when(server.learnerRoutes(id)).thenReturn(routes);
+    for (int i = 0; i < 100; i++) {
+      MoveAdaptationListener owner = mock(MoveAdaptationListener.class, CALLS_REAL_METHODS);
+      when(owner.getId()).thenReturn(Id.adapt("move-" + i));
+      registrar.register(owner);
+    }
+    PlayerRef player = learner(id);
+    PlayerMoveEvent move = move(player);
+    for (int i = 0; i < 20; i++) {
+      bus.post(move);
+    }
+    assertEquals(20, MoveAdaptationListener.HITS.get());
+    assertEquals(120, checks.get());
+    bus.post(new PlayerJumpEvent(player, move.from()));
+    bus.post(move, EventPriority.NORMAL);
+    bus.post(new PlayerJumpEvent(player, move.from()));
+    assertEquals(23, MoveAdaptationListener.HITS.get());
+    assertEquals(223, checks.get());
+
+    registrar.register(mock(ExemptMoveAdaptationListener.class, CALLS_REAL_METHODS));
+    bus.post(move);
+    assertEquals(24, MoveAdaptationListener.HITS.get());
+    assertEquals(1, ExemptMoveAdaptationListener.HITS.get());
+    assertEquals(324, checks.get());
+  }
+
+  @Test
+  void learningDuringAPostTakesEffectImmediatelyAndNestedPostsUseTheirOwnPlayer() {
+    AdaptServer server = installServer();
+    UUID first = UUID.randomUUID();
+    UUID second = UUID.randomUUID();
+    LearnerRoutes before = new LearnerRoutes(name -> false);
+    LearnerRoutes after = new LearnerRoutes(name -> true);
+    when(server.learnerRoutes(first)).thenReturn(before, after);
+    when(server.learnerRoutes(second)).thenReturn(new LearnerRoutes(name -> false));
+    when(server.hasOnlineLearner(first, "adapt:gated-move-listener")).thenReturn(true);
+    PlayerMoveEvent outer = move(learner(first));
+    PlayerMoveEvent nested = move(learner(second));
+    bus.register(this, PlayerMoveEvent.class, EventPriority.LOW, event -> {
+      if (event == outer) {
+        before.invalidate();
+        bus.post(nested);
+        assertSame(outer, AdaptEventBus.dispatching());
+      }
+    });
+    registrar.register(mock(MoveAdaptationListener.class, CALLS_REAL_METHODS));
+    bus.post(outer);
+    assertEquals(1, MoveAdaptationListener.HITS.get());
+    bus.post(outer, EventPriority.NORMAL);
+    assertEquals(2, MoveAdaptationListener.HITS.get());
   }
 
   @Test

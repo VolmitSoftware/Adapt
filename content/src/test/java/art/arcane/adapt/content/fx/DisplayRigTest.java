@@ -115,6 +115,30 @@ class DisplayRigTest {
     assertThat(shown().interpolationDuration()).isEqualTo(6);
   }
 
+  @Test
+  void aPoseThePartHasOrReachesInTimeIsNotSentAgain() {
+    rig.reveal();
+    bench.advance(5);
+    rig.pose(part, HIGH, 6);
+    bench.advance(2);
+    rig.pose(part, HIGH, 5);
+    assertThat(shown().interpolationDuration()).isEqualTo(6);
+
+    bench.advance(10);
+    rig.pose(part, HIGH, 3);
+    assertThat(shown().interpolationDuration()).isEqualTo(6);
+  }
+
+  @Test
+  void theSamePoseSoonerIsSent() {
+    rig.reveal();
+    bench.advance(5);
+    rig.pose(part, HIGH, 10);
+    rig.pose(part, HIGH, 2);
+
+    assertThat(shown().interpolationDuration()).isEqualTo(2);
+  }
+
   private FakeDisplay shown() {
     return bench.world.displays().getFirst();
   }

@@ -41,6 +41,7 @@ public final class FedFlames extends PairAbility<FedFlames.Config> {
     statLore(v, Format.duration(byLevel(getConfig().burnTicksByLevel, level) * 50D, 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

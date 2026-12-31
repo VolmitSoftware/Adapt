@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.blocking.BashLanded;
 import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
@@ -39,6 +40,7 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -127,7 +129,8 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
    */
   public static void creditBlock(PlayerRef owner, LivingRef attacker, EntityDamageByEntityEvent hit) {
     for (ShieldAbility<?> ability : ALL) {
-      if (ability.getActiveLevel(owner) <= 0) {
+      if ((!ability.hooks.contains(Hook.COUNTER) && !ability.hooks.contains(Hook.BLOCK))
+          || ability.getActiveLevel(owner) <= 0) {
         continue;
       }
       if (ability.hooks.contains(Hook.COUNTER)) {
@@ -200,7 +203,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
 
   @Handle(priority = EventPriority.HIGH)
   public void beforeGuard(EntityDamageByEntityEvent e) {
-    if (AbilityDamage.dealing()) {
+    if ((!parries() && !hooks.contains(Hook.BLOCK)) || AbilityDamage.dealing()) {
       return;
     }
     if (e.entity() instanceof PlayerRef defender && getActiveLevel(defender) > 0) {
@@ -241,7 +244,8 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void afterCover(EntityDamageEvent e) {
-    if (!(e.entity() instanceof LivingRef ally) || !allies.remove(ally.uuid(), e.dispatchId())) {
+    if (!hooks.contains(Hook.INTERPOSE) || !(e.entity() instanceof LivingRef ally)
+        || !allies.remove(ally.uuid(), e.dispatchId())) {
       return;
     }
     Guard.Cover cover = Guard.covered(e);
@@ -484,19 +488,26 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
      */
     public static @Nullable PlayerRef guardFor(PairAbility<?> owner, LivingRef ally, double scan, boolean sneaking,
                                                ToDoubleBiFunction<PlayerRef, LivingRef> range) {
-      return guardFor(owner, ally, scan, sneaking, range, (PlayerRef guard) -> true);
+      return guardFor(owner, ally, scan, sneaking, range, (PlayerRef guard) -> BlockingShields.held(owner, guard));
     }
 
     private static @Nullable PlayerRef guardFor(PairAbility<?> owner, LivingRef ally, double scan, boolean sneaking,
                                                 ToDoubleBiFunction<PlayerRef, LivingRef> range, Predicate<PlayerRef> accept) {
+      List<PlayerProfile> candidates = owner.learnedCandidates(AdaptApi.clock().millis());
+      if (candidates.isEmpty()) {
+        return null;
+      }
       PlayerRef best = null;
       double bestDistance = Double.MAX_VALUE;
       Loc at = ally.location();
-      for (PlayerRef guard : ally.world().players()) {
+      for (PlayerProfile candidate : candidates) {
+        PlayerRef guard = candidate.player();
+        if (guard == null || !guard.isOnline() || guard.uuid().equals(ally.uuid()) || !AdaptApi.scheduler().owns(guard)) {
+          continue;
+        }
         double distance = guard.location().distanceSquared(at);
-        if (distance > scan * scan || distance >= bestDistance || guard.uuid().equals(ally.uuid()) || !guard.isBlocking()
-            || (sneaking && !guard.isSneaking()) || !BlockingShields.held(owner, guard) || owner.getActiveLevel(guard) <= 0
-            || !accept.test(guard)) {
+        if (distance > scan * scan || distance >= bestDistance || !guard.isBlocking()
+            || (sneaking && !guard.isSneaking()) || owner.getActiveLevel(guard) <= 0 || !accept.test(guard)) {
           continue;
         }
         double reach = Math.min(scan, range.applyAsDouble(guard, ally));

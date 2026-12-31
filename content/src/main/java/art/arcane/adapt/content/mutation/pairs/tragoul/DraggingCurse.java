@@ -126,6 +126,7 @@ public final class DraggingCurse extends PairAbility<DraggingCurse.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

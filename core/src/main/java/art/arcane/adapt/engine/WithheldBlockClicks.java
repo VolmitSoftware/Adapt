@@ -25,11 +25,12 @@ final class WithheldBlockClicks {
   private WithheldBlockClicks() {
   }
 
-  /** Whether {@code click} arrived with its block use denied and is a click of its own. Every handler has to ask. */
+  /** All handlers of one copy share its verdict. The player map joins copies across native event priorities. */
   static boolean arrivedWithheld(PlayerInteractEvent click) {
-    if (click.action() != InteractAction.RIGHT_CLICK_BLOCK) {
-      return false;
-    }
+    return click.action() == InteractAction.RIGHT_CLICK_BLOCK && click.withheldOnArrival(WithheldBlockClicks::resolve);
+  }
+
+  private static boolean resolve(PlayerInteractEvent click) {
     UUID player = click.player().uuid();
     Arrival last = LAST.get(player);
     if (last != null && last.dispatch() == click.dispatchId()) {

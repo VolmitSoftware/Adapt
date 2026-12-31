@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -66,8 +67,10 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -688,12 +691,19 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   }
 
   private void sample(PlayerRef p, long now) {
-    if (!p.isOnline() || p.isDead() || tracing.containsKey(p.uuid())) {
+    if (!p.isOnline()) {
+      return;
+    }
+    if (getLevel(p) <= 0) {
+      trails.remove(p.uuid());
+      return;
+    }
+    if (p.isDead() || tracing.containsKey(p.uuid())) {
       return;
     }
     Loc at = p.location();
     trails.computeIfAbsent(p.uuid(), (UUID unused) -> new ChronosRewindTrail()).record(new ChronosRewindTrail.Sample(
-        now, worldKey(p), at.x(), at.y(), at.z(), at.yaw(), at.pitch(), p.health()),
+        now, at.world().key().toString(), at.x(), at.y(), at.z(), at.yaw(), at.pitch(), p.health()),
         historyMillis());
   }
 
@@ -754,15 +764,22 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public void onTick() {
     long now = System.currentTimeMillis();
     tracing.entrySet().removeIf((Map.Entry<UUID, Long> entry) -> entry.getValue() <= now);
-    for (PlayerRef p : AdaptApi.platform().host().onlinePlayers()) {
-      if (getLevel(p) <= 0) {
-        trails.remove(p.uuid());
-      } else if (AdaptApi.scheduler().owns(p)) {
+    List<PlayerProfile> candidates = learnedCandidates(now);
+    Set<UUID> learners = candidates.isEmpty() ? Set.of() : new HashSet<>(candidates.size());
+    for (PlayerProfile candidate : candidates) {
+      PlayerRef p = candidate.player();
+      if (p == null || !p.isOnline()) {
+        continue;
+      }
+      learners.add(p.uuid());
+      if (AdaptApi.scheduler().owns(p)) {
         sample(p, now);
       } else {
         AdaptApi.scheduler().runEntity(p, () -> sample(p, System.currentTimeMillis()));
       }
     }
+    // A revoked grant or unlearned level drops out of the index before its trail can be sampled again.
+    trails.keySet().retainAll(learners);
     snapshots.entrySet().removeIf(entry ->
         entry.getValue().expiresAt() <= now
             && pendingRewinds.get(entry.getKey()) != entry.getValue());

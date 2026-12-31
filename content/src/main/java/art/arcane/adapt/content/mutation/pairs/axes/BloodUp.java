@@ -91,6 +91,7 @@ public final class BloodUp extends PairAbility<BloodUp.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void ramp(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
@@ -99,6 +100,7 @@ public final class BloodUp extends PairAbility<BloodUp.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void landed(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

@@ -56,6 +56,7 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
     statLore(v, level >= getConfig().burstLevel ? Format.f(getConfig().burstRadius, 1) : "0", 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {

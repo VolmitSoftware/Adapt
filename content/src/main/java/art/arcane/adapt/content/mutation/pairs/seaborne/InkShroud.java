@@ -45,6 +45,7 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
     statLore(v, Format.duration(byLevel(getConfig().ticksByLevel, level) * 50L, 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

@@ -66,6 +66,7 @@ public final class TonicEdge extends PairAbility<TonicEdge.Config> {
     statLore(v, Format.duration(byLevel(getConfig().extendMillisByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

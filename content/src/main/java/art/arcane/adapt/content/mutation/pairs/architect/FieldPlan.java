@@ -153,6 +153,7 @@ public final class FieldPlan extends PairAbility<FieldPlan.Config> {
     statLore(v, byLevel(getConfig().plotsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

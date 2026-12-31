@@ -1,5 +1,7 @@
 package art.arcane.adapt.platform.event;
 
+import art.arcane.adapt.platform.event.player.PlayerEvent;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,8 +31,8 @@ import java.util.function.Consumer;
  * handlers still run. {@link VirtualMachineError}s are rethrown.
  *
  * <p>Threading: registration is synchronised; posting is lock-free and may happen on several threads
- * at once (Folia regions). Posting allocates nothing once the handler table for an event class is
- * built; the table is rebuilt lazily after registrations change.
+ * at once (Folia regions). Posting allocates nothing once the handler table and any player routes
+ * are built. Tables are rebuilt lazily after registrations change.
  */
 @ApiStatus.AvailableSince("1.0.0")
 public final class AdaptEventBus {
@@ -75,7 +77,7 @@ public final class AdaptEventBus {
     Objects.requireNonNull(priority, "priority");
     Objects.requireNonNull(listener, "listener");
     @SuppressWarnings("unchecked")
-    EventListener<Object> erased = (EventListener<Object>) (EventListener<?>) listener;
+    EventListener<AdaptEvent> erased = (EventListener<AdaptEvent>) (EventListener<?>) listener;
     Registration registration;
     synchronized (lock) {
       registration = new Registration(this, owner, type, priority, ignoreCancelled, erased, nextSequence++);
@@ -186,7 +188,7 @@ public final class AdaptEventBus {
   /** Dispatches to every priority. Returns the event for chaining. */
   public <E extends AdaptEvent> E post(E event) {
     Table table = table(event.getClass());
-    dispatch(table.handlers, 0, table.handlers.length, event);
+    dispatch(table, 0, table.handlers.length, event);
     return event;
   }
 
@@ -197,7 +199,7 @@ public final class AdaptEventBus {
   public <E extends AdaptEvent> E post(E event, EventPriority priority) {
     Table table = table(event.getClass());
     int ordinal = priority.ordinal();
-    dispatch(table.handlers, table.starts[ordinal], table.starts[ordinal + 1], event);
+    dispatch(table, table.starts[ordinal], table.starts[ordinal + 1], event);
     return event;
   }
 
@@ -206,7 +208,7 @@ public final class AdaptEventBus {
     return DISPATCHING.get()[0];
   }
 
-  private void dispatch(Registration[] handlers, int from, int to, AdaptEvent event) {
+  private void dispatch(Table table, int from, int to, AdaptEvent event) {
     if (from >= to) {
       return;
     }
@@ -214,20 +216,36 @@ public final class AdaptEventBus {
     AdaptEvent outer = current[0];
     current[0] = event;
     try {
-      dispatchHandlers(handlers, from, to, event);
+      dispatchHandlers(table, from, to, event);
     } finally {
       current[0] = outer;
     }
   }
 
-  private void dispatchHandlers(Registration[] handlers, int from, int to, AdaptEvent event) {
+  private void dispatchHandlers(Table table, int from, int to, AdaptEvent event) {
+    Registration[] handlers = table.handlers;
     Cancellable cancellable = event instanceof Cancellable c ? c : null;
+    boolean probe = event.protectionProbe();
+    LearnerRoutes routes = !probe && table.learner != null && event instanceof PlayerEvent player
+        ? table.learner.routes(player.player().uuid()) : null;
+    int[] next = probe ? table.probes : null;
+    if (routes != null) {
+      next = routes.next(table.abilities, event instanceof PlayerJumpEvent);
+    }
     for (int i = from; i < to; i++) {
+      if (next != null && (routes == null || routes.current())) {
+        i = next[i];
+        if (i >= to) {
+          break;
+        }
+      }
       Registration registration = handlers[i];
       if (!registration.active) {
         continue;
       }
       if (cancellable != null && registration.ignoreCancelled && cancellable.isCancelled()) {
+        // Only a handler receiving cancelled events can undo cancellation. Recheck after it runs.
+        i = table.cancelled[i] - 1;
         continue;
       }
       try {
@@ -292,10 +310,19 @@ public final class AdaptEventBus {
     int[] starts = new int[PRIORITY_COUNT + 1];
     int mask = 0;
     int cancelledMask = 0;
+    LearnerRoutes.Listener learner = null;
+    String[] abilities = null;
     int index = 0;
     for (int ordinal = 0; ordinal < PRIORITY_COUNT; ordinal++) {
       starts[ordinal] = index;
       while (index < handlers.length && handlers[index].priority.ordinal() == ordinal) {
+        if (handlers[index].listener instanceof LearnerRoutes.Listener gated) {
+          if (abilities == null) {
+            learner = gated;
+            abilities = new String[handlers.length];
+          }
+          abilities[index] = gated.ability();
+        }
         if (!handlers[index].ignoreCancelled) {
           cancelledMask |= EventPriority.at(ordinal).bit();
         }
@@ -306,7 +333,21 @@ public final class AdaptEventBus {
       }
     }
     starts[PRIORITY_COUNT] = handlers.length;
-    return new Table(handlers, starts, mask, cancelledMask);
+    int[] probes = new int[handlers.length];
+    int[] cancelled = new int[handlers.length];
+    int probe = handlers.length;
+    int receivesCancelled = handlers.length;
+    for (int i = handlers.length - 1; i >= 0; i--) {
+      if (!(handlers[i].listener instanceof GameplayListener)) {
+        probe = i;
+      }
+      if (!handlers[i].ignoreCancelled) {
+        receivesCancelled = i;
+      }
+      probes[i] = probe;
+      cancelled[i] = receivesCancelled;
+    }
+    return new Table(handlers, starts, mask, cancelledMask, learner, abilities, probes, cancelled);
   }
 
   private void removeFromType(Registration registration) {
@@ -338,8 +379,9 @@ public final class AdaptEventBus {
     notifyRegistration(registration.type);
   }
 
-  private record Table(Registration[] handlers, int[] starts, int priorityMask, int receivesCancelledMask) {
-    static final Table EMPTY = new Table(NO_HANDLERS, new int[PRIORITY_COUNT + 1], 0, 0);
+  private record Table(Registration[] handlers, int[] starts, int priorityMask, int receivesCancelledMask,
+                       LearnerRoutes.Listener learner, String[] abilities, int[] probes, int[] cancelled) {
+    static final Table EMPTY = new Table(NO_HANDLERS, new int[PRIORITY_COUNT + 1], 0, 0, null, null, null, null);
   }
 
   private static final class Registration implements Subscription {
@@ -348,12 +390,12 @@ public final class AdaptEventBus {
     private final Class<? extends AdaptEvent> type;
     private final EventPriority priority;
     private final boolean ignoreCancelled;
-    private final EventListener<Object> listener;
+    private final EventListener<AdaptEvent> listener;
     private final long sequence;
     private volatile boolean active = true;
 
     private Registration(AdaptEventBus bus, Object owner, Class<? extends AdaptEvent> type, EventPriority priority,
-                         boolean ignoreCancelled, EventListener<Object> listener, long sequence) {
+                         boolean ignoreCancelled, EventListener<AdaptEvent> listener, long sequence) {
       this.bus = bus;
       this.owner = owner;
       this.type = type;

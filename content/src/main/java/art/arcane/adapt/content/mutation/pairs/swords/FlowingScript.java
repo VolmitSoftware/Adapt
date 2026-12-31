@@ -52,6 +52,7 @@ public final class FlowingScript extends PairAbility<FlowingScript.Config> {
     statLore(v, byLevel(getConfig().chargePerStackByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

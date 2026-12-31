@@ -10,6 +10,11 @@ public final class FxBudget {
   public static final int GLOBAL_PACKET_BUDGET = 10_000;
   public static final int PER_EMITTER_PARTICLE_CAP = 256;
   public static final int PER_VIEWER_EMISSION_CAP = 64;
+  /** The most players a sound may reach before decorative ones are counted for each listener. */
+  static final int CROWD = 16;
+  /** Decorative sounds one listener in a crowd gets per viewer snapshot. */
+  static final int CROWD_SOUND_CAP = 12;
+  private static final double FAR_SOUND_CUT = 2D / 3D;
   private static final long TPS_SAMPLE_INTERVAL_MS = 1_000L;
   private static final long BAND_UPGRADE_HOLD_MS = 1_000L;
   private static final long PACKET_AVERAGE_MAX_AGE_SECONDS = 2L;
@@ -63,6 +68,27 @@ public final class FxBudget {
     }
   }
 
+  /** Gives back packets that were granted this tick and not sent. */
+  static void refund(int packets) {
+    if (packets > 0) {
+      USED_PACKETS.updateAndGet((int used) -> Math.max(0, used - packets));
+    }
+  }
+
+  /** Emissions a viewer may have had this tick for one more of {@code priority} to reach them. */
+  static int emissionCeiling(FxPriority priority) {
+    return (PER_VIEWER_EMISSION_CAP * shedPercent(priority)) / 100;
+  }
+
+  /**
+   * Decorative sounds a listener in a crowd may have had for one more of {@code priority} to reach them, from
+   * {@code share} of its range away. Far sounds stop first, so near ones still find room.
+   */
+  static int soundCeiling(FxPriority priority, double share) {
+    double near = 1D - (FAR_SOUND_CUT * Math.clamp(share, 0D, 1D));
+    return (int) Math.ceil(CROWD_SOUND_CAP * near * shedPercent(priority) / 100D);
+  }
+
   static void resetTick() {
     foldTick(M.ms(), USED_PACKETS.getAndSet(0));
   }
@@ -99,12 +125,16 @@ public final class FxBudget {
   }
 
   private static int shedCeiling(FxPriority priority) {
+    return (GLOBAL_PACKET_BUDGET * shedPercent(priority)) / 100;
+  }
+
+  private static int shedPercent(FxPriority priority) {
     return switch (priority) {
-      case GAMEPLAY -> GLOBAL_PACKET_BUDGET;
-      case COMBAT -> (GLOBAL_PACKET_BUDGET * 95) / 100;
-      case TRANSITION -> (GLOBAL_PACKET_BUDGET * 80) / 100;
-      case TRAIL -> (GLOBAL_PACKET_BUDGET * 65) / 100;
-      case AMBIENT -> GLOBAL_PACKET_BUDGET / 2;
+      case GAMEPLAY -> 100;
+      case COMBAT -> 95;
+      case TRANSITION -> 80;
+      case TRAIL -> 65;
+      case AMBIENT -> 50;
     };
   }
 

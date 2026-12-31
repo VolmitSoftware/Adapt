@@ -46,6 +46,7 @@ public final class SplinterKnuckles extends PairAbility<SplinterKnuckles.Config>
     statLore(v, Format.f(byLevel(getConfig().damagePerStackByLevel, level), 2), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e);

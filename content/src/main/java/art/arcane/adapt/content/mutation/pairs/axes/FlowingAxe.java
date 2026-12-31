@@ -40,6 +40,7 @@ public final class FlowingAxe extends PairAbility<FlowingAxe.Config> {
     statLore(v, byLevel(getConfig().capByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

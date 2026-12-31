@@ -46,6 +46,7 @@ public final class NerveStrike extends PairAbility<NerveStrike.Config> {
     statLore(v, Format.duration(getConfig().silenceTicks * 50D, 1), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW)
   public void spot(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && getActiveLevel(player) > 0

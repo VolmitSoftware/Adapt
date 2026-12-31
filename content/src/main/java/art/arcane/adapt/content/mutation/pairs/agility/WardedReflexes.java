@@ -63,6 +63,7 @@ public final class WardedReflexes extends PairAbility<WardedReflexes.Config> {
   }
 
   /** Runs before the HIGHEST sidesteps and armor hooks, so a dodged blow never reaches them. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker)

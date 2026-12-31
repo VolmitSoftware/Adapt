@@ -49,6 +49,7 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
     statLore(v, Format.duration(byLevel(getConfig().meldDelayTicksByLevel, level) * 50D, 1), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -67,6 +67,39 @@ class HerbalismCompostCascadeLentTest {
   }
 
   @Test
+  void emptyAttemptsDoNotBlockAnotherComposterOrStartTheItemCooldown() {
+    holder(1);
+    BlockPos first = composter("0");
+    BlockPos second = new BlockPos(1, 61, 2);
+    platform.world().set(second, FakeBlockState.of("composter").with("level", "0"));
+    player.setSneaking(true);
+
+    click(first);
+
+    assertThat(player.hasCooldown(Id.minecraft("composter"))).isFalse();
+    player.inventory().setItem(9, new FakeItem(Id.minecraft("wheat_seeds"), 32));
+    click(first);
+    assertThat(player.inventory().item(9).amount()).isEqualTo(32);
+    click(second);
+    assertThat(player.inventory().item(9).amount()).isLessThan(32);
+  }
+
+  @Test
+  void emptyAttemptsSkipOneHeldClickAndAllowTheNextAtTheSameBlock() {
+    holder(1);
+    BlockPos target = composter("0");
+    player.setSneaking(true);
+    click(target);
+    player.inventory().setItem(9, new FakeItem(Id.minecraft("wheat_seeds"), 32));
+    platform.scheduler().advance(4);
+    click(target);
+    assertThat(player.inventory().item(9).amount()).isEqualTo(32);
+    platform.scheduler().advance(4);
+    click(target);
+    assertThat(player.inventory().item(9).amount()).isLessThan(32);
+  }
+
+  @Test
   void aMutatedPlayerWithoutHarvestMoonCannotCompost() {
     mutate();
     BlockPos composter = composter("0");

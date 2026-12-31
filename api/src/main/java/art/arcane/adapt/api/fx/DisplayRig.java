@@ -24,12 +24,15 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
 /**
@@ -47,24 +50,42 @@ public final class DisplayRig {
    * tick, so a move sent sooner than that is never seen as one.
    */
   private static final int STAND_TICKS = 2;
+  /**
+   * Part views (one part shown to one player) all rigs share: every move of a part is sent once per view. An aesthetic
+   * rig may take a twelfth of what is left; functional and small rigs count but are never cut.
+   */
+  private static final int PART_VIEWS = 12_000;
+  private static final int RIG_SHARE = 12;
+  /** Part views every rig may take however busy it is. */
+  private static final int RIG_PART_VIEWS = 256;
+  /** Rigs of up to this many parts are never cut: one may be all that shows of a creature that can be hit. */
+  private static final int SMALL_RIG = 8;
+  /** Players every rig may be shown to, so a small group loses nothing to a crowd elsewhere. */
+  private static final int SMALL_GROUP = 16;
+  private static final AtomicInteger SHOWN = new AtomicInteger();
   private static final Set<DisplayRig> LIVE = ConcurrentHashMap.newKeySet();
 
   private final ContentComponent owner;
   private final Loc anchor;
   private final double reach;
+  private final FxKind kind;
   private final Predicate<PlayerRef> audience;
   private final @Nullable UUID cause;
   private final List<DisplayRef> parts = new CopyOnWriteArrayList<>();
   private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
   private final Map<DisplayRef, Move> held = new ConcurrentHashMap<>();
   private final Map<DisplayRef, Long> shownAt = new ConcurrentHashMap<>();
+  private final Map<DisplayRef, Aim> aims = new ConcurrentHashMap<>();
+  private final AtomicInteger partViews = new AtomicInteger();
   private volatile boolean closed;
 
-  private DisplayRig(ContentComponent owner, Loc anchor, double reach, Predicate<PlayerRef> audience, @Nullable UUID cause) {
+  private DisplayRig(ContentComponent owner, Loc anchor, double reach, FxKind kind, Predicate<PlayerRef> audience,
+                     @Nullable UUID cause) {
     this.owner = owner;
     this.cause = cause;
     this.anchor = anchor;
     this.reach = reach;
+    this.kind = kind;
     this.audience = audience;
   }
 
@@ -86,7 +107,7 @@ public final class DisplayRig {
     if (LIVE.size() >= MAX_LIVE || !Fx.particlesAllowed(owner, kind, cause)) {
       return null;
     }
-    DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), audience,
+    DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), kind, audience,
         cause == null ? null : cause.uuid());
     LIVE.add(rig);
     if (!AdaptApi.scheduler().runAt(anchor, rig::close, Math.max(1, lifetimeTicks))) {
@@ -146,7 +167,7 @@ public final class DisplayRig {
       AdaptApi.log().error("DisplayRig failed to spawn a block part", error);
       return null;
     }
-    return adopt(part);
+    return adopt(part, pose);
   }
 
   /** An item part at {@code pose}; null once closed, at the part cap, or for an empty item. */
@@ -167,19 +188,27 @@ public final class DisplayRig {
       AdaptApi.log().error("DisplayRig failed to spawn an item part", error);
       return null;
     }
-    return adopt(part);
+    return adopt(part, pose);
   }
 
   /**
    * Moves {@code part} to {@code pose}, eased by the client over {@code ticks}. A move in the first ticks after the part
-   * is shown starts a little later and arrives on time.
+   * is shown starts a little later and arrives on time. A part that already stands there, or gets there no later, is
+   * sent nothing.
    */
   public void pose(DisplayRef part, Transform pose, int ticks) {
     if (closed || part == null || !part.isValid()) {
       return;
     }
+    long now = AdaptApi.clock().tick();
+    long arrives = now + Math.max(0, ticks);
+    Aim aim = aims.get(part);
+    if (aim != null && aim.arrives() <= arrives && aim.pose().equals(pose)) {
+      return;
+    }
+    aims.put(part, new Aim(pose, arrives));
     Long shown = shownAt.get(part);
-    long wait = shown == null ? 0L : shown + STAND_TICKS - AdaptApi.clock().tick();
+    long wait = shown == null ? 0L : shown + STAND_TICKS - now;
     if (wait > 0L && ticks > wait) {
       Move move = new Move(pose, ticks - (int) wait);
       held.put(part, move);
@@ -203,7 +232,10 @@ public final class DisplayRig {
     part.setTransform(pose);
   }
 
-  /** Shows every part to players in reach that the audience accepts and have not been shown it yet. */
+  /**
+   * Shows every part to players in reach that the audience accepts and have not been shown it yet. In a crowd a
+   * large aesthetic rig is shown to its causing player and the nearest others only.
+   */
   public void reveal() {
     WorldRef world = anchor.world();
     if (closed || world == null || !world.isLoaded()) {
@@ -214,12 +246,28 @@ public final class DisplayRig {
       shownAt.putIfAbsent(part, now);
     }
     double reachSquared = reach * reach;
+    List<PlayerRef> shown = new ArrayList<>();
+    List<Watcher> found = new ArrayList<>();
     for (PlayerRef player : world.players()) {
       Loc at = player.location();
-      if (at == null || at.distanceSquared(anchor) > reachSquared || viewers.contains(player.uuid())
-          || !audience.test(player)) {
+      double distance = at == null ? Double.POSITIVE_INFINITY : at.distanceSquared(anchor);
+      if (distance > reachSquared || viewers.contains(player.uuid()) || !audience.test(player)) {
         continue;
       }
+      if (player.uuid().equals(cause)) {
+        shown.add(player);
+      } else {
+        found.add(new Watcher(player, distance));
+      }
+    }
+    // A viewer who walked off still tracks the parts, so they keep their place until the rig closes.
+    int places = Math.max(0, places() - viewers.size() - shown.size());
+    if (found.size() > places) {
+      found.sort(Comparator.comparingDouble(Watcher::distance));
+    }
+    found.stream().limit(places).map(Watcher::player).forEach(shown::add);
+    charge(parts.size() * shown.size());
+    for (PlayerRef player : shown) {
       viewers.add(player.uuid());
       AdaptApi.scheduler().runEntity(player, () -> {
         for (DisplayRef part : parts) {
@@ -227,6 +275,27 @@ public final class DisplayRig {
         }
       });
     }
+  }
+
+  /** How many players may watch this rig: any number for a functional or small one. */
+  private int places() {
+    if (kind == FxKind.FUNCTIONAL || parts.size() <= SMALL_RIG) {
+      return Integer.MAX_VALUE;
+    }
+    int left = PART_VIEWS - (SHOWN.get() - partViews.get());
+    return Math.max(SMALL_GROUP, Math.max(RIG_PART_VIEWS, left / RIG_SHARE) / parts.size());
+  }
+
+  private void charge(int views) {
+    partViews.addAndGet(views);
+    SHOWN.addAndGet(views);
+    if (closed) {
+      discharge();
+    }
+  }
+
+  private void discharge() {
+    SHOWN.addAndGet(-partViews.getAndSet(0));
   }
 
   /** Runs {@code task} on the anchor's region after {@code delayTicks}, unless the rig has closed by then. */
@@ -248,6 +317,7 @@ public final class DisplayRig {
     }
     closed = true;
     LIVE.remove(this);
+    discharge();
     AdaptScheduler scheduler = AdaptApi.scheduler();
     boolean halted = scheduler.isRegionized() && !scheduler.isTickThread();
     for (DisplayRef part : parts) {
@@ -271,6 +341,7 @@ public final class DisplayRig {
     parts.clear();
     held.clear();
     shownAt.clear();
+    aims.clear();
     viewers.clear();
   }
 
@@ -367,6 +438,14 @@ public final class DisplayRig {
   private record Move(Transform pose, int ticks) {
   }
 
+  /** Where a part was last sent, and the tick it gets there. */
+  private record Aim(Transform pose, long arrives) {
+  }
+
+  /** A player who may be shown the rig, by squared distance. */
+  private record Watcher(PlayerRef player, double distance) {
+  }
+
   private boolean room() {
     return !closed && parts.size() < MAX_PARTS && anchor.world() != null && anchor.world().isLoaded();
   }
@@ -385,7 +464,7 @@ public final class DisplayRig {
     display.setTransform(pose);
   }
 
-  private <T extends DisplayRef> @Nullable T adopt(@Nullable T part) {
+  private <T extends DisplayRef> @Nullable T adopt(@Nullable T part, Transform pose) {
     if (part == null) {
       return null;
     }
@@ -394,8 +473,10 @@ public final class DisplayRig {
       return null;
     }
     parts.add(part);
+    aims.put(part, new Aim(pose, AdaptApi.clock().tick()));
     if (!viewers.isEmpty()) {
       shownAt.put(part, AdaptApi.clock().tick());
+      charge(viewers.size());
     }
     for (UUID id : viewers) {
       PlayerRef player = AdaptApi.platform().host().player(id);

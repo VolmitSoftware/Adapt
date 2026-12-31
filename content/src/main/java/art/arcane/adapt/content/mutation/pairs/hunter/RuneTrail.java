@@ -81,6 +81,7 @@ public final class RuneTrail extends PairAbility<RuneTrail.Config> {
     fire(player, quarry, null, false);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.AttackContext attack = resolveAttackContext(e);

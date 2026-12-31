@@ -53,8 +53,8 @@ public final class Fx {
     if (owner == null || location == null || location.world() == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
-    FxEmitter emitter = emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
-    return FxModes.apply(emitter, kind, cause);
+    WorldEmitter emitter = emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    return FxModes.apply(emitter.caused(kind, cause), kind, cause);
   }
 
   /**
@@ -162,7 +162,7 @@ public final class Fx {
     return skill.getColor();
   }
 
-  private static FxEmitter emitter(boolean particles, boolean sounds, Rgb color, WorldRef world, double x, double y, double z, FxPriority priority) {
+  private static WorldEmitter emitter(boolean particles, boolean sounds, Rgb color, WorldRef world, double x, double y, double z, FxPriority priority) {
     if (!particles && !sounds) {
       return WorldEmitter.NO_OP;
     }

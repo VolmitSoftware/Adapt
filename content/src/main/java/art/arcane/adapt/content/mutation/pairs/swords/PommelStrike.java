@@ -55,6 +55,7 @@ public final class PommelStrike extends PairAbility<PommelStrike.Config> {
     statLore(v, Format.pc(byLevel(getConfig().punchShareByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

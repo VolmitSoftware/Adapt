@@ -40,6 +40,7 @@ public final class FossilRaise extends PairAbility<FossilRaise.Config> {
     statLore(v, Format.duration(byLevel(getConfig().lifetimeTicksByLevel, level) * 50L, 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

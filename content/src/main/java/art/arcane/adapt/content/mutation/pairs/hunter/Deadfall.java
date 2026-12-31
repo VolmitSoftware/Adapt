@@ -87,6 +87,7 @@ public final class Deadfall extends PairAbility<Deadfall.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 5);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     Id type = e.block().type();

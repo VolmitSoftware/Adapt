@@ -44,6 +44,7 @@ public final class OvertimeInstinct extends PairAbility<OvertimeInstinct.Config>
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void struck(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

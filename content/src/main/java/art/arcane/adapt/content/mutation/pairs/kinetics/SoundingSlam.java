@@ -74,6 +74,7 @@ public final class SoundingSlam extends PairAbility<SoundingSlam.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();

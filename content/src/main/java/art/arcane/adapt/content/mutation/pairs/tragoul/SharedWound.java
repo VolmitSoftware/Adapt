@@ -44,6 +44,7 @@ public final class SharedWound extends PairAbility<SharedWound.Config> {
     statLore(v, byLevel(getConfig().mobsByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
   public void opened(EntityDamageByEntityEvent e) {
@@ -52,6 +53,7 @@ public final class SharedWound extends PairAbility<SharedWound.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void closed(EntityDamageByEntityEvent e) {

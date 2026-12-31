@@ -92,6 +92,48 @@ class AdaptEventBusTest {
   }
 
   @Test
+  void cancellationSkipsRunsButResumesWhenALaterListenerRestoresTheEvent() {
+    class Counted extends TestEvents.Base {
+      int checks;
+
+      @Override
+      public boolean isCancelled() {
+        checks++;
+        return super.isCancelled();
+      }
+    }
+    for (int i = 0; i < 100; i++) {
+      bus.register(this, Counted.class, event -> event.value++);
+    }
+    bus.register(this, Counted.class, EventPriority.NORMAL, false, event -> event.setCancelled(false));
+    bus.register(this, Counted.class, event -> event.value += 5);
+    Counted event = new Counted();
+    event.setCancelled(true);
+    bus.post(event);
+    assertEquals(5, event.value);
+    assertEquals(2, event.checks);
+  }
+
+  @Test
+  void protectionProbesBypassGameplayButKeepOrdinaryListenersInOrder() {
+    List<String> order = new ArrayList<>();
+    GameplayListener gameplay = event -> order.add("gameplay");
+    bus.register(this, TestEvents.Base.class, EventPriority.NORMAL, false, gameplay);
+    bus.register(this, TestEvents.Base.class, EventPriority.NORMAL, false, event -> order.add("before"));
+    bus.register(this, TestEvents.Base.class, EventPriority.NORMAL, false, gameplay);
+    bus.register(this, TestEvents.Base.class, EventPriority.HIGH, false, event -> order.add("after"));
+    TestEvents.Base event = new TestEvents.Base();
+    event.markProtectionProbe();
+    bus.post(event, EventPriority.NORMAL);
+    assertEquals(List.of("before"), order);
+    bus.post(event, EventPriority.HIGH);
+    assertEquals(List.of("before", "after"), order);
+    order.clear();
+    bus.post(new TestEvents.Base());
+    assertEquals(List.of("gameplay", "before", "gameplay", "after"), order);
+  }
+
+  @Test
   void uncancellingLetsLaterHandlersRun() {
     List<String> seen = new ArrayList<>();
     Object owner = new Object();

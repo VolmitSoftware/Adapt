@@ -36,6 +36,7 @@ public final class TrailPounce extends PairAbility<TrailPounce.Config> {
     statLore(v, Format.pc(byLevel(getConfig().bonusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

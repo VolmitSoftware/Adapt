@@ -37,6 +37,7 @@ public final class SiftedSeeds extends PairAbility<SiftedSeeds.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());

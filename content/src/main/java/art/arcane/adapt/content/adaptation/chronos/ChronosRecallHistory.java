@@ -41,18 +41,7 @@ public final class ChronosRecallHistory {
   }
 
   public static Snapshot snapshotFromPlayer(PlayerRef p, long now) {
-    return new Snapshot(now,
-        worldKey(p.world()),
-        p.location().x(),
-        p.location().y(),
-        p.location().z(),
-        p.location().yaw(),
-        p.location().pitch(),
-        p.health(),
-        p.foodLevel(),
-        p.saturation(),
-        p.exhaustion(),
-        p.fireTicks());
+    return snapshotFromLocation(p, p.location(), now);
   }
 
   private static Snapshot snapshotFromLocation(PlayerRef p, Loc location, long now) {

@@ -71,6 +71,7 @@ public final class TakenBack extends PairAbility<TakenBack.Config> {
   }
 
   /** Remembers the health the player had just before each hit and how much of it the hit took. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

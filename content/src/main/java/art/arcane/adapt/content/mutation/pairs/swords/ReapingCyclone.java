@@ -60,6 +60,7 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
     statLore(v, byLevel(getConfig().servantsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

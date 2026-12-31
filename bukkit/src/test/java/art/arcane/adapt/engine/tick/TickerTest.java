@@ -356,6 +356,33 @@ class TickerTest extends AdaptTestBase {
     ticker.clear();
   }
 
+  @Test
+  void slowPassivesResumeAcrossFourTicksAfterAStallAndKeepTheirCadence() throws Exception {
+    AtomicLong now = new AtomicLong(2_000L);
+    Ticker ticker = new Ticker(now::get);
+    List<String> calls = new ArrayList<>();
+    for (int i = 0; i < 8; i++) {
+      ControlledTicked passive = new ControlledTicked("passive-" + i, now) {
+        @Override public boolean staggerAfterStall() {
+          return true;
+        }
+      };
+      ticker.register(passive.schedule(0, 1_000L).recordInto(calls));
+    }
+    ControlledTicked urgent = new ControlledTicked("urgent", now).schedule(0, 1_000L);
+    ticker.register(urgent);
+    Method step = tickMethod();
+    for (int round = 0; round < 2; round++) {
+      for (int phase = 0; phase < 4; phase++) {
+        now.set(2_000L + 1_000L * round + phase * 50L);
+        step.invoke(ticker);
+        assertThat(urgent.tickCount()).isEqualTo(round + 1);
+        assertThat(calls).containsExactly("passive-" + phase, "passive-" + (phase + 4));
+        calls.clear();
+      }
+    }
+  }
+
   private static class ControlledTicked implements Ticked {
     private final String id;
     private final AtomicLong lastTick;

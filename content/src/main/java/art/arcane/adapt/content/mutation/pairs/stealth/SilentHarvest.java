@@ -49,6 +49,7 @@ public final class SilentHarvest extends PairAbility<SilentHarvest.Config> {
     statLore(v, byLevel(getConfig().maxServantsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

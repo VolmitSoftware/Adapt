@@ -60,6 +60,11 @@ public interface Ticked extends AdaptComponent {
     return true;
   }
 
+  /** Whether slow periodic work can resume a few ticks apart after a server stall. */
+  default boolean staggerAfterStall() {
+    return false;
+  }
+
   String getGroup();
 
   String getTickId();

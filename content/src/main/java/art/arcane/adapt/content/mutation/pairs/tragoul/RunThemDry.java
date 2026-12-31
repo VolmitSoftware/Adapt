@@ -87,6 +87,7 @@ public final class RunThemDry extends PairAbility<RunThemDry.Config> {
     return player.isSprinting() || slipstream.sliding(player) || (until != null && until >= System.currentTimeMillis());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

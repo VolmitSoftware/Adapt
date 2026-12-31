@@ -88,6 +88,7 @@ public final class HeadsmansHew extends PairAbility<HeadsmansHew.Config> {
   }
 
   /** Death Mark never judges a boss, so an axe hit on one is read here. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isAxe);

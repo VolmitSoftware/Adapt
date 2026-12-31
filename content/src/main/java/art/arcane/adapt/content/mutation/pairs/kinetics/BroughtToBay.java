@@ -93,6 +93,7 @@ public final class BroughtToBay extends PairAbility<BroughtToBay.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || AbilityDamage.fixed(e) || e.damage() <= 0D

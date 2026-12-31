@@ -89,6 +89,7 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
     swings.put(player.uuid(), new Swing(target.uuid(), AdaptApi.clock().tick(), player.attackStrength()));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
@@ -101,6 +102,7 @@ public final class HaftedPick extends PairAbility<HaftedPick.Config> {
     fire(player, target, target.location(), false, e);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

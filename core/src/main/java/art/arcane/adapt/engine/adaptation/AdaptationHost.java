@@ -238,6 +238,11 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   }
 
   @Override
+  public boolean staggerAfterStall() {
+    return hooks().usesLearnerBoundTicking();
+  }
+
+  @Override
   public boolean hasOnlineLearner() {
     AdaptServer server = core().getAdaptServer();
     if (server == null) {
@@ -386,9 +391,13 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
 
   @Override
   public List<PlayerProfile> learnedCandidates(long now) {
+    List<AdaptPlayer> learned = learnedPlayers(now);
+    if (learned.isEmpty()) {
+      return List.of();
+    }
     PlayerDirectory directory = PlayerApi.directory();
-    List<PlayerProfile> profiles = new ArrayList<>();
-    for (AdaptPlayer player : learnedPlayers(now)) {
+    List<PlayerProfile> profiles = new ArrayList<>(learned.size());
+    for (AdaptPlayer player : learned) {
       directory.find(player.getPlayer().uuid()).ifPresent(profiles::add);
     }
     return List.copyOf(profiles);

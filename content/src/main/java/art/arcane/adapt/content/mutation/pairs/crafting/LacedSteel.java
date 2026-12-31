@@ -139,6 +139,7 @@ public final class LacedSteel extends PairAbility<LacedSteel.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext blow = resolveMeleeContext(e, ItemKinds::isMelee);

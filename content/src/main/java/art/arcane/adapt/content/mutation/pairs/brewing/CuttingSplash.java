@@ -61,6 +61,7 @@ public final class CuttingSplash extends PairAbility<CuttingSplash.Config> {
     fire(thrower, null, e.potion().location(), false, e);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || marks.isEmpty()) {

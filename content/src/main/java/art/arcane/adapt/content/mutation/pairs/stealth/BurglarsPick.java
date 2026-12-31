@@ -81,6 +81,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     nextScan.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

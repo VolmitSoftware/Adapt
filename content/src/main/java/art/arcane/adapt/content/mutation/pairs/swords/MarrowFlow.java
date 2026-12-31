@@ -47,6 +47,7 @@ public final class MarrowFlow extends PairAbility<MarrowFlow.Config> {
     statLore(v, kept >= getConfig().allStacks ? "All" : String.valueOf(kept), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void record(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

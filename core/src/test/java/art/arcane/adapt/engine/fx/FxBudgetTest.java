@@ -59,6 +59,26 @@ class FxBudgetTest {
     assertThat(FxBudget.tryConsume(FxPriority.GAMEPLAY, 1)).isZero();
   }
 
+  @Test
+  void refundedPacketsCanBeSpentAgainAndNeverGoBelowZero() {
+    FxBudget.resetTick();
+    FxBudget.tryConsume(FxPriority.GAMEPLAY, FxBudget.GLOBAL_PACKET_BUDGET);
+
+    FxBudget.refund(100);
+    assertThat(FxBudget.tryConsume(FxPriority.GAMEPLAY, 200)).isEqualTo(100);
+
+    FxBudget.refund(FxBudget.GLOBAL_PACKET_BUDGET * 2);
+    assertThat(FxBudget.usedPackets()).isZero();
+  }
+
+  @Test
+  void crowdSoundsStopEarlierForFarAndLowPriorityOnesButNeverBeforeTheFirst() {
+    assertThat(FxBudget.soundCeiling(FxPriority.COMBAT, 0D)).isGreaterThan(FxBudget.soundCeiling(FxPriority.COMBAT, 1D));
+    assertThat(FxBudget.soundCeiling(FxPriority.COMBAT, 0D)).isGreaterThan(FxBudget.soundCeiling(FxPriority.AMBIENT, 0D));
+    assertThat(FxBudget.soundCeiling(FxPriority.AMBIENT, 1D)).isPositive();
+    assertThat(FxBudget.soundCeiling(FxPriority.GAMEPLAY, 0D)).isEqualTo(FxBudget.CROWD_SOUND_CAP);
+  }
+
   private static void setStatic(String name, Object value) throws ReflectiveOperationException {
     Field field = FxBudget.class.getDeclaredField(name);
     field.setAccessible(true);

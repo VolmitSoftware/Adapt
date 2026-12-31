@@ -160,6 +160,7 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
         .burst(Particles.CRIT, 7, 0.25D).sound(AXE_SCRAPE, 0.65F, 1.2F);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

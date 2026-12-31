@@ -83,6 +83,7 @@ public final class StolenSecond extends PairAbility<StolenSecond.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void boost(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || windows.isEmpty()) {
@@ -97,6 +98,7 @@ public final class StolenSecond extends PairAbility<StolenSecond.Config> {
     CritMarks.mark(e);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

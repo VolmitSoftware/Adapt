@@ -83,6 +83,7 @@ public final class HarvestLessons extends PairAbility<HarvestLessons.Config> {
   }
 
   /** A ripe crop broken by hand. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {
@@ -95,6 +96,7 @@ public final class HarvestLessons extends PairAbility<HarvestLessons.Config> {
   }
 
   /** Notes a natural ripe crop a right click may harvest, before Harvest and Replant or Harvest Moon act on it. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
     BlockRef block = e.clickedBlock();

@@ -34,6 +34,7 @@ public final class LungingGuard extends PairAbility<LungingGuard.Config> {
     statLore(v, "+" + Format.f(byLevel(getConfig().extraReachByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.entity() instanceof PlayerRef player && e.damager() instanceof ProjectileRef

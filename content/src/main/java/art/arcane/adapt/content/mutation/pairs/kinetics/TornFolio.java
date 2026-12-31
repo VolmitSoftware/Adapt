@@ -137,6 +137,7 @@ public final class TornFolio extends PairAbility<TornFolio.Config> {
   }
 
   /** Spigot posts no smash attempt, so a smash there is read from its mace_smash hit; a running spear hit fires on any server. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef p)

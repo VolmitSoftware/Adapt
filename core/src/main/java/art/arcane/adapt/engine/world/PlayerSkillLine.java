@@ -375,9 +375,7 @@ public class PlayerSkillLine {
     RewardStalenessState state = ensureSkillStaleness();
     double pressure = state.getPressure();
     decayState(state, now, prevention.getSkillRecoveryMillis());
-    for (RewardStalenessState activityState : activityStaleness.values()) {
-      decayState(activityState, now, prevention.getActivityRecoveryMillis());
-    }
+    decayActivities(now, prevention.getActivityRecoveryMillis());
     return curve > 0D && pressure > curve * 0.25 && state.getPressure() < pressure ? pressure : 0D;
   }
 
@@ -448,23 +446,57 @@ public class PlayerSkillLine {
   }
 
   private void decayState(RewardStalenessState state, long now, long recoveryMillis) {
-    if (state == null || recoveryMillis <= 0) {
+    if (recoveryMillis <= 0) {
       return;
     }
 
-    long lastAward = Math.max(state.getLastAwardAt(), state.getLastDecayAt());
-    if (lastAward <= 0) {
+    long elapsed = decayElapsed(state, now);
+    if (elapsed > 0) {
+      double pressure = state.getPressure();
+      applyDecay(state, now, pressure == 0D ? 0D : pressure * decayFactor(elapsed, recoveryMillis));
+    }
+  }
+
+  /** Most activities share the previous switch time. Reuse only the exact factor for an equal interval on this pass. */
+  private void decayActivities(long now, long recoveryMillis) {
+    if (recoveryMillis <= 0 || activityStaleness.isEmpty()) {
+      return;
+    }
+
+    long previousElapsed = 0;
+    double factor = 1D;
+    for (RewardStalenessState activity : activityStaleness.values()) {
+      long elapsed = decayElapsed(activity, now);
+      if (elapsed <= 0) {
+        continue;
+      }
+      if (elapsed != previousElapsed) {
+        previousElapsed = elapsed;
+        factor = decayFactor(elapsed, recoveryMillis);
+      }
+      applyDecay(activity, now, activity.getPressure() * factor);
+    }
+  }
+
+  /** A state with no clock starts at this switch or award, without immediately losing pressure. */
+  private static long decayElapsed(RewardStalenessState state, long now) {
+    if (state == null) {
+      return 0;
+    }
+    long last = Math.max(state.getLastAwardAt(), state.getLastDecayAt());
+    if (last <= 0) {
       state.setLastDecayAt(now);
-      return;
+      return 0;
     }
+    return Math.max(0L, now - last);
+  }
 
-    long elapsed = Math.max(0, now - lastAward);
-    if (elapsed == 0) {
-      return;
-    }
+  private static double decayFactor(long elapsed, long recoveryMillis) {
+    return Math.exp(-(double) elapsed / (double) recoveryMillis);
+  }
 
-    double decay = Math.exp(-(double) elapsed / (double) recoveryMillis);
-    state.setPressure(Math.max(0.0, state.getPressure() * decay));
+  private static void applyDecay(RewardStalenessState state, long now, double pressure) {
+    state.setPressure(Math.max(0.0, pressure));
     state.setLastDecayAt(Math.max(state.getLastDecayAt(), now));
   }
 

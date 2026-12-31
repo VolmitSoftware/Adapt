@@ -44,6 +44,7 @@ public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
     statLore(v, byLevel(getConfig().cropsByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

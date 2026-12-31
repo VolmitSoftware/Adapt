@@ -159,6 +159,7 @@ public final class BlurSprint extends PairAbility<BlurSprint.Config> {
     stop(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

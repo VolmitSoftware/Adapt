@@ -60,6 +60,7 @@ public final class HighGround extends PairAbility<HighGround.Config> {
     pillar.forget(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef player)

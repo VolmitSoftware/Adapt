@@ -105,6 +105,7 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
     COVERED.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !ArrowShots.drawingLauncher(player)

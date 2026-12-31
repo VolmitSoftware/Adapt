@@ -96,6 +96,7 @@ public final class BarkPlunder extends PairAbility<BarkPlunder.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

@@ -77,6 +77,7 @@ public final class TuckAndVanish extends PairAbility<TuckAndVanish.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 1), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

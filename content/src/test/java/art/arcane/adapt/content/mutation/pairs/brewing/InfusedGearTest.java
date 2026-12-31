@@ -29,6 +29,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Brewing leading Crafting, first ability: Infused Gear crafts a brewed potion into armor, tools and weapons. */
 class InfusedGearTest {
@@ -227,6 +229,47 @@ class InfusedGearTest {
     gear.wear(friend);
 
     assertThat(friend.effect(BrewTestKit.REGENERATION)).isNotNull();
+  }
+
+  @Test
+  void aPassOverOrdinaryEquipmentOpensTheInventoryOnce() {
+    learn(1);
+    bench.player.inventory().setArmor(EquipmentSlot.CHEST, chestplate());
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    FakePlayer wearer = spy(bench.player);
+
+    gear.wear(wearer);
+
+    verify(wearer).inventory();
+    assertThat(wearer.effects()).isEmpty();
+  }
+
+  @Test
+  void theLastCrafterCanUnlearnWhileAnotherPlayerUsesTheirGear() {
+    learn(2);
+    FakePlayer friend = bench.platform.player("Friend", 3.5D, SignatureBench.Y, 0.5D);
+    ItemRef armor = infuse(chestplate(), brewed(BrewTestKit.SPEED, 900, 1));
+    ItemRef tool = infuse(FakeItem.tool("iron_pickaxe", 250), brewed(BrewTestKit.HASTE, 900, 0));
+    friend.inventory().setMainHand(armor);
+    learn(0);
+    assertThat(gear.learnedCandidates(System.currentTimeMillis())).isEmpty();
+    assertThat(gear.hasTickDemand()).isTrue();
+    gear.onTick();
+    assertThat(friend.effect(BrewTestKit.SPEED)).isNull();
+    assertThat(infusion(friend.inventory().mainHand()).charges().getFirst().ticks()).isEqualTo(20 * MINUTE);
+
+    friend.inventory().setArmor(EquipmentSlot.CHEST, armor);
+    friend.inventory().setMainHand(tool);
+    bench.platform.scheduler().foreign(friend);
+    gear.onTick();
+    assertThat(friend.effect(BrewTestKit.HASTE)).isNull();
+    bench.advance(1);
+    assertThat(friend.effect(BrewTestKit.HASTE)).isNotNull();
+    assertThat(friend.effect(BrewTestKit.SPEED)).isNotNull();
+    assertThat(infusion(friend.inventory().mainHand()).charges().getFirst().ticks()).isEqualTo(20 * MINUTE - 20);
+    assertThat(infusion(friend.inventory().armor(EquipmentSlot.CHEST)).charges().getFirst().ticks())
+        .isEqualTo(20 * MINUTE - 20);
+    bench.platform.host().quit(friend);
   }
 
   @Test

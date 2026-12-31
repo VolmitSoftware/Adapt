@@ -44,6 +44,7 @@ public final class RainShield extends PairAbility<RainShield.Config> {
     statLore(v, byLevel(getConfig().refundFoodByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.damage() <= 0D || getActiveLevel(player) <= 0

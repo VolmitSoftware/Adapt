@@ -49,6 +49,7 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

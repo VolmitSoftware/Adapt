@@ -110,6 +110,7 @@ public final class Footwork extends PairAbility<Footwork.Config> {
   }
 
   /** Records the run the hit is about to cut, before vanilla stops the sprint. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef attacker && attacker.isSprinting() && getActiveLevel(attacker) > 0

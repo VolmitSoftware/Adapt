@@ -109,6 +109,7 @@ public final class GoToGround extends PairAbility<GoToGround.Config> {
   }
 
   /** Sneak-digging soft ground under your own feet while hunted dives instead of sinking the shaft. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

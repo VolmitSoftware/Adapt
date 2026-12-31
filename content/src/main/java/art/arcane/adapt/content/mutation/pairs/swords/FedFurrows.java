@@ -68,6 +68,7 @@ public final class FedFurrows extends PairAbility<FedFurrows.Config> {
     fire(killer, null, victim.location(), false);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void plant(PlayerInteractEvent event) {
     PlayerRef player = event.player();

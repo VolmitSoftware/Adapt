@@ -49,6 +49,7 @@ public final class MarkedCut extends PairAbility<MarkedCut.Config> {
     statLore(v, Format.duration(byLevel(getConfig().lockMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

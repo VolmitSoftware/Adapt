@@ -37,6 +37,7 @@ public final class FossilFind extends PairAbility<FossilFind.Config> {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());

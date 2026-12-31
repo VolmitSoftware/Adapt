@@ -65,6 +65,7 @@ public final class RelicPilfer extends PairAbility<RelicPilfer.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);

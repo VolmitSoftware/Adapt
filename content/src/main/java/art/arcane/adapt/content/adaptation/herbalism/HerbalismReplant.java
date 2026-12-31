@@ -51,8 +51,10 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.List;
 
@@ -181,31 +183,69 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     FieldHand.swept(this, p);
 
     if (lvl > 1) {
-      int vertical = (int) Math.floor(getRadius(lvl));
-      int horizontal = Math.round(getRadius(lvl));
+      int radius = Math.round(getRadius(lvl));
       int perRing = Math.max(1, getConfig().sweepTicksPerRing);
-      for (int x = target.x() - horizontal; x <= target.x() + horizontal; x++) {
-        for (int y = target.y() - vertical; y <= target.y() + vertical; y++) {
-          for (int z = target.z() - horizontal; z <= target.z() + horizontal; z++) {
-            int ring = Math.max(Math.abs(x - target.x()), Math.max(Math.abs(y - target.y()), Math.abs(z - target.z())));
-            if (ring == 0) {
-              continue;
-            }
-            BlockRef i = target.world().blockAt(x, y, z);
-            AdaptApi.scheduler().runAt(i.location(), () -> harvest.harvest(p, i, harvestTool), (long) ring * perRing);
-          }
-        }
+      Loc center = target.location();
+      for (int ring = 1; ring <= radius; ring++) {
+        scheduleRing(p, harvestTool, center, ring, (long) ring * perRing);
       }
 
       if (masterworked(p)) {
         BlockRef farmland = target.relative(0, -1, 0);
-        long sweepTicks = (long) Math.max(horizontal, vertical) * perRing;
-        AdaptApi.scheduler().runEntity(p, () -> sowEmpty(p, farmland, horizontal),
+        long sweepTicks = (long) radius * perRing;
+        AdaptApi.scheduler().runEntity(p, () -> sowEmpty(p, farmland, radius),
             sweepTicks + getConfig().masterworkSowDelayTicks);
       }
 
       fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .chord(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.66F, Sounds.BLOCK_BAMBOO_SAPLING_BREAK, 1F, 0.66F);
+    }
+  }
+
+  /** One task for each ring, split at chunk boundaries on Folia so each task runs on its blocks' owner. */
+  private void scheduleRing(PlayerRef player, ItemRef tool, Loc center, int ring, long delay) {
+    boolean regional = AdaptApi.scheduler().isRegionized();
+    int endX = center.blockX() + ring;
+    int endZ = center.blockZ() + ring;
+    for (int x = center.blockX() - ring; x <= endX; ) {
+      int minX = x;
+      int maxX = regional ? Math.min(endX, x | 15) : endX;
+      for (int z = center.blockZ() - ring; z <= endZ; ) {
+        int minZ = z;
+        int maxZ = regional ? Math.min(endZ, z | 15) : endZ;
+        Loc anchor = regional ? new Loc(center.world(), x, center.blockY(), z) : center;
+        AdaptApi.scheduler().runAt(anchor,
+            () -> harvestRing(player, tool, center, ring, minX, maxX, minZ, maxZ), delay);
+        z = maxZ + 1;
+      }
+      x = maxX + 1;
+    }
+  }
+
+  private void harvestRing(PlayerRef player, ItemRef tool, Loc center, int ring, int minX, int maxX, int minZ, int maxZ) {
+    if (!AdaptApi.scheduler().owns(player) || !player.isOnline()) {
+      return;
+    }
+    WorldRef world = center.world();
+    int lowZ = center.blockZ() - ring;
+    int highZ = center.blockZ() + ring;
+    for (int x = minX; x <= maxX; x++) {
+      for (int dy = -ring; dy <= ring; dy++) {
+        int y = center.blockY() + dy;
+        if (Math.abs(x - center.blockX()) == ring || Math.abs(dy) == ring) {
+          for (int z = minZ; z <= maxZ; z++) {
+            harvest.harvest(player, world.blockAt(x, y, z), tool);
+          }
+        } else {
+          // For an interior row only the two ends belong to this shell.
+          if (minZ == lowZ) {
+            harvest.harvest(player, world.blockAt(x, y, lowZ), tool);
+          }
+          if (maxZ == highZ) {
+            harvest.harvest(player, world.blockAt(x, y, highZ), tool);
+          }
+        }
+      }
     }
   }
 

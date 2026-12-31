@@ -55,6 +55,7 @@ public final class StandFletching extends PairAbility<StandFletching.Config> {
     statLore(v, Format.pc(byLevel(getConfig().lingeringShareByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

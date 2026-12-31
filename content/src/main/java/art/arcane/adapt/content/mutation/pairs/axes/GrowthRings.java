@@ -47,6 +47,7 @@ public final class GrowthRings extends PairAbility<GrowthRings.Config> {
     statLore(v, Format.f(byLevel(getConfig().erasePerKillByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

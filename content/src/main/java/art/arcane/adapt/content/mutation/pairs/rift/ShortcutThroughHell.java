@@ -37,6 +37,7 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
     statLore(v, Format.pc(byLevel(getConfig().channelShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
@@ -45,6 +46,7 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {

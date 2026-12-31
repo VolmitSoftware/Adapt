@@ -59,6 +59,7 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
     statLore(v, Format.pc(byLevel(getConfig().bonusShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void struck(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && e.damager() instanceof LivingRef attacker

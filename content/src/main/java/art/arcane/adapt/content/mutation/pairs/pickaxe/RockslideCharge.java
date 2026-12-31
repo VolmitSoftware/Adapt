@@ -48,6 +48,7 @@ public final class RockslideCharge extends PairAbility<RockslideCharge.Config> {
     statLore(v, getConfig().maxStacks, 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (getActiveLevel(e.player()) > 0) {
@@ -55,6 +56,7 @@ public final class RockslideCharge extends PairAbility<RockslideCharge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !player.isSprinting() || !player.inventory().mainHand().isEmpty()

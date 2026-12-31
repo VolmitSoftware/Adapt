@@ -51,6 +51,7 @@ public final class DryBore extends PairAbility<DryBore.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50L, 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

@@ -75,6 +75,7 @@ public final class HangingLaunch extends PairAbility<HangingLaunch.Config> {
     statLore(v, byLevel(getConfig().mobsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {

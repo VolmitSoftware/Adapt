@@ -116,6 +116,7 @@ public final class PentCut extends PairAbility<PentCut.Config> {
     showPips(defender, blows, cap);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

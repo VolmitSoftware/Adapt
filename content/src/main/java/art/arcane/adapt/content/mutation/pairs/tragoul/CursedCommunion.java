@@ -53,6 +53,7 @@ public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
     statLore(v, Format.f(byLevel(getConfig().thornsPerPieceByLevel, level), 2), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || weight(player) <= 0) {

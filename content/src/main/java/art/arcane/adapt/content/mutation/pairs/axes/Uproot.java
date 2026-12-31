@@ -133,6 +133,7 @@ public final class Uproot extends PairAbility<Uproot.Config> {
     AdaptApi.scheduler().runEntity(target, release, ticks, () -> sunk.remove(target.uuid(), entry));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

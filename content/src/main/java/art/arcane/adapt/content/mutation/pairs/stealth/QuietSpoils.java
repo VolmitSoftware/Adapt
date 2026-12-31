@@ -52,6 +52,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

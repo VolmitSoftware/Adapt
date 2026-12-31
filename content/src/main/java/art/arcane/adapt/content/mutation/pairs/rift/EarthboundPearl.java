@@ -39,6 +39,7 @@ public final class EarthboundPearl extends PairAbility<EarthboundPearl.Config> {
     statLore(v, Format.pc(byLevel(getConfig().reductionByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !ENDER_PEARL.equals(e.damageType()) || !(e.entity() instanceof PlayerRef player)

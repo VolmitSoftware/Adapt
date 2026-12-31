@@ -80,6 +80,7 @@ public final class Shatter extends PairAbility<Shatter.Config> {
     statLore(v, Format.duration(getConfig().stunTicks * 50L, 1), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0

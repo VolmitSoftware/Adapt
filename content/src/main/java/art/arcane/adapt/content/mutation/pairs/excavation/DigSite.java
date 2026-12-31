@@ -46,6 +46,7 @@ public final class DigSite extends PairAbility<DigSite.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     int level = getActiveLevel(e.player());

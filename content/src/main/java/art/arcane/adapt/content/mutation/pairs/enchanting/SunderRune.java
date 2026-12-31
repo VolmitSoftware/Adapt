@@ -70,6 +70,7 @@ public final class SunderRune extends PairAbility<SunderRune.Config> {
     statLore(v, Format.duration(byLevel(getConfig().targetCooldownMillisByLevel, level), 1), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

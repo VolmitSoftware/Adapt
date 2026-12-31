@@ -81,6 +81,7 @@ public final class Reaping extends PairAbility<Reaping.Config> {
   }
 
   /** An unseen hoe hit deals what the same tier of sword would, plus the hoe's own Sharpness. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isHoe);

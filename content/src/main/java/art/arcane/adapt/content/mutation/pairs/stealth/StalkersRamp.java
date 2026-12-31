@@ -56,6 +56,7 @@ public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
   }
 
   /** Runs before Apex Predator's own handler, so the hit that seeds or carries the ramp already lands on it. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);
@@ -76,6 +77,7 @@ public final class StalkersRamp extends PairAbility<StalkersRamp.Config> {
   }
 
   /** Remembers the ramp the hit left, once Apex Predator has counted it. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void after(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

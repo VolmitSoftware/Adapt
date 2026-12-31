@@ -82,6 +82,7 @@ public final class PillarLaunch extends PairAbility<PillarLaunch.Config> {
   }
 
   /** A right click with a mace that vanilla would not give to the clicked block. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();

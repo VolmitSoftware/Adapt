@@ -119,6 +119,7 @@ public final class EarthenGut extends PairAbility<EarthenGut.Config> implements 
     return type.isMinecraft() && getConfig().soilBlocks.contains(type.path());
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

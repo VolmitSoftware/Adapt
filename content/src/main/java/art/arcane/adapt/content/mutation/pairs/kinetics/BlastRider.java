@@ -99,6 +99,7 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   }
 
   /** A fireball a mace or spear hits goes back; on Bukkit the mace_smash hit stands in for the smash attempt. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef p) || getActiveLevel(p) <= 0) {

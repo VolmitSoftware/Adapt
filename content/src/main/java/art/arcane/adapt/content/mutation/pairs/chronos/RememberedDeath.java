@@ -45,6 +45,7 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
     statLore(v, Format.duration(byLevel(getConfig().memoryMillisByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {

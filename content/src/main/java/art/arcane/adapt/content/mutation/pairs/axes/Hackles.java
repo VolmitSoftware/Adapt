@@ -19,6 +19,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
@@ -102,38 +103,55 @@ public final class Hackles extends PairAbility<Hackles.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityTargetEvent e) {
-    if (e.target() instanceof PlayerRef player && e.entity() instanceof LivingRef attacker) {
+    if (e.target() instanceof PlayerRef player && e.entity() instanceof LivingRef attacker
+        && AdaptApi.scheduler().owns(player) && getActiveLevel(player) > 0
+        && AxesKit.countsAsAxe(player, player.inventory().mainHand())) {
       consider(player, attacker);
     }
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
   }
 
   /** Players drawing a bow or crossbow on an axe holder, and where each warned player is looking. */
   @Override
   public void onTick() {
-    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
-      if (getActiveLevel(player) > 0) {
+    for (PlayerProfile learner : learnedCandidates(AdaptApi.clock().millis())) {
+      PlayerRef player = learner.player();
+      if (player != null && player.isOnline()) {
         AdaptApi.scheduler().runEntity(player, () -> poll(player));
       }
     }
   }
 
   private void poll(PlayerRef player) {
+    if (!player.isOnline() || getActiveLevel(player) <= 0) {
+      return;
+    }
     long now = AdaptApi.clock().tick();
     Map<UUID, Warning> live = warnings.get(player.uuid());
     if (live != null) {
-      live.values().removeIf((Warning warning) -> warning.until() < now || !warning.attacker().isValid());
+      live.values().removeIf((Warning warning) -> warning.until() < now
+          || (AdaptApi.scheduler().owns(warning.attacker()) && !warning.attacker().isValid()));
       for (Warning warning : live.values()) {
-        if (warning.lookedAt() < 0L && angleTo(player, player.eyeLocation().direction(), warning.attacker()) <= getConfig().bendDegrees) {
+        if (warning.lookedAt() < 0L && AdaptApi.scheduler().owns(warning.attacker())
+            && angleTo(player, player.eyeLocation().direction(), warning.attacker()) <= getConfig().bendDegrees) {
           warning.look(now);
         }
       }
+    }
+    // A turn still starts the snap window while the axe is put away. Only new warnings need an axe.
+    if (!AxesKit.countsAsAxe(player, player.inventory().mainHand())) {
+      return;
     }
     double range = getConfig().drawRange;
     Vec3 at = player.location().position();
     for (EntityRef nearby : player.world().entitiesIn(Box.around(at, range, range, range),
         (EntityRef entity) -> entity instanceof PlayerRef other && !other.uuid().equals(player.uuid()))) {
       PlayerRef archer = (PlayerRef) nearby;
-      if (archer.isHandRaised() && ItemKinds.isRanged(archer.activeItem())
+      if (AdaptApi.scheduler().owns(archer) && archer.isHandRaised() && ItemKinds.isRanged(archer.activeItem())
           && angleTo(archer, archer.eyeLocation().direction(), player) <= getConfig().aimDegrees) {
         consider(player, archer);
       }
@@ -142,14 +160,13 @@ public final class Hackles extends PairAbility<Hackles.Config> {
 
   /** Warns {@code player} of {@code attacker} when it locks on from out of sight and is not already outlined. */
   private void consider(PlayerRef player, LivingRef attacker) {
-    if (attacker.uuid().equals(player.uuid()) || attacker.isDead() || getActiveLevel(player) <= 0
-        || !AxesKit.countsAsAxe(player, player.inventory().mainHand()) || seen(player, attacker)
-        || !attacker.world().uid().equals(player.world().uid())) {
+    if (attacker.uuid().equals(player.uuid()) || attacker.isDead()) {
       return;
     }
     Map<UUID, Warning> live = warnings.get(player.uuid());
     Warning current = live == null ? null : live.get(attacker.uuid());
-    if (current != null && current.until() >= AdaptApi.clock().tick()) {
+    if ((current != null && current.until() >= AdaptApi.clock().tick())
+        || !attacker.world().uid().equals(player.world().uid()) || seen(player, attacker)) {
       return;
     }
     fire(player, attacker, attacker.location(), false, new Warn(attacker));

@@ -82,6 +82,7 @@ public final class HamstringSlide extends PairAbility<HamstringSlide.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void struck(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || e.finalDamage() <= 0D) {

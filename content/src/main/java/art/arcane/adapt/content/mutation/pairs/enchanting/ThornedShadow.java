@@ -45,6 +45,7 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     statLore(v, Format.duration(getConfig().blindTicks * 50D, 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !player.isSneaking() || getActiveLevel(player) <= 0

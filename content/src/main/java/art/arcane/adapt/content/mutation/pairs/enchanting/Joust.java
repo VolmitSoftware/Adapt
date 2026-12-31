@@ -71,6 +71,7 @@ public final class Joust extends PairAbility<Joust.Config> {
   }
 
   /** Before Lancer scales the hit: notes the damage and that the spear hit will earn the speed bonus. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

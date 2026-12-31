@@ -84,6 +84,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !(e.damager() instanceof ProjectileRef shot)) {

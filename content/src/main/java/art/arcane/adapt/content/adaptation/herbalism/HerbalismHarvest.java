@@ -73,7 +73,8 @@ public final class HerbalismHarvest {
 
   /** A crop at its last growth stage; see {@link HerbalismGrowables#ageIsRipeness(Id)} for blocks that never count. */
   public static boolean isMature(BlockRef block) {
-    return isMature(block.type(), block.state());
+    Id type = block.type();
+    return !type.isAir() && isMature(type, block.state());
   }
 
   /** {@link #isMature(BlockRef)} for a block of {@code type} in {@code state}. */
@@ -95,7 +96,8 @@ public final class HerbalismHarvest {
     if (b == null || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(p))) {
       return false;
     }
-    if (!owner.preference(p, materials).allows(b.type()) || !isMature(b)
+    Id type = b.type();
+    if (type.isAir() || !isMature(type, b.state()) || !owner.preference(p, materials).allows(type)
         || owner.getActiveBlockBreakLevel(p, b.location()) <= 0) {
       return false;
     }

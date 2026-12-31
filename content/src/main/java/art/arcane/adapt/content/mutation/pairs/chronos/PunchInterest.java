@@ -41,6 +41,7 @@ public final class PunchInterest extends PairAbility<PunchInterest.Config> {
     statLore(v, Format.f(byLevel(getConfig().paidByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

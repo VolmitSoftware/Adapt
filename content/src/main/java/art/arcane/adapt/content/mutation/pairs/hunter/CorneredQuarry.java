@@ -51,6 +51,7 @@ public final class CorneredQuarry extends PairAbility<CorneredQuarry.Config> {
     statLore(v, Format.pc(byLevel(getConfig().capByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker)

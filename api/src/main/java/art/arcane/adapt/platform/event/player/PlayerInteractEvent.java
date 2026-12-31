@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Click on air or a block, or physical trigger. Cancellation follows Bukkit: the event counts as cancelled when
@@ -29,6 +30,7 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
   private final BlockFace clickedFace;
   private final Vec3 clickedPosition;
   private final boolean blockWithheld;
+  private Boolean withheldOnArrival;
   private UseResult useBlock;
   private UseResult useItem;
 
@@ -98,6 +100,15 @@ public class PlayerInteractEvent extends AdaptEvent implements Cancellable {
    */
   public boolean blockWithheld() {
     return blockWithheld;
+  }
+
+  /** Resolve the arrival verdict once for this copy of the click, before a handler can change either use. */
+  @ApiStatus.Internal
+  public final boolean withheldOnArrival(Predicate<PlayerInteractEvent> resolve) {
+    if (withheldOnArrival == null) {
+      withheldOnArrival = resolve.test(this);
+    }
+    return withheldOnArrival;
   }
 
   /** True when the hand holds a non-empty item. */

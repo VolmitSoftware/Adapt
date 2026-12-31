@@ -2,9 +2,12 @@ package art.arcane.adapt.engine.world;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptTestBase;
+import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.xp.XpAward;
+import art.arcane.adapt.engine.world.PlayerSkillLine.RewardStalenessState;
 import art.arcane.adapt.engine.xp.XpEarnings;
 import art.arcane.adapt.engine.xp.XpReceipt;
+import art.arcane.adapt.engine.xp.XpTuning;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
@@ -62,6 +65,61 @@ class PlayerSkillLinePressureTest extends AdaptTestBase {
   }
 
   @Test
+  void recoveryUsesIndividualActivityClocksAndReturnsPreDecaySkillPressure() {
+    PlayerSkillLine line = new PlayerSkillLine();
+    AdaptConfig.FarmPrevention prevention = AdaptConfig.get().getFarmPrevention();
+    line.setSkillStaleness(pressure(40D, NOW - 900L, NOW - 800L));
+    for (int index = 0; index < 100; index++) {
+      long award = index % 10 == 0 ? NOW - 50L : NOW - 700L;
+      line.getActivityStaleness().put("source-" + index, pressure(index, award, NOW - 500L));
+    }
+    RewardStalenessState first = pressure(3D, 0L, 0L);
+    RewardStalenessState future = pressure(7D, NOW + 100L, NOW - 200L);
+    line.getActivityStaleness().put("first", first);
+    line.getActivityStaleness().put("future", future);
+
+    assertThat(line.recoverStaleness(NOW)).isEqualTo(40D);
+    assertThat(line.getSkillStaleness().getPressure())
+        .isEqualTo(40D * Math.exp(-800D / prevention.getSkillRecoveryMillis()));
+    assertThat(line.getSkillStaleness().getLastDecayAt()).isEqualTo(NOW);
+    for (int index = 0; index < 100; index++) {
+      RewardStalenessState activity = line.getActivityStaleness().get("source-" + index);
+      long elapsed = index % 10 == 0 ? 50L : 500L;
+      assertThat(activity.getPressure())
+          .isEqualTo(index * Math.exp(-(double) elapsed / prevention.getActivityRecoveryMillis()));
+      assertThat(activity.getLastAwardAt()).isEqualTo(index % 10 == 0 ? NOW - 50L : NOW - 700L);
+      assertThat(activity.getLastDecayAt()).isEqualTo(NOW);
+    }
+    assertThat(first).isEqualTo(pressure(3D, 0L, NOW));
+    assertThat(future).isEqualTo(pressure(7D, NOW + 100L, NOW - 200L));
+    assertThat(line.recoverStaleness(NOW)).isZero();
+    assertThat(line.recoverStaleness(NOW - 1L)).isZero();
+    assertThat(first).isEqualTo(pressure(3D, 0L, NOW));
+  }
+
+  @Test
+  void disabledFreshnessResetsMonotonyWithoutDecayingStoredPressure() {
+    PlayerSkillLine line = new PlayerSkillLine();
+    line.setLine("test:disabled-freshness");
+    line.setMonotonyCounter(10);
+    line.setMonotonyMultiplier(0.25D);
+    line.setSkillStaleness(pressure(40D, NOW - 500L, 0L));
+    line.getActivityStaleness().put("stone", pressure(3D, NOW - 100L, 0L));
+    SkillConfig config = new SkillConfig();
+    config.xpProtections.freshness = "off";
+    XpTuning tuning = XpTuning.apply(line.getLine(), config);
+    try {
+      assertThat(line.recoverStaleness(NOW)).isZero();
+      assertThat(line.getMonotonyCounter()).isZero();
+      assertThat(line.getMonotonyMultiplier()).isEqualTo(1D);
+      assertThat(line.getSkillStaleness()).isEqualTo(pressure(40D, NOW - 500L, 0L));
+      assertThat(line.getActivityStaleness().get("stone")).isEqualTo(pressure(3D, NOW - 100L, 0L));
+    } finally {
+      XpTuning.forget(line.getLine(), tuning);
+    }
+  }
+
+  @Test
   void anIdleIntervalRecoversThePriceBeforeTheNextActionAddsPressure() throws Exception {
     PlayerSkillLine rested = new PlayerSkillLine();
     PlayerSkillLine active = new PlayerSkillLine();
@@ -75,6 +133,14 @@ class PlayerSkillLinePressureTest extends AdaptTestBase {
     double afterRecovery = price(rested, 10D, "mining:stone", NOW + recovery);
     assertThat(afterRecovery).isGreaterThan(uninterrupted).isLessThan(1D);
     assertThat(rested.getSkillStaleness().getLastAwardAt()).isEqualTo(NOW + recovery);
+  }
+
+  private static RewardStalenessState pressure(double pressure, long award, long decay) {
+    RewardStalenessState state = new RewardStalenessState();
+    state.setPressure(pressure);
+    state.setLastAwardAt(award);
+    state.setLastDecayAt(decay);
+    return state;
   }
 
   private XpReceipt awardFresh(double amount) {

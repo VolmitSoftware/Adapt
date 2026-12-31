@@ -91,7 +91,32 @@ public final class AbilityCheckTelemetry {
     }
   }
 
+  /**
+   * A recurring handler can keep its window between invocations. The counters and sampling interval are still
+   * shared by all handlers of the ability. Pruning and reset retire a window so the next call binds again.
+   */
+  public static final class Execution {
+    private final String abilityId;
+    private volatile AbilityWindow window;
+
+    public Execution(String abilityId) {
+      this.abilityId = abilityId;
+    }
+
+    public long begin() {
+      return beginExecution(abilityId, window);
+    }
+
+    public void end(long startedNanos) {
+      endExecution(abilityId, startedNanos, this);
+    }
+  }
+
   public static long beginExecution(String abilityId) {
+    return beginExecution(abilityId, null);
+  }
+
+  private static long beginExecution(String abilityId, AbilityWindow window) {
     ExecutionState state = executionState.get();
     boolean nested = state.isTop(abilityId);
     state.push(abilityId);
@@ -99,7 +124,9 @@ public final class AbilityCheckTelemetry {
       return nested ? NESTED_EXECUTION : UNSAMPLED_EXECUTION;
     }
 
-    AbilityWindow window = abilityWindows.get(abilityId);
+    if (window == null || window.retired.get()) {
+      window = abilityWindows.get(abilityId);
+    }
     if (window != null && !window.markInvocation()) {
       return UNSAMPLED_EXECUTION;
     }
@@ -109,18 +136,32 @@ public final class AbilityCheckTelemetry {
   }
 
   public static void endExecution(String abilityId, long startedNanos) {
+    endExecution(abilityId, startedNanos, null);
+  }
+
+  private static void endExecution(String abilityId, long startedNanos, Execution handler) {
     executionState.get().pop();
     if (startedNanos == NESTED_EXECUTION) {
       return;
     }
 
     long now = AdaptTelemetryClock.millis();
+    AbilityWindow window = handler == null ? null : handler.window;
     if (startedNanos == UNSAMPLED_EXECUTION) {
+      if (window != null && window.recordExecutionOp(now)) {
+        return;
+      }
       recordExecutionOp(abilityId, now);
-      return;
+    } else {
+      long elapsed = System.nanoTime() - startedNanos;
+      if (window != null && window.recordSampledExecution(now, toTimingUnits(elapsed))) {
+        return;
+      }
+      recordSampledExecution(abilityId, now, elapsed);
     }
-
-    recordSampledExecution(abilityId, now, System.nanoTime() - startedNanos);
+    if (handler != null && abilityId != null) {
+      handler.window = abilityWindows.get(abilityId);
+    }
   }
 
   public static void recordServerTick(long now) {
@@ -243,7 +284,10 @@ public final class AbilityCheckTelemetry {
       timingSamples.set(i, 0L);
       serverTicks.set(i, 0L);
     }
-    abilityWindows.clear();
+    abilityWindows.forEach((ability, window) -> {
+      window.retired.set(true);
+      abilityWindows.remove(ability, window);
+    });
     executionState.remove();
   }
 

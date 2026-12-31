@@ -100,6 +100,7 @@ public final class RecoiledCharge extends PairAbility<RecoiledCharge.Config> {
   }
 
   /** A running spear hit marks the charge for the window. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

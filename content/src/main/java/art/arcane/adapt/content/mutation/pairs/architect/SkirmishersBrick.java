@@ -103,6 +103,7 @@ public final class SkirmishersBrick extends PairAbility<SkirmishersBrick.Config>
   }
 
   /** A punch Brickbat turned into a throw keeps the run: Slipstream's build-up holds through the swing. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void onThrow(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

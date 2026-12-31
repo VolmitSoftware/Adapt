@@ -66,6 +66,7 @@ public final class MarkedAttacker extends PairAbility<MarkedAttacker.Config> {
     wounds.forget(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

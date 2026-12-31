@@ -114,6 +114,7 @@ public final class QuickstepPack extends PairAbility<QuickstepPack.Config> {
   }
 
   /** A shot at the owner Blood Bond let through: a pet beyond Blood Bond's own reach may still take it. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void onShotAtYou(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef)) {

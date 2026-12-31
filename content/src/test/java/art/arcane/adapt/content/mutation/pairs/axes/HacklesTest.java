@@ -40,6 +40,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Axes leading Discovery, third ability: Hackles outlines unseen attackers and snaps the next throw onto one. */
 class HacklesTest {
@@ -138,6 +141,27 @@ class HacklesTest {
   }
 
   @Test
+  void theDrawScanWaitsForAnAxeAndAcceptsItemsThatCountAsAxes() {
+    Hackles hackles = learn(1);
+    bench.player.holding(FakeItem.of("stick"));
+    Loc behind = new Loc(bench.world, 0.5D, SignatureBench.Y, -10.5D);
+    FakePlayer archer = bench.world.add(spy(new FakePlayer("Archer", behind)));
+    archer.setHandRaised(true);
+    archer.setActiveItem(FakeItem.of("bow"));
+
+    hackles.onTick();
+    verify(archer, never()).location();
+
+    AxesKit.extendAxe(hackles, (player, item) -> item.type().equals(Id.minecraft("stick")));
+    try {
+      hackles.onTick();
+      assertThat(outlined).containsExactly(archer.uuid());
+    } finally {
+      AxesKit.removeAxeExtension(hackles);
+    }
+  }
+
+  @Test
   void aThrowWithinTheBendSnapsOntoTheAttacker() {
     learn(1);
     FakeLiving behind = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, -10.5D);
@@ -171,6 +195,7 @@ class HacklesTest {
     Hackles hackles = learn(1);
     FakeLiving behind = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, -10.5D);
     target(behind);
+    bench.player.holding(FakeItem.empty());
     face(170F);
     hackles.onTick();
     bench.advance(64);

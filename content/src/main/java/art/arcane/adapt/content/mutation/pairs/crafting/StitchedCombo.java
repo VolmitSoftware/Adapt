@@ -48,6 +48,7 @@ public final class StitchedCombo extends PairAbility<StitchedCombo.Config> {
     return Math.min(byLevel(getConfig().stacksByLevel, level), Forging.points(wraps) / Math.max(1, getConfig().pointsPerStack));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !player.inventory().mainHand().isEmpty()) {

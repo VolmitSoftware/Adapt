@@ -70,6 +70,7 @@ public final class BlurWard extends PairAbility<BlurWard.Config> {
     statLore(v, onOff(level >= getConfig().refundAtLevel), 4);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker)

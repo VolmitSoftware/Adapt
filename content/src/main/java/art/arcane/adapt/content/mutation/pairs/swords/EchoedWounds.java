@@ -85,6 +85,7 @@ public final class EchoedWounds extends PairAbility<EchoedWounds.Config> {
   }
 
   /** Remembers each sword hit the player lands: who took it, how much, and when. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

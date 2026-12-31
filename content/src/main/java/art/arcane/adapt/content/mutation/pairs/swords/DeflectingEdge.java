@@ -77,6 +77,7 @@ public final class DeflectingEdge extends PairAbility<DeflectingEdge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef projectile)

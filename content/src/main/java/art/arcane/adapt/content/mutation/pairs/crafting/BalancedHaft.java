@@ -92,6 +92,7 @@ public final class BalancedHaft extends PairAbility<BalancedHaft.Config> {
     swings.remove(player.uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

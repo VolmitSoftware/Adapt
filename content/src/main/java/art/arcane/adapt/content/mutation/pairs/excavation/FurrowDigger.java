@@ -61,6 +61,7 @@ public final class FurrowDigger extends PairAbility<FurrowDigger.Config> {
     statLore(v, level >= getConfig().wetLevel ? "1" : "0", 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -41,6 +41,7 @@ public final class RedArc extends PairAbility<RedArc.Config> {
     statLore(v, Format.pc(byLevel(getConfig().strengthByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

@@ -43,6 +43,7 @@ public final class QuarrySwing extends PairAbility<QuarrySwing.Config> {
     statLore(v, byLevel(getConfig().capByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

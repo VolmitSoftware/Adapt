@@ -64,6 +64,7 @@ public final class Rockhammer extends PairAbility<Rockhammer.Config> {
     statLore(v, Format.f(cap / c.momentumPerBlock, 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();

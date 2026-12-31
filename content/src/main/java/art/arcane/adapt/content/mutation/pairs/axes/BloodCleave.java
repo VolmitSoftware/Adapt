@@ -66,6 +66,7 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     statLore(v, Format.duration(byLevel(getConfig().lanceCooldownMillisByLevel, level), 1), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

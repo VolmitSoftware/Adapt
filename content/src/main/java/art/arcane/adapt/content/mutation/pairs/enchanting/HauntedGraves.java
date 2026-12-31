@@ -73,6 +73,7 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
     statLore(v, Format.pc(byLevel(getConfig().bookChanceByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

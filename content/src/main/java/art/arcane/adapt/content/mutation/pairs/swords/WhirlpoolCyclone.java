@@ -51,6 +51,7 @@ public final class WhirlpoolCyclone extends PairAbility<WhirlpoolCyclone.Config>
     statLore(v, Format.f(byLevel(getConfig().bleedScaleByLevel, level), 2) + "x", 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

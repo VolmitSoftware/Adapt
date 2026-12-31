@@ -74,6 +74,7 @@ public final class FlowerOil extends PairAbility<FlowerOil.Config> {
     };
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
@@ -87,6 +88,7 @@ public final class FlowerOil extends PairAbility<FlowerOil.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);

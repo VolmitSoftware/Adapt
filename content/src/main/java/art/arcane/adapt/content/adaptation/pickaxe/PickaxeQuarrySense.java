@@ -51,6 +51,7 @@ import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.item.MaxDurability;
+import art.arcane.adapt.content.adaptation.pickaxe.QuarryMarkers.Renderer;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -59,6 +60,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
@@ -67,7 +69,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockScan;
@@ -106,7 +107,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       "deepslate_iron_ore", "deepslate_gold_ore", "deepslate_lapis_ore",
       "deepslate_diamond_ore", "deepslate_emerald_ore",
       "deepslate_redstone_ore");
-  private final Map<UUID, Long> markerGenerations = new ConcurrentHashMap<>();
+  private final QuarryMarkers markers = new QuarryMarkers();
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
   /** Per player, so another pickaxe type or a relog does not skip the cooldown the item overlay shows. */
   private final Cooldowns scanCooldowns = cooldowns();
@@ -412,84 +413,106 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   private void showOreMarker(PlayerRef p, WorldRef world, BlockScan.Match ore, int durationTicks, int scanRadius) {
     Loc location = new Loc(world, ore.x(), ore.y(), ore.z());
     Rgb color = preference(p, PickaxePreferences.GLOW).color(oreColor(ore.block()));
-    UUID playerId = p.uuid();
-    long generation = markerGenerations.getOrDefault(playerId, 0L);
-    Runnable show = () -> {
-      if (generation == markerGenerations.getOrDefault(playerId, 0L)) {
-        showOreMarkerAtRegion(p, world, ore, location, durationTicks, color);
-      }
-    };
+    QuarryMarkers.Marker marker = markers.reserve(p.uuid(), world.uid(), ore.x(), ore.y(), ore.z());
+    if (marker == null) {
+      return;
+    }
     int delay = MarkPort.current().renders(p) ? sonarDelay(Math.sqrt(ore.distanceSquared()), scanRadius) : 0;
-    if (delay > 0) {
-      AdaptApi.scheduler().runAt(location, show, delay);
-    } else {
-      AdaptApi.scheduler().runAt(location, show);
+    if (!AdaptApi.scheduler().runAt(location, () -> {
+      if (!markers.current(marker)) {
+        return;
+      }
+      if (!world.isChunkLoaded(ore.x() >> 4, ore.z() >> 4)
+          || (!ore.supplied() && !world.blockAt(ore.x(), ore.y(), ore.z()).type().equals(ore.block()))
+          || !AdaptApi.scheduler().runEntity(p, () -> reveal(p, marker, location, ore.block(), color, durationTicks),
+              () -> markers.discard(marker))) {
+        markers.discard(marker);
+      }
+    }, delay)) {
+      markers.discard(marker);
     }
   }
 
-  private void showOreMarkerAtRegion(PlayerRef p, WorldRef world, BlockScan.Match ore, Loc location,
-                                     int durationTicks, Rgb color) {
-    if (!world.isChunkLoaded(ore.x() >> 4, ore.z() >> 4)) {
+  private void reveal(PlayerRef player, QuarryMarkers.Marker marker, Loc location, Id material, Rgb color, int ticks) {
+    if (!player.isOnline() || !location.world().uid().equals(player.world().uid()) || !markers.current(marker)) {
+      markers.discard(marker);
       return;
     }
-    if (!ore.supplied() && !world.blockAt(ore.x(), ore.y(), ore.z()).type().equals(ore.block())) {
+    Renderer renderer = submitOre(this, player, location, material, color, ticks);
+    if (renderer == null) {
+      markers.discard(marker);
       return;
     }
-    showOre(this, p, location, ore.block(), color, durationTicks);
+    // The block can break on another region while the ports are submitting the mark or display.
+    if (!markers.shown(marker, renderer) || !AdaptApi.scheduler().runGlobal(() -> markers.discard(marker), ticks + 1L)) {
+      markers.discard(marker);
+      clearOre(marker.clear(renderer));
+    }
+  }
+
+  private void clearOre(QuarryMarkers.Clear marker) {
+    String key = marker.spot().key();
+    if (marker.renderer() == Renderer.MARK) {
+      MarkPort.current().clearViewerKey(getId().toString(), key, marker.viewer());
+    } else {
+      displays().clearViewerKey(getId().toString(), key, marker.viewer());
+    }
   }
 
   /** Shows {@code material} at {@code location} as a glowing block only {@code viewer} sees, on the owner's channel. */
   public static boolean showOre(Adaptation<?> owner, PlayerRef viewer, Loc location, Id material, Rgb color,
                                 int durationTicks) {
+    return submitOre(owner, viewer, location, material, color, durationTicks) != null;
+  }
+
+  private static Renderer submitOre(Adaptation<?> owner, PlayerRef viewer, Loc location, Id material, Rgb color,
+                                    int durationTicks) {
     MarkPort marks = MarkPort.current();
     String key = "ore-" + location.blockX() + ":" + location.blockY() + ":" + location.blockZ();
     if (marks.renders(viewer) && marks.box(owner.getId().toString(), key, viewer,
         new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ()), ORE_BOX,
         MarkStyle.outline(color).filled(0.18F).seenThroughWalls(), durationTicks)) {
-      return true;
+      return Renderer.MARK;
     }
     BlockStateRef block = items().blockState(material);
     if (block == null) {
-      return false;
+      return null;
     }
     return displays().showBlock(
         owner.getId().toString(),
-        "ore-" + location.blockX() + ":" + location.blockY() + ":" + location.blockZ(),
+        key,
         viewer,
         location,
         block,
         color,
         durationTicks
-    );
+    ) ? Renderer.DISPLAY : null;
   }
 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
-    UUID playerId = player.player().uuid();
-    markerGenerations.merge(playerId, 1L, Long::sum);
-    activeScans.remove(playerId);
-    BlockScan.cancel(this, playerId);
-    displays().clearViewer(getId().toString(), playerId);
-    MarkPort.current().clearViewer(getId().toString(), playerId);
+    clearViewer(player.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    BlockRef block = e.block();
-    if (!PickaxeVein.isOre(block.type())) {
-      return;
-    }
-    String key = "ore-" + block.x() + ":" + block.y() + ":" + block.z();
-    for (PlayerRef viewer : block.world().players()) {
-      MarkPort.current().clearViewerKey(getId().toString(), key, viewer.uuid());
-      displays().clearViewerKey(getId().toString(), key, viewer.uuid());
+    for (QuarryMarkers.Clear marker : markers.broken(e.block())) {
+      clearOre(marker);
     }
   }
 
   @Handle
+  public void on(PlayerChangedWorldEvent e) {
+    clearViewer(e.player().uuid());
+  }
+
+  @Handle
   public void on(PlayerQuitEvent e) {
-    UUID playerId = e.player().uuid();
-    markerGenerations.merge(playerId, 1L, Long::sum);
+    clearViewer(e.player().uuid());
+  }
+
+  private void clearViewer(UUID playerId) {
+    markers.clear(playerId);
     activeScans.remove(playerId);
     BlockScan.cancel(this, playerId);
     displays().clearViewer(getId().toString(), playerId);
@@ -498,6 +521,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
 
   @Override
   public void unregister() {
+    markers.close();
     activeScans.clear();
     BlockScan.cancelAll(this);
     displays().clearChannel(getId().toString());

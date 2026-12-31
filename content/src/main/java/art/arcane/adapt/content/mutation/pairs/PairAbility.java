@@ -11,6 +11,7 @@ import art.arcane.adapt.content.menu.MenuSheet;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.LearnerRoutes;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -26,7 +27,7 @@ import java.util.function.Supplier;
  *
  * @param <C> the ability's config
  */
-public abstract class PairAbility<C extends PairAbility.Config> extends Signature<C> {
+public abstract class PairAbility<C extends PairAbility.Config> extends Signature<C> implements LearnerRoutes.OptIn {
   private static final ThreadLocal<Object> CONTEXT = new ThreadLocal<>();
 
   protected PairAbility(MutationSlot slot, Class<C> config, Id icon) {

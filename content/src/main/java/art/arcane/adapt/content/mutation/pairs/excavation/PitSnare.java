@@ -59,6 +59,7 @@ public final class PitSnare extends PairAbility<PitSnare.Config> {
     statLore(v, byLevel(getConfig().pitsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

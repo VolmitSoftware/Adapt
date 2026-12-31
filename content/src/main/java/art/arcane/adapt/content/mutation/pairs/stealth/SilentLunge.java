@@ -52,6 +52,7 @@ public final class SilentLunge extends PairAbility<SilentLunge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);

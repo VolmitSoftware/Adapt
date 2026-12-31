@@ -40,6 +40,8 @@ import java.util.function.LongSupplier;
 public class Ticker {
   private static final long DEMAND_RECHECK_MILLIS = TickedObject.MIN_INTERVAL_MILLIS;
   private static final long SCHEDULE_RETRY_MILLIS = 1_000L;
+  private static final long STALL_MILLIS = 250L;
+  private static final int RECOVERY_TICKS = 4;
   private static final Comparator<TickRegistration> REGISTRATION_ORDER = Comparator
       .comparingLong((TickRegistration registration) -> registration.deadlineMillis)
       .thenComparingLong(registration -> registration.sequence);
@@ -272,6 +274,17 @@ public class Ticker {
     if (!hasTickDemand(ticked)) {
       scheduleIfCurrent(registration, dispatchRevision, addSaturated(now, DEMAND_RECHECK_MILLIS));
       return;
+    }
+
+    // If all slow passives resume at once they keep the same phase indefinitely. Only spread
+    // the original overdue deadline. A demand retry, burst or already deferred tick runs as usual.
+    if (tickSchedule.intervalMillis >= 1_000L && registration.deadlineMillis == tickSchedule.deadlineMillis
+        && now >= addSaturated(tickSchedule.deadlineMillis, STALL_MILLIS) && ticked.staggerAfterStall()) {
+      long offset = Math.floorMod(registration.sequence, RECOVERY_TICKS) * TickedObject.MIN_INTERVAL_MILLIS;
+      if (offset != 0) {
+        scheduleIfCurrent(registration, dispatchRevision, addSaturated(now, offset));
+        return;
+      }
     }
 
     long start = System.nanoTime();

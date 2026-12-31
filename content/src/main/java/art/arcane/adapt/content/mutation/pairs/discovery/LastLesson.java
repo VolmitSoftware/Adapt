@@ -51,6 +51,7 @@ public final class LastLesson extends PairAbility<LastLesson.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

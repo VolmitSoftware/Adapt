@@ -146,6 +146,7 @@ public final class MineralNotes extends PairAbility<MineralNotes.Config> {
     return kind == null ? 0 : read(player).getOrDefault(kind, 0);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

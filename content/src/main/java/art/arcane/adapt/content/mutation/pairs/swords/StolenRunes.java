@@ -64,6 +64,7 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
     statLore(v, Format.duration(byLevel(getConfig().targetCooldownMillisByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

@@ -57,6 +57,7 @@ public final class LearnedWeakness extends PairAbility<LearnedWeakness.Config> {
     statLore(v, Format.pc(level >= getConfig().armorIgnoreFromLevel ? getConfig().armorIgnore : 0D, 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

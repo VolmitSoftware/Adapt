@@ -60,6 +60,7 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
     statLore(v, Format.f(byLevel(getConfig().maxBlocksByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && MarrowSpends.level(player) > 0) {

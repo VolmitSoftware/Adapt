@@ -60,6 +60,7 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     statLore(v, Format.duration(getConfig().witherTicks * 50L, 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDamageEvent e) {

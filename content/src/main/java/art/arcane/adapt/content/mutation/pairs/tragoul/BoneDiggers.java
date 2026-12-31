@@ -64,6 +64,7 @@ public final class BoneDiggers extends PairAbility<BoneDiggers.Config> {
     statLore(v, Format.duration(byLevel(getConfig().restMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

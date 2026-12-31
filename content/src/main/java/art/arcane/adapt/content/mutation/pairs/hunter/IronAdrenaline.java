@@ -42,6 +42,7 @@ public final class IronAdrenaline extends PairAbility<IronAdrenaline.Config> {
     statLore(v, Format.pc(byLevel(getConfig().weightByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

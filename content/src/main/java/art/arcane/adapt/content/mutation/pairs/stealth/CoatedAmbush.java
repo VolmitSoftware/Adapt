@@ -64,6 +64,7 @@ public final class CoatedAmbush extends PairAbility<CoatedAmbush.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);

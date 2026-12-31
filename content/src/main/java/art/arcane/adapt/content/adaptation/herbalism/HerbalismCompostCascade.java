@@ -42,6 +42,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.world.BlockClicks;
+import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.fx.NatureLooks;
@@ -59,18 +60,20 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCascade.Config> {
@@ -87,6 +90,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   private static final int SCAN_BLOCK_BUDGET = 24576;
   private static final int PLAYER_STORAGE_SLOTS = 36;
   private static final int MAX_TRACKED_IMMATURE_CROPS = 512;
+  // Skip one held right-click repeat after an empty sweep without starting the item's success cooldown.
+  private static final long EMPTY_RETRY_TICKS = 2 * UseDebounce.REPEAT_TICKS;
   private static final DataKey<Byte> REWARD_KEY = DataKey.adapt("compost_cascade_reward", DataCodecs.BYTE);
   private static final Id COMPOSTER = Id.minecraft("composter");
   private static final Id AIR = Id.minecraft("air");
@@ -116,6 +121,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       "sweet_berries", "glow_berries"
   );
   private static final Set<Id> NON_CROPS = Set.of(Id.minecraft("chorus_plant"), Id.minecraft("sugar_cane"), Id.minecraft("bamboo"));
+  private final Map<UUID, Boolean> scanning = playerState();
+  private final Map<UUID, EmptyScan> emptyScans = playerState();
 
   public HerbalismCompostCascade() {
     super(ID);
@@ -137,8 +144,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     registerMilestone("challenge_herbalism_compost_1k", "herbalism.compost-cascade.items-composted", 1000, 300);
     registerMilestone("challenge_herbalism_compost_25k", "herbalism.compost-cascade.items-composted", 25000, 1000);
   }
-
-  /** A player who mutated Herbalism runs the cascade at the level Harvest Moon lends it. */
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
@@ -171,19 +176,29 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     if (action == InteractAction.RIGHT_CLICK_AIR && AdaptApi.scheduler().isRegionized()) {
       return;
     }
-    cascade(p, BlockClicks.aimed(e, 5), !e.hasBlock(), e);
+    BlockRef composter = BlockClicks.aimed(e, 5);
+    if (composter == null || !composter.type().equals(COMPOSTER) || p.hasCooldown(COMPOSTER)) {
+      return;
+    }
+
+    UUID id = p.uuid();
+    EmptyScan last = emptyScans.get(id);
+    if (last != null && last.repeated(composter)) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0 || scanning.putIfAbsent(id, true) != null) {
+      return;
+    }
+    try {
+      cascade(p, composter, level, e);
+    } finally {
+      scanning.remove(id);
+    }
   }
 
-  private void cascade(PlayerRef p, @Nullable BlockRef composter, boolean probe, PlayerInteractEvent e) {
-    if (!hasActiveAdaptation(p) || p.hasCooldown(COMPOSTER)) {
-      return;
-    }
-
-    if (composter == null || !composter.type().equals(COMPOSTER)) {
-      return;
-    }
-
-    if (probe && !ProtectionProbes.attemptBlockUse(p, composter)) {
+  private void cascade(PlayerRef p, BlockRef composter, int level, PlayerInteractEvent e) {
+    if (!e.hasBlock() && !ProtectionProbes.attemptBlockUse(p, composter)) {
       return;
     }
 
@@ -196,7 +211,6 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       return;
     }
 
-    int level = getActiveLevel(p);
     boolean lent = ownActiveLevel(p) <= 0;
     double fillChance = getFillChance(level);
     int maxItems = getMaxItems(level);
@@ -207,7 +221,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       return;
     }
 
-    CompostState state = new CompostState(oldLevel);
+    CompostState state = new CompostState(oldLevel, preference(p, MATERIALS), preferenceEnabled(p, RESERVE) ? 8 : 0);
     CompostBudget budget = splitBudget(maxItems);
     List<BlockRef> immatureCrops = new ArrayList<>();
 
@@ -223,8 +237,10 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     if (state.consumed <= 0) {
+      emptyScans.put(p.uuid(), new EmptyScan(world.uid(), composter.pos(), AdaptApi.platform().host().currentTick()));
       return;
     }
+    emptyScans.remove(p.uuid());
 
     int matured = masterworked(p)
         ? matureCrops(p, center, immatureCrops, immatureCrops.size(), true)
@@ -293,7 +309,10 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     for (EntityRef entity : world.nearbyEntities(center.position(), radius, radius, radius)) {
-      if (!(entity instanceof ItemEntityRef item) || state.phaseDone()) {
+      if (state.phaseDone()) {
+        break;
+      }
+      if (!(entity instanceof ItemEntityRef item)) {
         continue;
       }
 
@@ -308,7 +327,10 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         continue;
       }
 
-      int transferable = compostProcessCount(Math.max(0, stack.amount() - (preferenceEnabled(p, RESERVE) ? 8 : 0)), state.phaseLimit, state.phaseProcessed);
+      int transferable = state.transferable(stack);
+      if (transferable <= 0) {
+        continue;
+      }
       int remaining = stack.amount() - transferable;
       if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(item))
           || !ProtectionProbes.attemptItemPickup(p, item, remaining)
@@ -343,14 +365,23 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     double leafFillChance = getLeafFillChance(level, fillChance);
     int[] puffs = {0};
 
-    HerbalismField.scan(world, center, radius, SCAN_BLOCK_BUDGET, (BlockRef b) -> {
-      if (!preference(p, MATERIALS).allows(b.type())) {
+    // Ageability is a property of the block type. Remember irrelevant terrain for this sweep only.
+    Set<Id> ignored = new HashSet<>();
+    HerbalismField.scanUntil(world, center, radius, SCAN_BLOCK_BUDGET,
+        () -> state.phaseDone() && immatureCrops.size() >= MAX_TRACKED_IMMATURE_CROPS, (BlockRef b) -> {
+      Id type = b.type();
+      if (type.isAir() || ignored.contains(type)) {
         return;
       }
-      BlockStateRef ageable = b.state();
-      if (ageable.age() >= 0 && isCropCandidate(b.type())) {
+      if (!state.allows(type)) {
+        ignored.add(type);
+        return;
+      }
+      boolean leaf = isLeafBlock(type);
+      BlockStateRef ageable = (!leaf || !type.isMinecraft()) && isCropCandidate(type) ? b.state() : null;
+      if (ageable != null && ageable.age() >= 0) {
         if (ageable.age() < ageable.maxAge()) {
-          if (immatureCrops.size() < MAX_TRACKED_IMMATURE_CROPS && !AdaptApi.settings().isGrowthBlacklisted(b.type())) {
+          if (immatureCrops.size() < MAX_TRACKED_IMMATURE_CROPS && !AdaptApi.settings().isGrowthBlacklisted(type)) {
             immatureCrops.add(b);
           }
           return;
@@ -362,8 +393,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         return;
       }
 
-      if (consumeLeaves && !state.phaseDone() && isLeafBlock(b.type())) {
-        Id expectedLeafType = b.type();
+      if (consumeLeaves && !state.phaseDone() && leaf) {
+        Id expectedLeafType = type;
         if (Mutations.farmed(b) || !canBlockBreak(p, b.location())
             || !ProtectionProbes.attemptBlockBreakProbe(p, b)) {
           return;
@@ -387,6 +418,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
                   .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D));
           puffs[0]++;
         }
+      } else if (type.isMinecraft()) {
+        ignored.add(type);
       }
     });
   }
@@ -510,10 +543,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   private int compostStack(PlayerRef p, ItemRef stack, CompostState state, double fillChance, boolean forced) {
-    if (!preference(p, MATERIALS).allows(stack.type())) {
-      return 0;
-    }
-    int processCount = compostProcessCount(Math.max(0, stack.amount() - (preferenceEnabled(p, RESERVE) ? 8 : 0)), state.phaseLimit, state.phaseProcessed);
+    int processCount = state.transferable(stack);
     if (processCount <= 0) {
       return 0;
     }
@@ -715,7 +745,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   }
 
   private boolean isLeafBlock(Id type) {
-    return type.legacyName().endsWith("_LEAVES");
+    return type.isMinecraft() ? type.path().endsWith("_leaves") : type.legacyName().endsWith("_LEAVES");
   }
 
   public boolean isCompostable(Id type) {
@@ -859,7 +889,17 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
   record CompostBudget(int drops, int growth, int inventory) {
   }
 
+  /** Empty attempts leave vanilla interaction and the player's item cooldown untouched. */
+  private record EmptyScan(UUID world, BlockPos pos, long tick) {
+    boolean repeated(BlockRef target) {
+      long elapsed = AdaptApi.platform().host().currentTick() - tick;
+      return elapsed >= 0 && elapsed < EMPTY_RETRY_TICKS && pos.equals(target.pos()) && world.equals(target.world().uid());
+    }
+  }
+
   private static class CompostState {
+    private final HerbalismPreferences.Materials materials;
+    private final int reserve;
     private int compostLevel;
     private int processed;
     private int consumed;
@@ -869,8 +909,18 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     private int phaseProcessed;
     private int phaseLimit;
 
-    private CompostState(int compostLevel) {
+    private CompostState(int compostLevel, HerbalismPreferences.Materials materials, int reserve) {
       this.compostLevel = compostLevel;
+      this.materials = materials;
+      this.reserve = reserve;
+    }
+
+    private boolean allows(Id type) {
+      return materials == HerbalismPreferences.Materials.ALL || materials.allows(type);
+    }
+
+    private int transferable(ItemRef stack) {
+      return allows(stack.type()) ? compostProcessCount(stack.amount() - reserve, phaseLimit, phaseProcessed) : 0;
     }
 
     private void beginPhase(int limit) {

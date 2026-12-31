@@ -55,6 +55,7 @@ public final class PinnedStride extends PairAbility<PinnedStride.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

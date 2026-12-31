@@ -49,6 +49,7 @@ public final class HamstringFade extends PairAbility<HamstringFade.Config> {
     statLore(v, Format.f(byLevel(getConfig().distanceByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

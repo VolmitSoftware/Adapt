@@ -76,15 +76,15 @@ class FxViewersTest {
     FxViewers.bumpTick();
     FxViewers.Snapshot first = FxViewers.current();
     for (int i = 0; i < FxBudget.PER_VIEWER_EMISSION_CAP; i++) {
-      assertThat(first.tryEmit(0)).isTrue();
+      assertThat(first.tryEmit(0, FxBudget.PER_VIEWER_EMISSION_CAP)).isTrue();
     }
-    assertThat(first.tryEmit(0)).isFalse();
+    assertThat(first.tryEmit(0, FxBudget.PER_VIEWER_EMISSION_CAP)).isFalse();
 
     FxViewers.bumpTick();
     FxViewers.Snapshot second = FxViewers.current();
 
     assertThat(second).isSameAs(first);
-    assertThat(second.tryEmit(0)).isTrue();
+    assertThat(second.tryEmit(0, FxBudget.PER_VIEWER_EMISSION_CAP)).isTrue();
   }
 
   private static PlayerRef player() {

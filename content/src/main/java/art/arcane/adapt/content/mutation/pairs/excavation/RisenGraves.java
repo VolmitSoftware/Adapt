@@ -67,6 +67,7 @@ public final class RisenGraves extends PairAbility<RisenGraves.Config> {
     statLore(v, Format.duration(byLevel(getConfig().lastsTicksByLevel, level) * 50D, 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

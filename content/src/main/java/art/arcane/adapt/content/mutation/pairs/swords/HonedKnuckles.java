@@ -70,6 +70,7 @@ public final class HonedKnuckles extends PairAbility<HonedKnuckles.Config> {
     honedUntil.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);

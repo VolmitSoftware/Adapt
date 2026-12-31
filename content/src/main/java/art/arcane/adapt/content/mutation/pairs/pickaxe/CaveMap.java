@@ -60,6 +60,7 @@ public final class CaveMap extends PairAbility<CaveMap.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level)), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

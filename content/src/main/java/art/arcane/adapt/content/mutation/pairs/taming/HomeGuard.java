@@ -57,6 +57,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -105,6 +106,12 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
 
   @Override
   protected void onRuntimeActivated() {
+    // Later chunk loads and saves maintain the journal index. Discover preloaded chunks once per activation.
+    for (WorldRef world : AdaptApi.platform().host().worlds()) {
+      for (ChunkPos chunk : world.loadedChunks()) {
+        onChunk(world, chunk, () -> journal.owners(world, chunk));
+      }
+    }
     radiusHook = TamePetRoles.guardRadius((LivingRef pet) -> {
       PlayerRef owner = owner(pet);
       int level = owner == null ? 0 : guardLevel(owner, pet);
@@ -138,19 +145,25 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
       return;
     }
     double scan = getConfig().scanRadius;
-    List<LivingRef> guards = new ArrayList<>();
+    Map<LivingRef, String> guards = new LinkedHashMap<>();
     for (LivingRef pet : TamePets.near(player, scan)) {
-      if (TamePetRoles.role(pet) == TamePetRoles.Role.GUARD_SPOT && TamePetRoles.spot(pet) != null) {
-        guards.add(pet);
+      Loc spot = TamePetRoles.role(pet) == TamePetRoles.Role.GUARD_SPOT ? TamePetRoles.spot(pet) : null;
+      if (spot != null) {
+        guards.put(pet, HomeGuardPieces.spotKey(spot));
       } else if (pet.data().has(GUARD_LEVEL)) {
         AdaptApi.scheduler().runEntity(pet, () -> stand(pet, 0));
       }
     }
     List<String> registered = new ArrayList<>(spots.getOr(player, List::of));
-    boolean changed = registered.removeIf((String key) -> abandoned(player, key, guards, scan));
+    if (guards.isEmpty() && registered.isEmpty()) {
+      return;
+    }
+    Loc at = player.location();
+    boolean changed = registered.removeIf((String key) -> !guards.containsValue(key) && abandoned(at, key, scan));
     int cap = byLevel(getConfig().spotsByLevel, level);
-    for (LivingRef guard : guards) {
-      String key = HomeGuardPieces.spotKey(TamePetRoles.spot(guard));
+    for (Map.Entry<LivingRef, String> entry : guards.entrySet()) {
+      LivingRef guard = entry.getKey();
+      String key = entry.getValue();
       boolean held = registered.contains(key);
       if (!held && registered.size() < cap) {
         registered.add(key);
@@ -166,20 +179,9 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
   }
 
   /** A registered spot in reach that no guard keeps any more. */
-  private static boolean abandoned(PlayerRef player, String key, List<LivingRef> guards, double scan) {
+  private static boolean abandoned(Loc at, String key, double scan) {
     Loc spot = HomeGuardPieces.parseSpot(key);
-    if (spot == null) {
-      return true;
-    }
-    if (!spot.sameWorld(player.location()) || spot.distanceSquared(player.location()) > scan * scan) {
-      return false;
-    }
-    for (LivingRef guard : guards) {
-      if (key.equals(HomeGuardPieces.spotKey(TamePetRoles.spot(guard)))) {
-        return false;
-      }
-    }
-    return true;
+    return spot == null || (spot.sameWorld(at) && spot.distanceSquared(at) <= scan * scan);
   }
 
   /** Stamps {@code guard} with {@code level} and its speed share, or takes both off at 0. */
@@ -192,10 +194,14 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
       guard.removeModifier(Attributes.MOVEMENT_SPEED, SPEED_KEY);
       return;
     }
-    guard.data().set(GUARD_LEVEL, level);
+    if (stamp(guard) != level) {
+      guard.data().set(GUARD_LEVEL, level);
+    }
     if (guard.hasAttribute(Attributes.MOVEMENT_SPEED)) {
-      guard.setModifier(Attributes.MOVEMENT_SPEED, new AttributeMod(SPEED_KEY, getConfig().speedShare,
-          AttributeOperation.ADD_MULTIPLIED_BASE));
+      AttributeMod speed = new AttributeMod(SPEED_KEY, getConfig().speedShare, AttributeOperation.ADD_MULTIPLIED_BASE);
+      if (!speed.equals(guard.modifier(Attributes.MOVEMENT_SPEED, SPEED_KEY))) {
+        guard.setModifier(Attributes.MOVEMENT_SPEED, speed);
+      }
     }
   }
 
@@ -237,15 +243,22 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
     if (blocks.isEmpty()) {
       return;
     }
-    Map<UUID, Guard> guards = guards(at);
-    if (guards.isEmpty()) {
-      return;
-    }
+    Map<UUID, Guard> guards = null;
     Map<UUID, List<BlockRef>> owned = new HashMap<>();
     List<BlockRef> spared = new ArrayList<>();
     for (BlockRef block : blocks) {
       OwnedPlacements.Mark mark = OwnedPlacements.at(block);
-      Guard guard = mark == null ? null : guards.get(mark.owner());
+      if (mark == null) {
+        continue;
+      }
+      // A blast through natural terrain needs no search for guards, even for an offline owner.
+      if (guards == null) {
+        guards = guards(at);
+        if (guards.isEmpty()) {
+          return;
+        }
+      }
+      Guard guard = guards.get(mark.owner());
       if (guard == null) {
         continue;
       }
@@ -259,6 +272,9 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
       } else {
         owned.computeIfAbsent(mark.owner(), (UUID id) -> new ArrayList<>()).add(block);
       }
+    }
+    if (guards == null) {
+      return;
     }
     HomeGuardPieces.removeAll(blocks, spared);
     for (Map.Entry<UUID, List<BlockRef>> entry : owned.entrySet()) {
@@ -427,13 +443,23 @@ public final class HomeGuard extends PairAbility<HomeGuard.Config> {
     PlayerRef player = e.player();
     AdaptApi.scheduler().runEntity(player, () -> {
       for (WorldRef world : AdaptApi.platform().host().worlds()) {
-        Set<ChunkPos> chunks = new HashSet<>(journal.chunks(world));
-        chunks.addAll(world.loadedChunks());
-        for (ChunkPos chunk : chunks) {
-          returned(player, world, chunk);
+        for (ChunkPos chunk : journal.chunks(world)) {
+          onChunk(world, chunk, () -> returned(player, world, chunk));
         }
       }
     }, getConfig().rebuildDelayTicks);
+  }
+
+  private void onChunk(WorldRef world, ChunkPos chunk, Runnable action) {
+    if (AdaptApi.scheduler().owns(world, chunk.x(), chunk.z())) {
+      action.run();
+    } else {
+      AdaptApi.scheduler().runAt(new Loc(world, chunk.x() << 4, 0D, chunk.z() << 4), () -> {
+        if (isRuntimeRegistered()) {
+          action.run();
+        }
+      });
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)

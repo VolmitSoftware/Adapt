@@ -74,6 +74,7 @@ public final class BoneRoll extends PairAbility<BoneRoll.Config> {
   }
 
   /** Runs after Untouchable's HIGHEST roll, on the falls it left alone. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (!e.isCancelled() && e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef player && e.damage() > 0D

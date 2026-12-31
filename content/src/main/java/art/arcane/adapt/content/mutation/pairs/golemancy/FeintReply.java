@@ -85,6 +85,7 @@ public final class FeintReply extends PairAbility<FeintReply.Config> {
   }
 
   /** A hit that primes Untouchable's recovery jump: remembers who struck, until the recovery window closes. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void struck(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.damage() <= 0D || getActiveLevel(player) <= 0) {

@@ -95,6 +95,7 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
     statLore(v, Format.f(byLevel(getConfig().damagePerSecondByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.AttackContext hit = resolveAttackContext(e);

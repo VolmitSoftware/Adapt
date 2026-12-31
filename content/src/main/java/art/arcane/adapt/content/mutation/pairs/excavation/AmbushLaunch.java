@@ -56,6 +56,7 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
     statLore(v, "x" + Format.f(multiplier(level), 2), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {

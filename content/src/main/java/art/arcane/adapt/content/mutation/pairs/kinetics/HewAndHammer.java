@@ -65,6 +65,7 @@ public final class HewAndHammer extends PairAbility<HewAndHammer.Config> {
   }
 
   /** Whether the target held a shield up as the axe hit arrived, read before Shield Splitter or vanilla lowers it. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOWEST)
   public void shieldBefore(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef p && e.entity() instanceof LivingRef target && ItemKinds.isAxe(p.inventory().mainHand())

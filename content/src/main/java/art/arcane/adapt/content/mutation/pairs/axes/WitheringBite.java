@@ -68,6 +68,7 @@ public final class WitheringBite extends PairAbility<WitheringBite.Config> {
     statLore(v, Format.duration(byLevel(getConfig().secondsByLevel, level) * 1000L, 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

@@ -1433,8 +1433,9 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   public void onTick() {
     rides.tick(this::withPlayerThread);
     // A player can stand still for most of the window and still lose health or start moving at the end.
-    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
-      if (getLevel(player) > 0 && !rewinding.containsKey(player.uuid())) {
+    for (PlayerProfile learner : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = learner.player();
+      if (player != null && player.isOnline() && !rewinding.containsKey(player.uuid())) {
         withPlayerThread(player, () -> captureSnapshot(player));
       }
     }

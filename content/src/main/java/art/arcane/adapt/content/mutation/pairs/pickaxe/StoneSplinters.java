@@ -51,6 +51,7 @@ public final class StoneSplinters extends PairAbility<StoneSplinters.Config> {
     statLore(v, getConfig().reach, 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

@@ -56,6 +56,7 @@ public final class ReturnRift extends PairAbility<ReturnRift.Config> {
     statLore(v, Format.f(getConfig().maxShooterDistance, 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {

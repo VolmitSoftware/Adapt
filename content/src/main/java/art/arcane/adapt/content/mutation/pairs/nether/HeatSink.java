@@ -88,6 +88,7 @@ public final class HeatSink extends PairAbility<HeatSink.Config> {
   }
 
   /** The hit's damage before any shield or guard touches it, kept for the block that may follow. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef defender && !AbilityDamage.dealing() && getActiveLevel(defender) > 0) {

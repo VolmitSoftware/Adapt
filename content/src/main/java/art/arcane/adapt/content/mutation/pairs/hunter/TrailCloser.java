@@ -38,6 +38,7 @@ public final class TrailCloser extends PairAbility<TrailCloser.Config> {
     statLore(v, Format.f(byLevel(getConfig().extraBlocksByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

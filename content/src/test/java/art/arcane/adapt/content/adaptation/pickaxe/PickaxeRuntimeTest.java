@@ -6,6 +6,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
+import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
@@ -58,8 +59,13 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class PickaxeRuntimeTest {
   @TempDir
@@ -84,6 +90,7 @@ class PickaxeRuntimeTest {
   @AfterEach
   void stop() {
     adapt.close();
+    AdaptPorts.uninstall(MarkPort.class);
     assertThat(adapt.handlerFailures()).isEmpty();
   }
 
@@ -423,6 +430,95 @@ class PickaxeRuntimeTest {
   }
 
   @Test
+  void aBreakClearsOnlyViewersOfThatQuarryMarkerInThatWorld() {
+    PickaxeQuarrySense quarry = learn(PickaxeQuarrySense.class, 1);
+    player.setSneaking(true);
+    FakePlayer bystander = platform.player("Bystander", 1D, 61D, 0D);
+    RecordingDisplays displays = new RecordingDisplays();
+    AdaptPorts.install(ViewerDisplayPort.class, displays);
+    world.set(3, 60, 0, "diamond_ore");
+    BlockRef target = world.blockAt(3, 60, 0);
+    quarry.on(new BlockBreakEvent(bystander, target, true, 0));
+    assertThat(displays.cleared).isEmpty();
+
+    sense();
+    adapt.awaitTicks(() -> !displays.shown.isEmpty(), 5_000L);
+    FakeWorld other = new FakeWorld("different");
+    quarry.on(new BlockBreakEvent(bystander, other.set(3, 60, 0, "diamond_ore").blockAt(3, 60, 0), true, 0));
+    quarry.on(new BlockBreakEvent(bystander, world.set(4, 60, 0, "diamond_ore").blockAt(4, 60, 0), true, 0));
+    assertThat(displays.cleared).isEmpty();
+
+    quarry.on(new BlockBreakEvent(bystander, target, true, 0));
+    quarry.on(new BlockBreakEvent(bystander, target, true, 0));
+    assertThat(displays.cleared).containsExactly(player.uuid() + "/ore-3:60:0");
+  }
+
+  @Test
+  void aBreakDuringTheSonarDelayCancelsTheRevealEvenIfTheOreIsReplaced() {
+    PickaxeQuarrySense quarry = learn(PickaxeQuarrySense.class, 1);
+    player.setSneaking(true);
+    MarkPort marks = mock(MarkPort.class);
+    when(marks.renders(any())).thenReturn(true);
+    AdaptPorts.install(MarkPort.class, marks);
+    RecordingDisplays displays = new RecordingDisplays();
+    AdaptPorts.install(ViewerDisplayPort.class, displays);
+    world.set(3, 60, 0, "diamond_ore");
+    sense();
+    adapt.awaitTicks(() -> stat("pickaxe.quarry-sense.scans") == 1D, 5_000L);
+    quarry.on(new BlockBreakEvent(player, world.blockAt(3, 60, 0), true, 0));
+    platform.scheduler().advance(25);
+    verify(marks, never()).box(any(), any(), any(), any(), any(), any(), anyInt());
+    assertThat(displays.shown).isEmpty();
+    assertThat(displays.cleared).isEmpty();
+  }
+
+  @Test
+  void aClientOutlineClearsOnceWithoutTouchingTheDisplayFallback() {
+    PickaxeQuarrySense quarry = learn(PickaxeQuarrySense.class, 1);
+    player.setSneaking(true);
+    MarkPort marks = mock(MarkPort.class);
+    when(marks.renders(any())).thenReturn(true);
+    when(marks.box(any(), any(), any(), any(), any(), any(), anyInt())).thenReturn(true);
+    AdaptPorts.install(MarkPort.class, marks);
+    RecordingDisplays displays = new RecordingDisplays();
+    AdaptPorts.install(ViewerDisplayPort.class, displays);
+    world.set(3, 60, 0, "diamond_ore");
+    sense();
+    adapt.awaitTicks(() -> stat("pickaxe.quarry-sense.scans") == 1D, 5_000L);
+    platform.scheduler().advance(25);
+    quarry.on(new BlockBreakEvent(player, world.blockAt(3, 60, 0), true, 0));
+    verify(marks).clearViewerKey(PickaxeQuarrySense.ID.toString(), "ore-3:60:0", player.uuid());
+    assertThat(displays.cleared).isEmpty();
+  }
+
+  @Test
+  void staleQuarryExpiryCannotForgetARenewedRevealOrAnotherViewer() {
+    QuarryMarkers markers = new QuarryMarkers();
+    QuarryMarkers.Marker old = markers.reserve(player.uuid(), world.uid(), 3, 60, 0);
+    QuarryMarkers.Marker renewed = markers.reserve(player.uuid(), world.uid(), 3, 60, 0);
+    QuarryMarkers.Marker other = markers.reserve(UUID.randomUUID(), world.uid(), 3, 60, 0);
+    QuarryMarkers.Marker delayed = markers.reserve(UUID.randomUUID(), world.uid(), 3, 60, 0);
+    markers.shown(old, QuarryMarkers.Renderer.DISPLAY);
+    markers.shown(renewed, QuarryMarkers.Renderer.DISPLAY);
+    markers.shown(other, QuarryMarkers.Renderer.DISPLAY);
+    markers.discard(old);
+
+    QuarryMarkers.Marker duplicate = markers.reserve(player.uuid(), world.uid(), 3, 60, 0);
+    markers.shown(duplicate, QuarryMarkers.Renderer.DISPLAY);
+    assertThat(markers.broken(world.blockAt(3, 60, 0))).containsExactlyInAnyOrder(
+        renewed.clear(QuarryMarkers.Renderer.DISPLAY), other.clear(QuarryMarkers.Renderer.DISPLAY));
+    assertThat(markers.current(delayed)).isFalse();
+    assertThat(markers.shown(delayed, QuarryMarkers.Renderer.DISPLAY)).isFalse();
+    QuarryMarkers.Marker quit = markers.reserve(player.uuid(), world.uid(), 3, 60, 0);
+    markers.clear(player.uuid());
+    assertThat(markers.current(quit)).isFalse();
+    QuarryMarkers.Marker shutdown = markers.reserve(player.uuid(), world.uid(), 3, 60, 0);
+    markers.close();
+    assertThat(markers.current(shutdown)).isFalse();
+    assertThat(markers.reserve(player.uuid(), world.uid(), 3, 60, 0)).isNull();
+  }
+
+  @Test
   void quarrySenseCooldownCoversEveryPickaxeAndOutlastsARelog() {
     learn(PickaxeQuarrySense.class, 1);
     player.setSneaking(true);
@@ -586,6 +682,7 @@ class PickaxeRuntimeTest {
 
   private static final class RecordingDisplays implements ViewerDisplayPort {
     private final List<String> shown = new ArrayList<>();
+    private final List<String> cleared = new ArrayList<>();
 
     @Override
     public boolean showBlock(String channel, String key, PlayerRef viewer, Loc location, BlockStateRef block,
@@ -626,6 +723,7 @@ class PickaxeRuntimeTest {
 
     @Override
     public void clearViewerKey(String channel, String key, UUID viewerId) {
+      cleared.add(viewerId + "/" + key);
     }
 
     @Override

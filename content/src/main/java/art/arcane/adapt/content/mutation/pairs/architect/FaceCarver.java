@@ -56,6 +56,7 @@ public final class FaceCarver extends PairAbility<FaceCarver.Config> {
     statLore(v, byLevel(getConfig().durabilityByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

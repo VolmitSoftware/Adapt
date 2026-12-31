@@ -50,6 +50,7 @@ public final class DeepBurrow extends PairAbility<DeepBurrow.Config> {
     statLore(v, byLevel(getConfig().stoneByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

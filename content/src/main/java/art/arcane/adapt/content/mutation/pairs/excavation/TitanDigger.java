@@ -36,6 +36,7 @@ public final class TitanDigger extends PairAbility<TitanDigger.Config> {
     statLore(v, level >= getConfig().deeperLevel ? "1" : "0", 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

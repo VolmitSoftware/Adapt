@@ -46,6 +46,7 @@ public final class HonedFocus extends PairAbility<HonedFocus.Config> {
     statLore(v, getConfig().maxSteps, 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

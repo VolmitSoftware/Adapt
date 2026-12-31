@@ -35,6 +35,7 @@ public final class LushSense extends PairAbility<LushSense.Config> {
     statLore(v, Format.pc(byLevel(getConfig().radiusShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {

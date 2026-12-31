@@ -99,6 +99,7 @@ public final class RingCount extends PairAbility<RingCount.Config> {
     return held == null ? 0 : Math.max(0, held);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     Id type = e.block().type();

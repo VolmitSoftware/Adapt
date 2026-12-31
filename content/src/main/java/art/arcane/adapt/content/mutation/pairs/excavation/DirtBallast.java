@@ -59,6 +59,7 @@ public final class DirtBallast extends PairAbility<DirtBallast.Config> implement
     return ORDER;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

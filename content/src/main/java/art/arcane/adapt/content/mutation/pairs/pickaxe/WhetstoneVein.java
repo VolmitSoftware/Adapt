@@ -51,6 +51,7 @@ public final class WhetstoneVein extends PairAbility<WhetstoneVein.Config> {
     statLore(v, byLevel(getConfig().maxStepsByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

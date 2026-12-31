@@ -42,6 +42,7 @@ public final class BriarBlood extends PairAbility<BriarBlood.Config> {
     statLore(v, Format.f(byLevel(getConfig().multiplierByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !inField(player)) {

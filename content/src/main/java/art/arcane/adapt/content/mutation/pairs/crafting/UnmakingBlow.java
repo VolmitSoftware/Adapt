@@ -75,6 +75,7 @@ public final class UnmakingBlow extends PairAbility<UnmakingBlow.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

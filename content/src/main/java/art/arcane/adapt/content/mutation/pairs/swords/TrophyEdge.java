@@ -59,6 +59,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

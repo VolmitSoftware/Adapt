@@ -133,6 +133,7 @@ public final class Greenstep extends PairAbility<Greenstep.Config> {
   }
 
   /** Your first hit within the window on a creature that cannot see you becomes a Death Mark opening. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     MeleeContext combat = resolveMeleeContext(e);

@@ -48,6 +48,7 @@ public final class BoneTreats extends PairAbility<BoneTreats.Config> {
     statLore(v, Format.f(byLevel(getConfig().healByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && MarrowSpends.level(player) > 0) {

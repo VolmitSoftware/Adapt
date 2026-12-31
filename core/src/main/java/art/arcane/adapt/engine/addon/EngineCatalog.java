@@ -15,6 +15,7 @@ import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,7 @@ import java.util.Optional;
 /** The running core's content as the API sees it: built-in content and every addon's alike. */
 final class EngineCatalog implements ContentCatalog {
   private final AddonLifecycle addons;
+  private volatile LearnableIndex learnable;
 
   EngineCatalog(AddonLifecycle addons) {
     this.addons = addons;
@@ -52,25 +54,48 @@ final class EngineCatalog implements ContentCatalog {
 
   @Override
   public Optional<Adaptation<?>> adaptation(Id id) {
-    for (Adaptation<?> adaptation : adaptations()) {
-      if (adaptation.getId().equals(id)) {
-        return Optional.of(adaptation);
-      }
-    }
     SkillRegistry registry = addons.registry();
-    return registry == null ? Optional.empty() : Optional.ofNullable(registry.getAdaptation(id));
+    if (registry == null || id == null) {
+      return Optional.empty();
+    }
+    Adaptation<?> found = learnable(registry).byId.get(id);
+    return Optional.ofNullable(found == null ? registry.getAdaptation(id) : found);
   }
 
   @Override
   public List<Adaptation<?>> adaptations() {
     SkillRegistry registry = addons.registry();
-    List<Adaptation<?>> found = new ArrayList<>();
-    if (registry != null) {
-      for (Skill<?> skill : registry.getAllSkills()) {
-        found.addAll(skill.getAdaptations());
+    return registry == null ? List.of() : learnable(registry).ordered;
+  }
+
+  // The registry's runtime index omits disabled skills and includes upgrades. Catalog lookups must
+  // search the learnable list first, including disabled skills, in the same order as adaptations().
+  private LearnableIndex learnable(SkillRegistry registry) {
+    long revision = registry.getCatalogRevision();
+    LearnableIndex current = learnable;
+    // During install and replacement, activation hooks see the new skill before the revision advances.
+    // Those hooks must see the live catalog and must not publish a half-installed snapshot.
+    boolean changing = Thread.holdsLock(registry);
+    if (!changing && current != null && current.registry == registry && current.revision == revision) {
+      return current;
+    }
+    List<Adaptation<?>> ordered = new ArrayList<>();
+    Map<Id, Adaptation<?>> byId = new HashMap<>();
+    for (Skill<?> skill : registry.getAllSkills()) {
+      for (Adaptation<?> adaptation : skill.getAdaptations()) {
+        ordered.add(adaptation);
+        byId.putIfAbsent(adaptation.getId(), adaptation);
       }
     }
-    return List.copyOf(found);
+    LearnableIndex built = new LearnableIndex(registry, revision, List.copyOf(ordered), Map.copyOf(byId));
+    if (!changing) {
+      learnable = built;
+    }
+    return built;
+  }
+
+  private record LearnableIndex(SkillRegistry registry, long revision, List<Adaptation<?>> ordered,
+                                Map<Id, Adaptation<?>> byId) {
   }
 
   @Override

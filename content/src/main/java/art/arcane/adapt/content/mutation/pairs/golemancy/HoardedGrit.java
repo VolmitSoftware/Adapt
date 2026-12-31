@@ -93,6 +93,7 @@ public final class HoardedGrit extends PairAbility<HoardedGrit.Config> {
     statLore(v, Format.duration(byLevel(getConfig().saveCooldownMillisByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

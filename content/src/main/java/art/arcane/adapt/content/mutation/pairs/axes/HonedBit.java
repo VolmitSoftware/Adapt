@@ -138,6 +138,7 @@ public final class HonedBit extends PairAbility<HonedBit.Config> {
     return Outcome.QUIET;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext swing = resolveMeleeContext(e, ItemKinds::isAxe);

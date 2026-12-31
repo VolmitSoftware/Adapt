@@ -63,6 +63,7 @@ public final class WeaversMachete extends PairAbility<WeaversMachete.Config> {
     statLore(v, byLevel(getConfig().plantsPerItemByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (getActiveLevel(e.player()) <= 0) {

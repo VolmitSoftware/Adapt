@@ -37,6 +37,8 @@ public final class HerbalismGrowthPulses {
   private static final int PLAYER_CHECKS_PER_TICK = 32;
   private static final int LOCATION_SAMPLES_PER_TICK = 32;
   private static final int MUTATIONS_PER_TICK = 16;
+  private static final GrowthWorkBudget SAMPLE_BUDGET = new GrowthWorkBudget(2 * LOCATION_SAMPLES_PER_TICK);
+  private static final GrowthWorkBudget MUTATION_BUDGET = new GrowthWorkBudget(2 * MUTATIONS_PER_TICK);
   private static final int COMPLETIONS_PER_TICK = 16;
   private static final int MAX_QUEUED_SAMPLES = 4096;
   private static final int MAX_QUEUED_MUTATIONS = 4096;
@@ -225,10 +227,11 @@ public final class HerbalismGrowthPulses {
 
     long now = System.currentTimeMillis();
     int level = owner.getActiveLevel(p);
-    if (level > 0) {
-      beam.hold(p, planner.plan(p, level).radius());
+    Pulse plan = level > 0 ? planner.plan(p, level) : null;
+    if (plan != null) {
+      beam.hold(p, plan.radius());
     }
-    if (level <= 0 || pendingPulses.contains(id) || AdaptApi.players().find(p).isEmpty()) {
+    if (plan == null || pendingPulses.contains(id) || AdaptApi.players().find(p).isEmpty()) {
       nextCheckAt.put(id, now + IDLE_CHECK_MILLIS);
       queuePlayer(id);
       return;
@@ -236,14 +239,15 @@ public final class HerbalismGrowthPulses {
 
     pendingPulses.add(id);
     nextCheckAt.put(id, now + PULSE_INTERVAL_MILLIS);
-    startGrowthPulse(p, planner.plan(p, level));
+    startGrowthPulse(p, plan);
     planner.started(p, level);
     queuePlayer(id);
   }
 
   private void startGrowthPulse(PlayerRef p, Pulse plan) {
     double radius = plan.radius();
-    int sampleCount = plan.samples();
+    // A full queue used to generate every random offset just to discard it.
+    int sampleCount = Math.min(plan.samples(), MAX_QUEUED_SAMPLES - queuedSamples.get());
     if (sampleCount <= 0) {
       pendingPulses.remove(p.uuid());
       return;
@@ -276,7 +280,7 @@ public final class HerbalismGrowthPulses {
   }
 
   private void processLocationSamples() {
-    int attempts = workFor(queuedSamples.get(), LOCATION_SAMPLES_PER_TICK);
+    int attempts = SAMPLE_BUDGET.take(AdaptApi.clock().tick(), workFor(queuedSamples.get(), LOCATION_SAMPLES_PER_TICK));
     for (int i = 0; i < attempts; i++) {
       GrowthSample sample = locationSamples.poll();
       if (sample == null) {
@@ -292,6 +296,10 @@ public final class HerbalismGrowthPulses {
   private void inspectLocationSample(GrowthSample sample) {
     BlockRef block = sample.location.world().blockAt(sample.location);
     if (sample.surfaceOnly && block.world().highestBlockY(sample.location.blockX(), sample.location.blockZ()) + 1 != block.y()) {
+      completeGrowthSample(sample.pulse, 0);
+      return;
+    }
+    if (block.type().isAir()) {
       completeGrowthSample(sample.pulse, 0);
       return;
     }
@@ -325,10 +333,16 @@ public final class HerbalismGrowthPulses {
   }
 
   private void processMutations(long now) {
-    int attempts = workFor(queuedMutations.get(), MUTATIONS_PER_TICK);
+    GrowthMutation first = mutations.peek();
+    if (first == null || first.dueAt > now) {
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    int attempts = MUTATION_BUDGET.take(tick, workFor(queuedMutations.get(), MUTATIONS_PER_TICK));
     for (int i = 0; i < attempts; i++) {
       GrowthMutation mutation = mutations.peek();
       if (mutation == null || mutation.dueAt > now) {
+        MUTATION_BUDGET.refund(tick, attempts - i);
         break;
       }
       mutations.poll();

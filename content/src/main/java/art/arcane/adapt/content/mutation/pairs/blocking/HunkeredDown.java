@@ -129,6 +129,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || getActiveLevel(p) <= 0) {

@@ -80,6 +80,7 @@ public final class NextInLine extends PairAbility<NextInLine.Config> {
     swings.put(p.uuid(), new Swing(target.uuid(), AdaptApi.clock().tick(), p.attackStrength()));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef p)

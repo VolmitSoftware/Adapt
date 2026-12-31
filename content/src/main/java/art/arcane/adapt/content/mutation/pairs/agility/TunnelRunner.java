@@ -52,6 +52,7 @@ public final class TunnelRunner extends PairAbility<TunnelRunner.Config> {
     statLore(v, Format.duration(getConfig().holdMillis, 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

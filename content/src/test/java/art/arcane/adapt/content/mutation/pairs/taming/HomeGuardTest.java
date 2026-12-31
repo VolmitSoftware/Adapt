@@ -34,6 +34,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Taming leading Architect, second ability: a spot guard saves its owner's placed blocks from explosions. */
 class HomeGuardTest {
@@ -124,6 +127,29 @@ class HomeGuardTest {
     List<BlockRef> blast = explode(10, theirs, wild);
 
     assertThat(blast).containsExactly(theirs, wild);
+  }
+
+  @Test
+  void aBlastThroughNaturalTerrainSkipsTheGuardSearch() {
+    PetMob bystander = world.add(spy(new PetMob(Id.minecraft("cow"), new Loc(world, 5D, Y, 0D))));
+    world.set(10, Y, 0, "stone");
+    BlockRef natural = world.blockAt(10, Y, 0);
+    List<BlockRef> blocks = new ArrayList<>(List.of(natural));
+
+    pets.handler(HomeGuard.class).blast(natural.location(), blocks);
+
+    assertThat(blocks).containsExactly(natural);
+    verify(bystander, never()).location();
+  }
+
+  @Test
+  void anUnownedFirstBlockDoesNotHidePlacedBlocksLaterInTheBlast() {
+    BlockRef natural = world.set(9, Y, 0, "stone").blockAt(9, Y, 0);
+    BlockRef placed = placed(10, Y, 0, PLANKS, pets.player);
+
+    assertThat(explode(10, natural, placed)).containsExactly(natural);
+    pets.bench.advance(SETTLED);
+    assertThat(placed.type()).isEqualTo(PLANKS);
   }
 
   @Test

@@ -12,6 +12,26 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class BoundedSphereScanTest {
   @Test
+  void denseRowSkippingPreservesEveryCoordinateInShellOrder() {
+    int radius = 8;
+    var cursor = BoundedSphereScan.cursor(radius, radius, Integer.MAX_VALUE, 41);
+    for (int shell = 0; shell <= radius; shell++) {
+      for (int z = -shell; z <= shell; z++) {
+        for (int y = -shell; y <= shell; y++) {
+          for (int x = -shell; x <= shell; x++) {
+            if (Math.max(Math.max(Math.abs(x), Math.abs(y)), Math.abs(z)) == shell
+                && x * x + y * y + z * z <= radius * radius) {
+              assertThat(cursor.advance()).isTrue();
+              assertThat(new int[]{cursor.x(), cursor.y(), cursor.z()}).containsExactly(x, y, z);
+            }
+          }
+        }
+      }
+    }
+    assertThat(cursor.advance()).isFalse();
+  }
+
+  @Test
   void stopsAtBudgetWithoutDuplicatesOrOutOfRangeOffsets() {
     int radius = 29;
     int budget = 1024;

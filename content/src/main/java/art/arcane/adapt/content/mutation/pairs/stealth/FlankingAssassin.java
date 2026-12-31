@@ -93,6 +93,7 @@ public final class FlankingAssassin extends PairAbility<FlankingAssassin.Config>
     engaged.remove(e.entity().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);

@@ -57,6 +57,7 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
     statLore(v, Format.pc(byLevel(getConfig().rearBonus, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void blindside(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);

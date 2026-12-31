@@ -30,6 +30,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /** Rift leading Blocking, third ability: Stepping Between blinks the guard in front of a struck ally. */
 class SteppingBetweenTest {
@@ -169,6 +172,23 @@ class SteppingBetweenTest {
     raise();
 
     assertThat(bench.player.location().x()).isGreaterThan(15D);
+  }
+
+  @Test
+  void guardsComeFromTheAbilityIndexAndMustBeInTheVictimsWorld() {
+    learn(1);
+    SteppingBetween step = bench.handler("rift", "blocking", AbilitySlot.THIRD, SteppingBetween.class);
+    FakeLiving victim = spy(wolf);
+    Loc start = bench.player.location();
+    bench.player.moveTo(new Loc(bench.platform.host().world("elsewhere", true), start.x(), start.y(), start.z()));
+
+    step.on(new EntityDamageByEntityEvent(victim, attacker, attacker, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY));
+    verify(victim, never()).world();
+    bench.player.moveTo(start);
+    raise();
+
+    assertThat(bench.player.location()).isEqualTo(start);
   }
 
   @Test

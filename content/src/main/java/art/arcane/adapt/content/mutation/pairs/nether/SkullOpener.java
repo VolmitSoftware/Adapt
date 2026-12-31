@@ -75,6 +75,7 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (marks.isEmpty()) {

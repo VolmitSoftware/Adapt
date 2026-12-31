@@ -65,6 +65,7 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
     statLore(v, Format.f(byLevel(getConfig().maxWardByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !SeaborneWet.isWet(player)) {

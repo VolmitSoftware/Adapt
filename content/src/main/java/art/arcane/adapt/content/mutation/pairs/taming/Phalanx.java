@@ -118,6 +118,7 @@ public final class Phalanx extends PairAbility<Phalanx.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef owner = e.player();

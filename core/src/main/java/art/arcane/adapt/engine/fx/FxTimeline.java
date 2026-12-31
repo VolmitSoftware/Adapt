@@ -33,6 +33,8 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
   private final Predicate<PlayerRef> skipped = WorldEmitter.fallbackSkip();
   private Id skill;
   private Id partner;
+  private FxKind kind;
+  private PlayerRef cause;
   private boolean simple;
   private PlayerRef only;
   private final AtomicBoolean advancePending = new AtomicBoolean();
@@ -99,6 +101,8 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
 
   /** Applies the effects mode: simple particles, and only the causing player under PER_PLAYER. */
   private FxTimeline moded(FxKind kind, PlayerRef cause) {
+    this.kind = kind;
+    this.cause = cause;
     simple = FxModes.degraded(kind);
     only = simple ? FxModes.audience(kind, cause) : null;
     return this;
@@ -251,7 +255,7 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
 
     double progress = durationTicks <= 1 ? 1.0D : (double) tick / (durationTicks - 1);
     WorldEmitter created = WorldEmitter.create(world, anchorX, anchorY, anchorZ, priority, cullRadius, particlesOn,
-        soundsOn, color, this::fail, skipped);
+        soundsOn, color, this::fail, skipped).caused(kind, cause);
     if (simple) {
       created.simplify();
     }

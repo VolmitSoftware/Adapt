@@ -13,6 +13,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +32,8 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
       new Vec3(1.02D, 1.02D, 1.02D), Quat.IDENTITY);
 
   private final Map<Key, Shown> displays = new ConcurrentHashMap<>();
+  // A clear can race both the trip to the block's region and the spawn itself.
+  private final Map<Key, Object> pending = new HashMap<>();
 
   private PrivateBlockDisplays() {
   }
@@ -124,11 +128,35 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
 
   private boolean submit(Key displayKey, PlayerRef viewer, Loc location, BlockStateRef block, Rgb glowColor,
                          Transform transform, int ticks) {
+    Object request = new Object();
+    synchronized (pending) {
+      pending.put(displayKey, request);
+    }
+    Runnable show = () -> {
+      try {
+        synchronized (pending) {
+          if (pending.get(displayKey) != request) {
+            return;
+          }
+        }
+        spawn(displayKey, request, viewer, location, block, glowColor, transform, ticks);
+      } finally {
+        synchronized (pending) {
+          pending.remove(displayKey, request);
+        }
+      }
+    };
     if (Tasks.isOwnedByCurrentRegion(location)) {
-      spawn(displayKey, viewer, location, block, glowColor, transform, ticks);
+      show.run();
       return true;
     }
-    return Tasks.runAt(location, () -> spawn(displayKey, viewer, location, block, glowColor, transform, ticks));
+    if (Tasks.runAt(location, show)) {
+      return true;
+    }
+    synchronized (pending) {
+      pending.remove(displayKey, request);
+    }
+    return false;
   }
 
   @Override
@@ -143,7 +171,15 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
 
   @Override
   public void clearViewerKey(String channel, String key, UUID viewerId) {
-    clear((Key entry) -> entry.equals(new Key(channel, key, viewerId)));
+    Key target = new Key(channel, key, viewerId);
+    Shown shown;
+    synchronized (pending) {
+      pending.remove(target);
+      shown = displays.remove(target);
+    }
+    if (shown != null) {
+      remove(shown.display());
+    }
   }
 
   @Override
@@ -151,8 +187,8 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
     clear((Key key) -> key.channel().equals(channel));
   }
 
-  private void spawn(Key key, PlayerRef viewer, Loc location, BlockStateRef block, Rgb glowColor, Transform transform,
-                     int ticks) {
+  private void spawn(Key key, Object request, PlayerRef viewer, Loc location, BlockStateRef block, Rgb glowColor,
+                     Transform transform, int ticks) {
     if (!viewer.isOnline()) {
       return;
     }
@@ -173,34 +209,46 @@ public final class PrivateBlockDisplays implements ViewerDisplayPort {
       return;
     }
     Shown shown = new Shown(display, location.blockPos());
-    Shown previous = displays.put(key, shown);
+    Shown previous;
+    boolean accepted;
+    synchronized (pending) {
+      accepted = pending.remove(key, request);
+      previous = accepted ? displays.put(key, shown) : null;
+    }
+    if (!accepted) {
+      remove(display);
+      return;
+    }
     if (previous != null) {
       remove(previous.display());
     }
-    Tasks.runEntity(viewer, () -> {
-      if (displays.get(key) == shown && display.isValid()) {
-        AdaptCore.platform().viewers().showEntity(viewer, display);
-      }
-    });
-    if (ticks <= 0) {
-      return;
-    }
-    Tasks.runAt(location, () -> {
+    Runnable retire = () -> {
       if (displays.remove(key, shown)) {
         remove(display);
       }
-    }, ticks);
+    };
+    boolean scheduled = Tasks.runEntity(viewer, () -> {
+      if (displays.get(key) == shown && display.isValid()) {
+        AdaptCore.platform().viewers().showEntity(viewer, display);
+      }
+    }, retire);
+    if (!scheduled || (ticks > 0 && !Tasks.runAt(location, retire, ticks))) {
+      retire.run();
+    }
   }
 
   private void clear(Predicate<Key> matches) {
-    for (Key key : List.copyOf(displays.keySet())) {
-      if (!matches.test(key)) {
-        continue;
-      }
-      Shown shown = displays.remove(key);
-      if (shown != null) {
-        remove(shown.display());
-      }
+    List<Shown> removed = new ArrayList<>();
+    synchronized (pending) {
+      pending.keySet().removeIf(matches);
+      displays.forEach((key, shown) -> {
+        if (matches.test(key) && displays.remove(key, shown)) {
+          removed.add(shown);
+        }
+      });
+    }
+    for (Shown shown : removed) {
+      remove(shown.display());
     }
   }
 

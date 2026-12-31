@@ -44,6 +44,7 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
     statLore(v, Format.pc(byLevel(getConfig().wetBonus, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player) || AbilityDamage.dealing()

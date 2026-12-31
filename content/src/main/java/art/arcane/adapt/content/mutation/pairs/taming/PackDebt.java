@@ -136,6 +136,7 @@ public final class PackDebt extends PairAbility<PackDebt.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void before(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef owner && getActiveLevel(owner) > 0 && PetEvents.level(ChronosBorrowedTime.ID, owner) > 0) {

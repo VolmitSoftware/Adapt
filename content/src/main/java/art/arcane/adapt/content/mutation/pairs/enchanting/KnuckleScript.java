@@ -75,6 +75,7 @@ public final class KnuckleScript extends PairAbility<KnuckleScript.Config> {
     statLore(v, Format.duration(byLevel(getConfig().durationMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

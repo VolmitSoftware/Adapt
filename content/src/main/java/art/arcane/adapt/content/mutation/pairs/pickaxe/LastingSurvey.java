@@ -47,6 +47,7 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
     statLore(v, Format.duration(byLevel(getConfig().memoryMillisByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {

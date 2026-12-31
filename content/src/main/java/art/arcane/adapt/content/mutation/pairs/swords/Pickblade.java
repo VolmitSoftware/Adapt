@@ -58,6 +58,7 @@ public final class Pickblade extends PairAbility<Pickblade.Config> {
     statLore(v, Format.pc(byLevel(getConfig().damageFactorByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOWEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

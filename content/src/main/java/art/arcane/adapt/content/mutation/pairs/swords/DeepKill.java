@@ -72,6 +72,7 @@ public final class DeepKill extends PairAbility<DeepKill.Config> {
     statLore(v, String.valueOf(byLevel(getConfig().tierCapByLevel, level)), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !underground(player)) {

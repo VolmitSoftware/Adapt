@@ -63,6 +63,7 @@ public final class LavaLunge extends PairAbility<LavaLunge.Config> {
     statLore(v, byLevel(getConfig().lavaBlocksByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef attacker) || getActiveLevel(attacker) <= 0) {

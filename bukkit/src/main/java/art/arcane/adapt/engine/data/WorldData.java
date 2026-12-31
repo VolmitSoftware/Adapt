@@ -22,70 +22,75 @@ import art.arcane.adapt.Adapt;
 import art.arcane.adapt.engine.data.unit.Earnings;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.util.common.parallel.MultiBurst;
-import art.arcane.adapt.util.common.scheduling.J;
 import art.arcane.volmlib.util.bukkit.WorldIdentity;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.format.Form;
 import art.arcane.volmlib.util.function.Consumer4;
 import art.arcane.volmlib.util.io.CountingDataInputStream;
-import art.arcane.volmlib.util.mantle.io.IOWorkerCodecSupport;
-import art.arcane.volmlib.util.mantle.runtime.IOWorker;
 import art.arcane.volmlib.util.mantle.runtime.Mantle;
-import art.arcane.volmlib.util.mantle.runtime.MantleChunk;
 import art.arcane.volmlib.util.mantle.runtime.MantleDataAdapter;
 import art.arcane.volmlib.util.mantle.runtime.MantleHooks;
-import art.arcane.volmlib.util.mantle.runtime.TectonicPlate;
 import art.arcane.volmlib.util.matter.IrisMatter;
 import art.arcane.volmlib.util.matter.Matter;
 import art.arcane.volmlib.util.matter.MatterSlice;
-import art.arcane.volmlib.util.parallel.HyperLockSupport;
-import art.arcane.volmlib.util.parallel.MultiBurstSupport;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.world.WorldSaveEvent;
-import org.bukkit.event.world.WorldUnloadEvent;
+import org.bukkit.entity.Player;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public class WorldData extends TickedObject {
+  private static final int REGION_EDGE_BLOCKS = 16;
   private static final KMap<World, WorldData> mantles = new KMap<>();
+  // Worlds that unloaded. Whatever a stale reference opens for one of them closes again on its next tick.
+  private static final Set<World> retired = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+  // Held to open or close a world's data, so one folder never has two open mantles.
+  private static final Object LIFECYCLE = new Object();
 
   static {
     AdaptSlices.register();
   }
 
   private final World world;
+  private final NamespacedKey worldKey;
   private final int minHeight;
   private final AdaptMantle mantle;
+  private final MantleUpkeep upkeep;
 
   public WorldData(World world) {
     super("world-data", world.getUID().toString(), 30_000);
     this.world = world;
     this.minHeight = world.getMinHeight();
-    NamespacedKey worldKey = WorldIdentity.key(world);
-    mantle = createMantle(
+    this.worldKey = WorldIdentity.key(world);
+    mantle = openMantle(
         world.getName(),
         Adapt.instance.getDataFolder("data", "mantle", worldKey.getNamespace(), worldKey.getKey()),
         world.getMaxHeight() - minHeight
     );
+    upkeep = new MantleUpkeep(mantle, world.getName(), MultiBurst.burst, System::currentTimeMillis);
   }
 
-  private static AdaptMantle createMantle(String worldName, File dataFolder, int worldHeight) {
+  static AdaptMantle openMantle(String worldName, File dataFolder, int worldHeight) {
+    AdaptMantle unsaved = UnsavedMantles.take(dataFolder, worldHeight);
+    if (unsaved != null) {
+      return unsaved;
+    }
     MantleDataAdapter<Matter> adapter = createAdapter(WorldData::readSection);
     SpatialMantleMigration.migrate(worldName, dataFolder, worldHeight, adapter, createAdapter(WorldData::readSpatialSection));
-    MantleHooks hooks = createHooks();
-    art.arcane.volmlib.util.mantle.Mantle.RegionIO<TectonicPlate<Matter>> regionIO =
-        createRegionIO(dataFolder, worldHeight, adapter, hooks);
-    return new AdaptMantle(dataFolder, worldHeight, MultiBurst.burst, regionIO, adapter, hooks);
+    return new AdaptMantle(dataFolder, worldHeight, MultiBurst.burst, adapter, createHooks());
   }
 
   private static MantleDataAdapter<Matter> createAdapter(SectionReader reader) {
@@ -242,35 +247,6 @@ public class WorldData extends TickedObject {
     };
   }
 
-  private static art.arcane.volmlib.util.mantle.Mantle.RegionIO<TectonicPlate<Matter>> createRegionIO(File dataFolder,
-                                                                                                      int worldHeight,
-                                                                                                      MantleDataAdapter<Matter> adapter,
-                                                                                                      MantleHooks hooks) {
-    IOWorker<TectonicPlate<Matter>> worker = new IOWorker<>(
-        dataFolder,
-        IOWorkerCodecSupport.identity(),
-        128,
-        (name, millis) -> Adapt.debug("Acquired mantle channel for " + name + " in " + millis + "ms")
-    );
-
-    return new art.arcane.volmlib.util.mantle.Mantle.RegionIO<>() {
-      @Override
-      public TectonicPlate<Matter> read(String name) throws IOException {
-        return worker.read(name, (regionName, in) -> TectonicPlate.read(worldHeight, in, true, adapter, hooks));
-      }
-
-      @Override
-      public void write(String name, TectonicPlate<Matter> region) throws IOException {
-        worker.write(name, "adapt", ".bin", region, TectonicPlate::write);
-      }
-
-      @Override
-      public void close() throws IOException {
-        worker.close();
-      }
-    };
-  }
-
   /** Writes every loaded world's mantle while the content and API that encode its stored items still run. */
   public static void saveAll() {
     for (Map.Entry<World, WorldData> entry : List.copyOf(mantles.entrySet())) {
@@ -283,14 +259,44 @@ public class WorldData extends TickedObject {
   }
 
   public static void stop() {
+    UnsavedMantles.closeAll();
     for (Map.Entry<World, WorldData> entry : List.copyOf(mantles.entrySet())) {
-      try {
-        entry.getValue().unregister();
-      } catch (RuntimeException failure) {
-        Adapt.error("Could not close the mantle data of world " + entry.getKey().getName(), failure);
-      }
+      close(entry.getKey(), entry.getValue());
     }
     mantles.clear();
+  }
+
+  /** Opens the data of a world that loaded. */
+  static void load(World world) {
+    retired.remove(world);
+    of(world);
+  }
+
+  /** Writes the data of a world that is being saved, off the game thread. Its regions stay loaded. */
+  static void save(World world) {
+    WorldData data = mantles.get(world);
+    if (data != null) {
+      data.upkeep.requestSave();
+    }
+  }
+
+  /** Writes and closes the data of a world that is unloading. */
+  static void unload(World world) {
+    synchronized (LIFECYCLE) {
+      retired.add(world);
+      WorldData data = mantles.get(world);
+      if (data != null) {
+        close(world, data);
+      }
+    }
+  }
+
+  private static void close(World world, WorldData data) {
+    try {
+      data.unregister();
+    } catch (RuntimeException failure) {
+      Adapt.error("Could not close the mantle data of world " + world.getName(), failure);
+    }
   }
 
   public static Optional<WorldData> loaded(World world) {
@@ -298,11 +304,38 @@ public class WorldData extends TickedObject {
   }
 
   public static WorldData of(World world) {
-    return mantles.computeIfAbsent(world, key -> {
-      WorldData data = new WorldData(key);
-      data.activateRuntime();
+    WorldData data = mantles.get(world);
+    return data == null ? open(world) : data;
+  }
+
+  private static WorldData open(World world) {
+    synchronized (LIFECYCLE) {
+      WorldData present = mantles.get(world);
+      if (present != null) {
+        return present;
+      }
+      NamespacedKey key = WorldIdentity.key(world);
+      for (Map.Entry<World, WorldData> entry : mantles.entrySet()) {
+        WorldData other = entry.getValue();
+        if (!key.equals(other.worldKey)) {
+          continue;
+        }
+        // The same folder under another World object: a world that loaded again, or a stale reference to the old one.
+        if (retired.contains(world) || !retired.contains(entry.getKey())) {
+          return other;
+        }
+        close(entry.getKey(), other);
+      }
+      WorldData data = new WorldData(world);
+      try {
+        data.activateRuntime();
+      } catch (RuntimeException | Error failure) {
+        close(world, data);
+        throw failure;
+      }
+      mantles.put(world, data);
       return data;
-    });
+    }
   }
 
   public double getEarningsMultiplier(Block block) {
@@ -345,8 +378,9 @@ public class WorldData extends TickedObject {
     mantle.iterateExisting(chunkX, chunkZ, type, (x, y, z, value) -> visitor.accept(baseX + x, y + minHeight, baseZ + z, value));
   }
 
+  /** Writes the region of block column {@code x, z} now and keeps it loaded. False when it is in use. */
   public boolean savePlate(int x, int z) {
-    return mantle.saveIdleTectonicPlates(List.of(Mantle.key(x >> 9, z >> 9))).isEmpty();
+    return mantle.save(Mantle.key(x >> 9, z >> 9));
   }
 
   public double reportEarnings(Block block) {
@@ -361,30 +395,53 @@ public class WorldData extends TickedObject {
     return 1 / (double) (e.getEarnings() == 0 ? 1 : e.getEarnings());
   }
 
+  @Override
   public void unregister() {
-    try {
-      super.unregister();
-      mantle.close();
-    } finally {
-      mantles.remove(world);
+    synchronized (LIFECYCLE) {
+      try {
+        super.unregister();
+      } finally {
+        mantles.remove(world, this);
+        closeMantle();
+      }
     }
   }
 
-  @EventHandler
-  public void on(WorldSaveEvent e) {
-    if (e.getWorld() != world) return;
-    J.a(mantle::saveAll);
-  }
-
-  @EventHandler
-  public void on(WorldUnloadEvent e) {
-    if (e.getWorld() != world) return;
-    unregister();
+  private void closeMantle() {
+    try {
+      mantle.close();
+    } catch (RuntimeException | Error failure) {
+      UnsavedMantles.keep(mantle);
+      throw failure;
+    }
   }
 
   @Override
   public void onTick() {
-    mantle.trim(60_000);
+    if (retired.contains(world)) {
+      close(world, this);
+      return;
+    }
+    UnsavedMantles.retry(MultiBurst.burst, System.currentTimeMillis());
+    if (mantle.getLoadedRegionCount() > 0) {
+      upkeep.requestEviction(occupiedRegions());
+    }
+  }
+
+  // Regions with a player in or right beside them. Evicting one would make its next block event read it from disk.
+  Set<Long> occupiedRegions() {
+    Set<Long> occupied = new HashSet<>();
+    for (Player player : world.getPlayers()) {
+      Location location = player.getLocation();
+      int x = location.getBlockX();
+      int z = location.getBlockZ();
+      for (int regionX = (x - REGION_EDGE_BLOCKS) >> 9; regionX <= (x + REGION_EDGE_BLOCKS) >> 9; regionX++) {
+        for (int regionZ = (z - REGION_EDGE_BLOCKS) >> 9; regionZ <= (z + REGION_EDGE_BLOCKS) >> 9; regionZ++) {
+          occupied.add(Mantle.key(regionX, regionZ));
+        }
+      }
+    }
+    return occupied;
   }
 
   @FunctionalInterface
@@ -410,37 +467,6 @@ public class WorldData extends TickedObject {
     public Object readNode(DataInputStream din) throws IOException {
       din.skipNBytes(valueBytes);
       return new Object();
-    }
-  }
-
-  private static final class AdaptMantle extends Mantle<Matter> {
-    private AdaptMantle(File dataFolder,
-                        int worldHeight,
-                        MultiBurstSupport ioBurst,
-                        Mantle.RegionIO<TectonicPlate<Matter>> regionIO,
-                        MantleDataAdapter<Matter> adapter,
-                        MantleHooks hooks) {
-      super(dataFolder, worldHeight, new HyperLockSupport(), ioBurst, regionIO, adapter, hooks);
-    }
-
-    private <T> void iterateExisting(int chunkX, int chunkZ, Class<T> type, Consumer4<Integer, Integer, Integer, T> visitor) {
-      int regionX = chunkX >> 5;
-      int regionZ = chunkZ >> 5;
-      if (isClosed() || !hasTectonicPlate(regionX, regionZ)) {
-        return;
-      }
-      TectonicPlate<Matter> plate = accessRegion(regionX, regionZ);
-      while (!plate.pin()) {
-        plate = accessRegion(regionX, regionZ);
-      }
-      try {
-        MantleChunk<Matter> chunk = plate.get(chunkX & 31, chunkZ & 31);
-        if (chunk != null && !chunk.isClosed()) {
-          chunk.iterate(type, visitor);
-        }
-      } finally {
-        plate.unpin();
-      }
     }
   }
 }

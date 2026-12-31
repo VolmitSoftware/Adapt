@@ -54,6 +54,7 @@ public final class GeodePicking extends PairAbility<GeodePicking.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

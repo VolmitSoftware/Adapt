@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -63,8 +64,8 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
   static final DataKey<String> INFUSION = DataKey.adapt("infusion", DataCodecs.STRING);
   private static final DataKey<String> LORE = DataKey.adapt("infusion_lore", DataCodecs.STRING);
   private static final Id POTION = Id.minecraft("potion");
-  private static final List<EquipmentSlot> WORN = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
-      EquipmentSlot.FEET);
+  private static final List<EquipmentSlot> EQUIPPED = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+      EquipmentSlot.FEET, EquipmentSlot.MAIN_HAND);
   private static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
   private static final long PASS_MILLIS = 1000L;
   private static final int PASS_TICKS = 20;
@@ -148,6 +149,7 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
 
   @Override
   public void onTick() {
+    // Anyone can borrow a piece, and equipment change events are unavailable on older Bukkit servers.
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       if (player != null && player.isOnline()) {
         AdaptApi.scheduler().runEntity(player, () -> wear(player));
@@ -157,32 +159,39 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
 
   /** Drains every infused piece {@code player} wears or holds and gives the strongest of each effect once. */
   void wear(PlayerRef player) {
-    Map<Id, Integer> strongest = new LinkedHashMap<>();
-    for (EquipmentSlot slot : WORN) {
-      ItemRef piece = player.inventory().armor(slot);
-      ItemRef drained = drain(player, piece, strongest);
-      if (drained != null) {
-        player.inventory().setArmor(slot, drained);
+    PlayerInventoryRef inventory = player.inventory();
+    Map<Id, Integer> strongest = null;
+    for (EquipmentSlot slot : EQUIPPED) {
+      boolean held = slot == EquipmentSlot.MAIN_HAND;
+      ItemRef piece = held ? inventory.mainHand() : inventory.armor(slot);
+      if (piece == null || piece.isEmpty()) {
+        continue;
+      }
+      String stored = piece.data().get(INFUSION);
+      if (stored == null || (held && Armor.is(piece))) {
+        continue;
+      }
+      Infusion infusion = Infusion.read(stored);
+      if (infusion == null) {
+        continue;
+      }
+      if (strongest == null) {
+        strongest = new LinkedHashMap<>();
+      }
+      ItemRef drained = drain(player, piece, infusion, strongest);
+      if (held) {
+        inventory.setMainHand(drained);
+      } else {
+        inventory.setArmor(slot, drained);
       }
     }
-    ItemRef held = player.inventory().mainHand();
-    if (held != null && !held.isEmpty() && !Armor.is(held)) {
-      ItemRef drained = drain(player, held, strongest);
-      if (drained != null) {
-        player.inventory().setMainHand(drained);
-      }
-    }
-    for (Map.Entry<Id, Integer> effect : strongest.entrySet()) {
-      give(player, effect.getKey(), effect.getValue());
+    if (strongest != null) {
+      strongest.forEach((Id type, Integer amplifier) -> give(player, type, amplifier));
     }
   }
 
-  /** The piece one pass later, or null when it carries no infusion; adds its effects to {@code strongest}. */
-  private @Nullable ItemRef drain(PlayerRef wearer, @Nullable ItemRef piece, Map<Id, Integer> strongest) {
-    Infusion infusion = piece == null || piece.isEmpty() ? null : Infusion.read(piece.data().get(INFUSION));
-    if (infusion == null) {
-      return null;
-    }
+  /** The piece one pass later, adding its effects to {@code strongest}. */
+  private ItemRef drain(PlayerRef wearer, ItemRef piece, Infusion infusion, Map<Id, Integer> strongest) {
     List<Charge> left = new ArrayList<>(infusion.charges().size());
     for (Charge charge : infusion.charges()) {
       strongest.merge(charge.type(), charge.amplifier(), Math::max);

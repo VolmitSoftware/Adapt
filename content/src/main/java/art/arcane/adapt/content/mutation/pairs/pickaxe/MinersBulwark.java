@@ -82,6 +82,7 @@ public final class MinersBulwark extends PairAbility<MinersBulwark.Config> {
   private record Blast(EntityDamageEvent hit) {
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

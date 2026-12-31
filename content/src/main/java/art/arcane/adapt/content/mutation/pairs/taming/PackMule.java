@@ -75,6 +75,7 @@ public final class PackMule extends PairAbility<PackMule.Config> {
     PetSaddlebags.spill(e);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

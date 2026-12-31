@@ -127,6 +127,15 @@ abstract class MatterWorldTestBase extends AdaptTestBase {
     return itemOps;
   }
 
+  /**
+   * Makes every region write of the world fail until the returned file is deleted. Only before the first write.
+   */
+  File blockWrites(String key) throws IOException {
+    File blocker = new File(mantleFolder(key), ".tmp");
+    assertThat(blocker.createNewFile()).isTrue();
+    return blocker;
+  }
+
   World world(String key) {
     return world(key, SpatialWorldFixture.MIN_HEIGHT, SpatialWorldFixture.MAX_HEIGHT);
   }

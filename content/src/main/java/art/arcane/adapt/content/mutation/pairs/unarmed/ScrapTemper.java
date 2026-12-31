@@ -157,6 +157,7 @@ public final class ScrapTemper extends PairAbility<ScrapTemper.Config> {
   }
 
   /** Spends one Temper on a bare-hand hit on a hostile creature, with the damage and the armor bite. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

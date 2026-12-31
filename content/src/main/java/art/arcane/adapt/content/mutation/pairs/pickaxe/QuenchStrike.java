@@ -51,6 +51,7 @@ public final class QuenchStrike extends PairAbility<QuenchStrike.Config> {
     statLore(v, byLevel(getConfig().quenchesByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

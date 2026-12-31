@@ -64,6 +64,7 @@ public final class DugIn extends PairAbility<DugIn.Config> {
     statLore(v, Format.duration(byLevel(getConfig().windowMillisByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
@@ -82,6 +83,7 @@ public final class DugIn extends PairAbility<DugIn.Config> {
     window.state = e.block().state();
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || player.isBlocking() || getActiveLevel(player) <= 0) {

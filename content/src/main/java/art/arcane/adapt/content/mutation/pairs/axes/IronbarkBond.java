@@ -64,6 +64,7 @@ public final class IronbarkBond extends PairAbility<IronbarkBond.Config> {
     statLore(v, Format.f(byLevel(getConfig().healByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

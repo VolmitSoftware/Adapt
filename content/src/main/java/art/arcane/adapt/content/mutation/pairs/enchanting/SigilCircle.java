@@ -50,6 +50,7 @@ public final class SigilCircle extends PairAbility<SigilCircle.Config> {
     statLore(v, Format.pc(getConfig().playerCap, 0), 4);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef defender) || e.damage() <= 0D || !defender.isBlocking()

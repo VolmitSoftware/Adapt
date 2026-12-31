@@ -55,6 +55,7 @@ public final class ArcaneAegis extends PairAbility<ArcaneAegis.Config> {
     statLore(v, Format.f(byLevel(getConfig().pointsPerDamageByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || e.isCancelled() || e.damage() <= 0D || getActiveLevel(p) <= 0

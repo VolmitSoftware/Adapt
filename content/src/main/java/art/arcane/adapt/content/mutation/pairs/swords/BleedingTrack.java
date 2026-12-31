@@ -52,6 +52,7 @@ public final class BleedingTrack extends PairAbility<BleedingTrack.Config> {
     statLore(v, Format.pc(byLevel(getConfig().bonusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {
@@ -68,6 +69,7 @@ public final class BleedingTrack extends PairAbility<BleedingTrack.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void mark(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

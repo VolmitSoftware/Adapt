@@ -47,6 +47,7 @@ public final class DriftwoodHide extends PairAbility<DriftwoodHide.Config> {
     statLore(v, Format.duration(byLevel(getConfig().sprayMillis, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void wet(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
@@ -60,6 +61,7 @@ public final class DriftwoodHide extends PairAbility<DriftwoodHide.Config> {
         .burst(Particles.SPLASH, 5, 0.3D);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

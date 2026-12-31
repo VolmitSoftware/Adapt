@@ -110,6 +110,7 @@ public final class RubbleGuard extends PairAbility<RubbleGuard.Config> {
     return taken;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void mined(BlockBreakEvent e) {
     PlayerRef p = e.player();
