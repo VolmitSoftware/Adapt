@@ -134,14 +134,8 @@ public final class PackBuilds {
         if (!config.isEnabled()) {
             return null;
         }
-        URI releaseUrl = null;
-        if (!config.getReleaseUrl().isEmpty() && config.getExternalUrl().isEmpty() && !config.isMerged()) {
-            try {
-                releaseUrl = URI.create(config.getReleaseUrl());
-            } catch (IllegalArgumentException malformed) {
-                AdaptLog.warn("pack.releaseUrl is not an address: " + malformed.getMessage());
-            }
-        }
+        boolean fetches = config.getExternalUrl().isEmpty() && !config.isMerged();
+        URI releaseUrl = fetches ? releaseUrl(config.getReleaseUrl(), adapt) : null;
         PackBuilds builds = new PackBuilds(catalog, adapt, AdaptEnvironment.dataDirectory().resolve("pack"), releaseUrl, stockSha1, executor,
                 config.bakeThreadCount(), PackBake::build);
         AdaptPorts.install(PackSource.class, builds.source());
@@ -151,6 +145,19 @@ public final class PackBuilds {
             builds.refetching = Tasks.ar(builds::refetch, REFETCH_TICKS);
         }
         return builds;
+    }
+
+    /** Where the pack of Adapt {@code adapt} is released, by the configured {@code address}; null when blank or malformed. */
+    static URI releaseUrl(String address, String adapt) {
+        if (address.isEmpty()) {
+            return null;
+        }
+        try {
+            return URI.create(address.replace("{version}", adapt));
+        } catch (IllegalArgumentException malformed) {
+            AdaptLog.warn("pack.releaseUrl is not an address: " + malformed.getMessage());
+            return null;
+        }
     }
 
     /** The stock pack's SHA-1 stored next to {@code anchor}'s classes, or null when the jar holds none. */

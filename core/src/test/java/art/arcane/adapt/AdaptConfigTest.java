@@ -18,10 +18,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdaptConfigTest {
     @Test
     void stockPackUsesCloudflareOnNewAndExistingServers() throws IOException {
-        String cloudflare = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip";
+        String cloudflare = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v{version}.zip";
         assertThat(new AdaptConfig().getPack().getReleaseUrl()).isEqualTo(cloudflare);
         for (String legacy : List.of("https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip",
-                "https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip")) {
+                "https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip",
+                "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip")) {
             AdaptConfig config = TomlCodec.fromToml("[pack]\nreleaseUrl = \"" + legacy + "\"", AdaptConfig.class);
             config.normalize();
             assertThat(config.getPack().getReleaseUrl()).isEqualTo(cloudflare);

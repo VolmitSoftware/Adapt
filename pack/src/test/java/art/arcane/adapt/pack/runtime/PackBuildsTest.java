@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.StringReader;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,6 +35,7 @@ import java.util.zip.ZipOutputStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PackBuildsTest {
@@ -41,6 +43,15 @@ class PackBuildsTest {
 
     @TempDir
     Path cache;
+
+    @Test
+    void theReleaseAddressNamesTheRunningVersion() {
+        assertEquals(URI.create("https://packs.example/Adapt.Pack.v3.1.0.zip"),
+                PackBuilds.releaseUrl("https://packs.example/Adapt.Pack.v{version}.zip", "3.1.0"));
+        assertEquals(URI.create("https://packs.example/own.zip"), PackBuilds.releaseUrl("https://packs.example/own.zip", "3.1.0"));
+        assertNull(PackBuilds.releaseUrl("", "3.1.0"));
+        assertNull(PackBuilds.releaseUrl("not an address", "3.1.0"));
+    }
 
     @Test
     void startBakesOnceAndPublishesArtifactWithManifest() {

@@ -604,7 +604,7 @@ public class AdaptConfig {
 
   @Getter
   public static class Pack {
-    private static final String DEFAULT_RELEASE_URL = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip";
+    private static final String DEFAULT_RELEASE_URL = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v{version}.zip";
 
     @ConfigDoc(value = "Offers players without the Adapt client mod a resource pack that turns Adapt menus into book pages.", impact = "Unless required is on, players who decline or cannot load it keep the chest menus. Fabric, Forge and NeoForge servers for Minecraft 1.20.1 and 1.21.1 never offer it, since those clients cannot load it. Applies on restart.")
     private boolean enabled = true;
@@ -640,7 +640,7 @@ public class AdaptConfig {
     private String publicUrl = "";
     @ConfigDoc(value = "Address of a pack you host yourself; {sha1} is replaced with the pack hash.", impact = "When set, the built-in listener stays closed and players download from this address. Applies on restart.")
     private String externalUrl = "";
-    @ConfigDoc(value = "Address of the released Adapt pack.", impact = "Fetched at start, every 12 hours and after a failed player download. Players download from it while externalUrl is blank, the server has only built-in content and the fetched pack holds everything it draws; otherwise the built-in listener serves the pack. Blank turns it off. Applies on restart.")
+    @ConfigDoc(value = "Address of the released Adapt pack; {version} is replaced with the Adapt version.", impact = "Fetched at start, every 12 hours and after a failed player download. Players download from it while externalUrl is blank, the server has only built-in content and the fetched pack holds everything it draws; otherwise the built-in listener serves the pack. Blank turns it off. Applies on restart.")
     private String releaseUrl = DEFAULT_RELEASE_URL;
     @ConfigDoc(value = "Language key of the text shown in the pack prompt.", impact = "Unknown keys fall back to the built-in prompt. Applies on restart.")
     private String promptKey = "adapt.pack.prompt";
@@ -692,7 +692,8 @@ public class AdaptConfig {
       releaseUrl = releaseUrl == null ? "" : releaseUrl.trim();
       // Follow the official mirror on upgrades without overriding a private host or an explicit opt-out.
       if (releaseUrl.equals("https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip")
-          || releaseUrl.equals("https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip")) {
+          || releaseUrl.equals("https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip")
+          || releaseUrl.equals("https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip")) {
         releaseUrl = DEFAULT_RELEASE_URL;
       }
       promptKey = promptKey == null || promptKey.isBlank() ? "adapt.pack.prompt" : promptKey.trim();
