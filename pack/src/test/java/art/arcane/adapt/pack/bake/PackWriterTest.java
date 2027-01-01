@@ -5,6 +5,7 @@ import art.arcane.adapt.pack.hud.HudCorner;
 import art.arcane.adapt.pack.hud.HudGlyphs;
 import art.arcane.adapt.pack.raster.Raster;
 import art.arcane.adapt.platform.value.Id;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -64,6 +65,22 @@ class PackWriterTest {
     @Test
     void packPassesTheValidator() {
         assertEquals(List.of(), PackValidator.check(build().files()));
+    }
+
+    @Test
+    void theItemAtlasNamesWholeIconKindsAndSingleIconsOutsideThem() {
+        byte[] png = icons.get(0).png();
+        List<IconFiles.Icon> list = List.of(new IconFiles.Icon(Id.adapt("gui/adaptation/axes/chop"), png),
+                new IconFiles.Icon(Id.adapt("gui/adaptation/swords/cut"), png), new IconFiles.Icon(Id.parse("comet:gui/star"), png));
+        PackWriter.Built built = new PackWriter("test").icons(list).build();
+        JsonArray sources = JsonParser.parseString(new String(built.files().get("assets/minecraft/atlases/items.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("sources");
+        List<String> named = new ArrayList<>();
+        for (JsonElement element : sources) {
+            JsonObject source = element.getAsJsonObject();
+            named.add(source.has("source") ? source.get("source").getAsString() + ">" + source.get("prefix").getAsString() : source.get("resource").getAsString());
+        }
+        assertEquals(List.of("gui/adaptation>gui/adaptation/", "comet:gui/star"), named);
     }
 
     @Test
@@ -179,7 +196,6 @@ class PackWriterTest {
         assertEquals(HudGlyphs.FIRST_ICON, icons.values().stream().mapToInt(Integer::intValue).min().orElseThrow());
         assertEquals(HudGlyphs.FIRST_ICON + icons.size() - 1, icons.get("adapt:gui/skill/herbalism"));
         assertTrue(font.contains(Character.toString(icons.get("adapt:gui/skill/herbalism") + HudGlyphs.SMALL_ICON_OFFSET)));
-        assertTrue(built.files().containsKey("assets/adapt/textures/font/hud/wipe_8.png"));
     }
 
     @Test
@@ -195,13 +211,26 @@ class PackWriterTest {
                 continue;
             }
             String file = provider.get("file").getAsString();
-            Raster glyph = Raster.decode(built.files().get("assets/adapt/textures/" + file.substring("adapt:".length())));
-            assertEquals(glyph.width() + 1, StillTiles.advance(glyph), file);
-            if (provider.get("height").getAsInt() != glyph.height()) {
+            Raster sheet = Raster.decode(built.files().get("assets/adapt/textures/" + file.substring("adapt:".length())));
+            JsonArray rows = provider.getAsJsonArray("chars");
+            int height = sheet.height() / rows.size();
+            boolean scaled = provider.get("height").getAsInt() != height;
+            if (scaled) {
                 assertEquals(HudGlyphs.SMALL_ICON_SIZE, provider.get("height").getAsInt(), file);
-                small++;
             }
-            glyphs++;
+            for (int row = 0; row < rows.size(); row++) {
+                String line = rows.get(row).getAsString();
+                int width = sheet.width() / line.length();
+                for (int column = 0; column < line.length(); column++) {
+                    if (line.charAt(column) == 0) {
+                        continue;
+                    }
+                    Raster glyph = sheet.crop(column * width, row * height, width, height);
+                    assertEquals(width + 1, StillTiles.advance(glyph), file + " " + row + "," + column);
+                    glyphs++;
+                    small += scaled ? 1 : 0;
+                }
+            }
         }
         int icons = built.manifest().hud().icons().size();
         int strip = 1 + HudGlyphs.WIPE_STEPS + 1 + HudGlyphs.XP_FILL_STEPS + 1 + 1;

@@ -44,6 +44,8 @@ public final class PackWriter {
     public static final int MIN_FORMAT = 84;
     public static final int MAX_FORMAT = 104;
     private static final int SPACE_POWERS = 11;
+    /** What paint cells are padded to a multiple of. HUD cells are not padded: their width is their advance. */
+    private static final int PAINT_CELL_STEP = 8;
     /** The client's hover highlight sprites, drawn 24 pixels square centred on the hovered slot. */
     static final String HIGHLIGHT_BACK = "assets/minecraft/textures/gui/sprites/container/slot_highlight_back.png";
     static final String HIGHLIGHT_FRONT = "assets/minecraft/textures/gui/sprites/container/slot_highlight_front.png";
@@ -63,6 +65,7 @@ public final class PackWriter {
     private final TextFonts textFonts;
     private final List<PackManifest.Icon> icons = new ArrayList<>();
     private final TreeSet<String> iconFolders = new TreeSet<>();
+    private final TreeSet<String> looseIcons = new TreeSet<>();
     private final Map<Integer, Integer> spaces = new TreeMap<>();
     private final TreeMap<String, Raster> ribbons = new TreeMap<>();
     private final TreeMap<String, Raster> ornaments = new TreeMap<>();
@@ -228,8 +231,7 @@ public final class PackWriter {
             out.item(ns, "adapt_ui/" + path, model, false);
             items.putIfAbsent(PackJson.sha1(icon.png()), own);
             stacked.put(icon.sprite(), model);
-            int slash = path.lastIndexOf('/');
-            iconFolders.add(slash < 0 ? path : path.substring(0, slash));
+            stitch(ns, path);
             icons.add(new PackManifest.Icon(icon.sprite(), own, texture(model)));
             byte[] dim = ArtRules.dim(Raster.decode(icon.png())).png();
             icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DIM, iconCopy(models, items, ns, path + "_dim", dim),
@@ -266,6 +268,7 @@ public final class PackWriter {
             return known;
         }
         out.put("assets/" + ns + "/textures/" + path + ".png", png);
+        stitch(ns, path);
         out.item(ns, "adapt_ui/" + path, iconModel(models, ns, path, png), false);
         items.put(sha, ns + ":adapt_ui/" + path);
         return ns + ":adapt_ui/" + path;
@@ -345,6 +348,8 @@ public final class PackWriter {
         FxModels.write(out);
         atlas();
         out.put("pack.mcmeta", PackJson.json(mcmeta()));
+        GlyphSheets.share(out.files(), List.of("hud", "hud_dark"), 1);
+        GlyphSheets.share(out.files(), List.of("ui/paint", "ui/paint_dark"), PAINT_CELL_STEP);
         Map<String, String> moved = PackCompact.compact(out.files());
         List<PackManifest.PageFont> pages = new ArrayList<>();
         for (PackManifest.PageFont page : pageWriter.pages()) {
@@ -390,9 +395,22 @@ public final class PackWriter {
         return this;
     }
 
-    /** Stitches the icon folders into the atlas item models read from; page strips already live under {@code item/}. */
+    /**
+     * Has the icon texture {@code ns:path} stitched: with its {@code gui/<kind>} folder, or alone when it sits in none. The
+     * client walks every file of every pack for each folder source, so sources name whole kinds and never their subfolders.
+     */
+    private void stitch(String ns, String path) {
+        int kind = path.indexOf('/', path.indexOf('/') + 1);
+        if (kind < 0) {
+            looseIcons.add(ns + ":" + path);
+        } else {
+            iconFolders.add(path.substring(0, kind));
+        }
+    }
+
+    /** Stitches the icons into the atlas item models read from; page strips already live under {@code item/}. */
     private void atlas() {
-        if (iconFolders.isEmpty()) {
+        if (iconFolders.isEmpty() && looseIcons.isEmpty()) {
             return;
         }
         JsonArray sources = new JsonArray();
@@ -401,6 +419,12 @@ public final class PackWriter {
             source.addProperty("type", "minecraft:directory");
             source.addProperty("source", folder);
             source.addProperty("prefix", folder + "/");
+            sources.add(source);
+        }
+        for (String icon : looseIcons) {
+            JsonObject source = new JsonObject();
+            source.addProperty("type", "minecraft:single");
+            source.addProperty("resource", icon);
             sources.add(source);
         }
         JsonObject atlas = new JsonObject();

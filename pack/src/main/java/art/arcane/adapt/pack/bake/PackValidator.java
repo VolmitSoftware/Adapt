@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.bake;
 
 import art.arcane.adapt.pack.raster.Raster;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -14,9 +15,9 @@ import java.util.Set;
 
 /**
  * Checks a built pack the way the client would load it: {@code pack.mcmeta} states a range of pack formats; every font
- * glyph's texture exists, is at most 256 pixels each way, has an ascent no greater than its height and, for the pack's
- * own glyphs, a codepoint used once in its font (copies of vanilla sheets overlap as vanilla's own providers do) and, in
- * the fixed-width HUD font, a visible pixel in the last column; every
+ * glyph's texture exists, is at most 256 pixels each way and divides into its cells, has an ascent no greater than its
+ * height and, for the pack's own glyphs, a codepoint used once in its font (copies of vanilla sheets overlap as vanilla's
+ * own providers do) and, in the fixed-width HUD font, a visible pixel in the cell's last column; every
  * item definition, model and texture reference resolves, in the pack and in the overlays {@code pack.mcmeta} names; every animation strip's height is a whole number of frames and
  * names only frames it has. For the manifest's host items: each sits in a host slot of its page's mode, its item model
  * definition exists, and its models have no parent and no base layer, so the item shows
@@ -113,9 +114,8 @@ public final class PackValidator {
                 problems.add(path + ": missing texture " + texture);
             } else if (png != null && (IconFiles.width(png) > StillTiles.MAX_GLYPH || IconFiles.height(png) > StillTiles.MAX_GLYPH)) {
                 problems.add(path + ": glyph texture " + texture + " larger than " + StillTiles.MAX_GLYPH);
-            }
-            if (png != null && path.equals("assets/" + PackWriter.NAMESPACE + "/font/hud.json") && !lastColumnShows(png)) {
-                problems.add(path + ": fixed-width HUD glyph " + texture + " has a clear last column, so its advance comes out short");
+            } else if (png != null) {
+                cells(path, texture, png, provider.getAsJsonArray("chars"), problems);
             }
             if (png != null && height > StillTiles.MAX_GLYPH) {
                 problems.add(path + ": glyph height " + height + " larger than " + StillTiles.MAX_GLYPH);
@@ -133,14 +133,28 @@ public final class PackValidator {
         }
     }
 
-    private static boolean lastColumnShows(byte[] png) {
-        Raster raster = Raster.decode(png);
-        for (int y = 0; y < raster.height(); y++) {
-            if ((raster.get(raster.width() - 1, y) >>> 24) != 0) {
-                return true;
+    /** Checks the cells {@code chars} cuts the texture {@code png} into, one per character. */
+    private static void cells(String path, String texture, byte[] png, JsonArray chars, List<String> problems) {
+        int columns = chars.get(0).getAsString().codePointCount(0, chars.get(0).getAsString().length());
+        int width = IconFiles.width(png) / columns;
+        int height = IconFiles.height(png) / chars.size();
+        if (width * columns != IconFiles.width(png) || height * chars.size() != IconFiles.height(png)) {
+            problems.add(path + ": glyph texture " + texture + " is no whole number of cells");
+            return;
+        }
+        if (!path.equals("assets/" + PackWriter.NAMESPACE + "/font/hud.json")) {
+            return;
+        }
+        Raster sheet = Raster.decode(png);
+        for (int row = 0; row < chars.size(); row++) {
+            int[] points = chars.get(row).getAsString().codePoints().toArray();
+            for (int column = 0; column < points.length; column++) {
+                if (points[column] != 0 && sheet.crop((column + 1) * width - 1, row * height, 1, height).bounds() == null) {
+                    problems.add(path + ": fixed-width HUD glyph U+" + Integer.toHexString(points[column]) + " in " + texture
+                            + " has a clear last column, so its advance comes out short");
+                }
             }
         }
-        return false;
     }
 
     private static void modelTree(String path, JsonElement node, Map<String, byte[]> files, List<String> problems) {
