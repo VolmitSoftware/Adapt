@@ -64,6 +64,7 @@ public final class MarrowJab extends PairAbility<MarrowJab.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

@@ -93,6 +93,7 @@ public final class UpdraftKnuckles extends PairAbility<UpdraftKnuckles.Config> {
     land(e.player());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

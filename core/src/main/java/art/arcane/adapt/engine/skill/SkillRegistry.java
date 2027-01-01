@@ -22,6 +22,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.internal.ItemRegistrations;
 import art.arcane.adapt.engine.addon.BuildScope;
 import art.arcane.adapt.engine.bridge.ComponentBuilder;
 import art.arcane.adapt.engine.ComponentRegistrar;
@@ -510,6 +511,7 @@ public class SkillRegistry extends TickedObject {
       sources.remove(id);
       List<Skill<?>> retired = new ArrayList<>(3);
       addRetired(retired, knownSkills.remove(id), null);
+      ItemRegistrations.changed();
       addRetired(retired, skills.remove(id), null);
       DeferredRecipeTransition deferred = deferredRecipeTransitions.remove(id);
       if (deferred != null) {
@@ -624,6 +626,7 @@ public class SkillRegistry extends TickedObject {
     Skill<?> skill = staged.instantiation().skill();
     Id skillName = skill.getId();
     knownSkills.put(skillName, skill);
+    ItemRegistrations.changed();
     recordHosts(staged.instantiation());
     if (!staged.enabled()) {
       staged.instantiation().rollbackRegistrations();
@@ -843,6 +846,8 @@ public class SkillRegistry extends TickedObject {
                       Skill<?> previousLoaded) {
     Skill<?> replacement = instantiation.skill();
     Skill<?> previousKnown = knownSkills.put(normalizedName, replacement);
+    // Retiring or activating can throw below, and then the catalog revision never rises.
+    ItemRegistrations.changed();
     recordHosts(instantiation);
     Skill<?> previousActive = replacementEnabled
         ? skills.put(normalizedName, replacement)

@@ -22,6 +22,8 @@ import art.arcane.adapt.Adapt;
 import art.arcane.adapt.engine.data.unit.Earnings;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.util.common.parallel.MultiBurst;
+import art.arcane.adapt.util.common.scheduling.J;
+import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.volmlib.util.bukkit.WorldIdentity;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.format.Form;
@@ -50,10 +52,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 public class WorldData extends TickedObject {
-  private static final int REGION_EDGE_BLOCKS = 16;
+  private static final long TRACK_MILLIS = 1_000L;
+  private static final long UPKEEP_MILLIS = 30_000L;
   private static final KMap<World, WorldData> mantles = new KMap<>();
   // Worlds that unloaded. Whatever a stale reference opens for one of them closes again on its next tick.
   private static final Set<World> retired = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -69,9 +73,11 @@ public class WorldData extends TickedObject {
   private final int minHeight;
   private final AdaptMantle mantle;
   private final MantleUpkeep upkeep;
+  private final PlayerRegions players = new PlayerRegions();
+  private long nextUpkeep = System.currentTimeMillis() + UPKEEP_MILLIS;
 
   public WorldData(World world) {
-    super("world-data", world.getUID().toString(), 30_000);
+    super("world-data", world.getUID().toString(), TRACK_MILLIS);
     this.world = world;
     this.minHeight = world.getMinHeight();
     this.worldKey = WorldIdentity.key(world);
@@ -259,11 +265,11 @@ public class WorldData extends TickedObject {
   }
 
   public static void stop() {
-    UnsavedMantles.closeAll();
     for (Map.Entry<World, WorldData> entry : List.copyOf(mantles.entrySet())) {
       close(entry.getKey(), entry.getValue());
     }
     mantles.clear();
+    UnsavedMantles.stop();
   }
 
   /** Opens the data of a world that loaded. */
@@ -288,6 +294,15 @@ public class WorldData extends TickedObject {
       if (data != null) {
         close(world, data);
       }
+    }
+  }
+
+  /** Reads the saved data around the place a player arrives at. Called on the thread that owns the player. */
+  static void arrive(UUID player, Location location) {
+    World world = location == null ? null : location.getWorld();
+    WorldData data = world == null ? null : mantles.get(world);
+    if (data != null) {
+      data.track(player, location);
     }
   }
 
@@ -402,6 +417,7 @@ public class WorldData extends TickedObject {
         super.unregister();
       } finally {
         mantles.remove(world, this);
+        upkeep.stop();
         closeMantle();
       }
     }
@@ -422,26 +438,49 @@ public class WorldData extends TickedObject {
       close(world, this);
       return;
     }
-    UnsavedMantles.retry(MultiBurst.burst, System.currentTimeMillis());
+    trackPlayers();
+    long now = System.currentTimeMillis();
+    if (now < nextUpkeep) {
+      return;
+    }
+    nextUpkeep = now + UPKEEP_MILLIS;
+    UnsavedMantles.retry(MultiBurst.burst, now);
     if (mantle.getLoadedRegionCount() > 0) {
       upkeep.requestEviction(occupiedRegions());
     }
   }
 
-  // Regions with a player in or right beside them. Evicting one would make its next block event read it from disk.
-  Set<Long> occupiedRegions() {
-    Set<Long> occupied = new HashSet<>();
-    for (Player player : world.getPlayers()) {
-      Location location = player.getLocation();
-      int x = location.getBlockX();
-      int z = location.getBlockZ();
-      for (int regionX = (x - REGION_EDGE_BLOCKS) >> 9; regionX <= (x + REGION_EDGE_BLOCKS) >> 9; regionX++) {
-        for (int regionZ = (z - REGION_EDGE_BLOCKS) >> 9; regionZ <= (z + REGION_EDGE_BLOCKS) >> 9; regionZ++) {
-          occupied.add(Mantle.key(regionX, regionZ));
-        }
+  // Each position is read on the thread that owns the player. On Folia that is rarely the one this runs on.
+  void trackPlayers() {
+    List<Player> present = world.getPlayers();
+    Set<UUID> ids = new HashSet<>();
+    for (Player player : present) {
+      ids.add(player.getUniqueId());
+    }
+    players.retain(ids);
+    boolean regionized = Tasks.isFoliaThreading();
+    for (Player player : present) {
+      if (regionized && !J.isOwnedByCurrentRegion(player)) {
+        J.runEntity(player, () -> track(player));
+      } else {
+        track(player);
       }
     }
-    return occupied;
+  }
+
+  private void track(Player player) {
+    Location location = player.getLocation();
+    if (location.getWorld() == world) {
+      track(player.getUniqueId(), location);
+    }
+  }
+
+  private void track(UUID player, Location location) {
+    upkeep.requestLoads(players.move(player, location.getBlockX(), location.getBlockZ()));
+  }
+
+  Set<Long> occupiedRegions() {
+    return players.occupied();
   }
 
   @FunctionalInterface

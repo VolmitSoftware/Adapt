@@ -67,6 +67,7 @@ public final class HandWraps extends PairAbility<HandWraps.Config> {
     e.setCurrentItem(Wraps.withMax(rolled, getConfig().punches + Forging.points(rolled)));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && player.inventory().mainHand().isEmpty()

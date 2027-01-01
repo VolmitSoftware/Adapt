@@ -78,6 +78,7 @@ public final class WhettedFangs extends PairAbility<WhettedFangs.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

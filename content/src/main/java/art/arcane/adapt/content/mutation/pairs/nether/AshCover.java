@@ -45,6 +45,7 @@ public final class AshCover extends PairAbility<AshCover.Config> {
     statLore(v, Format.duration(byLevel(getConfig().coverMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && NetherKit.ghastFireball(e.damager()) && !player.isDead()

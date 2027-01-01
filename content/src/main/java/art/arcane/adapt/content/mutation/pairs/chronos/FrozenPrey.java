@@ -77,6 +77,7 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
     }, 2L);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!fields.any() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

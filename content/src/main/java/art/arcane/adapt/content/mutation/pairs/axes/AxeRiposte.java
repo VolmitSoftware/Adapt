@@ -67,6 +67,7 @@ public final class AxeRiposte extends PairAbility<AxeRiposte.Config> {
     statLore(v, Format.duration(byLevel(getConfig().criticalTicks, level) * 50L, 0), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void critical(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !e.isCritical() || e.finalDamage() <= 0D || AbilityDamage.dealing()) {

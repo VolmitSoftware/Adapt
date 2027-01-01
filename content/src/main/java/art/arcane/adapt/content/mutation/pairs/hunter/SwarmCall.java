@@ -72,6 +72,7 @@ public final class SwarmCall extends PairAbility<SwarmCall.Config> {
     statLore(v, Format.f(byLevel(getConfig().damageCapByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.finalDamage() <= 0D || !(e.entity() instanceof PlayerRef player)

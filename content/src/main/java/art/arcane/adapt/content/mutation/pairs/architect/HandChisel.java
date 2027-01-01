@@ -67,6 +67,7 @@ public final class HandChisel extends PairAbility<HandChisel.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -84,6 +84,7 @@ public final class LumberMoon extends PairAbility<LumberMoon.Config> {
     statLore(v, byLevel(getConfig().treesByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.hand() != Hand.MAIN_HAND || e.useBlock() == UseResult.DENY

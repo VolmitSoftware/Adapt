@@ -152,6 +152,29 @@ class AbilityCheckTelemetryTest {
   }
 
   @Test
+  void handlersTakingTurnsAreEachTimedAndNoSampleStandsForMoreThanSeventeenCalls() {
+    for (int turns = 2; turns <= 16; turns++) {
+      AbilityCheckTelemetry.clear();
+      AbilityCheckTelemetry.Execution[] handlers = new AbilityCheckTelemetry.Execution[turns];
+      int[] timed = new int[turns];
+      for (int i = 0; i < turns; i++) {
+        handlers[i] = new AbilityCheckTelemetry.Execution("adapt:agility/wall_jump");
+      }
+      int last = -1;
+      for (int call = 0; call < 992; call++) {
+        long started = handlers[call % turns].begin();
+        if (started > Long.MIN_VALUE + 1L) {
+          timed[call % turns]++;
+          assertThat(call - last).isLessThanOrEqualTo(17);
+          last = call;
+        }
+        handlers[call % turns].end(started);
+      }
+      assertThat(timed).doesNotContain(0);
+    }
+  }
+
+  @Test
   void nestedDifferentAbilitiesKeepTheirOwnMeasuredExecution() {
     long outer = AbilityCheckTelemetry.beginExecution("adapt:agility/wall_jump");
     long nested = AbilityCheckTelemetry.beginExecution("adapt:excavation/earth_mover");

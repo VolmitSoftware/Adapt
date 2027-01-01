@@ -57,6 +57,7 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -84,7 +84,6 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.io.IOException;
-import java.io.StringWriter;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -214,6 +213,11 @@ public class PlayerData {
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
   private transient volatile MasterLevelCache previousMasterLevelCache;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient ProfileRecorder.Size captureSize = ProfileRecorder.Size.UNKNOWN;
 
   public static PlayerData fromJson(String json) {
     JsonElement tree = JsonParser.parseString(json);
@@ -1282,19 +1286,29 @@ public class PlayerData {
   }
 
   public String toJson(boolean raw) {
+    return capture(raw).json();
+  }
+
+  /**
+   * The whole profile as it stands now. Every live value is read here, on the calling thread; only the JSON text is
+   * left for whichever thread stores it.
+   */
+  ProfileSnapshot capture(boolean raw) {
     synchronized (skillLines) {
       for (PlayerSkillLine line : skillLines.values()) {
         if (line != null) {
           line.flushXpPool(null);
+          line.settleActivities();
         }
       }
       synchronized (getXpNovelty()) {
         synchronized (getCombatXp()) {
           synchronized (getXpEarnings()) {
             synchronized (getItemTransferXp()) {
-              StringWriter output = new StringWriter();
-              Json.NORMAL.toJson(this, getClass(), new ProfileWriter(output, raw));
-              return output.toString();
+              SectionRecorder recorder = new SectionRecorder(captureSize);
+              Json.NORMAL.toJson(this, getClass(), recorder);
+              captureSize = recorder.size();
+              return ProfileSnapshot.deferred(recorder.finish(raw ? "" : "  "));
             }
           }
         }
@@ -1302,18 +1316,12 @@ public class PlayerData {
     }
   }
 
-  /**
-   * Append addon fields just before Gson closes the profile. This keeps the original lock order and streams the
-   * skill lines, discoveries and XP ledgers directly into the snapshot without building a second copy as a JSON tree.
-   */
-  private final class ProfileWriter extends JsonWriter {
+  /** Appends the addon sections just before Gson closes the profile, under the locks the capture already holds. */
+  private final class SectionRecorder extends ProfileRecorder {
     private int objectDepth;
 
-    private ProfileWriter(StringWriter output, boolean raw) {
-      super(output);
-      if (!raw) {
-        setIndent("  ");
-      }
+    private SectionRecorder(Size expected) {
+      super(expected);
     }
 
     @Override

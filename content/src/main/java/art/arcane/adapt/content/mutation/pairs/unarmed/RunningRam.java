@@ -42,6 +42,7 @@ public final class RunningRam extends PairAbility<RunningRam.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.damager() instanceof PlayerRef player && UnarmedKit.sprintPunch(player)

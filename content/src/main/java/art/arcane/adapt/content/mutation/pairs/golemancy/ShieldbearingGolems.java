@@ -61,6 +61,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef owner) || !(e.damager() instanceof ProjectileRef shot)

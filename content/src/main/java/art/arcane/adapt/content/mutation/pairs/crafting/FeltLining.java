@@ -18,6 +18,7 @@ import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -124,8 +125,14 @@ public final class FeltLining extends PairAbility<FeltLining.Config> {
   }
 
   @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
   public void onTick() {
-    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
+    for (PlayerProfile learner : learnedCandidates(AdaptApi.clock().millis())) {
+      PlayerRef player = learner.player();
       if (player != null && player.isOnline()) {
         AdaptApi.scheduler().runEntity(player, () -> prime(player));
       }
@@ -134,6 +141,9 @@ public final class FeltLining extends PairAbility<FeltLining.Config> {
 
   /** Opens Umbral Form's watch for a lined player who never sneaked, since its pulse only runs for players it knows. */
   private void prime(PlayerRef player) {
+    if (!player.isOnline()) {
+      return;
+    }
     int level = getActiveLevel(player);
     UmbralForm umbral = umbral();
     if (level > 0 && umbral != null && lined(player) >= byLevel(getConfig().piecesByLevel, level)) {

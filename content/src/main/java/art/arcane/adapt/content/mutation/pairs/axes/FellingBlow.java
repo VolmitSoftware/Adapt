@@ -79,6 +79,7 @@ public final class FellingBlow extends PairAbility<FellingBlow.Config> {
     statLore(v, Format.duration(50L * byLevel(getConfig().guardTicks, level), 1), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   @ReceiveCancelledEvents
   public void draw(PlayerInteractEvent event) {

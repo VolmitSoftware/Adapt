@@ -95,6 +95,7 @@ public final class TrailMix extends PairAbility<TrailMix.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     ItemRef item = e.item();

@@ -99,6 +99,7 @@ public final class PatternBook extends PairAbility<PatternBook.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   @ReceiveCancelledEvents
   public void on(PlayerInteractEvent e) {

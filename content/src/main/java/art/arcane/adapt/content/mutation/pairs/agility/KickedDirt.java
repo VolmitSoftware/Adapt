@@ -77,6 +77,7 @@ public final class KickedDirt extends PairAbility<KickedDirt.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void struck(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && e.damager() instanceof LivingRef attacker

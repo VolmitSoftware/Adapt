@@ -52,6 +52,7 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && NetherBlazeLeech.isFireDamage(e) && getActiveLevel(player) > 0) {

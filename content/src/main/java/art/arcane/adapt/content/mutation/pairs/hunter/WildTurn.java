@@ -103,6 +103,7 @@ public final class WildTurn extends PairAbility<WildTurn.Config> {
     HudStatus.duration(player.uuid(), this, now, getConfig().windowMillis);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || armed.isEmpty() || !armed(player)) {

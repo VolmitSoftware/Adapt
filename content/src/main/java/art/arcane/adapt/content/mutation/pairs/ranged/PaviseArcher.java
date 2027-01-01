@@ -88,6 +88,7 @@ public final class PaviseArcher extends PairAbility<PaviseArcher.Config> {
     return dispatch != null && dispatch == hit.dispatchId();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)

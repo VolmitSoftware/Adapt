@@ -113,6 +113,7 @@ public final class Foresight extends ShieldAbility<Foresight.Config> {
   }
 
   /** The studied creatures coming for you show a faint private outline as the raise opens their longer window. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void raised(PlayerInteractEvent e) {
     PlayerRef p = e.player();

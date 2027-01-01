@@ -42,6 +42,7 @@ public final class UnwrittenGrip extends PairAbility<UnwrittenGrip.Config> {
     statLore(v, Format.f(byLevel(getConfig().maxBonusByLevel, level), 2), 3);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef)

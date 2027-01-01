@@ -62,6 +62,7 @@ public final class DryDig extends PairAbility<DryDig.Config> {
     statLore(v, level >= getConfig().treasureLevel ? "1" : "0", 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

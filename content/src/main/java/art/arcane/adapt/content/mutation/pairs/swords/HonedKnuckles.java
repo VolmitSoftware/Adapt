@@ -50,6 +50,7 @@ public final class HonedKnuckles extends PairAbility<HonedKnuckles.Config> {
     statLore(v, "+" + Format.f(byLevel(getConfig().bonusByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

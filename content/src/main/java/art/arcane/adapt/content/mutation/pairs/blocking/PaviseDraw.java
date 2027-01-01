@@ -110,6 +110,7 @@ public final class PaviseDraw extends ShieldAbility<PaviseDraw.Config> {
     return AdaptApi.clock().millis();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   @ReceiveCancelledEvents
   public void drawStarted(PlayerInteractEvent e) {
@@ -134,6 +135,7 @@ public final class PaviseDraw extends ShieldAbility<PaviseDraw.Config> {
     draws.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void guard(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !GUARDED.contains(e.cause()) || p.isBlocking()

@@ -30,7 +30,9 @@ import java.util.concurrent.atomic.AtomicLongArray;
 
 public final class AbilityCheckTelemetry {
   private static final int WINDOW_SECONDS = 60;
-  private static final int TIMING_SAMPLE_INTERVAL = 16;
+  /** The gap changes with each sample so handlers that take turns all get timed. A sample stands for its whole gap. */
+  private static final int SHORTEST_SAMPLE_GAP = 14;
+  private static final int LONGEST_SAMPLE_GAP = 17;
   private static final long NANOS_PER_TIMING_UNIT = 100L;
   private static final double TIMING_UNITS_PER_MICRO = 10D;
   private static final double TIMING_UNITS_PER_MILLI = 10_000D;
@@ -423,9 +425,10 @@ public final class AbilityCheckTelemetry {
     private final AtomicLong lastRecordedSecond = new AtomicLong(Long.MIN_VALUE);
     private final AtomicBoolean retired = new AtomicBoolean(false);
     private final AtomicInteger pendingTimingOps = new AtomicInteger();
+    private volatile int sampleGap = SHORTEST_SAMPLE_GAP;
 
     private boolean markInvocation() {
-      return pendingTimingOps.incrementAndGet() >= TIMING_SAMPLE_INTERVAL;
+      return pendingTimingOps.incrementAndGet() >= sampleGap;
     }
 
     private boolean recordGuardCheck(long now, int units) {
@@ -451,6 +454,8 @@ public final class AbilityCheckTelemetry {
         return false;
       }
       int weight = Math.max(1, pendingTimingOps.getAndSet(0));
+      int gap = sampleGap;
+      sampleGap = gap == SHORTEST_SAMPLE_GAP ? LONGEST_SAMPLE_GAP : gap - 1;
       incrementSignal(EXECUTION_OPS, now, 1);
       incrementSignal(EXECUTION_UNITS, now, (int) Math.min(Integer.MAX_VALUE, units * weight));
       return true;

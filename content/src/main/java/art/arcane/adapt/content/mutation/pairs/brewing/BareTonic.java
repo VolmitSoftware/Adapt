@@ -60,6 +60,7 @@ public final class BareTonic extends PairAbility<BareTonic.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

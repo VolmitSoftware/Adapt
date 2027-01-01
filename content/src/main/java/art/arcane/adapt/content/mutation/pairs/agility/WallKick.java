@@ -115,6 +115,7 @@ public final class WallKick extends PairAbility<WallKick.Config> {
     }, 1L);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && !AbilityDamage.dealing() && e.damager() instanceof PlayerRef player && e.entity() instanceof LivingRef target

@@ -140,6 +140,7 @@ public final class RubbleGuard extends PairAbility<RubbleGuard.Config> {
   }
 
   /** A loaded raised shield stops creatures from the sides and behind, and halves players from there. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void flank(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !p.isBlocking() || !GUARDED.contains(e.cause())

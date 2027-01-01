@@ -78,6 +78,7 @@ public final class HeldVolley extends PairAbility<HeldVolley.Config> {
     statLore(v, Format.pc(byLevel(getConfig().returnSpeedByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void freeze(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof ProjectileRef shot) || !(e.entity() instanceof PlayerRef p) || BlockingShields.blocker(this, e) == null

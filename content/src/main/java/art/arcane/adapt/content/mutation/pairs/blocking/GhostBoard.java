@@ -125,6 +125,7 @@ public final class GhostBoard extends PairAbility<GhostBoard.Config> {
     return Outcome.MISSED;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef p && e.finalDamage() > 0D && getActiveLevel(p) > 0

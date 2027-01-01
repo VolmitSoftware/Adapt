@@ -80,6 +80,7 @@ public final class InscribedGround extends PairAbility<InscribedGround.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

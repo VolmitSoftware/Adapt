@@ -88,6 +88,7 @@ public final class MoleStrike extends PairAbility<MoleStrike.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();

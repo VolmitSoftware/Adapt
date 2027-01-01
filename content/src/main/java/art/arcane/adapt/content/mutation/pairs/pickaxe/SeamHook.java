@@ -79,6 +79,7 @@ public final class SeamHook extends PairAbility<SeamHook.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {

@@ -112,6 +112,7 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     InteractAction action = e.action();

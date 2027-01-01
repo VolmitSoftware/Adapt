@@ -39,6 +39,7 @@ public final class GroundListener extends PairAbility<GroundListener.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (Digging.shovelDig(e) && getActiveLevel(e.player()) > 0) {

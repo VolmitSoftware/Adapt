@@ -13,12 +13,18 @@ import java.util.function.Consumer;
 
 final class FxDispatch {
   private static final int MAX_PENDING_COMMANDS = FxBudget.PER_VIEWER_EMISSION_CAP * 2;
+  /** Places only gameplay effects may take once decoration has filled the rest. */
+  private static final int GAMEPLAY_RESERVE = FxBudget.PER_VIEWER_EMISSION_CAP;
 
   private FxDispatch() {
   }
 
   static Emission emission(Command command, Consumer<Throwable> failureHandler) {
-    return new Emission(command, failureHandler);
+    return new Emission(command, failureHandler, false);
+  }
+
+  static Emission emission(Command command, Consumer<Throwable> failureHandler, boolean gameplay) {
+    return new Emission(command, failureHandler, gameplay);
   }
 
   static void dispatch(PlayerRef player, Emission emission) {
@@ -39,7 +45,8 @@ final class FxDispatch {
     }
 
     boolean enqueue(Emission emission) {
-      if (emission == null || !reserve()) {
+      if (emission == null
+          || !reserve(MAX_PENDING_COMMANDS + (emission.gameplay ? GAMEPLAY_RESERVE : 0))) {
         return false;
       }
 
@@ -52,10 +59,10 @@ final class FxDispatch {
       return pendingCount.get();
     }
 
-    private boolean reserve() {
+    private boolean reserve(int limit) {
       while (true) {
         int current = pendingCount.get();
-        if (current >= MAX_PENDING_COMMANDS) {
+        if (current >= limit) {
           return false;
         }
         if (pendingCount.compareAndSet(current, current + 1)) {
@@ -120,11 +127,13 @@ final class FxDispatch {
   static final class Emission {
     private final Command command;
     private final Consumer<Throwable> failureHandler;
+    private final boolean gameplay;
     private final AtomicBoolean failed = new AtomicBoolean();
 
-    private Emission(Command command, Consumer<Throwable> failureHandler) {
+    private Emission(Command command, Consumer<Throwable> failureHandler, boolean gameplay) {
       this.command = Objects.requireNonNull(command);
       this.failureHandler = failureHandler;
+      this.gameplay = gameplay;
     }
 
     private void emit(PlayerRef player) {

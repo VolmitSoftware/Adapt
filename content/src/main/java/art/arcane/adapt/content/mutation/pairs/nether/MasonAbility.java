@@ -15,6 +15,7 @@ abstract class MasonAbility<C extends PairAbility.Config> extends PairAbility<C>
     super(slot, config, icon);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

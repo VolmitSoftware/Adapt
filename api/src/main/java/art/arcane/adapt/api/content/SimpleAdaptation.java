@@ -9,6 +9,7 @@ import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.internal.AdaptationRuntime;
 import art.arcane.adapt.api.internal.ComponentRuntime;
 import art.arcane.adapt.api.internal.Engine;
+import art.arcane.adapt.api.internal.ItemRegistrations;
 import art.arcane.adapt.api.internal.LevelGate;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.CustomItem;
@@ -308,6 +309,7 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
    */
   protected final <D> CustomItem.Definition<D> registerItem(CustomItem.Definition<D> definition) {
     items.add(Objects.requireNonNull(definition, "definition"));
+    ItemRegistrations.changed();
     return definition;
   }
 

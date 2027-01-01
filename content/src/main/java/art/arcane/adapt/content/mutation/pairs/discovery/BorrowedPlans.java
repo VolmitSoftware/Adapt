@@ -99,6 +99,7 @@ public final class BorrowedPlans extends PairAbility<BorrowedPlans.Config> {
   }
 
   /** Before the template runs: a right click with an empty template, or into the air, may copy the piece instead. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   @ReceiveCancelledEvents
   public void arm(PlayerInteractEvent e) {

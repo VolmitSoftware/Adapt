@@ -91,6 +91,7 @@ public final class BreakdownCharge extends PairAbility<BreakdownCharge.Config> {
     statLore(v, Format.f(byLevel(getConfig().rangeByLevel, level), 0), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

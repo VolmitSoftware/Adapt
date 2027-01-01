@@ -51,6 +51,7 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
    * match; without that the arrow is sped up when it leaves instead.
    */
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

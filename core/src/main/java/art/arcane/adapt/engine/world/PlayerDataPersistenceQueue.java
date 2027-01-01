@@ -30,9 +30,11 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 
 public class PlayerDataPersistenceQueue implements AutoCloseable {
   private static final CompletableFuture<Void> NO_CHECKPOINT = CompletableFuture.completedFuture(null);
+  private static final String CHECKPOINT_REFUSED = "Player data checkpoint was not accepted";
   private static final String DELETE_JOURNAL_HEADER = "ADAPT_DELETE_JOURNAL_V1";
   private static final String DELETE_JOURNAL_SAVE = "SAVE";
   private static final String SQL_RECOVERY_HEADER = "ADAPT_SQL_RECOVERY_V1";
@@ -91,40 +93,40 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   public void queueSave(UUID uuid, String json, File localFile) {
-    queueSave(uuid, json, localFile, PlayerDataPurgeGuard.generation(uuid));
+    queueSave(uuid, json == null ? null : ProfileSnapshot.of(json), localFile, PlayerDataPurgeGuard.generation(uuid));
   }
 
   void queueSave(FencedPlayerSnapshot snapshot, File localFile, long purgeGeneration) {
     Objects.requireNonNull(snapshot);
-    queueSave(snapshot.playerId(), snapshot.json(), localFile, purgeGeneration, snapshot);
+    queueSave(snapshot.playerId(), snapshot.profile(), localFile, purgeGeneration, snapshot);
   }
 
-  void queueSave(UUID uuid, String json, File localFile, long purgeGeneration) {
-    queueSave(uuid, json, localFile, purgeGeneration, null);
+  void queueSave(UUID uuid, ProfileSnapshot profile, File localFile, long purgeGeneration) {
+    queueSave(uuid, profile, localFile, purgeGeneration, null);
   }
 
   CompletableFuture<Void> checkpoint(FencedPlayerSnapshot snapshot, File localFile, long purgeGeneration) {
     CompletableFuture<Void> completion = new CompletableFuture<>();
-    queueSave(snapshot.playerId(), snapshot.json(), localFile, purgeGeneration, snapshot, completion, true);
+    queueSave(snapshot.playerId(), snapshot.profile(), localFile, purgeGeneration, snapshot, completion, true);
     return completion;
   }
 
-  CompletableFuture<Void> checkpoint(UUID owner, String json, File localFile, long purgeGeneration) {
+  CompletableFuture<Void> checkpoint(UUID owner, ProfileSnapshot profile, File localFile, long purgeGeneration) {
     CompletableFuture<Void> completion = new CompletableFuture<>();
-    queueSave(owner, json, localFile, purgeGeneration, null, completion, true);
+    queueSave(owner, profile, localFile, purgeGeneration, null, completion, true);
     return completion;
   }
 
-  private void queueSave(UUID uuid, String json, File localFile, long purgeGeneration,
+  private void queueSave(UUID uuid, ProfileSnapshot profile, File localFile, long purgeGeneration,
                          FencedPlayerSnapshot fencedSnapshot) {
-    queueSave(uuid, json, localFile, purgeGeneration, fencedSnapshot, NO_CHECKPOINT, false);
+    queueSave(uuid, profile, localFile, purgeGeneration, fencedSnapshot, NO_CHECKPOINT, false);
   }
 
-  private void queueSave(UUID uuid, String json, File localFile, long purgeGeneration,
+  private void queueSave(UUID uuid, ProfileSnapshot profile, File localFile, long purgeGeneration,
                          FencedPlayerSnapshot fencedSnapshot, CompletableFuture<Void> completion, boolean checkpoint) {
-    if (uuid == null || json == null || !acceptingTasks.get()
+    if (uuid == null || profile == null || !acceptingTasks.get()
         || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)) {
-      completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
+      completion.completeExceptionally(new IllegalStateException(CHECKPOINT_REFUSED));
       return;
     }
 
@@ -137,65 +139,76 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     } catch (RuntimeException error) {
       AdaptEnvironment.warn("Failed to capture player data save target for " + uuid + ": " + error.getMessage());
       AdaptEnvironment.error(error);
-      completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
+      completion.completeExceptionally(new IllegalStateException(CHECKPOINT_REFUSED));
       return;
     }
     if (target instanceof SqlSaveTarget && fencedSnapshot == null) {
       AdaptEnvironment.warn("Refusing unfenced SQL player data save for " + uuid);
-      completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
+      completion.completeExceptionally(new IllegalStateException(CHECKPOINT_REFUSED));
       return;
     }
 
-    SaveRequest request = new SaveRequest(uuid, json, fencedSnapshot, target, 0, completion);
-    Object operationLock = deleteOperationLock(uuid);
-    synchronized (operationLock) {
+    SaveRequest request = new SaveRequest(uuid, profile, fencedSnapshot, purgeGeneration, target, 0, completion);
+    CheckpointAnswers answers = new CheckpointAnswers();
+    synchronized (deleteOperationLock(uuid)) {
       synchronized (lifecycleLock) {
-        if (!acceptingTasks.get() || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)) {
-          completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
-          return;
-        }
-        DeleteRequest activeDelete = pendingDeletes.get(uuid);
-        if (activeDelete != null) {
-          if (hasInvalidDeleteJournal(activeDelete.deleteMarker())) {
-            AdaptEnvironment.warn("Refusing to replace invalid player data deletion journal for " + uuid + ": "
-                + activeDelete.deleteMarker().getAbsolutePath());
-            completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
-            return;
-          }
-          long revision = nextDeleteRevision(activeDelete.deleteMarker(), activeDelete);
-          DeleteRequest replacement = activeDelete.withSuccessor(request, revision);
-          try {
-            replacement.journalSuccessor();
-          } catch (IOException error) {
-            AdaptEnvironment.warn("Failed to attach player data save behind deletion for " + uuid + ": " + error.getMessage());
-            AdaptEnvironment.error(error);
-            pendingSaves.put(uuid, request);
-            completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
-            return;
-          }
-          pendingSaves.remove(uuid);
-          if (!pendingDeletes.replace(uuid, activeDelete, replacement)) {
-            AdaptEnvironment.warn("Failed to replace the active player data deletion for " + uuid
-                + " after its successor journal was written.");
-            completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
-            return;
-          }
-          request.complete();
-          submitDelete(replacement);
-          return;
-        }
-        SaveRequest current = pendingSaves.get(uuid);
-        if (!canReplacePendingSave(current, request)) {
-          completion.completeExceptionally(new IllegalStateException("Player data checkpoint was not accepted"));
-          return;
-        }
-        if (current != null) {
-          current.fail("Player data checkpoint was superseded before persistence");
-        }
-        pendingSaves.put(uuid, request);
-        scheduleDrain(uuid);
+        admitSaveLocked(request, answers);
       }
     }
+    answers.give();
+  }
+
+  private void admitSaveLocked(SaveRequest request, CheckpointAnswers answers) {
+    UUID uuid = request.uuid();
+    if (!acceptingTasks.get() || !PlayerDataPurgeGuard.allowsSave(uuid, request.purgeGeneration())) {
+      answers.fail(request.completion(), CHECKPOINT_REFUSED);
+      return;
+    }
+    DeleteRequest activeDelete = pendingDeletes.get(uuid);
+    if (activeDelete != null) {
+      saveAfterDeleteLocked(request, activeDelete, answers);
+      return;
+    }
+    SaveRequest current = pendingSaves.get(uuid);
+    if (!canReplacePendingSave(current, request)) {
+      answers.fail(request.completion(), CHECKPOINT_REFUSED);
+      return;
+    }
+    pendingSaves.put(uuid, request);
+    if (current != null) {
+      answers.fail(current.completion(), "Player data checkpoint was superseded before persistence");
+    }
+    scheduleDrain(uuid, answers);
+  }
+
+  private void saveAfterDeleteLocked(SaveRequest request, DeleteRequest activeDelete, CheckpointAnswers answers) {
+    UUID uuid = request.uuid();
+    if (hasInvalidDeleteJournal(activeDelete.deleteMarker())) {
+      AdaptEnvironment.warn("Refusing to replace invalid player data deletion journal for " + uuid + ": "
+          + activeDelete.deleteMarker().getAbsolutePath());
+      answers.fail(request.completion(), CHECKPOINT_REFUSED);
+      return;
+    }
+    long revision = nextDeleteRevision(activeDelete.deleteMarker(), activeDelete);
+    DeleteRequest replacement = activeDelete.withSuccessor(request, revision);
+    try {
+      replacement.journalSuccessor();
+    } catch (IOException error) {
+      AdaptEnvironment.warn("Failed to attach player data save behind deletion for " + uuid + ": " + error.getMessage());
+      AdaptEnvironment.error(error);
+      pendingSaves.put(uuid, request);
+      answers.fail(request.completion(), CHECKPOINT_REFUSED);
+      return;
+    }
+    pendingSaves.remove(uuid);
+    if (!pendingDeletes.replace(uuid, activeDelete, replacement)) {
+      AdaptEnvironment.warn("Failed to replace the active player data deletion for " + uuid
+          + " after its successor journal was written.");
+      answers.fail(request.completion(), CHECKPOINT_REFUSED);
+      return;
+    }
+    answers.complete(request.completion());
+    submitDelete(replacement);
   }
 
   boolean queueReset(UUID uuid, String json, File localFile, long purgeGeneration) {
@@ -216,8 +229,9 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       return false;
     }
 
-    SaveRequest successor = new SaveRequest(uuid, json, null, target, 0);
+    SaveRequest successor = new SaveRequest(uuid, ProfileSnapshot.of(json), null, purgeGeneration, target, 0, NO_CHECKPOINT);
     Object operationLock = deleteOperationLock(uuid);
+    SaveRequest discarded;
     synchronized (operationLock) {
       synchronized (lifecycleLock) {
         if (!acceptingTasks.get() || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)) {
@@ -247,29 +261,39 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           return false;
         }
 
-        pendingSaves.remove(uuid);
+        discarded = pendingSaves.remove(uuid);
         if (activeDelete == null) {
           pendingDeletes.put(uuid, replacement);
-        } else if (!pendingDeletes.replace(uuid, activeDelete, replacement)) {
+          submitDelete(replacement);
+        } else if (pendingDeletes.replace(uuid, activeDelete, replacement)) {
+          submitDelete(replacement);
+        } else {
           AdaptEnvironment.warn("Failed to replace the active player data deletion for " + uuid
               + " after its reset journal was written.");
-          return true;
         }
-        submitDelete(replacement);
-        return true;
       }
     }
+    failDiscarded(discarded);
+    return true;
   }
 
+  /** The JSON of the newest pending save, or null. This thread writes the text if no other has yet. */
   String getPendingSave(UUID uuid) {
+    SaveRequest request = pendingSave(uuid);
+    return request == null ? null : request.json();
+  }
+
+  boolean hasPendingSave(UUID uuid) {
+    return pendingSave(uuid) != null;
+  }
+
+  private SaveRequest pendingSave(UUID uuid) {
     SaveRequest request = uuid == null ? null : pendingSaves.get(uuid);
     if (request != null) {
-      return request.json();
+      return request;
     }
     DeleteRequest deleteRequest = uuid == null ? null : pendingDeletes.get(uuid);
-    return deleteRequest == null || deleteRequest.successor() == null
-        ? null
-        : deleteRequest.successor().json();
+    return deleteRequest == null ? null : deleteRequest.successor();
   }
 
   FencedPlayerSnapshot getPendingFencedSnapshot(UUID uuid) {
@@ -291,38 +315,36 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     if (uuid == null || currentOwnerToken == null) {
       return;
     }
-    synchronized (deleteOperationLock(uuid)) {
-      SaveRequest request = pendingSaves.get(uuid);
-      FencedPlayerSnapshot snapshot = request == null ? null : request.fencedSnapshot();
-      if (snapshot != null && !snapshot.belongsTo(currentOwnerToken, currentEpoch)) {
-        pendingSaves.remove(uuid, request);
-      }
-    }
+    failDiscarded(takeFencedSave(uuid, snapshot -> !snapshot.belongsTo(currentOwnerToken, currentEpoch)));
   }
 
   void discardFencedSavesBefore(UUID uuid, long minimumEpoch) {
     if (uuid == null || minimumEpoch < 1L) {
       return;
     }
-    synchronized (deleteOperationLock(uuid)) {
-      SaveRequest request = pendingSaves.get(uuid);
-      FencedPlayerSnapshot snapshot = request == null ? null : request.fencedSnapshot();
-      if (snapshot != null && snapshot.epoch() < minimumEpoch) {
-        pendingSaves.remove(uuid, request);
-      }
-    }
+    failDiscarded(takeFencedSave(uuid, snapshot -> snapshot.epoch() < minimumEpoch));
   }
 
   void discardPredecessorSaves(UUID uuid, UUID predecessorToken, long predecessorEpoch) {
     if (uuid == null || predecessorToken == null) {
       return;
     }
+    failDiscarded(takeFencedSave(uuid, snapshot -> snapshot.belongsTo(predecessorToken, predecessorEpoch)));
+  }
+
+  private SaveRequest takeFencedSave(UUID uuid, Predicate<FencedPlayerSnapshot> discarded) {
     synchronized (deleteOperationLock(uuid)) {
       SaveRequest request = pendingSaves.get(uuid);
       FencedPlayerSnapshot snapshot = request == null ? null : request.fencedSnapshot();
-      if (snapshot != null && snapshot.belongsTo(predecessorToken, predecessorEpoch)) {
-        pendingSaves.remove(uuid, request);
-      }
+      return snapshot != null && discarded.test(snapshot) && pendingSaves.remove(uuid, request) ? request : null;
+    }
+  }
+
+  /** Call this holding no queue lock: whoever waits on the checkpoint may save again from its callback. */
+  private static void failDiscarded(SaveRequest request) {
+    if (request != null) {
+      request.completion().completeExceptionally(
+          new IllegalStateException("Player data checkpoint was discarded before persistence"));
     }
   }
 
@@ -335,6 +357,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     File recoveryFile = sqlRecoveryFile(capturedFile);
     File deleteMarker = deleteMarkerFile(capturedFile);
     Object operationLock = deleteOperationLock(uuid);
+    SaveRequest discarded;
     synchronized (operationLock) {
       synchronized (lifecycleLock) {
         if (!acceptingTasks.get()) {
@@ -354,11 +377,12 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           AdaptEnvironment.warn("Failed to persist player data deletion marker for " + uuid + ": " + error.getMessage());
           AdaptEnvironment.error(error);
         }
-        pendingSaves.remove(uuid);
+        discarded = pendingSaves.remove(uuid);
         pendingDeletes.put(uuid, request);
         submitDelete(request);
       }
     }
+    failDiscarded(discarded);
   }
 
   boolean resumeDeleteThenSave(UUID uuid, File localFile, DeleteJournal journal) {
@@ -380,12 +404,15 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     File capturedFile = Objects.requireNonNull(localFile, "Local player data file is required").getAbsoluteFile();
     File recoveryFile = sqlRecoveryFile(capturedFile);
     File deleteMarker = deleteMarkerFile(capturedFile);
-    SaveRequest successor = new SaveRequest(uuid, journal.successorJson(), null, successorTarget, 0);
+    SaveRequest successor = new SaveRequest(uuid, ProfileSnapshot.of(journal.successorJson()), null,
+        PlayerDataPurgeGuard.generation(uuid), successorTarget, 0, NO_CHECKPOINT);
     Object operationLock = deleteOperationLock(uuid);
     DeleteRequest request = new DeleteRequest(uuid, capturedFile, recoveryFile, deleteMarker,
         journal.revision(), successor, operationLock, 0);
     deleteRevision.accumulateAndGet(journal.revision(), Math::max);
 
+    SaveRequest discarded;
+    boolean resumed;
     synchronized (operationLock) {
       synchronized (lifecycleLock) {
         if (!acceptingTasks.get()) {
@@ -395,16 +422,20 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         if (activeDelete != null && activeDelete.revision() >= journal.revision()) {
           return true;
         }
-        pendingSaves.remove(uuid);
+        discarded = pendingSaves.remove(uuid);
         if (activeDelete == null) {
           pendingDeletes.put(uuid, request);
-        } else if (!pendingDeletes.replace(uuid, activeDelete, request)) {
-          return false;
+          resumed = true;
+        } else {
+          resumed = pendingDeletes.replace(uuid, activeDelete, request);
         }
-        submitDelete(request);
-        return true;
+        if (resumed) {
+          submitDelete(request);
+        }
       }
     }
+    failDiscarded(discarded);
+    return resumed;
   }
 
   CompletableFuture<SQLManager.TokenMutationResult> resetFencedData(
@@ -521,8 +552,10 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       SQLManager.TokenMutationResult result,
       CompletableFuture<SQLManager.TokenMutationResult> completion
   ) {
+    SaveRequest discarded;
     synchronized (deleteOperationLock(uuid)) {
-      discardFencedSaves(uuid, result.newToken().ownerToken(), result.newToken().epoch());
+      discarded = takeFencedSave(uuid,
+          snapshot -> !snapshot.belongsTo(result.newToken().ownerToken(), result.newToken().epoch()));
       pendingDeletes.remove(uuid);
     }
     try {
@@ -535,6 +568,8 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       AdaptEnvironment.error(error);
     }
     completion.complete(result);
+    // By now a reset has marked the player, so a callback cannot queue the old data again.
+    failDiscarded(discarded);
   }
 
   public void flushAndShutdown(long timeoutMs) {
@@ -550,11 +585,16 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       terminated = awaitTermination(Math.max(1_000L, boundedTimeout / 2L));
     }
 
+    CheckpointAnswers answers = new CheckpointAnswers();
     if (terminated) {
-      persistPendingFallbacksSynchronously();
+      persistPendingFallbacksSynchronously(answers);
     } else {
       AdaptEnvironment.warn("Player data persistence executor did not terminate; skipped synchronous fallback to avoid racing newer writes.");
     }
+    for (SaveRequest request : pendingSaves.values()) {
+      answers.fail(request.completion(), "Adapt shut down before the player data checkpoint was stored");
+    }
+    answers.give();
 
     failPendingMutations();
 
@@ -667,7 +707,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     return new LocalSaveTarget(capturedFile, false);
   }
 
-  private void scheduleDrain(UUID uuid) {
+  private void scheduleDrain(UUID uuid, CheckpointAnswers answers) {
     if (!acceptingTasks.get() || pendingDeletes.containsKey(uuid)) {
       return;
     }
@@ -677,7 +717,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       return;
     }
     if (request.target() instanceof SqlSaveTarget) {
-      scheduleSqlDrain();
+      scheduleSqlDrain(answers);
       return;
     }
     if (!drainTokens.add(uuid)) {
@@ -685,8 +725,15 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
 
     if (!submitDrain(uuid)) {
-      request.fail("Player data checkpoint scheduling was rejected");
+      failUnlessShuttingDown(request, "Player data checkpoint scheduling was rejected", answers);
       drainTokens.remove(uuid);
+    }
+  }
+
+  /** A shutdown tries to store pending saves once more and answers their checkpoints itself. */
+  private void failUnlessShuttingDown(SaveRequest request, String reason, CheckpointAnswers answers) {
+    if (acceptingTasks.get()) {
+      answers.fail(request.completion(), reason);
     }
   }
 
@@ -701,6 +748,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   private void drain(UUID uuid) {
+    CheckpointAnswers answers = new CheckpointAnswers();
     SaveRequest terminalFailure = null;
     boolean retryScheduled = false;
     try {
@@ -714,12 +762,17 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           return;
         }
         if (request.target() instanceof SqlSaveTarget) {
-          scheduleSqlDrain();
+          scheduleSqlDrain(answers);
           return;
         }
 
         try {
-          request.target().persist(request.uuid(), request.json());
+          String json = request.json();
+          // Writing the text takes long enough for a newer save or a purge to replace this one.
+          if (pendingSaves.get(uuid) != request) {
+            continue;
+          }
+          request.target().persist(request.uuid(), json);
         } catch (Throwable error) {
           if (pendingSaves.get(uuid) != request) {
             continue;
@@ -745,15 +798,16 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           return;
         }
 
-        request.complete();
         if (pendingSaves.remove(uuid, request)) {
+          answers.complete(request.completion());
           return;
         }
       }
     } finally {
       if (!retryScheduled) {
-        releaseDrain(uuid, terminalFailure);
+        releaseDrain(uuid, terminalFailure, answers);
       }
+      answers.give();
     }
   }
 
@@ -767,14 +821,14 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
   }
 
-  private void scheduleSqlDrain() {
+  private void scheduleSqlDrain(CheckpointAnswers answers) {
     if (!acceptingTasks.get() || !sqlDrainScheduled.compareAndSet(false, true)) {
       return;
     }
     if (!submitSqlDrain()) {
       for (SaveRequest request : pendingSaves.values()) {
         if (request.target() instanceof SqlSaveTarget) {
-          request.fail("SQL player data checkpoint scheduling was rejected");
+          failUnlessShuttingDown(request, "SQL player data checkpoint scheduling was rejected", answers);
         }
       }
       sqlDrainScheduled.set(false);
@@ -841,29 +895,13 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   private SqlBatchOutcome persistSqlBatch(SqlBatch batch) {
-    List<SQLManager.FencedDataUpdate> updates = new ArrayList<>(batch.requests().size());
-    for (SaveRequest request : batch.requests()) {
-      FencedPlayerSnapshot snapshot = request.fencedSnapshot();
-      if (snapshot == null) {
-        return failSqlBatch(batch.requests(), new IllegalStateException(
-            "SQL player data save is missing ownership metadata for " + request.uuid()));
-      }
-      updates.add(new SQLManager.FencedDataUpdate(
-          snapshot.playerId(),
-          snapshot.ownerToken().toString(),
-          snapshot.epoch(),
-          snapshot.sequence(),
-          snapshot.json()
-      ));
-    }
-
     Throwable failure = null;
     List<SQLManager.FencedWriteResult> results = null;
     try {
       if (batch.sqlManager() == null) {
         throw new IllegalStateException("SQL persistence was selected without an active SQL manager");
       }
-      results = batch.sqlManager().updateFencedDataBatch(updates);
+      results = batch.sqlManager().updateFencedDataBatch(fencedUpdates(batch.requests()));
     } catch (Throwable error) {
       failure = error;
     }
@@ -872,6 +910,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       return failSqlBatch(batch.requests(), failure);
     }
 
+    CheckpointAnswers answers = new CheckpointAnswers();
     List<SaveRequest> retryableFailures = new ArrayList<>();
     List<FencedPlayerSnapshot> fencedOff = new ArrayList<>();
     for (int index = 0; index < batch.requests().size(); index++) {
@@ -894,14 +933,14 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           } else {
             target.completeCommittedWrite(request.fencedSnapshot());
           }
-          if (result.status() == SQLManager.FencedWriteStatus.FENCED) {
-            request.fail("Player data ownership changed before checkpoint");
-          } else if (result.status() == SQLManager.FencedWriteStatus.SUPERSEDED) {
-            request.fail("Player data checkpoint was superseded in storage");
-          } else {
-            request.complete();
-          }
           pendingSaves.remove(request.uuid(), request);
+          if (result.status() == SQLManager.FencedWriteStatus.FENCED) {
+            answers.fail(request.completion(), "Player data ownership changed before checkpoint");
+          } else if (result.status() == SQLManager.FencedWriteStatus.SUPERSEDED) {
+            answers.fail(request.completion(), "Player data checkpoint was superseded in storage");
+          } else {
+            answers.complete(request.completion());
+          }
         } catch (Throwable error) {
           AdaptEnvironment.warn("SQL player data post-write handling failed for " + request.uuid()
               + ": " + error.getMessage());
@@ -910,6 +949,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         }
       }
     }
+    answers.give();
     // The host takes its own player lock here, and it saves while holding that lock, so never call it under ours.
     for (FencedPlayerSnapshot snapshot : fencedOff) {
       notifyFenceLost(snapshot);
@@ -917,6 +957,25 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     return retryableFailures.isEmpty()
         ? SqlBatchOutcome.SUCCESS
         : retrySqlRequests(retryableFailures);
+  }
+
+  private static List<SQLManager.FencedDataUpdate> fencedUpdates(List<SaveRequest> requests) {
+    List<SQLManager.FencedDataUpdate> updates = new ArrayList<>(requests.size());
+    for (SaveRequest request : requests) {
+      FencedPlayerSnapshot snapshot = request.fencedSnapshot();
+      if (snapshot == null) {
+        throw new IllegalStateException(
+            "SQL player data save is missing ownership metadata for " + request.uuid());
+      }
+      updates.add(new SQLManager.FencedDataUpdate(
+          snapshot.playerId(),
+          snapshot.ownerToken().toString(),
+          snapshot.epoch(),
+          snapshot.sequence(),
+          snapshot.json()
+      ));
+    }
+    return updates;
   }
 
   private void notifyFenceLost(FencedPlayerSnapshot snapshot) {
@@ -945,6 +1004,13 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   private SqlBatchOutcome retrySqlRequests(List<SaveRequest> requests) {
+    CheckpointAnswers answers = new CheckpointAnswers();
+    SqlBatchOutcome outcome = retrySqlRequests(requests, answers);
+    answers.give();
+    return outcome;
+  }
+
+  private SqlBatchOutcome retrySqlRequests(List<SaveRequest> requests, CheckpointAnswers answers) {
     long retryDelayMillis = 0L;
     List<SaveRequest> retries = new ArrayList<>(requests.size());
     boolean terminalFailure = false;
@@ -961,7 +1027,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
             retryDelayMillis = Math.max(retryDelayMillis, RETRY_BACKOFF_MILLIS[request.attempt()]);
             retries.add(retry);
           }
-        } else if (retainTerminalSqlRequestLocked(request)) {
+        } else if (retainTerminalSqlRequestLocked(request, answers)) {
           terminalFailure = true;
         } else {
           recoveryRetryRequired = true;
@@ -978,7 +1044,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
           if (pendingSaves.get(retry.uuid()) != retry) {
             continue;
           }
-          if (retainTerminalSqlRequestLocked(retry)) {
+          if (retainTerminalSqlRequestLocked(retry, answers)) {
             terminalFailure = true;
           } else {
             recoveryRetryRequired = true;
@@ -995,8 +1061,8 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         : SqlBatchOutcome.SUCCESS;
   }
 
-  private boolean retainTerminalSqlRequestLocked(SaveRequest request) {
-    request.fail("SQL player data checkpoint failed");
+  private boolean retainTerminalSqlRequestLocked(SaveRequest request, CheckpointAnswers answers) {
+    answers.fail(request.completion(), "SQL player data checkpoint failed");
     try {
       request.target().persistForShutdown(
           request.uuid(), request.json(), request.fencedSnapshot());
@@ -1020,12 +1086,14 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   private void releaseSqlDrain() {
+    CheckpointAnswers answers = new CheckpointAnswers();
     synchronized (lifecycleLock) {
       sqlDrainScheduled.set(false);
       if (acceptingTasks.get() && hasDrainableSqlSave()) {
-        scheduleSqlDrain();
+        scheduleSqlDrain(answers);
       }
     }
+    answers.give();
   }
 
   private boolean hasDrainableSqlSave() {
@@ -1071,6 +1139,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
       return;
     }
 
+    CheckpointAnswers answers = new CheckpointAnswers();
     synchronized (operationLock) {
       if (pendingDeletes.get(uuid) != request) {
         return;
@@ -1082,9 +1151,10 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
         return;
       }
       if (pendingDeletes.remove(uuid, request)) {
-        scheduleDrain(uuid);
+        scheduleDrain(uuid, answers);
       }
     }
+    answers.give();
   }
 
   private void handleDeleteFailureLocked(DeleteRequest request, Throwable error) {
@@ -1107,14 +1177,14 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
   }
 
-  private void releaseDrain(UUID uuid, SaveRequest terminalFailure) {
+  private void releaseDrain(UUID uuid, SaveRequest terminalFailure, CheckpointAnswers answers) {
     if (terminalFailure != null) {
-      terminalFailure.fail("Player data checkpoint failed");
+      failUnlessShuttingDown(terminalFailure, "Player data checkpoint failed", answers);
     }
     drainTokens.remove(uuid);
     SaveRequest latest = pendingSaves.get(uuid);
     if (latest != null && latest != terminalFailure && acceptingTasks.get()) {
-      scheduleDrain(uuid);
+      scheduleDrain(uuid, answers);
     }
   }
 
@@ -1143,7 +1213,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
   }
 
-  private void persistPendingFallbacksSynchronously() {
+  private void persistPendingFallbacksSynchronously(CheckpointAnswers answers) {
     for (DeleteRequest request : List.copyOf(pendingDeletes.values())) {
       UUID uuid = request.uuid();
       synchronized (request.operationLock()) {
@@ -1161,6 +1231,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
             if (pendingDeletes.replace(uuid, request, replacement)) {
               pendingDeletes.remove(uuid, replacement);
             }
+            answers.complete(successor.completion());
           } catch (Throwable error) {
             AdaptEnvironment.warn("Final player data delete-then-save journal failed for " + uuid + ": " + error.getMessage());
             AdaptEnvironment.error(error);
@@ -1192,22 +1263,37 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
 
     for (SaveRequest request : List.copyOf(pendingSaves.values())) {
-      UUID uuid = request.uuid();
-      if (pendingSaves.get(uuid) != request) {
-        continue;
+      synchronized (deleteOperationLock(request.uuid())) {
+        persistFallbackLocked(request, answers);
       }
-      if (pendingDeletes.containsKey(uuid)) {
-        continue;
-      }
+    }
+  }
 
-      try {
-        request.target().persistForShutdown(
-            request.uuid(), request.json(), request.fencedSnapshot());
-        pendingSaves.remove(uuid, request);
-      } catch (Throwable error) {
-        AdaptEnvironment.warn("Final player data fallback failed for " + uuid + ": " + error.getMessage());
-        AdaptEnvironment.error(error);
-      }
+  private void persistFallbackLocked(SaveRequest request, CheckpointAnswers answers) {
+    UUID uuid = request.uuid();
+    if (pendingSaves.get(uuid) != request || pendingDeletes.containsKey(uuid)) {
+      return;
+    }
+    if (!PlayerDataPurgeGuard.allowsSave(uuid, request.purgeGeneration())) {
+      pendingSaves.remove(uuid, request);
+      answers.fail(request.completion(), "Player data was purged before the checkpoint was stored");
+      return;
+    }
+
+    try {
+      request.target().persistForShutdown(
+          request.uuid(), request.json(), request.fencedSnapshot());
+    } catch (Throwable error) {
+      AdaptEnvironment.warn("Final player data fallback failed for " + uuid + ": " + error.getMessage());
+      AdaptEnvironment.error(error);
+      return;
+    }
+    pendingSaves.remove(uuid, request);
+    // A recovery file is only a candidate for the next load; another server can claim the player before it is read.
+    if (request.target() instanceof SqlSaveTarget) {
+      answers.fail(request.completion(), "SQL player data checkpoint was only kept for recovery at shutdown");
+    } else {
+      answers.complete(request.completion());
     }
   }
 
@@ -1435,29 +1521,31 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
     }
   }
 
-  private record SaveRequest(UUID uuid, String json, FencedPlayerSnapshot fencedSnapshot,
-                             SaveTarget target, int attempt, CompletableFuture<Void> completion) {
-    private SaveRequest(UUID uuid, String json, FencedPlayerSnapshot fencedSnapshot, SaveTarget target, int attempt) {
-      this(uuid, json, fencedSnapshot, target, attempt, NO_CHECKPOINT);
+  private record SaveRequest(UUID uuid, ProfileSnapshot profile, FencedPlayerSnapshot fencedSnapshot,
+                             long purgeGeneration, SaveTarget target, int attempt,
+                             CompletableFuture<Void> completion) {
+    private String json() {
+      return profile.json();
     }
 
-    private void complete() {
-      completion.complete(null);
+    /** The pending map compares requests under its lock, where writing a profile's text would hold up other saves. */
+    @Override
+    public boolean equals(Object other) {
+      return this == other;
     }
 
-    private void fail(String message) {
-      if (!completion.isDone()) {
-        completion.completeExceptionally(new IllegalStateException(message));
-      }
+    @Override
+    public int hashCode() {
+      return System.identityHashCode(this);
     }
 
     private SaveRequest retry() {
-      return new SaveRequest(uuid, json, fencedSnapshot, target, attempt + 1, completion);
+      return new SaveRequest(uuid, profile, fencedSnapshot, purgeGeneration, target, attempt + 1, completion);
     }
 
     private SaveRequest terminalFailure() {
       return new SaveRequest(
-          uuid, json, fencedSnapshot, target, RETRY_BACKOFF_MILLIS.length + 1, completion);
+          uuid, profile, fencedSnapshot, purgeGeneration, target, RETRY_BACKOFF_MILLIS.length + 1, completion);
     }
 
     private boolean exhausted() {

@@ -81,6 +81,7 @@ public final class ReadTheGrain extends PairAbility<ReadTheGrain.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

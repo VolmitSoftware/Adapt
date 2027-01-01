@@ -82,6 +82,7 @@ public final class RimThrow extends PairAbility<RimThrow.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {

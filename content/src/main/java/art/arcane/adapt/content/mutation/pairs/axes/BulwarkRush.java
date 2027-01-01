@@ -81,6 +81,7 @@ public final class BulwarkRush extends PairAbility<BulwarkRush.Config> {
   }
 
   /** Raising the shield while already sneaking starts the brace. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

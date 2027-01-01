@@ -35,6 +35,7 @@ public final class BorrowedHarvest extends PairAbility<BorrowedHarvest.Config> {
     statLore(v, Format.pc(byLevel(getConfig().foodShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || e.damage() <= 0D

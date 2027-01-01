@@ -77,6 +77,7 @@ public final class PackCleave extends PairAbility<PackCleave.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef primary)

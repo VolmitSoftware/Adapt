@@ -69,6 +69,7 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef golem) || !player.isSneaking()

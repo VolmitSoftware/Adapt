@@ -45,6 +45,7 @@ public final class SilentChokehold extends PairAbility<SilentChokehold.Config> {
     statLore(v, Format.pc(byLevel(getConfig().fistShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);

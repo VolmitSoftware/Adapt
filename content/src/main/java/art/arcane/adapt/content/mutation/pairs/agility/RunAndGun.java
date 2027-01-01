@@ -127,6 +127,7 @@ public final class RunAndGun extends PairAbility<RunAndGun.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     ItemRef item = e.item();

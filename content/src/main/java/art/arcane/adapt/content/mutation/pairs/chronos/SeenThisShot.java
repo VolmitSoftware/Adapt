@@ -59,6 +59,7 @@ public final class SeenThisShot extends PairAbility<SeenThisShot.Config> {
     statLore(v, getConfig().maxRepeats, 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef shot)

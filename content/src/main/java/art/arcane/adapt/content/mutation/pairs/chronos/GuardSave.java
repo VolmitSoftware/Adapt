@@ -21,6 +21,7 @@ abstract class GuardSave<C extends PairAbility.Config> extends PairAbility<C> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void beforeSave(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {
@@ -29,6 +30,7 @@ abstract class GuardSave<C extends PairAbility.Config> extends PairAbility<C> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void afterSave(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && watch.saved(e)) {

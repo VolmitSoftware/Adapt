@@ -12,8 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -24,7 +24,7 @@ public final class FxViewers {
   private static final int UNINDEXED_VIEWER_INDEX = -1;
   private static final int CELL_SHIFT = 5;
   private static final long SNAPSHOT_REFRESH_TICKS = 5L;
-  private static final Snapshot EMPTY = new Snapshot(Long.MIN_VALUE, new PlayerRef[0], new double[0], new double[0], new double[0], Map.of(), Map.of());
+  private static final Snapshot EMPTY = new Snapshot(Long.MIN_VALUE, new PlayerRef[0], new double[0], new double[0], new double[0], Map.of(), Map.of(), null);
   private static final Object BUILD_LOCK = new Object();
   private static final AtomicLong TICK_STAMP = new AtomicLong();
   private static volatile Snapshot snapshot = EMPTY;
@@ -69,11 +69,13 @@ public final class FxViewers {
     snapshot = EMPTY;
   }
 
-  /** Drops the viewer list, so the next effect reads every player's position again. */
+  /** Marks the viewer list, so the next effect reads every player's position again. What they saw and heard still counts. */
   public static void stale() {
     // Under the lock, or a list built from the old positions could still be stored after this.
     synchronized (BUILD_LOCK) {
-      snapshot = EMPTY;
+      if (snapshot != EMPTY) {
+        snapshot.moved = true;
+      }
     }
   }
 
@@ -91,19 +93,24 @@ public final class FxViewers {
         return current;
       }
 
-      Snapshot built = build(stamp);
+      Snapshot built = inWindow(current, stamp) ? build(current.stamp, current) : build(stamp, null);
       snapshot = built;
       return built;
     }
   }
 
   private static boolean isFresh(Snapshot current, long stamp) {
+    return !current.moved && inWindow(current, stamp);
+  }
+
+  private static boolean inWindow(Snapshot current, long stamp) {
     return current.stamp != Long.MIN_VALUE
         && stamp >= current.stamp
         && stamp - current.stamp < SNAPSHOT_REFRESH_TICKS;
   }
 
-  private static Snapshot build(long stamp) {
+  /** The viewers now. One built again within {@code open}'s window takes over its stamp and what its viewers used up. */
+  private static Snapshot build(long stamp, Snapshot open) {
     AdaptCore core = AdaptCore.current();
     AdaptServer server = core == null ? null : core.getAdaptServer();
     if (server == null) {
@@ -138,11 +145,11 @@ public final class FxViewers {
       zs = Arrays.copyOf(zs, count);
     }
 
-    return new Snapshot(stamp, players, xs, ys, zs, cells, dispatchIndices);
+    return new Snapshot(stamp, players, xs, ys, zs, cells, dispatchIndices, open);
   }
 
   private static Snapshot emptySnapshot(long stamp) {
-    return new Snapshot(stamp, new PlayerRef[0], new double[0], new double[0], new double[0], Map.of(), Map.of());
+    return new Snapshot(stamp, new PlayerRef[0], new double[0], new double[0], new double[0], Map.of(), Map.of(), null);
   }
 
   private static int index(AdaptPlayer adaptPlayer, PlayerRef[] players, double[] xs, double[] ys, double[] zs,
@@ -196,11 +203,10 @@ public final class FxViewers {
     private final double[] zs;
     private final Map<UUID, Map<Long, int[]>> cells;
     private final Map<UUID, Integer> dispatchIndices;
-    private final AtomicLongArray emissions;
-    private final AtomicLongArray sounds;
-    private final AtomicReferenceArray<FxDispatch.ViewerBatch> dispatches;
+    private final AtomicReferenceArray<Load> loads;
+    private volatile boolean moved;
 
-    private Snapshot(long stamp, PlayerRef[] players, double[] xs, double[] ys, double[] zs, Map<UUID, Map<Long, int[]>> cells, Map<UUID, Integer> dispatchIndices) {
+    private Snapshot(long stamp, PlayerRef[] players, double[] xs, double[] ys, double[] zs, Map<UUID, Map<Long, int[]>> cells, Map<UUID, Integer> dispatchIndices, Snapshot open) {
       this.stamp = stamp;
       this.players = players;
       this.xs = xs;
@@ -208,78 +214,62 @@ public final class FxViewers {
       this.zs = zs;
       this.cells = cells;
       this.dispatchIndices = dispatchIndices;
-      this.emissions = new AtomicLongArray(players.length);
-      this.sounds = new AtomicLongArray(players.length);
-      this.dispatches = new AtomicReferenceArray<>(players.length);
-    }
-
-    int countViewers(WorldRef world, double x, double y, double z, double radius) {
-      int[] count = new int[1];
-      visit(world, x, y, z, radius, index -> count[0]++);
-      return count[0];
-    }
-
-    int fillViewerIndices(WorldRef world, double x, double y, double z, double radius, int[] outIndices) {
-      int[] filled = new int[1];
-      visit(world, x, y, z, radius, index -> {
-        int slot = filled[0];
-        if (slot < outIndices.length) {
-          outIndices[slot] = index;
-          filled[0] = slot + 1;
+      this.loads = new AtomicReferenceArray<>(players.length);
+      if (open == null) {
+        return;
+      }
+      for (int index = 0; index < players.length; index++) {
+        int before = open.indexOf(players[index]);
+        // A player who rejoined within the window has a new ref and starts over.
+        if (before != UNINDEXED_VIEWER_INDEX && open.players[before] == players[index]) {
+          loads.set(index, open.load(before));
         }
-      });
-      return filled[0];
+      }
+    }
+
+    /** The indices of the players within {@code radius} of a point. */
+    int[] viewers(WorldRef world, double x, double y, double z, double radius) {
+      Found found = new Found();
+      visit(world, x, y, z, radius, found);
+      return found.indices();
     }
 
     PlayerRef player(int index) {
       return players[index];
     }
 
-    /** Counts one emission for the viewer unless they already had {@code ceiling} of them this tick. */
+    /** Counts one decorative emission for the viewer unless they already had {@code ceiling} of any kind this tick. */
     boolean tryEmit(int index, int ceiling) {
-      return count(emissions, index, (int) TICK_STAMP.get(), 1, ceiling);
+      return known(index) && load(index).emit((int) TICK_STAMP.get(), ceiling);
     }
 
-    /** Counts {@code notes} sounds played as one unless the listener already had {@code ceiling} in this snapshot. */
+    /** As {@link #tryEmit}, but only earlier gameplay emissions count, so decoration never uses up the limit. */
+    boolean tryEmitGameplay(int index) {
+      return known(index) && load(index).emitGameplay((int) TICK_STAMP.get());
+    }
+
+    /** Counts {@code notes} sounds played as one unless the listener already had {@code ceiling} in this window. */
     boolean tryHear(int index, int notes, int ceiling) {
-      return count(sounds, index, 0, notes, ceiling);
-    }
-
-    /** Each counter holds its window in the high half and starts over in the next one. */
-    private static boolean count(AtomicLongArray counters, int index, int window, int amount, int ceiling) {
-      if (index < 0 || index >= counters.length()) {
-        return false;
-      }
-
-      while (true) {
-        long current = counters.get(index);
-        int used = (int) (current >>> 32) == window ? (int) current : 0;
-        if (used >= ceiling) {
-          return false;
-        }
-
-        long next = (Integer.toUnsignedLong(window) << 32) | Integer.toUnsignedLong(used + amount);
-        if (counters.compareAndSet(index, current, next)) {
-          return true;
-        }
-      }
+      return known(index) && load(index).hear(notes, ceiling);
     }
 
     void dispatch(int index, FxDispatch.Emission emission) {
-      if (index < 0 || index >= dispatches.length() || emission == null) {
-        return;
+      if (known(index) && emission != null) {
+        load(index).batch.enqueue(emission);
       }
+    }
 
-      FxDispatch.ViewerBatch batch = dispatches.get(index);
-      if (batch == null) {
-        FxDispatch.ViewerBatch created = new FxDispatch.ViewerBatch(players[index]);
-        if (dispatches.compareAndSet(index, null, created)) {
-          batch = created;
-        } else {
-          batch = dispatches.get(index);
-        }
+    private boolean known(int index) {
+      return index >= 0 && index < players.length;
+    }
+
+    private Load load(int index) {
+      Load load = loads.get(index);
+      if (load != null) {
+        return load;
       }
-      batch.enqueue(emission);
+      Load created = new Load(players[index], (int) TICK_STAMP.get());
+      return loads.compareAndSet(index, null, created) ? created : loads.get(index);
     }
 
     void dispatch(WorldRef world, double x, double y, double z, double radius, FxDispatch.Emission emission) {
@@ -296,10 +286,6 @@ public final class FxViewers {
       }
       dispatch(index, emission);
       return true;
-    }
-
-    boolean isKnown(PlayerRef viewer) {
-      return dispatchIndices.containsKey(viewer.uuid());
     }
 
     int indexOf(PlayerRef viewer) {
@@ -354,6 +340,74 @@ public final class FxViewers {
         }
       }
     }
+  }
 
+  /** What one player used up of their budgets, and the effects queued for them. Snapshots of one window share it. */
+  private static final class Load {
+    private static final int HALF = 16;
+    private final FxDispatch.ViewerBatch batch;
+    /** The tick in the high half, then the gameplay emissions and all emissions of that tick. */
+    private final AtomicLong emissions;
+    private final AtomicInteger sounds = new AtomicInteger();
+
+    private Load(PlayerRef player, int tick) {
+      batch = new FxDispatch.ViewerBatch(player);
+      emissions = new AtomicLong(Integer.toUnsignedLong(tick) << 32);
+    }
+
+    private boolean emit(int tick, int ceiling) {
+      return count(tick, 0, 1, ceiling);
+    }
+
+    private boolean emitGameplay(int tick) {
+      return count(tick, HALF, (1 << HALF) | 1, FxBudget.PER_VIEWER_EMISSION_CAP);
+    }
+
+    /** A Folia region may pass the last tick after another has counted in this one. Its emission counts in this one. */
+    private boolean count(int tick, int shift, int step, int ceiling) {
+      while (true) {
+        long current = emissions.get();
+        int counted = (int) (current >>> 32);
+        // By difference, so the tick after Integer.MAX_VALUE still counts as later.
+        boolean later = tick - counted > 0;
+        int used = later ? 0 : (int) current;
+        if (((used >>> shift) & 0xFFFF) >= ceiling) {
+          return false;
+        }
+        long next = (Integer.toUnsignedLong(later ? tick : counted) << 32) | Integer.toUnsignedLong(used + step);
+        if (emissions.compareAndSet(current, next)) {
+          return true;
+        }
+      }
+    }
+
+    private boolean hear(int notes, int ceiling) {
+      while (true) {
+        int heard = sounds.get();
+        if (heard >= ceiling) {
+          return false;
+        }
+        if (sounds.compareAndSet(heard, heard + notes)) {
+          return true;
+        }
+      }
+    }
+  }
+
+  private static final class Found implements IntConsumer {
+    private int[] indices = new int[16];
+    private int count;
+
+    @Override
+    public void accept(int index) {
+      if (count == indices.length) {
+        indices = Arrays.copyOf(indices, count * 2);
+      }
+      indices[count++] = index;
+    }
+
+    private int[] indices() {
+      return Arrays.copyOf(indices, count);
+    }
   }
 }

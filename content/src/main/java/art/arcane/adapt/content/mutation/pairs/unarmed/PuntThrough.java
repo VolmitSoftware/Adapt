@@ -45,6 +45,7 @@ public final class PuntThrough extends PairAbility<PuntThrough.Config> {
     statLore(v, Format.f(byLevel(getConfig().blocksByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.damager() instanceof PlayerRef player && e.entity() instanceof LivingRef victim

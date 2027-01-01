@@ -66,6 +66,7 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
 
   /** Drawing a bow inside the foxhole draws faster on the client and server together, where use speed is shared. */
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

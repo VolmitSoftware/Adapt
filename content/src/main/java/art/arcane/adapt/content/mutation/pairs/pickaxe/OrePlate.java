@@ -122,6 +122,7 @@ public final class OrePlate extends PairAbility<OrePlate.Config> {
   }
 
   /** The shield durability before the hit, since vanilla and the guards wear it in different places. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void before(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && !AbilityDamage.dealing() && getActiveLevel(player) > 0) {

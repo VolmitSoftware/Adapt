@@ -49,6 +49,7 @@ public final class FistfulOfDirt extends PairAbility<FistfulOfDirt.Config> {
     statLore(v, Format.duration(byLevel(getConfig().blindTicksByLevel, level) * 50D, 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (!e.protectionProbe() && !BonusBreaks.isActive(e.player()) && ExcavationBlocks.isShovelable(e.block().type())

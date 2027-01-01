@@ -94,6 +94,7 @@ public final class Unexploded extends PairAbility<Unexploded.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.clickedBlock() == null

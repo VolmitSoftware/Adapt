@@ -48,6 +48,7 @@ abstract class PaidReroll<C extends PaidReroll.Config> extends PairAbility<C> {
     statLore(v, Math.max(1, byLevel(getConfig().costByLevel, level)), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

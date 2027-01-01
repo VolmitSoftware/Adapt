@@ -45,6 +45,7 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
     statLore(v, "+" + Format.duration(extraTicks(level) * 50D, 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim) || victim instanceof PlayerRef

@@ -43,6 +43,7 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
     requires(UnbrokenCombo.ID);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void note(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

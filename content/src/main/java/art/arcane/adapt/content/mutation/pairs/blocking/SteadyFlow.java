@@ -78,6 +78,7 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
     return Outcome.INSTANT;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void swung(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef p && e.entity() instanceof LivingRef && !AbilityDamage.dealing()
@@ -94,6 +95,7 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void cut(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

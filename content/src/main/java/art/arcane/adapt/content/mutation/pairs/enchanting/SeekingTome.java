@@ -86,6 +86,7 @@ public final class SeekingTome extends PairAbility<SeekingTome.Config> {
     fire(player, null, player.location(), false, e);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

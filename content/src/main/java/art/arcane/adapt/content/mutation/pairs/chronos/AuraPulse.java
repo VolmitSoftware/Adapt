@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -24,17 +25,27 @@ abstract class AuraPulse<C extends PairAbility.Config> extends PairAbility<C> {
   }
 
   @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
   public void onTick() {
-    for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
-      AdaptApi.scheduler().runEntity(player, () -> {
-        if (!player.isOnline() || getActiveLevel(player) <= 0) {
-          return;
-        }
-        double radius = AuraKit.auraRadius(player);
-        if (radius > 0D) {
-          pulse(player, radius);
-        }
-      });
+    for (PlayerProfile learner : learnedCandidates(AdaptApi.clock().millis())) {
+      PlayerRef player = learner.player();
+      if (player != null && player.isOnline()) {
+        AdaptApi.scheduler().runEntity(player, () -> pulse(player));
+      }
+    }
+  }
+
+  private void pulse(PlayerRef player) {
+    if (!player.isOnline() || getActiveLevel(player) <= 0) {
+      return;
+    }
+    double radius = AuraKit.auraRadius(player);
+    if (radius > 0D) {
+      pulse(player, radius);
     }
   }
 

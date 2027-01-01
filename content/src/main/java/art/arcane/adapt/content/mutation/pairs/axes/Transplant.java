@@ -222,6 +222,7 @@ public final class Transplant extends PairAbility<Transplant.Config> {
   }
 
   /** Sneak and right-click the top of a block with an axe: show the next remembered tree there, set down once the window closes. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

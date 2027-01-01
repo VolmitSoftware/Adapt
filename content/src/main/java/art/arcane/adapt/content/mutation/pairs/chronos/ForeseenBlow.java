@@ -74,6 +74,7 @@ public final class ForeseenBlow extends PairAbility<ForeseenBlow.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holdMillisByLevel, level), 2), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || e.damage() <= 0D

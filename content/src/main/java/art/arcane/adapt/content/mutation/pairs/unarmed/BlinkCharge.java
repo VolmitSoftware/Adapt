@@ -48,6 +48,7 @@ public final class BlinkCharge extends PairAbility<BlinkCharge.Config> {
     statLore(v, Format.f(byLevel(getConfig().blinkByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

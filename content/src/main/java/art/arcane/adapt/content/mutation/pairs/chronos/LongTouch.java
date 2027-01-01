@@ -42,6 +42,7 @@ public final class LongTouch extends PairAbility<LongTouch.Config> {
     statLore(v, byLevel(getConfig().extraStacksByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || e.finalDamage() <= 0

@@ -109,6 +109,7 @@ public final class StrippedForParts extends HurlAbility<StrippedForParts.Config>
    * Unbroken Combo's finisher knocks the held item loose before this ability hears of it, so a sneaking combo hit
    * notes what the mob holds first, and the finisher then takes that item back for the scrap.
    */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void onStrike(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)
@@ -135,6 +136,7 @@ public final class StrippedForParts extends HurlAbility<StrippedForParts.Config>
   }
 
   /** A combo finisher strips the mob at once. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void onFinish(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

@@ -129,6 +129,7 @@ public final class RunningGuard extends PairAbility<RunningGuard.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     ItemRef item = e.item();

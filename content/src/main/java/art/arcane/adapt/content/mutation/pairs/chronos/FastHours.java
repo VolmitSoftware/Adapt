@@ -152,6 +152,7 @@ public final class FastHours extends PairAbility<FastHours.Config> {
     fire(player, null, e.block().location(), false, e);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

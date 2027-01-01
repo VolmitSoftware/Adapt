@@ -72,6 +72,7 @@ public final class HungryReservoir extends PairAbility<HungryReservoir.Config> i
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void feed(PlayerInteractEvent e) {
     PlayerRef player = e.player();

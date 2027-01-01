@@ -59,6 +59,7 @@ public final class SparePickPull extends PairAbility<SparePickPull.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void tend(PlayerInteractEvent event) {
     PlayerRef player = event.player();

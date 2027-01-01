@@ -51,6 +51,7 @@ public final class HellfireVolley extends PairAbility<HellfireVolley.Config> {
     statLore(v, "x" + Format.f(byLevel(getConfig().blastByLevel, level), 2), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!NetherKit.ghastFireball(e.entity()) || !(e.damager() instanceof PlayerRef player)

@@ -79,6 +79,7 @@ public final class RunningWound extends PairAbility<RunningWound.Config> {
     runs.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || MAGIC.equals(e.damageType()) || !(e.finalDamage() > 0D)) {

@@ -77,6 +77,7 @@ public final class RockBreaker extends PairAbility<RockBreaker.Config> {
    * Pays the netherrack a bare hand cannot drop once the break went through: the drop waits a tick and only comes when
    * the block is gone, so a break another plugin cancels pays nothing.
    */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

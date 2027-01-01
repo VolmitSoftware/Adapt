@@ -79,6 +79,7 @@ public final class StudiedStrike extends PairAbility<StudiedStrike.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.fixed(e) || AbilityDamage.dealing() || e.damage() <= 0D

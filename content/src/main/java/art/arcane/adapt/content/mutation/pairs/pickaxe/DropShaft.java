@@ -56,6 +56,7 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     statLore(v, byLevel(getConfig().depthByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

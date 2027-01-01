@@ -42,6 +42,7 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
     statLore(v, byLevel(getConfig().bubblesByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !player.isInWater() || getActiveLevel(player) <= 0) {

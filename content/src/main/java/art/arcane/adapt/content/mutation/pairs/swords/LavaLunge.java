@@ -79,6 +79,7 @@ public final class LavaLunge extends PairAbility<LavaLunge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.LEFT_CLICK_AIR && e.action() != InteractAction.LEFT_CLICK_BLOCK)

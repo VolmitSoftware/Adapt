@@ -98,6 +98,7 @@ public final class HonedBit extends PairAbility<HonedBit.Config> {
     return (tool.startsWith("diamond_") || tool.startsWith("netherite_")) && material.equals(DIAMOND);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

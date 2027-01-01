@@ -97,6 +97,7 @@ public final class BoneBark extends PairAbility<BoneBark.Config> {
             .sound(BONE_PLACE, 0.5F, 0.9F));
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.damage() < getConfig().heavyHit || getActiveLevel(player) <= 0

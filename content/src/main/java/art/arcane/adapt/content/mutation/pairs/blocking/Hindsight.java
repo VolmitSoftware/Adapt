@@ -130,6 +130,7 @@ public final class Hindsight extends ShieldAbility<Hindsight.Config> {
     mine.keySet().retainAll(seen);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void hit(EntityDamageByEntityEvent e) {
     if (AbilityDamage.dealing() || !(e.entity() instanceof PlayerRef p) || getActiveLevel(p) <= 0 || !usable()) {

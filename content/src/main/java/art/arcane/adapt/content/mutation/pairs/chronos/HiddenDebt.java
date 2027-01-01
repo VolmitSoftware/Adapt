@@ -46,6 +46,7 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
     statLore(v, Format.pc(byLevel(getConfig().decayShareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !hidden(player)

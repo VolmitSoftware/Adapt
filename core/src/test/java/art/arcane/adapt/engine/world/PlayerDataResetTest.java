@@ -95,12 +95,11 @@ class PlayerDataResetTest extends AdaptTestBase {
     when(player.uuid()).thenReturn(playerId);
     AdaptPlayer adaptPlayer = new AdaptPlayer(player, populatedProfile());
     long purgeGeneration = PlayerDataPurgeGuard.mark(playerId);
-    adaptPlayer.adoptPurgeGeneration(purgeGeneration);
     PlayerDataPurgeGuard.clear(playerId);
     PlayerData replacement = new PlayerData();
 
-    assertThat(adaptPlayer.persistResetNow(replacement)).isTrue();
-    adaptPlayer.replaceData(replacement);
+    assertThat(adaptPlayer.persistResetNow(replacement, purgeGeneration)).isTrue();
+    adaptPlayer.adoptReset(replacement, purgeGeneration);
 
     File journalFile = PlayerDataPersistenceQueue.deleteMarkerFile(playerFile);
     PlayerDataPersistenceQueue.DeleteJournal journal = PlayerDataPersistenceQueue.readDeleteJournal(journalFile);

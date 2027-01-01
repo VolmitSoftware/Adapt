@@ -70,16 +70,16 @@ public final class AnnotatedHandlers {
       if (listener == null) {
         continue;
       }
-      registerOne(bus, owner, method.eventType(), method.priority(), decorator.ignoreCancelled(owner, method), listener);
+      registerOne(bus, owner, method, method.eventType(), decorator.ignoreCancelled(owner, method), listener);
       registered++;
     }
     return registered;
   }
 
-  private static <E extends AdaptEvent> void registerOne(AdaptEventBus bus, Object owner, Class<E> type,
-                                                         EventPriority priority, boolean ignoreCancelled,
+  private static <E extends AdaptEvent> void registerOne(AdaptEventBus bus, Object owner, HandlerMethod method,
+                                                         Class<E> type, boolean ignoreCancelled,
                                                          EventListener<AdaptEvent> listener) {
-    bus.register(owner, type, priority, ignoreCancelled, listener);
+    bus.register(owner, type, method.priority(), ignoreCancelled, listener, method);
   }
 
   private static List<HandlerMethod> scan(Class<?> type) {

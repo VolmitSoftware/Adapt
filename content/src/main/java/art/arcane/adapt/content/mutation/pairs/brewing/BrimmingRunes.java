@@ -199,6 +199,7 @@ public final class BrimmingRunes extends PairAbility<BrimmingRunes.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.ignoreReductions() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef wearer)) {

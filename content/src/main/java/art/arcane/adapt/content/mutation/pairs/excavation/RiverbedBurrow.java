@@ -48,6 +48,7 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -55,6 +55,7 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
   }
 
   /** Saving a life always arms a counter. Routine shield blocks have their own recovery window. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onShieldBlock(EntityDamageByEntityEvent hit) {
     if (!(hit.entity() instanceof PlayerRef player) || hit.cause() != DamageCause.ENTITY_ATTACK

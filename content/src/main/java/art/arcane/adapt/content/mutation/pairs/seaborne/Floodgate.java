@@ -90,6 +90,7 @@ public final class Floodgate extends PairAbility<Floodgate.Config> {
     return byLevel(getConfig().depthByLevel, level);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

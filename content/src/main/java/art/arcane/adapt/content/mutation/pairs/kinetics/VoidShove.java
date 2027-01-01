@@ -59,6 +59,7 @@ public final class VoidShove extends PairAbility<VoidShove.Config> {
     statLore(v, Format.f(getConfig().slowTicks / 20D, 1), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef p) || !(e.damager() instanceof LivingRef mob) || mob instanceof PlayerRef

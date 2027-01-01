@@ -246,6 +246,7 @@ public final class SkullMask extends PairAbility<SkullMask.Config> {
   }
 
   /** Striking a creature of the mask's family ends the mask's hold on that creature for a while. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && e.entity() instanceof MobRef mob && getActiveLevel(player) > 0

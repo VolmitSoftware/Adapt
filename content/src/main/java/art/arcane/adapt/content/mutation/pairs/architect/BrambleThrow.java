@@ -86,6 +86,7 @@ public final class BrambleThrow extends PairAbility<BrambleThrow.Config> {
     statLore(v, Format.duration(getConfig().perEntityImmunityMillis, 0), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

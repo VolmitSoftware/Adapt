@@ -113,6 +113,7 @@ public final class StoppedClock extends ShieldAbility<StoppedClock.Config> {
   }
 
   /** Your hits on a stopped mob are held back instead of landing. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void hold(EntityDamageByEntityEvent e) {
     if (AbilityDamage.dealing() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)) {

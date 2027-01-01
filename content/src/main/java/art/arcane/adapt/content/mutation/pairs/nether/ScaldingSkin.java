@@ -41,6 +41,7 @@ public final class ScaldingSkin extends PairAbility<ScaldingSkin.Config> {
     statLore(v, Format.duration(byLevel(getConfig().burnTicksByLevel, level) * 50L, 1), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!NetherMagmaRetort.isMelee(e.cause())) {

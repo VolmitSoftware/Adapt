@@ -62,6 +62,7 @@ public final class KnownHabits extends PairAbility<KnownHabits.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.damage() <= 0D || !BLOCKABLE.contains(e.cause())) {

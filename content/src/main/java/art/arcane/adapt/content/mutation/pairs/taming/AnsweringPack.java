@@ -86,6 +86,7 @@ public final class AnsweringPack extends PairAbility<AnsweringPack.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void noteShooter(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef player && e.damager() instanceof ProjectileRef shot

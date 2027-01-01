@@ -127,6 +127,7 @@ public final class Fieldfletch extends PairAbility<Fieldfletch.Config> {
   }
 
   /** Sneak and right-click the air with a tip crop: the Ledger crafts as many arrows of it as you carry, up to a stack. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

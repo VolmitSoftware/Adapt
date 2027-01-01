@@ -67,6 +67,7 @@ public final class BashShot extends PairAbility<BashShot.Config> {
     statLore(v, Format.duration(getConfig().perAttackerMillis, 1), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void after(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !MELEE.contains(e.cause())

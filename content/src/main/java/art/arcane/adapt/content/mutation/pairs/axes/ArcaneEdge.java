@@ -92,6 +92,7 @@ public final class ArcaneEdge extends PairAbility<ArcaneEdge.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     AxesKit.Launched ball = AxesKit.justThrown(e.player());
@@ -100,6 +101,7 @@ public final class ArcaneEdge extends PairAbility<ArcaneEdge.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

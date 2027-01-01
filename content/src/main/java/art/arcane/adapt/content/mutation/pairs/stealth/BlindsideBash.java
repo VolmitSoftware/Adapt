@@ -86,6 +86,7 @@ public final class BlindsideBash extends ShieldAbility<BlindsideBash.Config> {
    * Judged before the bash's own damage lands: an airborne shield strike on a creature that cannot see you is quiet, so
    * the hit neither provokes the creature nor ends your veil. The bash itself is confirmed afterwards.
    */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef striker) || !(e.entity() instanceof LivingRef target) || target.isDead()

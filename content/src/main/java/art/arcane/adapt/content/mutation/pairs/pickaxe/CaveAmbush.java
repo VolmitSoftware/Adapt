@@ -40,6 +40,7 @@ public final class CaveAmbush extends PairAbility<CaveAmbush.Config> {
     statLore(v, byLevel(getConfig().armorIgnoredByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !player.isSneaking()

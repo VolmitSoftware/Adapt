@@ -101,6 +101,7 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
         .number("yaw", player.location().yaw()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player)

@@ -234,7 +234,8 @@ public final class DisplayRig {
 
   /**
    * Shows every part to players in reach that the audience accepts and have not been shown it yet. In a crowd a
-   * large aesthetic rig is shown to its causing player and the nearest others only.
+   * large aesthetic rig is shown to its causing player and the nearest others only. Add every part first: the limit
+   * depends on how many the rig has.
    */
   public void reveal() {
     WorldRef world = anchor.world();

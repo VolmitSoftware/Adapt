@@ -29,6 +29,7 @@ import java.util.function.Predicate;
  * region. Completions run on the global tick.
  */
 public final class BlockScanScheduler {
+  /** Stays the same on slow ticks: reads put off now can leave later scans too few before they expire. */
   public static final int MAX_READS_PER_TICK = 4096;
   public static final int MAX_READS_PER_JOB_TICK = 512;
   public static final int MAX_JOBS_PER_TICK = 64;
@@ -407,6 +408,9 @@ public final class BlockScanScheduler {
       // The first pass is tickSequence + 1. Include the hundredth pass in the advertised window.
       if (currentTick <= expiresAtTick || cancelled.get() || completed.get()) {
         return;
+      }
+      if (isFinished()) {
+        return; // Every sample is spent; only the last region callbacks are outstanding.
       }
       budgetExpired = true;
       additionalIndex = request.additionalMatches.size();

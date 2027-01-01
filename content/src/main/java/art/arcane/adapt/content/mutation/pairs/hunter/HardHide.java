@@ -43,6 +43,7 @@ public final class HardHide extends PairAbility<HardHide.Config> {
     statLore(v, Format.duration(getConfig().miningMillis, 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (!e.isCancelled() && !e.protectionProbe() && !BonusBreaks.isActive(e.player())

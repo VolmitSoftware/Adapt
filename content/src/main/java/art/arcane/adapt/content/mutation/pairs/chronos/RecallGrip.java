@@ -61,6 +61,7 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
   private record Punch(LivingRef target, long at) {
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

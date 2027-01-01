@@ -5,7 +5,11 @@ import art.arcane.adapt.api.content.DamageDeferral;
 import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventListener;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.SlowPosts;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -66,11 +70,20 @@ public final class DamageEventDispatcher {
     return current.modifiers.length == 0 && current.deferrals.length == 0 && current.saves.length == 0;
   }
 
+  /** The bus listener. It times each handler when the bus passes it a timer. */
+  public SlowPosts.Group group() {
+    return (event, timer) -> onDamage((EntityDamageEvent) event, timer);
+  }
+
   public void onDamage(EntityDamageEvent event) {
+    onDamage(event, null);
+  }
+
+  private void onDamage(EntityDamageEvent event, SlowPosts.@Nullable Timer timer) {
     Snapshot current = snapshot;
     protectFromDamage(current.saves, event);
-    invokeAll(current.modifiers, event);
-    invokeAll(current.deferrals, event);
+    invokeAll(current.modifiers, event, timer);
+    invokeAll(current.deferrals, event, timer);
     protectFromDamage(current.saves, event);
     if (!(event.entity() instanceof PlayerRef player) || !isLethal(event, player)) {
       return;
@@ -89,7 +102,7 @@ public final class DamageEventDispatcher {
           logFailure(handler, "death-save priority", error);
           continue;
         }
-        invoke(handler, event);
+        invoke(handler, event, timer);
         if (!isLethal(event, player)) {
           return;
         }
@@ -135,20 +148,24 @@ public final class DamageEventDispatcher {
     }
   }
 
-  private void invokeAll(Handler[] entries, EntityDamageEvent event) {
+  private void invokeAll(Handler[] entries, EntityDamageEvent event, SlowPosts.@Nullable Timer timer) {
     for (Handler handler : entries) {
-      invoke(handler, event);
+      invoke(handler, event, timer);
     }
   }
 
-  private void invoke(Handler handler, EntityDamageEvent event) {
+  private void invoke(Handler handler, EntityDamageEvent event, SlowPosts.@Nullable Timer timer) {
     if (!handler.accepts(event)) {
       return;
     }
+    long started = timer == null ? 0L : timer.start();
     try {
       handler.listener.handle(event);
     } catch (Throwable error) {
       logFailure(handler, "damage handler", error);
+    }
+    if (timer != null) {
+      timer.handled(handler.owner, EventPriority.HIGHEST, started);
     }
   }
 

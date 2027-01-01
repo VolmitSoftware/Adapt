@@ -106,6 +106,7 @@ public final class HangShot extends PairAbility<HangShot.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     ItemRef item = e.item();

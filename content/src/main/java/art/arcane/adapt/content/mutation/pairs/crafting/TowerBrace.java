@@ -117,6 +117,7 @@ public final class TowerBrace extends PairAbility<TowerBrace.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef defender) || !BLOCKABLE.contains(e.cause()) || e.damage() <= 0D

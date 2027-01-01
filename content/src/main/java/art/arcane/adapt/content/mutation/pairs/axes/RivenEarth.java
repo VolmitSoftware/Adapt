@@ -82,6 +82,7 @@ public final class RivenEarth extends PairAbility<RivenEarth.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

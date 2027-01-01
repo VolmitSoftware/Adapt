@@ -60,6 +60,7 @@ public final class FlyingEdge extends PairAbility<FlyingEdge.Config> {
   }
 
   /** Runs before Machete's swing so a throw is never also a cut at the leaves. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

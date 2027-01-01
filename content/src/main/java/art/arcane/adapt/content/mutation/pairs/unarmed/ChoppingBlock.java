@@ -108,6 +108,7 @@ public final class ChoppingBlock extends HurlAbility<ChoppingBlock.Config> {
   }
 
   /** Bare-hand hits on a creature this player fully shredded hit harder while it still carries the full shred. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void onPunch(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

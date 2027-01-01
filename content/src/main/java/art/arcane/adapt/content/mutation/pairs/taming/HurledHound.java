@@ -107,6 +107,7 @@ public final class HurledHound extends PairAbility<HurledHound.Config> {
     return tick != null && tick == AdaptApi.platform().host().currentTick();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {

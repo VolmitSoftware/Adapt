@@ -32,6 +32,7 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
     statLore(v, Format.pc(byLevel(getConfig().cutByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (!e.isCancelled() && e.damage() > 0D && (e.cause() == DamageCause.FALL || e.cause() == DamageCause.HOT_FLOOR)

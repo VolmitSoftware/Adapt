@@ -72,6 +72,7 @@ public final class SplittingDraught extends PairAbility<SplittingDraught.Config>
   }
 
   /** Before Sundering Cleave's own handler: the swing's arc is taken over when the brew runs. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player)

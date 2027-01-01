@@ -47,6 +47,7 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
     statLore(v, Format.duration(byLevel(getConfig().frailtyTicksByLevel, level) * 50D, 1), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.blockedDamage() <= 0D || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {

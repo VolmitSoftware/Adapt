@@ -42,6 +42,7 @@ public final class OreFurnace extends AuraPulse<OreFurnace.Config> {
     statLore(v, Format.duration(getConfig().restMillis, 1), 3);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent event) {
     PlayerRef player = event.player();

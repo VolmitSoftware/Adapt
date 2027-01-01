@@ -51,6 +51,7 @@ public final class StolenTonic extends PairAbility<StolenTonic.Config> {
     statLore(v, Format.duration(byLevel(getConfig().brewedTicksByLevel, level) * 50D, 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.damager() instanceof PlayerRef player && e.entity() instanceof LivingRef victim

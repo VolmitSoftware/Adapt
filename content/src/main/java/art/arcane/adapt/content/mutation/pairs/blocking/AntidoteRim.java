@@ -247,6 +247,7 @@ public final class AntidoteRim extends ShieldAbility<AntidoteRim.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void raised(PlayerInteractEvent e) {
     ItemRef item = e.item();

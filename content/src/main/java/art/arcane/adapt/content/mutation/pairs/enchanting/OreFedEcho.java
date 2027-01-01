@@ -44,6 +44,7 @@ public final class OreFedEcho extends PairAbility<OreFedEcho.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

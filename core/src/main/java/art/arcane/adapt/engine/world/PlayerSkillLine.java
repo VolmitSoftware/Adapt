@@ -109,6 +109,22 @@ public class PlayerSkillLine {
   @EqualsAndHashCode.Exclude
   @ToString.Exclude
   private transient volatile LevelCache levelCache;
+  /** The time up to which activities recover when next read; 0 when the next switch has to visit them all. */
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient long activityRecoveredAt;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient long activityRecoveryMillis;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  private transient boolean activitiesShared;
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   @EqualsAndHashCode.Exclude
@@ -375,7 +391,7 @@ public class PlayerSkillLine {
     RewardStalenessState state = ensureSkillStaleness();
     double pressure = state.getPressure();
     decayState(state, now, prevention.getSkillRecoveryMillis());
-    decayActivities(now, prevention.getActivityRecoveryMillis());
+    recoverActivities(now, prevention.getActivityRecoveryMillis());
     return curve > 0D && pressure > curve * 0.25 && state.getPressure() < pressure ? pressure : 0D;
   }
 
@@ -404,7 +420,12 @@ public class PlayerSkillLine {
       String normalizedRewardKey = normalizeRewardKey(rewardKey);
       if (normalizedRewardKey != null) {
         cleanupActivityStaleness(now, prevention.getActivityStateTtlMillis());
+        if (now < activityRecoveredAt) {
+          settleActivities();
+          activityRecoveredAt = 0L;
+        }
         RewardStalenessState activityState = activityStaleness.computeIfAbsent(normalizedRewardKey, k -> new RewardStalenessState());
+        settleActivity(activityState);
         double activityGain = prevention.getActivityBasePressure() + (awardXp * prevention.getActivityXpPressure());
         activityMultiplier = applyStaleness(
             activityState,
@@ -455,6 +476,50 @@ public class PlayerSkillLine {
       double pressure = state.getPressure();
       applyDecay(state, now, pressure == 0D ? 0D : pressure * decayFactor(elapsed, recoveryMillis));
     }
+  }
+
+  /**
+   * Recovery over consecutive switches at one rate multiplies to a single factor, so a switch only moves the time to
+   * recover to. A new rate, a clock that went back, or the first switch after loading takes a full pass instead.
+   */
+  private void recoverActivities(long now, long recoveryMillis) {
+    if (recoveryMillis <= 0 || activityStaleness.isEmpty()) {
+      return;
+    }
+    if (activitiesShared) {
+      decayActivities(now, recoveryMillis);
+      return;
+    }
+
+    if (activityRecoveredAt <= 0L || now < activityRecoveredAt || recoveryMillis != activityRecoveryMillis) {
+      settleActivities();
+      decayActivities(now, recoveryMillis);
+      activityRecoveryMillis = recoveryMillis;
+    }
+    activityRecoveredAt = now;
+  }
+
+  /** Writes the recovery earned up to the last switch into every activity, as a save stores it. */
+  void settleActivities() {
+    if (activityRecoveredAt > 0L) {
+      decayActivities(activityRecoveredAt, activityRecoveryMillis);
+    }
+  }
+
+  private void settleActivity(RewardStalenessState activity) {
+    long last = Math.max(activity.getLastAwardAt(), activity.getLastDecayAt());
+    if (last > 0L && last < activityRecoveredAt) {
+      double factor = decayFactor(activityRecoveredAt - last, activityRecoveryMillis);
+      applyDecay(activity, activityRecoveredAt, activity.getPressure() * factor);
+    }
+  }
+
+  /** The live map. A caller can keep it or an activity from it, so every later switch writes to each activity. */
+  public KMap<String, RewardStalenessState> getActivityStaleness() {
+    settleActivities();
+    activityRecoveredAt = 0L;
+    activitiesShared = true;
+    return activityStaleness;
   }
 
   /** Most activities share the previous switch time. Reuse only the exact factor for an equal interval on this pass. */

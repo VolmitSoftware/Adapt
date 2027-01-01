@@ -84,6 +84,7 @@ public final class TetherShot extends PairAbility<TetherShot.Config> {
         (FxEmitter fx) -> fx.line(Particles.CRIT, to.x(), to.y() + 1D, to.z(), 8));
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();

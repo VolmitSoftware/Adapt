@@ -94,6 +94,7 @@ public final class FuelSurge extends PairAbility<FuelSurge.Config> {
   }
 
   /** Runs before the crook opens the roster, which the bound click then leaves shut. Air clicks may arrive cancelled. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   @ReceiveCancelledEvents
   public void on(PlayerInteractEvent e) {

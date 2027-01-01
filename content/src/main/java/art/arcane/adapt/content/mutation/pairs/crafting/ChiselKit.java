@@ -98,6 +98,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     return marked;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

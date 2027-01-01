@@ -66,6 +66,7 @@ public final class Interdiction extends PairAbility<Interdiction.Config> {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   @ReceiveCancelledEvents
   public void raised(PlayerInteractEvent e) {

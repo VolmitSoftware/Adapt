@@ -37,6 +37,7 @@ public final class VoidOssuary extends PairAbility<VoidOssuary.Config> {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || e.finalDamage() < getConfig().minDamage

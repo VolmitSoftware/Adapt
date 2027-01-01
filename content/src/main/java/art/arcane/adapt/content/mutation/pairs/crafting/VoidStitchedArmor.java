@@ -45,6 +45,7 @@ public final class VoidStitchedArmor extends PairAbility<VoidStitchedArmor.Confi
     statLore(v, Format.pc(byLevel(getConfig().costByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void lend(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || player.health() - e.finalDamage() > 0D

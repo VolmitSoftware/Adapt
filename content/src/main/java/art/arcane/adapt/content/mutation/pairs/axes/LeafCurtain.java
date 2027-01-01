@@ -46,6 +46,7 @@ public final class LeafCurtain extends PairAbility<LeafCurtain.Config> {
     statLore(v, Format.duration(byLevel(getConfig().hiddenMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

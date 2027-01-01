@@ -48,6 +48,7 @@ public final class FungusVein extends PairAbility<FungusVein.Config> {
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

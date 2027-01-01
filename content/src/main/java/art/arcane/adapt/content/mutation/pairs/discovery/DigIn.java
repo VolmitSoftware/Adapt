@@ -57,6 +57,7 @@ public final class DigIn extends WorldArmorBonus<DigIn.Config> {
     statLore(v, "+" + cap(level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

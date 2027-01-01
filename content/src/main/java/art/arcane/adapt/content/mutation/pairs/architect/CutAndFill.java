@@ -79,6 +79,7 @@ public final class CutAndFill extends PairAbility<CutAndFill.Config> {
     statLore(v, byLevel(getConfig().blocksPerTickByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

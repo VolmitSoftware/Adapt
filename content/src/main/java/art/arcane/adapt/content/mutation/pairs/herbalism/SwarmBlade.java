@@ -62,6 +62,7 @@ public final class SwarmBlade extends PairAbility<SwarmBlade.Config> {
     statLore(v, Format.pc(byLevel(getConfig().poisonShareByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (AbilityDamage.dealing() || e.isCancelled() || !(e.damager() instanceof PlayerRef player)

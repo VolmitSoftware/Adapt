@@ -37,6 +37,7 @@ public final class PainedEcho extends PairAbility<PainedEcho.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!TragoulReactiveDamage.isActive() || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player)

@@ -60,6 +60,7 @@ public final class TitanGrip extends PairAbility<TitanGrip.Config> {
     statLore(v, Format.f(byLevel(getConfig().hurlByLevel, level), 2), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || HoldPort.current().available() || !(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target)

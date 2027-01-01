@@ -90,6 +90,7 @@ public final class BulwarkCloud extends PairAbility<BulwarkCloud.Config> {
         now + getConfig().cloudMemoryTicks));
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

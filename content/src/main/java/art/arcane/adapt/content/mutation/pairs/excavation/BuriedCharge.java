@@ -114,6 +114,7 @@ public final class BuriedCharge extends PairAbility<BuriedCharge.Config> {
 
   // --------------------------------------------------------------------- arm
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

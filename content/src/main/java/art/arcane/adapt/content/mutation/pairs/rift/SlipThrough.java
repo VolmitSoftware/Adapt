@@ -53,6 +53,7 @@ public final class SlipThrough extends PairAbility<SlipThrough.Config> {
     statLore(v, Format.duration(getConfig().playerCooldownMillis, 1), 2);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     DamageCause cause = e.cause();

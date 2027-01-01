@@ -49,6 +49,7 @@ public final class StoneListener extends PairAbility<StoneListener.Config> {
     statLore(v, Format.duration(byLevel(getConfig().shownTicksByLevel, level) * 50L, 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

@@ -90,6 +90,7 @@ public final class SoulfireBrand extends PairAbility<SoulfireBrand.Config> {
   }
 
   /** The bonus on a burning target, then the brand of a running spear hit, or of a Bukkit mace smash. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled()) {

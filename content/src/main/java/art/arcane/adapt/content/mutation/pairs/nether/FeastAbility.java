@@ -44,6 +44,7 @@ abstract class FeastAbility<C extends PairAbility.Config> extends PairAbility<C>
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
   public void before(PlayerInteractEvent e) {
     ItemRef item = e.item();

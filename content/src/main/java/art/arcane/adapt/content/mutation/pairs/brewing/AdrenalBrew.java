@@ -74,6 +74,7 @@ public final class AdrenalBrew extends PairAbility<AdrenalBrew.Config> {
     SURGES.clear();
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.causingEntity() instanceof LivingRef attacker)

@@ -56,6 +56,7 @@ public final class BareBrushing extends PairAbility<BareBrushing.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

@@ -79,6 +79,7 @@ public final class SecondHand extends PairAbility<SecondHand.Config> {
   }
 
   /** Notes each melee hit the player lands, and has a living shade repeat it. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !e.causingEntity().uuid().equals(player.uuid())

@@ -131,6 +131,7 @@ public final class Recoil extends ShieldAbility<Recoil.Config> {
   }
 
   /** A mace or spear hit within the window spends the store; a Primed Smash is such a hit and spends it too. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void strike(EntityDamageByEntityEvent e) {
     if (!e.isCancelled() && e.cause() == DamageCause.ENTITY_ATTACK && e.damager() instanceof PlayerRef p

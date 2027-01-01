@@ -49,6 +49,7 @@ public final class RhythmMend extends PairAbility<RhythmMend.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

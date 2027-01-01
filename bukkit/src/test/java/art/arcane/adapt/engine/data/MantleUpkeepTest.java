@@ -163,7 +163,7 @@ class MantleUpkeepTest extends MatterWorldTestBase {
   }
 
   @Test
-  void savesAndEvictionsRacingWritersLoseNoValue() throws Exception {
+  void savesEvictionsAndLoadsRacingWritersLoseNoValue() throws Exception {
     int writers = 4;
     ExecutorService pool = Executors.newFixedThreadPool(writers);
     try {
@@ -172,7 +172,9 @@ class MantleUpkeepTest extends MatterWorldTestBase {
         int owner = writer;
         writing.add(pool.submit(() -> {
           for (int position = 0; position < 4_096; position++) {
-            mantle.set((position & 15) + owner * 512, position >> 8, (position >> 4) & 15, stamp(position));
+            int x = (position & 15) + owner * 512;
+            mantle.set(x, position >> 8, (position >> 4) & 15, stamp(position));
+            assertThat(mantle.get(x, position >> 8, (position >> 4) & 15, PlacementStamp.class)).isEqualTo(stamp(position));
           }
         }));
       }
@@ -180,6 +182,7 @@ class MantleUpkeepTest extends MatterWorldTestBase {
         for (int region = 0; region < writers; region++) {
           mantle.save(Mantle.key(region, 0));
           mantle.evict(Mantle.key(region, 0));
+          mantle.load(Mantle.key(region, 0));
         }
       }
       for (Future<?> result : writing) {

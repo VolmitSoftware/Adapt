@@ -15,6 +15,7 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.SlowPosts;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.command.FConst;
@@ -250,10 +251,13 @@ public class CommandDebug {
     } else {
       lines.forEach(line -> FConst.info(line).send(CommandContext.source()));
     }
+    SlowPosts slowPosts = SlowPosts.of(AdaptCore.get().getRegistrar().bus());
+    slowPosts.recent(top).forEach((SlowPosts.Sample sample) -> FConst.info(sample.toString()).send(CommandContext.source()));
 
     if (reset) {
       AdaptCore.get().getTicker().resetMetrics();
       AbilityCheckTelemetry.clear();
+      slowPosts.clear();
       FConst.success(AdaptLanguage.text(CommandRuntimeMessages.PERF_RESET))
           .send(CommandContext.source());
     }

@@ -44,9 +44,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -54,7 +57,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.argThat;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -234,6 +239,17 @@ class ComponentRegistrarGatingTest {
 
     @Handle
     public void observe(EntityDamageByEntityEvent event) {
+    }
+  }
+
+  public abstract static class LateClickSignature extends Signature<Signature.Config> implements LearnerRoutes.OptIn {
+    protected LateClickSignature(MutationSlot slot) {
+      super(slot);
+    }
+
+    @LearnerOnly(Actor.PLAYER)
+    @Handle(priority = EventPriority.MONITOR)
+    public void use(PlayerInteractEvent event) {
     }
   }
 
@@ -512,6 +528,81 @@ class ComponentRegistrarGatingTest {
         verify(signature, never()).use(click);
       }
     }
+  }
+
+  @Test
+  void aSkippedLowerPriorityHandlerStillSettlesWhetherTheBlockWasWithheld() {
+    AdaptServer server = installServer();
+    BoundSignature early = mock(BoundSignature.class);
+    when(early.getId()).thenReturn(Id.adapt("early-click"));
+    when(early.getSlot()).thenReturn(
+        new MutationSlot(new SkillPair(Id.adapt("axes"), Id.adapt("blocking")), AbilitySlot.FIRST));
+    LateClickSignature late = mock(LateClickSignature.class);
+    when(late.getId()).thenReturn(Id.adapt("late-click"));
+    when(late.getSlot()).thenReturn(
+        new MutationSlot(new SkillPair(Id.adapt("axes"), Id.adapt("rift")), AbilitySlot.FIRST));
+    when(server.learnerRoutes(any())).thenAnswer(call -> new LearnerRoutes("adapt:late-click"::equals));
+    registrar.register(early);
+    AtomicReference<UseResult> change = new AtomicReference<>(UseResult.DENY);
+    bus.register(this, PlayerInteractEvent.class, EventPriority.NORMAL, false,
+        event -> event.setUseBlock(change.get()));
+    registrar.register(late);
+
+    PlayerInteractEvent taken = blockClick();
+    for (EventPriority priority : EventPriority.values()) {
+      bus.post(taken, priority);
+    }
+    verify(late, never()).use(any());
+    verify(early, never()).use(any());
+
+    PlayerInteractEvent withheld = blockClick();
+    withheld.setUseBlock(UseResult.DENY);
+    for (EventPriority priority : EventPriority.values()) {
+      bus.post(withheld, priority);
+    }
+    verify(late).use(argThat(click -> click.blockWithheld() && click.dispatchId() == withheld.dispatchId()));
+
+    change.set(UseResult.ALLOW);
+    PlayerInteractEvent restored = blockClick();
+    restored.setUseBlock(UseResult.DENY);
+    bus.post(restored);
+    verify(late).use(restored);
+    verify(early, never()).use(any());
+  }
+
+  @Test
+  void aVictimTaughtDuringAHitReceivesTheRestOfItAndNestedHitsUseTheirOwnRoles() {
+    AdaptServer server = installServer();
+    UUID attackerId = UUID.randomUUID();
+    UUID victimId = UUID.randomUUID();
+    Map<UUID, LearnerRoutes> routes = new HashMap<>();
+    routes.put(attackerId, new LearnerRoutes(name -> false));
+    routes.put(victimId, new LearnerRoutes(name -> false));
+    when(server.learnerRoutes(any())).thenAnswer(call -> routes.get(call.<UUID>getArgument(0)));
+    BoundSignature signature = mock(BoundSignature.class);
+    when(signature.getId()).thenReturn(Id.adapt("combat-role"));
+    when(signature.getSlot()).thenReturn(
+        new MutationSlot(new SkillPair(Id.adapt("axes"), Id.adapt("blocking")), AbilitySlot.FIRST));
+    registrar.register(signature);
+    PlayerRef attacker = learner(attackerId);
+    PlayerRef victim = learner(victimId);
+    EntityDamageByEntityEvent outer = new EntityDamageByEntityEvent(victim, attacker, attacker,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, null);
+    EntityDamageByEntityEvent nested = new EntityDamageByEntityEvent(attacker, victim, victim,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, null);
+    bus.register(this, EntityDamageByEntityEvent.class, EventPriority.LOW, event -> {
+      if (event == outer) {
+        routes.put(victimId, new LearnerRoutes("adapt:combat-role"::equals)).invalidate();
+        bus.post(nested);
+      }
+    });
+
+    bus.post(outer);
+
+    verify(signature).protect(outer);
+    verify(signature, never()).strike(outer);
+    verify(signature).strike(nested);
+    verify(signature, never()).protect(nested);
   }
 
   @Test

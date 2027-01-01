@@ -76,6 +76,7 @@ public final class ForetoldRoad extends PairAbility<ForetoldRoad.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

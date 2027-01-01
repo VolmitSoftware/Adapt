@@ -80,6 +80,7 @@ public final class SplinterGuard extends PairAbility<SplinterGuard.Config> {
    * A melee hit inside the timing window, facing it, with an axe and a shield in hand. A shield raised too recently to
    * block yet takes the hit as a vanilla block would, unless Mirror Guard is there to answer it.
    */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void timed(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef defender) || AbilityDamage.dealing()

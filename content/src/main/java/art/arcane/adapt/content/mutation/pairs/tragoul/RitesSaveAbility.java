@@ -22,6 +22,7 @@ abstract class RitesSaveAbility<C extends PairAbility.Config> extends PairAbilit
     requires(TragoulLastRites.ID);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void beforeSave(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {
@@ -29,6 +30,7 @@ abstract class RitesSaveAbility<C extends PairAbility.Config> extends PairAbilit
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   @ReceiveCancelledEvents
   public void afterSave(EntityDamageEvent e) {

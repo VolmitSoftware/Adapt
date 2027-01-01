@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
@@ -58,12 +57,12 @@ class AdaptPlayerSaveDebounceTest extends AdaptTestBase {
       assertThat(tasks).hasSize(1);
       tasks.removeFirst().run();
       assertThat(tasks).isEmpty();
-      verify(queue).queueSave(eq(playerId), anyString(), any(File.class), anyLong());
+      verify(queue).queueSave(eq(playerId), any(ProfileSnapshot.class), any(File.class), anyLong());
     }
   }
 
   @Test
-  void requestArrivingDuringSerializationSchedulesAnotherSave() {
+  void requestArrivingDuringCaptureSchedulesAnotherSave() {
     UUID playerId = UUID.randomUUID();
     PlayerRef player = mock(PlayerRef.class);
     when(player.uuid()).thenReturn(playerId);
@@ -79,8 +78,8 @@ class AdaptPlayerSaveDebounceTest extends AdaptTestBase {
       if (requestDuringSave.compareAndSet(true, false)) {
         owner.get().requestSave();
       }
-      return "{}";
-    }).when(data).toJson(false);
+      return ProfileSnapshot.of("{}");
+    }).when(data).capture(false);
 
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class);
          MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {
@@ -98,7 +97,7 @@ class AdaptPlayerSaveDebounceTest extends AdaptTestBase {
       assertThat(tasks).hasSize(1);
       tasks.removeFirst().run();
       assertThat(tasks).isEmpty();
-      verify(queue, times(2)).queueSave(eq(playerId), anyString(), any(File.class), anyLong());
+      verify(queue, times(2)).queueSave(eq(playerId), any(ProfileSnapshot.class), any(File.class), anyLong());
     }
   }
 

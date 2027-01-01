@@ -85,6 +85,7 @@ public final class GreenPoultice extends PairAbility<GreenPoultice.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

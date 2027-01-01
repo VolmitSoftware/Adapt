@@ -104,6 +104,7 @@ public final class BreachingTrident extends PairAbility<BreachingTrident.Config>
   }
 
   /** An axe swing on a target the player's tridents cracked spends the stacks for extra damage. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void swung(EntityDamageByEntityEvent e) {
     if (!AxeSwings.primary(e) || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

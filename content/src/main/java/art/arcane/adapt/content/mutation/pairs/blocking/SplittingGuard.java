@@ -125,6 +125,7 @@ public final class SplittingGuard extends ShieldAbility<SplittingGuard.Config> {
   }
 
   /** The first axe hit within the window on a fully split target lands harder, once. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void felling(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target) || e.isCancelled()

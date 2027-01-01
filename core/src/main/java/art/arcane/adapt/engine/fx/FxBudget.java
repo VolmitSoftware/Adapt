@@ -2,9 +2,10 @@ package art.arcane.adapt.engine.fx;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.engine.tick.TickPressure;
 import art.arcane.volmlib.util.math.M;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public final class FxBudget {
   public static final int GLOBAL_PACKET_BUDGET = 10_000;
@@ -20,7 +21,8 @@ public final class FxBudget {
   private static final long PACKET_AVERAGE_MAX_AGE_SECONDS = 2L;
   private static final Object SAMPLE_LOCK = new Object();
   private static final Object PACKET_WINDOW_LOCK = new Object();
-  private static final AtomicInteger USED_PACKETS = new AtomicInteger();
+  /** The tick in the high half and the packets granted in it in the low half. */
+  private static final AtomicLong SPENT = new AtomicLong();
   private static volatile double cachedTps = 20.0D;
   private static volatile int appliedBand = 0;
   private static volatile long lastSampleAt = 0L;
@@ -49,35 +51,55 @@ public final class FxBudget {
   }
 
   public static int tryConsume(FxPriority priority, int particleTimesViewers) {
-    if (priority == null || particleTimesViewers <= 0) {
-      return 0;
+    return granted(grant(priority, particleTimesViewers));
+  }
+
+  /** Takes up to {@code packets} from this tick's budget. {@link #granted} reads how many, {@link #refund} returns some. */
+  static long grant(FxPriority priority, int packets) {
+    if (priority == null || packets <= 0) {
+      return 0L;
     }
 
     int ceiling = shedCeiling(priority);
     while (true) {
-      int used = USED_PACKETS.get();
-      int available = ceiling - used;
+      long spent = SPENT.get();
+      int available = ceiling - (int) spent;
       if (available <= 0) {
-        return 0;
+        return 0L;
       }
 
-      int granted = Math.min(particleTimesViewers, available);
-      if (USED_PACKETS.compareAndSet(used, used + granted)) {
-        return granted;
+      int granted = Math.min(packets, available);
+      if (SPENT.compareAndSet(spent, spent + granted)) {
+        return tick(spent) | granted;
       }
     }
   }
 
-  /** Gives back packets that were granted this tick and not sent. */
-  static void refund(int packets) {
-    if (packets > 0) {
-      USED_PACKETS.updateAndGet((int used) -> Math.max(0, used - packets));
+  static int granted(long grant) {
+    return (int) grant;
+  }
+
+  /**
+   * Gives back packets of {@code grant} that were not sent. Folia regions may refund after the next tick began, which
+   * must not free packets that tick has spent.
+   */
+  static void refund(long grant, int packets) {
+    while (packets > 0) {
+      long spent = SPENT.get();
+      if (tick(spent) != tick(grant)
+          || SPENT.compareAndSet(spent, spent - Math.min((int) spent, packets))) {
+        return;
+      }
     }
   }
 
-  /** Emissions a viewer may have had this tick for one more of {@code priority} to reach them. */
+  private static long tick(long packed) {
+    return packed & 0xFFFFFFFF00000000L;
+  }
+
+  /** Emissions a viewer in a crowd may have had this tick for one more of {@code priority} to reach them. */
   static int emissionCeiling(FxPriority priority) {
-    return (PER_VIEWER_EMISSION_CAP * shedPercent(priority)) / 100;
+    return (int) (PER_VIEWER_EMISSION_CAP * crowdShare(priority));
   }
 
   /**
@@ -86,11 +108,17 @@ public final class FxBudget {
    */
   static int soundCeiling(FxPriority priority, double share) {
     double near = 1D - (FAR_SOUND_CUT * Math.clamp(share, 0D, 1D));
-    return (int) Math.ceil(CROWD_SOUND_CAP * near * shedPercent(priority) / 100D);
+    return (int) Math.ceil(CROWD_SOUND_CAP * near * crowdShare(priority));
+  }
+
+  /** The share of a crowd's allowance {@code priority} may fill. Ticks near the limit halve it for all but gameplay. */
+  private static double crowdShare(FxPriority priority) {
+    double share = shedPercent(priority) / 100D;
+    return priority == FxPriority.GAMEPLAY ? share : share * (1D - (0.5D * TickPressure.current()));
   }
 
   static void resetTick() {
-    foldTick(M.ms(), USED_PACKETS.getAndSet(0));
+    foldTick(M.ms(), (int) SPENT.getAndUpdate((long spent) -> tick(spent) + (1L << 32)));
   }
 
   static void foldTick(long now, int packets) {
@@ -111,7 +139,7 @@ public final class FxBudget {
   }
 
   public static int usedPackets() {
-    return USED_PACKETS.get();
+    return (int) SPENT.get();
   }
 
   public static double averagePacketsPerTick(long now) {

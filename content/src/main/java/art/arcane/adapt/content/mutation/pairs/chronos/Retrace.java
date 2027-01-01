@@ -110,6 +110,7 @@ public final class Retrace extends PairAbility<Retrace.Config> {
     return false;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

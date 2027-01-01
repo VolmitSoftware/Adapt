@@ -113,6 +113,7 @@ public final class Counterweight extends PairAbility<Counterweight.Config> {
   }
 
   /** The next axe hit spends every charge for extra damage and a Windburst push on the target. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

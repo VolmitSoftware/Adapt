@@ -163,6 +163,7 @@ public final class FirstSightMark extends PairAbility<FirstSightMark.Config> {
    * A plain clock click: starts the stand-still that carries the player to the picked mark, or back to where the last
    * recall started. A sneaking click picks the next older mark. A click this ability does not act on stays open.
    */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

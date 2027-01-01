@@ -231,6 +231,7 @@ public final class Overvault extends ShieldAbility<Overvault.Config> {
     }, ticks + 1L);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void strike(EntityDamageByEntityEvent e) {
     if (crits.isEmpty() || AbilityDamage.dealing() || e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK

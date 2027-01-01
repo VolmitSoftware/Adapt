@@ -51,13 +51,18 @@ final class UnsavedMantles {
     MANTLES.values().removeIf(UnsavedMantles::close);
   }
 
-  // Region by region first: a failing Mantle.close() logs every region it could not write, on every retry.
+  /** The last attempt before the server stops. Names every folder that still misses changes. */
+  static synchronized void stop() {
+    closeAll();
+    for (File folder : MANTLES.keySet()) {
+      Adapt.error("The mantle data in " + folder + " could not be written before shutdown; changes since its last save are lost");
+    }
+  }
+
   private static boolean close(AdaptMantle mantle) {
     try {
       if (!mantle.isClosed()) {
-        for (Long region : List.copyOf(mantle.getLoadedRegions().keySet())) {
-          mantle.evict(region);
-        }
+        evictAll(mantle);
         mantle.close();
         Adapt.info("Saved the mantle data in " + mantle.getDataFolder() + " after an earlier failure");
       }
@@ -65,6 +70,22 @@ final class UnsavedMantles {
     } catch (RuntimeException failure) {
       Adapt.debug("Mantle data in " + mantle.getDataFolder() + " still cannot be written: " + failure.getMessage());
       return false;
+    }
+  }
+
+  // Region by region first: a failing Mantle.close() logs every region it could not write, on every retry. One that
+  // fails does not keep the others from the disk.
+  private static void evictAll(AdaptMantle mantle) {
+    RuntimeException failure = null;
+    for (Long region : List.copyOf(mantle.getLoadedRegions().keySet())) {
+      try {
+        mantle.evict(region);
+      } catch (RuntimeException unwritten) {
+        failure = unwritten;
+      }
+    }
+    if (failure != null) {
+      throw failure;
     }
   }
 }

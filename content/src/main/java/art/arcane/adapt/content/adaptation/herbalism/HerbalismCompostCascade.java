@@ -64,6 +64,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockProbe;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -367,15 +368,16 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
 
     // Ageability is a property of the block type. Remember irrelevant terrain for this sweep only.
     Set<Id> ignored = new HashSet<>();
-    HerbalismField.scanUntil(world, center, radius, SCAN_BLOCK_BUDGET,
+    BlockProbe probe = BlockProbe.of(world, (BlockStateRef block) -> isGrowthTarget(block, state, consumeLeaves));
+    HerbalismField.sweep(world, center, radius, SCAN_BLOCK_BUDGET, probe,
         () -> state.phaseDone() && immatureCrops.size() >= MAX_TRACKED_IMMATURE_CROPS, (BlockRef b) -> {
       Id type = b.type();
       if (type.isAir() || ignored.contains(type)) {
-        return;
+        return false;
       }
       if (!state.allows(type)) {
         ignored.add(type);
-        return;
+        return false;
       }
       boolean leaf = isLeafBlock(type);
       BlockStateRef ageable = (!leaf || !type.isMinecraft()) && isCropCandidate(type) ? b.state() : null;
@@ -384,30 +386,31 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
           if (immatureCrops.size() < MAX_TRACKED_IMMATURE_CROPS && !AdaptApi.settings().isGrowthBlacklisted(type)) {
             immatureCrops.add(b);
           }
-          return;
+          return false;
         }
 
-        if (!state.phaseDone()) {
-          harvestMatureCrop(p, world, b, state, fillChance);
+        if (state.phaseDone()) {
+          return false;
         }
-        return;
+        harvestMatureCrop(p, world, b, state, fillChance);
+        return true;
       }
 
       if (consumeLeaves && !state.phaseDone() && leaf) {
         Id expectedLeafType = type;
         if (Mutations.farmed(b) || !canBlockBreak(p, b.location())
             || !ProtectionProbes.attemptBlockBreakProbe(p, b)) {
-          return;
+          return true;
         }
         if (!isCurrentLeaf(p, b, expectedLeafType)) {
-          return;
+          return true;
         }
 
         ItemRef leaves = AdaptApi.platform().host().items().create(Id.minecraft("oak_leaves"), bursts);
         if (!isCurrentLeaf(p, b, expectedLeafType)
             || compostStack(p, leaves, state, leafFillChance, false) <= 0
             || !isCurrentLeaf(p, b, expectedLeafType)) {
-          return;
+          return true;
         }
         b.setType(AIR, false);
 
@@ -418,10 +421,23 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
                   .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D));
           puffs[0]++;
         }
-      } else if (type.isMinecraft()) {
+        return true;
+      }
+      if (type.isMinecraft()) {
         ignored.add(type);
       }
+      return false;
     });
+  }
+
+  /** Must accept every block {@link #scanGrowth} acts on, since the sweep never reads the others. */
+  private boolean isGrowthTarget(BlockStateRef block, CompostState state, boolean consumeLeaves) {
+    Id type = block.type();
+    if (type.isAir() || !state.allows(type)) {
+      return false;
+    }
+    boolean leaf = isLeafBlock(type);
+    return (consumeLeaves && leaf) || ((!leaf || !type.isMinecraft()) && isCropCandidate(type) && block.age() >= 0);
   }
 
   private void harvestMatureCrop(PlayerRef p, WorldRef world, BlockRef b, CompostState state, double fillChance) {

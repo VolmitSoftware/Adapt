@@ -40,6 +40,7 @@ public final class RootedPrey extends PairAbility<RootedPrey.Config> {
     statLore(v, rootAt(level), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || e.finalDamage() <= 0

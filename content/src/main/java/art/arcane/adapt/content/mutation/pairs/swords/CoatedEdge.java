@@ -115,6 +115,7 @@ public final class CoatedEdge extends PairAbility<CoatedEdge.Config> {
     return Outcome.QUIET;
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.blockedDamage() > 0D) {

@@ -45,6 +45,7 @@ public final class AddonLifecycle {
   private final Set<Object> bound = Collections.newSetFromMap(new IdentityHashMap<>());
   private final EngineCatalog catalog;
   private volatile SkillRegistry registry;
+  private volatile List<CustomItem.Definition<?>> registeredItems = List.of();
 
   public AddonLifecycle(AdaptCore core) {
     this.core = Objects.requireNonNull(core, "core");
@@ -100,12 +101,14 @@ public final class AddonLifecycle {
       addon.waiting(HostKeys.key());
     }
     applied.clear();
+    registeredItemsChanged();
     DeclaredData.retireAll();
     AddonCommands.clear();
     vetoes.forEach(Veto::end);
     vetoes.clear();
     bound.clear();
     registry = null;
+    catalog.forget();
   }
 
   public synchronized void install(InstalledAddon addon) {
@@ -144,6 +147,7 @@ public final class AddonLifecycle {
 
   /** The registry's catalog moved to {@code revision}. */
   public void catalogChanged(long revision) {
+    catalog.forget();
     core.assetInstaller().skillsChanged();
     core.getBus().post(new CatalogChangedEvent(revision));
   }
@@ -152,12 +156,20 @@ public final class AddonLifecycle {
     return registry;
   }
 
-  synchronized List<CustomItem.Definition<?>> registeredItems() {
+  /**
+   * The items addons registered directly, in apply order; every change replaces the list. Reading it takes no lock,
+   * since the caller may hold the registry's lock, which an install takes after this object's.
+   */
+  List<CustomItem.Definition<?>> registeredItems() {
+    return registeredItems;
+  }
+
+  private void registeredItemsChanged() {
     List<CustomItem.Definition<?>> items = new ArrayList<>();
     for (Applied entry : applied.values()) {
       items.addAll(entry.content().items());
     }
-    return items;
+    registeredItems = List.copyOf(items);
   }
 
   synchronized List<ContentVeto> vetoes() {
@@ -261,6 +273,8 @@ public final class AddonLifecycle {
       if (assetsInstalled) {
         core.assetInstaller().uninstall(namespace);
       }
+      // An install that fails while activating leaves the registry changed at its old revision.
+      catalog.forget();
       reject(addon, failure);
       return;
     }
@@ -269,6 +283,7 @@ public final class AddonLifecycle {
     }
     AddonCommands.install(namespace, content.commands(), core.getPlatform().permissions());
     applied.put(namespace, new Applied(addon, content, textInstalled, assetsInstalled));
+    registeredItemsChanged();
     DeclaredData.commit(namespace, content.sections(), content.slices());
     addon.applied(HostKeys.key());
     core.getBus().post(new AddonInstalledEvent(namespace));
@@ -280,6 +295,7 @@ public final class AddonLifecycle {
       return false;
     }
     applied.remove(addon.namespace());
+    registeredItemsChanged();
     String namespace = addon.namespace();
     DeclaredData.retire(namespace);
     for (Object listener : entry.content().listeners()) {

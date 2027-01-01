@@ -11,7 +11,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
@@ -55,9 +54,9 @@ public final class HerbalismGrowthPulses {
   private final Planner planner;
   private final ObjIntConsumer<PlayerRef> onGrown;
   private final Map<UUID, Long> nextCheckAt;
-  private final Queue<UUID> playerQueue = new ConcurrentLinkedQueue<>();
+  private final PriorityBlockingQueue<PlayerCheck> playerQueue = new PriorityBlockingQueue<>();
   private final Set<UUID> queuedPlayers = ConcurrentHashMap.newKeySet();
-  private final Set<UUID> pendingPulses = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, GrowthPulse> pendingPulses = new ConcurrentHashMap<>();
   private final Queue<GrowthSample> locationSamples = new ConcurrentLinkedQueue<>();
   private final AtomicInteger queuedSamples = new AtomicInteger();
   private final PriorityBlockingQueue<GrowthMutation> mutations = new PriorityBlockingQueue<>();
@@ -155,12 +154,16 @@ public final class HerbalismGrowthPulses {
     processPlayers(now);
   }
 
+  /** Drops everything queued for a player who left. */
   public void forget(UUID id) {
     beam.release(id);
     nextCheckAt.remove(id);
-    pendingPulses.remove(id);
+    GrowthPulse pulse = pendingPulses.remove(id);
+    if (pulse != null) {
+      pulse.cancelled = true;
+    }
     if (queuedPlayers.remove(id)) {
-      playerQueue.remove(id);
+      playerQueue.removeIf((PlayerCheck check) -> check.id.equals(id));
     }
   }
 
@@ -195,18 +198,17 @@ public final class HerbalismGrowthPulses {
   }
 
   private void processPlayers(long now) {
-    int attempts = workFor(queuedPlayers.size(), PLAYER_CHECKS_PER_TICK);
-    for (int i = 0; i < attempts; i++) {
-      UUID id = playerQueue.poll();
-      if (id == null) {
+    for (int i = 0; i < PLAYER_CHECKS_PER_TICK; i++) {
+      PlayerCheck first = playerQueue.peek();
+      if (first == null || first.dueAt > now) {
         break;
       }
-      queuedPlayers.remove(id);
-      Long due = nextCheckAt.get(id);
-      if (due != null && due > now) {
-        queuePlayer(id);
-        continue;
+      PlayerCheck check = playerQueue.poll();
+      if (check == null) {
+        break;
       }
+      UUID id = check.id;
+      queuedPlayers.remove(id);
       PlayerRef p = AdaptApi.platform().host().player(id);
       if (p == null) {
         nextCheckAt.remove(id);
@@ -231,13 +233,12 @@ public final class HerbalismGrowthPulses {
     if (plan != null) {
       beam.hold(p, plan.radius());
     }
-    if (plan == null || pendingPulses.contains(id) || AdaptApi.players().find(p).isEmpty()) {
+    if (plan == null || pendingPulses.containsKey(id) || AdaptApi.players().find(p).isEmpty()) {
       nextCheckAt.put(id, now + IDLE_CHECK_MILLIS);
       queuePlayer(id);
       return;
     }
 
-    pendingPulses.add(id);
     nextCheckAt.put(id, now + PULSE_INTERVAL_MILLIS);
     startGrowthPulse(p, plan);
     planner.started(p, level);
@@ -246,22 +247,21 @@ public final class HerbalismGrowthPulses {
 
   private void startGrowthPulse(PlayerRef p, Pulse plan) {
     double radius = plan.radius();
-    // A full queue used to generate every random offset just to discard it.
+    // Skip generating offsets a full queue would discard.
     int sampleCount = Math.min(plan.samples(), MAX_QUEUED_SAMPLES - queuedSamples.get());
     if (sampleCount <= 0) {
-      pendingPulses.remove(p.uuid());
       return;
     }
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
     Loc center = planner.center(p);
     GrowthPulse pulse = new GrowthPulse(p, sampleCount);
+    pendingPulses.put(p.uuid(), pulse);
     for (int i = 0; i < sampleCount; i++) {
       double angle = Math.toRadians(random.nextDouble(360D));
-      Vec3 offset = new Vec3(Math.sin(angle), 0D, Math.cos(angle));
-      offset = offset.withY(random.nextInt(-1, 2));
-      offset = offset.multiply(radius <= 0D ? 0D : random.nextDouble(radius));
-      Loc target = center.add(offset);
+      int y = random.nextInt(-1, 2);
+      double reach = radius <= 0D ? 0D : random.nextDouble(radius);
+      Loc target = center.add(Math.sin(angle) * reach, y * reach, Math.cos(angle) * reach);
       GrowthSample sample = new GrowthSample(target, plan.strength(), plan.foodCost(), plan.surfaceOnly(), pulse);
       if (!offerLocationSample(sample)) {
         completeGrowthSample(pulse, 0);
@@ -280,13 +280,20 @@ public final class HerbalismGrowthPulses {
   }
 
   private void processLocationSamples() {
-    int attempts = SAMPLE_BUDGET.take(AdaptApi.clock().tick(), workFor(queuedSamples.get(), LOCATION_SAMPLES_PER_TICK));
-    for (int i = 0; i < attempts; i++) {
+    long tick = AdaptApi.clock().tick();
+    int attempts = SAMPLE_BUDGET.take(tick, workFor(queuedSamples.get(), LOCATION_SAMPLES_PER_TICK));
+    int inspected = 0;
+    while (inspected < attempts) {
       GrowthSample sample = locationSamples.poll();
       if (sample == null) {
+        SAMPLE_BUDGET.refund(tick, attempts - inspected);
         break;
       }
       queuedSamples.decrementAndGet();
+      if (sample.pulse.cancelled) {
+        continue;
+      }
+      inspected++;
       if (!AdaptApi.scheduler().runAt(sample.location, () -> inspectLocationSample(sample))) {
         completeGrowthSample(sample.pulse, 0);
       }
@@ -294,6 +301,9 @@ public final class HerbalismGrowthPulses {
   }
 
   private void inspectLocationSample(GrowthSample sample) {
+    if (sample.pulse.cancelled) {
+      return;
+    }
     BlockRef block = sample.location.world().blockAt(sample.location);
     if (sample.surfaceOnly && block.world().highestBlockY(sample.location.blockX(), sample.location.blockZ()) + 1 != block.y()) {
       completeGrowthSample(sample.pulse, 0);
@@ -339,14 +349,20 @@ public final class HerbalismGrowthPulses {
     }
     long tick = AdaptApi.clock().tick();
     int attempts = MUTATION_BUDGET.take(tick, workFor(queuedMutations.get(), MUTATIONS_PER_TICK));
-    for (int i = 0; i < attempts; i++) {
-      GrowthMutation mutation = mutations.peek();
-      if (mutation == null || mutation.dueAt > now) {
-        MUTATION_BUDGET.refund(tick, attempts - i);
+    int applied = 0;
+    while (applied < attempts) {
+      GrowthMutation next = mutations.peek();
+      // Regions add to the queue meanwhile, so take the head again: a newer one is due even earlier.
+      GrowthMutation mutation = next == null || next.dueAt > now ? null : mutations.poll();
+      if (mutation == null) {
+        MUTATION_BUDGET.refund(tick, attempts - applied);
         break;
       }
-      mutations.poll();
       queuedMutations.decrementAndGet();
+      if (mutation.pulse.cancelled) {
+        continue;
+      }
+      applied++;
       if (!AdaptApi.scheduler().runAt(mutation.location, () -> applyMutation(mutation))) {
         completeGrowthSample(mutation.pulse, 0);
       }
@@ -355,6 +371,9 @@ public final class HerbalismGrowthPulses {
 
   private void applyMutation(GrowthMutation mutation) {
     PlayerRef p = mutation.pulse.player;
+    if (mutation.pulse.cancelled) {
+      return;
+    }
     if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(p)) || !p.isOnline()) {
       completeGrowthSample(mutation.pulse, 0);
       return;
@@ -442,7 +461,7 @@ public final class HerbalismGrowthPulses {
     int queued = queuedCompletions.incrementAndGet();
     if (queued > MAX_QUEUED_COMPLETIONS) {
       queuedCompletions.decrementAndGet();
-      pendingPulses.remove(pulse.player.uuid());
+      pendingPulses.remove(pulse.player.uuid(), pulse);
       return;
     }
     completedPulses.add(pulse);
@@ -456,25 +475,33 @@ public final class HerbalismGrowthPulses {
         break;
       }
       queuedCompletions.decrementAndGet();
-      if (!AdaptApi.scheduler().runEntity(pulse.player, () -> pendingPulses.remove(pulse.player.uuid()))) {
-        pendingPulses.remove(pulse.player.uuid());
+      if (!AdaptApi.scheduler().runEntity(pulse.player, () -> pendingPulses.remove(pulse.player.uuid(), pulse))) {
+        pendingPulses.remove(pulse.player.uuid(), pulse);
       }
     }
   }
 
   private void queuePlayer(UUID id) {
     if (queuedPlayers.add(id)) {
-      playerQueue.add(id);
+      playerQueue.add(new PlayerCheck(nextCheckAt.getOrDefault(id, 0L), id));
     }
   }
 
   private static final class GrowthPulse {
     private final PlayerRef player;
     private final AtomicInteger remaining;
+    private volatile boolean cancelled;
 
     private GrowthPulse(PlayerRef player, int samples) {
       this.player = player;
       this.remaining = new AtomicInteger(samples);
+    }
+  }
+
+  private record PlayerCheck(long dueAt, UUID id) implements Comparable<PlayerCheck> {
+    @Override
+    public int compareTo(PlayerCheck other) {
+      return Long.compare(dueAt, other.dueAt);
     }
   }
 

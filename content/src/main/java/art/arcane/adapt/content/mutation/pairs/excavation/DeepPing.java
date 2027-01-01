@@ -29,6 +29,7 @@ public final class DeepPing extends PairAbility<DeepPing.Config> {
     statLore(v, getConfig().baseRange + byLevel(getConfig().extraRangeByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (Digging.shovelDig(e) && getActiveLevel(e.player()) > 0) {

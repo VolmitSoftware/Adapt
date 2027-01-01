@@ -65,6 +65,7 @@ public final class UnworkedIron extends PairAbility<UnworkedIron.Config> {
     statLore(v, Format.f(byLevel(getConfig().secondsPerSavedLevelByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

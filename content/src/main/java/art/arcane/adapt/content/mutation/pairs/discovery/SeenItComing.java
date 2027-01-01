@@ -117,6 +117,7 @@ public final class SeenItComing extends PairAbility<SeenItComing.Config> {
    * player is newer than its attack interval times the factor. Only {@code mob_attack} damage dealt directly by the
    * mob counts; explosions, fangs, thorns, sonic booms and every other damage it causes pass untouched.
    */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef mob) || mob instanceof PlayerRef

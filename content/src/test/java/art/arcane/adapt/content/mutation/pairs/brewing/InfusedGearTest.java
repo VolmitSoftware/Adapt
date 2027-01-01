@@ -9,6 +9,7 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +31,10 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
@@ -270,6 +276,115 @@ class InfusedGearTest {
     assertThat(infusion(friend.inventory().armor(EquipmentSlot.CHEST)).charges().getFirst().ticks())
         .isEqualTo(20 * MINUTE - 20);
     bench.platform.host().quit(friend);
+  }
+
+  @Test
+  void aSwapOfTheSameMaterialIsSeenOnTheNextPassWithoutAnEvent() {
+    learn(1);
+    FakePlayer friend = bench.platform.player("Friend", 3.5D, SignatureBench.Y, 0.5D);
+    ItemRef piece = infuse(chestplate(), brewed(BrewTestKit.SPEED, 3600, 0));
+    friend.inventory().setArmor(EquipmentSlot.CHEST, chestplate());
+    gear.onTick();
+    assertThat(friend.effect(BrewTestKit.SPEED)).isNull();
+
+    friend.inventory().setArmor(EquipmentSlot.CHEST, piece);
+    gear.onTick();
+    ItemRef worn = friend.inventory().armor(EquipmentSlot.CHEST);
+    friend.inventory().setArmor(EquipmentSlot.CHEST, chestplate());
+    gear.onTick();
+
+    assertThat(friend.effect(BrewTestKit.SPEED)).isNotNull();
+    assertThat(ticksLeft(worn)).isEqualTo(10 * MINUTE - 20);
+    assertThat(friend.inventory().armor(EquipmentSlot.CHEST).data().has(InfusedGear.INFUSION)).isFalse();
+  }
+
+  @Test
+  void armorDrainsOnlyForThePassesItIsWorn() {
+    learn(1);
+    PlayerInventoryRef inventory = bench.player.inventory();
+    inventory.setArmor(EquipmentSlot.CHEST, infuse(chestplate(), brewed(BrewTestKit.SPEED, 3600, 0)));
+    gear.onTick();
+
+    inventory.setMainHand(inventory.armor(EquipmentSlot.CHEST));
+    inventory.setArmor(EquipmentSlot.CHEST, FakeItem.empty());
+    gear.onTick();
+    assertThat(ticksLeft(inventory.mainHand())).isEqualTo(10 * MINUTE - 20);
+
+    inventory.setArmor(EquipmentSlot.CHEST, inventory.mainHand());
+    inventory.setMainHand(FakeItem.empty());
+    gear.onTick();
+    assertThat(ticksLeft(inventory.armor(EquipmentSlot.CHEST))).isEqualTo(10 * MINUTE - 40);
+  }
+
+  @Test
+  void aWornAndAHeldPieceGiveTheirStrongestEffectOnceAPass() {
+    learn(2);
+    bench.player.inventory().setArmor(EquipmentSlot.CHEST, infuse(chestplate(), brewed(BrewTestKit.SPEED, 3600, 1)));
+    bench.player.inventory().setMainHand(infuse(FakeItem.tool("iron_pickaxe", 250), brewed(BrewTestKit.SPEED, 3600, 0)));
+    FakePlayer wearer = spy(bench.player);
+
+    gear.wear(wearer);
+
+    verify(wearer).addEffect(any());
+    assertThat(wearer.effect(BrewTestKit.SPEED).amplifier()).isEqualTo(1);
+    assertThat(ticksLeft(wearer.inventory().armor(EquipmentSlot.CHEST))).isEqualTo(20 * MINUTE - 20);
+    assertThat(ticksLeft(wearer.inventory().mainHand())).isEqualTo(20 * MINUTE - 20);
+  }
+
+  @Test
+  void aPassQueuedBeforeAReconnectLeavesTheOldPlayerAlone() {
+    learn(1);
+    ItemRef piece = infuse(chestplate(), brewed(BrewTestKit.SPEED, 3600, 0));
+    FakePlayer before = bench.platform.player("Friend", 3.5D, SignatureBench.Y, 0.5D);
+    before.inventory().setArmor(EquipmentSlot.CHEST, piece);
+    bench.platform.scheduler().foreign(before);
+    gear.onTick();
+    bench.platform.host().quit(before);
+    FakePlayer after = bench.platform.host().join(
+        new FakePlayer(before, new Loc(bench.world, 3.5D, SignatureBench.Y, 0.5D)));
+    after.inventory().setArmor(EquipmentSlot.CHEST, piece.copy());
+    gear.onTick();
+
+    bench.advance(1);
+
+    assertThat(before.effect(BrewTestKit.SPEED)).isNull();
+    assertThat(ticksLeft(before.inventory().armor(EquipmentSlot.CHEST))).isEqualTo(10 * MINUTE);
+    assertThat(after.effect(BrewTestKit.SPEED)).isNotNull();
+    assertThat(ticksLeft(after.inventory().armor(EquipmentSlot.CHEST))).isEqualTo(10 * MINUTE - 20);
+  }
+
+  @Test
+  void onlyAPassedMinuteRewritesTheLoreAndTheGlint() {
+    learn(1);
+    ItemRef piece = infuse(chestplate(), brewed(BrewTestKit.SPEED, 3600, 0));
+    ItemRef quiet = pass(piece);
+    verify(quiet, never()).setLore(anyList());
+    verify(quiet, never()).setGlintOverride(any());
+    assertThat(quiet.lore()).isEqualTo(piece.lore());
+    assertThat(ticksLeft(quiet)).isEqualTo(10 * MINUTE - 20);
+
+    for (int second = 2; second < 60; second++) {
+      gear.wear(bench.player);
+    }
+    ItemRef passed = pass(bench.player.inventory().armor(EquipmentSlot.CHEST));
+
+    assertThat(ticksLeft(passed)).isEqualTo(9 * MINUTE);
+    verify(passed).setLore(anyList());
+    assertThat(passed.lore()).hasSameSizeAs(piece.lore()).isNotEqualTo(piece.lore());
+  }
+
+  /** Wears {@code piece} for one pass and returns the copy the pass drained. */
+  private ItemRef pass(ItemRef piece) {
+    ItemRef worn = spy(piece);
+    ItemRef drained = spy(piece.copy());
+    doReturn(drained).when(worn).copy();
+    bench.player.inventory().setArmor(EquipmentSlot.CHEST, worn);
+    gear.wear(bench.player);
+    return drained;
+  }
+
+  private static int ticksLeft(ItemRef piece) {
+    return infusion(piece).charges().getFirst().ticks();
   }
 
   @Test

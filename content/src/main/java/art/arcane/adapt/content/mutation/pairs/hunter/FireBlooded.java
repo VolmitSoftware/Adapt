@@ -55,6 +55,7 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     statLore(v, Format.duration(byLevel(getConfig().intervalMillisByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   @ReceiveCancelledEvents
   public void on(EntityDamageEvent e) {
@@ -66,6 +67,7 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     kindle(player, e, false);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void hunt(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef hunter && e.entity() instanceof LivingRef monster

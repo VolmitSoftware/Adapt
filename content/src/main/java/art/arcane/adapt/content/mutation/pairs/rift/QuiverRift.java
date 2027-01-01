@@ -64,6 +64,7 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

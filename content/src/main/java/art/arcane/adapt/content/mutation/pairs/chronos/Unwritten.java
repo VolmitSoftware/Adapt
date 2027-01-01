@@ -63,6 +63,7 @@ public final class Unwritten extends PairAbility<Unwritten.Config> {
     statLore(v, Format.f(byLevel(getConfig().secondsPerEnchantmentByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

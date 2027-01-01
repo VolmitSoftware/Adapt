@@ -54,6 +54,7 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   /**
    * Runs on a click no earlier clock handler took.
    */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

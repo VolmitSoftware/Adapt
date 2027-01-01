@@ -82,6 +82,7 @@ public final class Hellroad extends PairAbility<Hellroad.Config> {
   }
 
   /** Read before Wrecking Hand, which takes a sneak-right-click with a chalk wand and no block as an undo. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

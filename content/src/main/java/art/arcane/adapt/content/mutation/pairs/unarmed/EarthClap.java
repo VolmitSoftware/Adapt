@@ -70,6 +70,7 @@ public final class EarthClap extends ClapAbility<EarthClap.Config> {
   }
 
   /** Digging a natural soft block by hand or with a shovel stores Earth; Landshaper's extra blocks report the same event. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

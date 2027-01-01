@@ -65,6 +65,7 @@ public final class SlippedGuard extends PairAbility<SlippedGuard.Config> {
     statLore(v, Format.duration(getConfig().fullDrawWindowMillis, 1), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !MELEE.contains(e.cause())

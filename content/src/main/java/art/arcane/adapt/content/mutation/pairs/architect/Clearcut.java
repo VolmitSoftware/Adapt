@@ -93,6 +93,7 @@ public final class Clearcut extends PairAbility<Clearcut.Config> {
     statLore(v, byLevel(getConfig().blocksPerTickByLevel, level), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.NORMAL)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

@@ -96,6 +96,7 @@ public final class ClockworkCrew extends PairAbility<ClockworkCrew.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

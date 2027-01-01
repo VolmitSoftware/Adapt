@@ -211,6 +211,7 @@ public final class BorrowedRunes extends PairAbility<BorrowedRunes.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || e.ignoreReductions() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef wearer)) {

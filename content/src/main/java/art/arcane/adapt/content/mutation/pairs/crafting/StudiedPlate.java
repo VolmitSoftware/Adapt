@@ -72,6 +72,7 @@ public final class StudiedPlate extends PairAbility<StudiedPlate.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef player)) {

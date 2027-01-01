@@ -62,6 +62,7 @@ public final class ProspectorsEye extends PassiveSurvey<ProspectorsEye.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(BlockBreakEvent e) {
     String family = OreFamilies.ofBlock(e.block().state());

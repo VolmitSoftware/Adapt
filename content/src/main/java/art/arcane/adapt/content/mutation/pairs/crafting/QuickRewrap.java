@@ -37,6 +37,7 @@ public final class QuickRewrap extends PairAbility<QuickRewrap.Config> {
     statLore(v, Format.pc(byLevel(getConfig().restoredByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !player.inventory().mainHand().isEmpty()) {

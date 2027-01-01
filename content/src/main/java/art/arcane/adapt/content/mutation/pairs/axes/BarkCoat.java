@@ -79,6 +79,7 @@ public final class BarkCoat extends PairAbility<BarkCoat.Config> {
     fire(player, null, e.block().location(), Mutations.farmed(e.block()));
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void protect(EntityDamageByEntityEvent hit) {
     if (hit.isCancelled() || hit.finalDamage() <= 0D || hit.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

@@ -63,6 +63,7 @@ public final class KiteShield extends PairAbility<KiteShield.Config> {
 
   /** A shield raised in the air keeps Slipstream's run through the landing that follows. */
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
@@ -73,6 +74,7 @@ public final class KiteShield extends PairAbility<KiteShield.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef shot)

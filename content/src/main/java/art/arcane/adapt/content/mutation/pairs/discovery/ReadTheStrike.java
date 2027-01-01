@@ -76,6 +76,7 @@ public final class ReadTheStrike extends PairAbility<ReadTheStrike.Config> {
     creatureReady.values().removeIf((Long ready) -> ready < now);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (reads.isEmpty() || !(e.entity() instanceof PlayerRef player)) {

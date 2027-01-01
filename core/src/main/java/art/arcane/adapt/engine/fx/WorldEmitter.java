@@ -58,6 +58,7 @@ public final class WorldEmitter implements FxEmitter {
   private final double y;
   private final double z;
   private final FxPriority priority;
+  private final double cullRadius;
   private final boolean particlesOn;
   private final boolean soundsOn;
   private final Rgb color;
@@ -68,6 +69,8 @@ public final class WorldEmitter implements FxEmitter {
   private final int[] receivers;
   private final Consumer<Throwable> failureHandler;
   private int emittedParticles;
+  /** What the budget granted for the shape being sent, so packets its viewers refuse can be refunded. */
+  private long grant;
   private boolean restrictedAudience;
   private boolean forced;
   private boolean simple;
@@ -83,6 +86,7 @@ public final class WorldEmitter implements FxEmitter {
     this.y = 0;
     this.z = 0;
     this.priority = FxPriority.AMBIENT;
+    this.cullRadius = 0D;
     this.particlesOn = false;
     this.soundsOn = false;
     this.color = Fx.WHITE;
@@ -93,13 +97,14 @@ public final class WorldEmitter implements FxEmitter {
     this.failureHandler = null;
   }
 
-  private WorldEmitter(FxHost host, WorldRef world, double x, double y, double z, FxPriority priority, boolean particlesOn, boolean soundsOn, Rgb color, FxViewers.Snapshot viewersSnapshot, int[] viewerIndices, Predicate<PlayerRef> skipped, Consumer<Throwable> failureHandler) {
+  private WorldEmitter(FxHost host, WorldRef world, double x, double y, double z, FxPriority priority, double cullRadius, boolean particlesOn, boolean soundsOn, Rgb color, FxViewers.Snapshot viewersSnapshot, int[] viewerIndices, Predicate<PlayerRef> skipped, Consumer<Throwable> failureHandler) {
     this.host = host;
     this.world = world;
     this.x = x;
     this.y = y;
     this.z = z;
     this.priority = priority;
+    this.cullRadius = cullRadius;
     this.particlesOn = particlesOn;
     this.soundsOn = soundsOn;
     this.color = color;
@@ -113,8 +118,8 @@ public final class WorldEmitter implements FxEmitter {
 
   /** This emitter for {@code indices} of its viewers, less those {@code skipped} accepts. */
   private WorldEmitter narrowed(int[] indices, Predicate<PlayerRef> skipped) {
-    WorldEmitter narrowed = new WorldEmitter(host, world, x, y, z, priority, particlesOn, soundsOn, color, viewersSnapshot,
-        indices, skipped, failureHandler);
+    WorldEmitter narrowed = new WorldEmitter(host, world, x, y, z, priority, cullRadius, particlesOn, soundsOn, color,
+        viewersSnapshot, indices, skipped, failureHandler);
     narrowed.emittedParticles = emittedParticles;
     narrowed.restrictedAudience = restrictedAudience;
     narrowed.forced = forced;
@@ -162,7 +167,7 @@ public final class WorldEmitter implements FxEmitter {
     if (!(emitter instanceof WorldEmitter world) || world == NO_OP) {
       return emitter;
     }
-    FxDispatch.Emission cue = FxDispatch.emission(play::accept, world.failureHandler);
+    FxDispatch.Emission cue = FxDispatch.emission(play::accept, world.failureHandler, world.gameplay());
     for (int index : world.receivers) {
       if (plays.test(world.viewersSnapshot.player(index))) {
         world.viewersSnapshot.dispatch(index, cue);
@@ -226,18 +231,12 @@ public final class WorldEmitter implements FxEmitter {
 
     double radius = Math.min(FxViewers.MAX_CULL_RADIUS, Math.max(1.0D, cullRadius));
     FxViewers.Snapshot current = FxViewers.current();
-    int count = current.countViewers(world, x, y, z, radius);
-    if (count <= 0) {
+    int[] viewers = current.viewers(world, x, y, z, radius);
+    if (viewers.length == 0) {
       return NO_OP;
     }
 
-    int[] indices = new int[count];
-    int filled = current.fillViewerIndices(world, x, y, z, radius, indices);
-    if (filled <= 0) {
-      return NO_OP;
-    }
-
-    return new WorldEmitter(host, world, x, y, z, priority, particles, sounds, color == null ? Fx.WHITE : color, current, Arrays.copyOf(indices, filled), skip, failureHandler);
+    return new WorldEmitter(host, world, x, y, z, priority, radius, particles, sounds, color == null ? Fx.WHITE : color, current, viewers, skip, failureHandler);
   }
 
   @Override
@@ -588,14 +587,14 @@ public final class WorldEmitter implements FxEmitter {
       }
       reach = Math.max(reach, soundRadius(note.volume()));
       emissions[i] = FxDispatch.emission((PlayerRef player) ->
-          player.playSound(at, note.sound(), SoundCategory.MASTER, note.volume(), note.pitch()), failureHandler);
+          player.playSound(at, note.sound(), SoundCategory.MASTER, note.volume(), note.pitch()), failureHandler, gameplay());
     }
     if (reach <= 0D) {
       return;
     }
 
     int[] listeners = listeners(reach);
-    boolean metered = listeners.length > FxBudget.CROWD && rank() != FxPriority.GAMEPLAY;
+    boolean metered = listeners.length > FxBudget.CROWD && !gameplay();
     int maker = metered ? maker() : -1;
     for (int listener : listeners) {
       double distance = viewersSnapshot.distance(listener, x, y, z);
@@ -621,16 +620,14 @@ public final class WorldEmitter implements FxEmitter {
     return audible;
   }
 
-  /** Who hears a sound here that carries {@code radius} blocks. */
-  private int[] listeners(double radius) {
-    if (restrictedAudience) {
-      return Arrays.stream(receivers).filter((int index) -> viewersSnapshot.distance(index, x, y, z) <= radius).toArray();
+  /** Who hears a sound here that carries {@code reach} blocks. */
+  private int[] listeners(double reach) {
+    if (restrictedAudience || reach <= cullRadius) {
+      return Arrays.stream(receivers).filter((int index) -> viewersSnapshot.distance(index, x, y, z) <= reach).toArray();
     }
-    int[] indices = new int[viewersSnapshot.countViewers(world, x, y, z, radius)];
-    int filled = viewersSnapshot.fillViewerIndices(world, x, y, z, radius, indices);
-    return Arrays.stream(indices, 0, filled)
-        .filter((int index) -> skipped == null || !skipped.test(viewersSnapshot.player(index)))
-        .toArray();
+    int[] near = viewersSnapshot.viewers(world, x, y, z, reach);
+    return skipped == null ? near
+        : Arrays.stream(near).filter((int index) -> !skipped.test(viewersSnapshot.player(index))).toArray();
   }
 
   /** The causing player's index; -1 when there is none or they are not indexed. */
@@ -641,6 +638,10 @@ public final class WorldEmitter implements FxEmitter {
   /** The priority the budgets rank this effect by. */
   private FxPriority rank() {
     return functional ? FxPriority.GAMEPLAY : priority;
+  }
+
+  private boolean gameplay() {
+    return rank() == FxPriority.GAMEPLAY;
   }
 
   static double soundRadius(float volume) {
@@ -753,19 +754,21 @@ public final class WorldEmitter implements FxEmitter {
 
   /** Sends {@code command} to each receiver with room this tick, and returns the packets the others did not take. */
   private void dispatch(int allowed, FxDispatch.Command command) {
-    FxDispatch.Emission emission = FxDispatch.emission(command, failureHandler);
+    boolean gameplay = gameplay();
+    FxDispatch.Emission emission = FxDispatch.emission(command, failureHandler, gameplay);
     boolean metered = receivers.length > FxBudget.CROWD;
-    int ceiling = metered ? FxBudget.emissionCeiling(rank()) : FxBudget.PER_VIEWER_EMISSION_CAP;
+    int ceiling = metered ? FxBudget.emissionCeiling(priority) : FxBudget.PER_VIEWER_EMISSION_CAP;
     int maker = metered ? maker() : -1;
     int refused = 0;
     for (int receiver : receivers) {
-      if (viewersSnapshot.tryEmit(receiver, receiver == maker ? FxBudget.PER_VIEWER_EMISSION_CAP : ceiling)) {
+      if (gameplay ? viewersSnapshot.tryEmitGameplay(receiver)
+          : viewersSnapshot.tryEmit(receiver, receiver == maker ? FxBudget.PER_VIEWER_EMISSION_CAP : ceiling)) {
         viewersSnapshot.dispatch(receiver, emission);
       } else {
         refused++;
       }
     }
-    FxBudget.refund(refused * allowed);
+    FxBudget.refund(grant, refused * allowed);
   }
 
   private int budget(int count) {
@@ -796,9 +799,10 @@ public final class WorldEmitter implements FxEmitter {
     }
 
     scaled = Math.min(scaled, headroom);
-    int grantedPackets = FxBudget.tryConsume(rank(), scaled * receivers.length);
+    grant = FxBudget.grant(rank(), scaled * receivers.length);
+    int grantedPackets = FxBudget.granted(grant);
     int allowed = grantedPackets / receivers.length;
-    FxBudget.refund(grantedPackets - (allowed * receivers.length));
+    FxBudget.refund(grant, grantedPackets - (allowed * receivers.length));
     if (allowed <= 0) {
       return 0;
     }

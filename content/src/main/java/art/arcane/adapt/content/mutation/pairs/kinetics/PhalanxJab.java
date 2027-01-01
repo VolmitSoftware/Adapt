@@ -74,6 +74,7 @@ public final class PhalanxJab extends PairAbility<PhalanxJab.Config> {
   }
 
   /** Couching the spear with a shield in the off hand starts the stance. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();
@@ -84,6 +85,7 @@ public final class PhalanxJab extends PairAbility<PhalanxJab.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !GUARDED.contains(e.cause()) || !couched(p)

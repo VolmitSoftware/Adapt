@@ -101,6 +101,7 @@ public final class ShadowGuard extends PairAbility<ShadowGuard.Config> {
     addStat(player, "stealth.shadow-guard.layers-charged", 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.damage() <= 0D || !(e.entity() instanceof PlayerRef player)

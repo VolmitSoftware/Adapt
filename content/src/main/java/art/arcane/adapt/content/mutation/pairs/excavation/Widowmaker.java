@@ -90,6 +90,7 @@ public final class Widowmaker extends PairAbility<Widowmaker.Config> {
     statLore(v, Format.f(byLevel(getConfig().maxDamageByLevel, level), 0), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     BlockRef base = e.clickedBlock();

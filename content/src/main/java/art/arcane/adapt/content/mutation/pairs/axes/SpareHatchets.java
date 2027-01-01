@@ -95,6 +95,7 @@ public final class SpareHatchets extends PairAbility<SpareHatchets.Config> {
         ? AdaptApi.platform().host().items().create(launched.axeType()) : item.copy());
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

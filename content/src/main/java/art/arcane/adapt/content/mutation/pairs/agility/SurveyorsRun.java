@@ -96,6 +96,7 @@ public final class SurveyorsRun extends PairAbility<SurveyorsRun.Config> {
     statLore(v, Format.f(byLevel(getConfig().roadWidthByLevel, level)), 2);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

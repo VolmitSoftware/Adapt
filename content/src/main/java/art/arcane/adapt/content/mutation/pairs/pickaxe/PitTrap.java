@@ -61,6 +61,7 @@ public final class PitTrap extends PairAbility<PitTrap.Config> {
     statLore(v, Format.duration(byLevel(getConfig().slowTicksByLevel, level) * 50L, 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.damage() <= 0 || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)

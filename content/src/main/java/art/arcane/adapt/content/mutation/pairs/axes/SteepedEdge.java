@@ -91,6 +91,7 @@ public final class SteepedEdge extends PairAbility<SteepedEdge.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (!e.startsAirItemUse() || getActiveLevel(e.player()) <= 0) {

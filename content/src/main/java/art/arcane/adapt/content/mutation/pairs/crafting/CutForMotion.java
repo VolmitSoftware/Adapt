@@ -62,6 +62,7 @@ public final class CutForMotion extends PairAbility<CutForMotion.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 3);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !getConfig().dodgeableCauses.contains(e.cause().name())) {

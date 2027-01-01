@@ -130,6 +130,7 @@ public final class SlideSlam extends PairAbility<SlideSlam.Config> {
   }
 
   @ReceiveCancelledEvents
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef p = e.player();

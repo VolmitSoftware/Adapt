@@ -44,6 +44,7 @@ public final class ArrowCatch extends PairAbility<ArrowCatch.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof ProjectileRef arrow)

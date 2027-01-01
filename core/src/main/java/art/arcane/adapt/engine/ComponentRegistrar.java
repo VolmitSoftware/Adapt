@@ -156,7 +156,7 @@ public class ComponentRegistrar {
     if (damageDispatcherRegistered) {
       return;
     }
-    bus.register(damageDispatcher, EntityDamageEvent.class, EventPriority.HIGHEST, false, damageDispatcher::onDamage);
+    bus.register(damageDispatcher, EntityDamageEvent.class, EventPriority.HIGHEST, false, damageDispatcher.group());
     damageDispatcherRegistered = true;
   }
 
@@ -260,6 +260,7 @@ public class ComponentRegistrar {
       if (participant != null && !participant.canParticipate(ability, event)) {
         if (rememberClick) {
           // Keep the original arrival verdict even if a later handler changes the click before its first learner.
+          // The bus calls the first such handler of each priority even for a player who lacks the ability.
           WithheldBlockClicks.arrivedWithheld((PlayerInteractEvent) event);
         }
         return;
@@ -272,7 +273,10 @@ public class ComponentRegistrar {
         execution.end(started);
       }
     };
-    return gated && !dynamic ? new LearnerHandler(ability, listener) : listener;
+    if (participant != null) {
+      return new LearnerHandler(ability, participant.slot(), participant.actor(), rememberClick, listener);
+    }
+    return gated && !dynamic ? new LearnerHandler(ability, null, Actor.PLAYER, false, listener) : listener;
   }
 
   private static @Nullable Participant requiredLearner(Object owner, HandlerMethod method) {
@@ -294,17 +298,11 @@ public class ComponentRegistrar {
 
   private record Participant(Actor actor, String slot) {
     private boolean canParticipate(String ability, AdaptEvent event) {
-      Object subject = switch (actor) {
-        case DAMAGER -> ((EntityDamageByEntityEvent) event).damager();
-        case VICTIM -> ((EntityDamageEvent) event).entity();
-        case PLAYER -> event instanceof PlayerInteractEvent click ? click.player() : ((BlockBreakEvent) event).player();
-      };
-      if (!(subject instanceof PlayerRef player)) {
+      PlayerRef player = actor.player(event);
+      if (player == null) {
         return false;
       }
-      AdaptCore core = AdaptCore.current();
-      AdaptServer server = core == null ? null : core.getAdaptServer();
-      LearnerRoutes routes = server == null ? null : server.learnerRoutes(player.uuid());
+      LearnerRoutes routes = learnerRoutes(player.uuid());
       // A signature installed after login can fill an already learned slot before its grant is reindexed.
       return routes == null || routes.mayHave(ability) || routes.mayHave(slot);
     }
@@ -325,13 +323,18 @@ public class ComponentRegistrar {
     return false;
   }
 
-  private record LearnerHandler(String ability, EventListener<AdaptEvent> listener)
+  private static @Nullable LearnerRoutes learnerRoutes(UUID player) {
+    AdaptCore core = AdaptCore.current();
+    AdaptServer server = core == null ? null : core.getAdaptServer();
+    return server == null ? null : server.learnerRoutes(player);
+  }
+
+  private record LearnerHandler(String ability, @Nullable String slot, Actor actor, boolean recordsSkipped,
+                                EventListener<AdaptEvent> listener)
       implements GameplayListener, LearnerRoutes.Listener {
     @Override
     public @Nullable LearnerRoutes routes(UUID player) {
-      AdaptCore core = AdaptCore.current();
-      AdaptServer server = core == null ? null : core.getAdaptServer();
-      return server == null ? null : server.learnerRoutes(player);
+      return learnerRoutes(player);
     }
 
     @Override

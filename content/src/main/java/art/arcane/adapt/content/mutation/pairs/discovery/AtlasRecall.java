@@ -130,6 +130,7 @@ public final class AtlasRecall extends PairAbility<AtlasRecall.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void on(EntityDamageEvent e) {
     if (e.entity() instanceof PlayerRef player && e.finalDamage() >= player.health() && getActiveLevel(player) > 0) {

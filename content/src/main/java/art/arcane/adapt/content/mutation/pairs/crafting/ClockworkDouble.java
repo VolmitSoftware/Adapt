@@ -91,6 +91,7 @@ public final class ClockworkDouble extends PairAbility<ClockworkDouble.Config> {
     super.unregister();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     if (e.action() != InteractAction.LEFT_CLICK_AIR || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {

@@ -55,6 +55,7 @@ public final class PickpocketJab extends PairAbility<PickpocketJab.Config> {
     statLore(v, Format.duration(cooldownMillis(level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW)
   public void spot(EntityDamageByEntityEvent e) {
     if (e.damager() instanceof PlayerRef player && getActiveLevel(player) > 0) {
@@ -75,6 +76,7 @@ public final class PickpocketJab extends PairAbility<PickpocketJab.Config> {
     return target == null || !target.uuid().equals(player.uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void lift(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)

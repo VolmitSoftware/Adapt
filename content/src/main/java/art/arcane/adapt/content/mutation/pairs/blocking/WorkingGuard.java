@@ -79,6 +79,7 @@ public final class WorkingGuard extends PairAbility<WorkingGuard.Config> {
     }
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void struck(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || p.isBlocking() || !GUARDED.contains(e.cause())

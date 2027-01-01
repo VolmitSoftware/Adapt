@@ -152,7 +152,12 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
     // Anyone can borrow a piece, and equipment change events are unavailable on older Bukkit servers.
     for (PlayerRef player : AdaptApi.platform().host().onlinePlayers()) {
       if (player != null && player.isOnline()) {
-        AdaptApi.scheduler().runEntity(player, () -> wear(player));
+        AdaptApi.scheduler().runEntity(player, () -> {
+          // A callback queued before the player quit must not drain the pieces they left with.
+          if (player.isOnline()) {
+            wear(player);
+          }
+        });
       }
     }
   }
@@ -193,18 +198,33 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
   /** The piece one pass later, adding its effects to {@code strongest}. */
   private ItemRef drain(PlayerRef wearer, ItemRef piece, Infusion infusion, Map<Id, Integer> strongest) {
     List<Charge> left = new ArrayList<>(infusion.charges().size());
+    boolean relabel = false;
     for (Charge charge : infusion.charges()) {
       strongest.merge(charge.type(), charge.amplifier(), Math::max);
       if (charge.ticks() > PASS_TICKS) {
-        left.add(new Charge(charge.type(), charge.amplifier(), charge.ticks() - PASS_TICKS));
+        Charge next = new Charge(charge.type(), charge.amplifier(), charge.ticks() - PASS_TICKS);
+        left.add(next);
+        relabel |= minutes(next) != minutes(charge);
+      } else {
+        relabel = true;
       }
     }
     ItemRef drained = piece.copy();
-    write(drained, left.isEmpty() ? null : new Infusion(infusion.crafter(), left));
     if (left.isEmpty()) {
+      write(drained, null);
       play(wearer, "spent", wearer.location(), color(infusion));
+    } else if (relabel) {
+      write(drained, new Infusion(infusion.crafter(), left));
+    } else {
+      // The glint and the lore change only with a shown minute, and each edit copies the item's meta on Bukkit.
+      drained.data().set(INFUSION, new Infusion(infusion.crafter(), left).write());
     }
     return drained;
+  }
+
+  /** The minutes of {@code charge} the lore line shows. */
+  private static int minutes(Charge charge) {
+    return Math.max(1, (charge.ticks() + TICKS_PER_MINUTE - 1) / TICKS_PER_MINUTE);
   }
 
   /** Gives {@code type} at {@code amplifier} for one refresh unless something stronger or longer already runs. */
@@ -295,7 +315,7 @@ public final class InfusedGear extends PairAbility<InfusedGear.Config> {
       String level = ROMAN[Math.min(ROMAN.length - 1, Math.max(0, charge.amplifier()))];
       shown.add(Text.key(PairMessages.signatureKey(getSlot()) + ".mark")
           .with("effect", Character.toUpperCase(name.charAt(0)) + name.substring(1) + " " + level)
-          .with("minutes", Math.max(1, (charge.ticks() + TICKS_PER_MINUTE - 1) / TICKS_PER_MINUTE)).resolve());
+          .with("minutes", minutes(charge)).resolve());
     }
     SwordBladeLore.replace(piece, LORE, null, TextFormat.AQUA + String.join(", ", shown));
   }

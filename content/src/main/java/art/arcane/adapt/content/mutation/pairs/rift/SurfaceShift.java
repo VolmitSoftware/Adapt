@@ -53,6 +53,7 @@ public final class SurfaceShift extends PairAbility<SurfaceShift.Config> {
     statLore(v, byLevel(getConfig().maxRiseByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.cause() != DamageCause.DROWNING || !(e.entity() instanceof PlayerRef player)

@@ -93,6 +93,7 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
   }
 
   /** Remembers who fired a shot that is about to reach the defender's shield, before any mirror sends it back. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.LOWEST)
   public void struck(EntityDamageByEntityEvent e) {
     if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef shot

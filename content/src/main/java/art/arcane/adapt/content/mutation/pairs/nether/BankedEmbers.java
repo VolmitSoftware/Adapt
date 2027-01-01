@@ -91,6 +91,7 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     banks.remove(e.player().uuid());
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!NetherMagmaRetort.isMelee(e.cause())) {

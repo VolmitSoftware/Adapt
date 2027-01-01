@@ -65,6 +65,7 @@ public final class DeepTime extends PairAbility<DeepTime.Config> {
     statLore(v, byLevel(getConfig().swingsPerStepByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

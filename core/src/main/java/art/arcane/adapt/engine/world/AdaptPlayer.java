@@ -69,8 +69,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
@@ -99,8 +97,7 @@ public class AdaptPlayer extends TickedObject {
   private final AtomicBoolean saveScheduled = new AtomicBoolean();
   private final AtomicLong requestedSaveRevision = new AtomicLong();
   private final AtomicLong persistenceSequence = new AtomicLong();
-  private final AtomicReference<CompletableFuture<Void>> pendingCheckpoint = new AtomicReference<>();
-  private final AtomicLong checkpointWrites = new AtomicLong();
+  private final PlayerCheckpoints checkpoints = new PlayerCheckpoints();
   private volatile FxPosition fxPosition;
   private final BurstThrottle levelUpBursts = new BurstThrottle(LEVEL_UP_BURST_INTERVAL_MS);
   private Notifier not;
@@ -562,7 +559,7 @@ public class AdaptPlayer extends TickedObject {
     }
     PlayerDataPersistenceQueue persistenceQueue = AdaptCore.get().getPlayerDataPersistenceQueue();
     return persistenceQueue != null
-        && (persistenceQueue.hasPendingDelete(uuid) || persistenceQueue.getPendingSave(uuid) != null);
+        && (persistenceQueue.hasPendingDelete(uuid) || persistenceQueue.hasPendingSave(uuid));
   }
 
   static void forgetLoadFailure(UUID uuid) {
@@ -662,8 +659,7 @@ public class AdaptPlayer extends TickedObject {
 
     PlayerDataPersistenceQueue queue = AdaptCore.get().getPlayerDataPersistenceQueue();
     synchronized (this) {
-      CompletableFuture<Void> checkpoint = pendingCheckpoint.get();
-      boolean carriesCheckpoint = queue != null && checkpoint != null && !checkpoint.isDone();
+      boolean carriesCheckpoint = queue != null && checkpoints.isWaiting();
       if (AdaptConfig.get().getSql().usesDatabase()) {
         FencedPlayerSnapshot snapshot = capturePersistenceSnapshot(false);
         if (snapshot == null) {
@@ -676,23 +672,23 @@ public class AdaptPlayer extends TickedObject {
           return;
         }
         if (carriesCheckpoint) {
-          writeCheckpoint(checkpoint, () -> queue.checkpoint(snapshot, playerDataFile, purgeGeneration));
+          checkpoints.carry(() -> queue.checkpoint(snapshot, playerDataFile, purgeGeneration));
           return;
         }
         queue.queueSave(snapshot, playerDataFile, purgeGeneration);
         return;
       }
 
-      String json = data.toJson(false);
+      ProfileSnapshot profile = data.capture(false);
       if (carriesCheckpoint) {
-        writeCheckpoint(checkpoint, () -> queue.checkpoint(uuid, json, playerDataFile, purgeGeneration));
+        checkpoints.carry(() -> queue.checkpoint(uuid, profile, playerDataFile, purgeGeneration));
         return;
       }
       if (queue != null) {
-        queue.queueSave(uuid, json, playerDataFile, purgeGeneration);
+        queue.queueSave(uuid, profile, playerDataFile, purgeGeneration);
         return;
       }
-      Tasks.attempt(() -> IO.writeAll(playerDataFile, json));
+      Tasks.attempt(() -> IO.writeAll(playerDataFile, profile.json()));
     }
   }
 
@@ -706,7 +702,7 @@ public class AdaptPlayer extends TickedObject {
   /**
    * Persists the current data and completes once a snapshot holding it is stored. A later save of this player
    * replaces the queued snapshot with a newer one of the same data, so it acknowledges the checkpoint instead of
-   * failing it; only a write this player did not make (or a refused one) fails it.
+   * failing it. A write that began before this call never acknowledges it.
    */
   public synchronized CompletableFuture<Void> checkpoint() {
     UUID owner = player.uuid();
@@ -715,36 +711,16 @@ public class AdaptPlayer extends TickedObject {
         || pendingDataDeletion || !PlayerDataPurgeGuard.allowsSave(owner, purgeGeneration)) {
       return CompletableFuture.failedFuture(new IllegalStateException("Player data checkpoint is unavailable for " + owner));
     }
-    CompletableFuture<Void> pending = pendingCheckpoint.get();
-    CompletableFuture<Void> acknowledged = pending != null && !pending.isDone() ? pending : new CompletableFuture<>();
     File file = getPlayerDataFile(owner);
     if (!AdaptConfig.get().getSql().usesDatabase()) {
-      String json = data.toJson(false);
-      pendingCheckpoint.set(acknowledged);
-      writeCheckpoint(acknowledged, () -> queue.checkpoint(owner, json, file, purgeGeneration));
-      return acknowledged;
+      ProfileSnapshot profile = data.capture(false);
+      return checkpoints.begin(() -> queue.checkpoint(owner, profile, file, purgeGeneration));
     }
     FencedPlayerSnapshot snapshot = captureFencedSnapshot();
     if (snapshot == null) {
       return CompletableFuture.failedFuture(new IllegalStateException("Player data ownership is unavailable for " + owner));
     }
-    pendingCheckpoint.set(acknowledged);
-    writeCheckpoint(acknowledged, () -> queue.checkpoint(snapshot, file, purgeGeneration));
-    return acknowledged;
-  }
-
-  private synchronized void writeCheckpoint(CompletableFuture<Void> acknowledged, Supplier<CompletableFuture<Void>> write) {
-    long generation = checkpointWrites.incrementAndGet();
-    write.get().whenComplete((ignored, failure) -> {
-      if (failure == null) {
-        acknowledged.complete(null);
-      } else if (checkpointWrites.get() == generation) {
-        acknowledged.completeExceptionally(failure);
-      }
-      if (acknowledged.isDone()) {
-        pendingCheckpoint.compareAndSet(acknowledged, null);
-      }
-    });
+    return checkpoints.begin(() -> queue.checkpoint(snapshot, file, purgeGeneration));
   }
 
   public synchronized FencedPlayerSnapshot captureFencedSnapshot() {
@@ -762,7 +738,7 @@ public class AdaptPlayer extends TickedObject {
         persistenceOwnerToken,
         persistenceEpoch,
         sequence,
-        data.toJson(true)
+        data.capture(true)
     );
   }
 
@@ -799,10 +775,11 @@ public class AdaptPlayer extends TickedObject {
     return true;
   }
 
-  boolean persistResetNow(PlayerData replacement) {
+  /** Stores the replacement under the reset's generation; this player keeps the old one until {@link #adoptReset}. */
+  boolean persistResetNow(PlayerData replacement, long generation) {
     UUID uuid = player.uuid();
     if (replacement == null || pendingDataDeletion
-        || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)
+        || !PlayerDataPurgeGuard.allowsSave(uuid, generation)
         || AdaptConfig.get().getSql().usesDatabase()) {
       return false;
     }
@@ -811,7 +788,7 @@ public class AdaptPlayer extends TickedObject {
     File playerDataFile = getPlayerDataFile(uuid);
     PlayerDataPersistenceQueue queue = AdaptCore.get().getPlayerDataPersistenceQueue();
     if (queue != null) {
-      return queue.queueReset(uuid, json, playerDataFile, purgeGeneration);
+      return queue.queueReset(uuid, json, playerDataFile, generation);
     }
 
     try {
@@ -922,8 +899,19 @@ public class AdaptPlayer extends TickedObject {
     LOAD_FAILURE_GUARD.remove(uuid);
   }
 
-  void adoptPurgeGeneration(long generation) {
+  /** Changes the data and the generation in one step, so a save of the old data is refused whenever it is made. */
+  synchronized void adoptReset(PlayerData replacement, long generation) {
+    replaceData(replacement);
     purgeGeneration = generation;
+  }
+
+  /** A SQL reset moves the fence too. False when this player already holds that fence or a newer one. */
+  synchronized boolean adoptReset(PlayerData replacement, UUID ownerToken, long epoch, long generation) {
+    if (!installNewerPersistenceFence(ownerToken, epoch, 0L)) {
+      return false;
+    }
+    adoptReset(replacement, generation);
+    return true;
   }
 
   static void purgeStoredData(UUID uuid) {

@@ -55,7 +55,8 @@ class SpigotLinkageTest {
       "art/arcane/adapt/bukkit/platform/entity/PaperTeleports",
       "art/arcane/adapt/bukkit/port/BukkitItemComponentPort$Paper",
       "art/arcane/adapt/bukkit/port/BukkitUseTimePort$Paper",
-      "art/arcane/adapt/bukkit/port/PaperPackStatus");
+      "art/arcane/adapt/bukkit/port/PaperPackStatus",
+      "art/arcane/adapt/bukkit/port/PaperTickTimes");
   private static final Pattern DESCRIPTOR_CLASS = Pattern.compile("L((?:org/bukkit|com/destroystokyo/paper|io/papermc/paper)/[^;<]+)[;<]");
 
   @Test

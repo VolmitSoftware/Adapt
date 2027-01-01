@@ -70,6 +70,7 @@ public final class BlastRider extends PairAbility<BlastRider.Config> {
   }
 
   /** No damage from mob, natural and own blasts, a share from blasts a player caused; then the launch. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !blast(e) || getActiveLevel(p) <= 0) {

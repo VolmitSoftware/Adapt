@@ -99,6 +99,7 @@ public final class TridentGuard extends PairAbility<TridentGuard.Config> {
   }
 
   /** The draw starts: Perfect Guard is timed from here. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)

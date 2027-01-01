@@ -52,6 +52,7 @@ public final class BottledSeason extends PairAbility<BottledSeason.Config> {
     statLore(v, Format.f(cost(level), 0), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

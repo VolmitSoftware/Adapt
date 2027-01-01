@@ -91,6 +91,7 @@ public final class RendingMist extends PairAbility<RendingMist.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || links.isEmpty() || !(e.damager() instanceof PlayerRef player)

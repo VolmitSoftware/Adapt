@@ -110,6 +110,7 @@ public final class AgedProof extends PairAbility<AgedProof.Config> {
     return tick != null && tick == AdaptApi.clock().tick();
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

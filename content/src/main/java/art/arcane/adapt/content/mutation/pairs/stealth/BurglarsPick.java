@@ -95,6 +95,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     }
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.isUseDenied()

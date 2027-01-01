@@ -68,6 +68,7 @@ public final class LoadBearing extends PairAbility<LoadBearing.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || UNSOAKED.contains(e.cause())

@@ -204,6 +204,7 @@ public final class Skyfang extends PairAbility<Skyfang.Config> {
   }
 
   /** Before Apex Predator counts the hit: the dive's first hit on its prey opens the ramp part built. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.LOW)
   public void open(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)) {

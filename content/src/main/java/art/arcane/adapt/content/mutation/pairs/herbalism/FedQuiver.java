@@ -47,6 +47,7 @@ public final class FedQuiver extends PairAbility<FedQuiver.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void before(EntityDamageEvent e) {
     if (e instanceof EntityDamageByEntityEvent hit && hit.damager() instanceof ProjectileRef arrow

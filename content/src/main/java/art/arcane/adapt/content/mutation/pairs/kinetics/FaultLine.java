@@ -25,7 +25,6 @@ import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
@@ -195,6 +194,7 @@ public final class FaultLine extends PairAbility<FaultLine.Config> {
     if (rig == null) {
       return;
     }
+    RigTimeline heave = RigTimeline.on(rig, 1).length(life);
     int stride = Math.max(1, line.size() / PLAIN_PARTS);
     for (int i = 0; i < line.size(); i += stride) {
       BlockRef block = line.get(i);
@@ -204,11 +204,9 @@ public final class FaultLine extends PairAbility<FaultLine.Config> {
         double t = Math.max(0D, Math.min(1D, (tick - start) / 8D));
         return DisplayRig.pinned(at.add(0D, PLAIN_RISE * Math.sin(t * Math.PI), 0D), Quat.IDENTITY, PLAIN_SIZE, PLAIN_PIVOT);
       };
-      BlockDisplayRef part = rig.block(block.type(), rise.at(0), null);
-      if (part != null) {
-        RigTimeline.on(rig, 1).length(life).motion(part, rise).start();
-      }
+      heave.motion(rig.block(block.type(), rise.at(0), null), rise);
     }
+    heave.start();
   }
 
   /** The fall the smash landed with and the creature it hit. */

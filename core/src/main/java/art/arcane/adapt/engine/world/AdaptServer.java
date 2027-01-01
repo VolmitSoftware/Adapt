@@ -364,7 +364,7 @@ public class AdaptServer extends TickedObject {
           onlineAdaptPlayers.put(playerId, existing);
           refreshLearnedAdaptations(existing);
           existing.loggedIn();
-          unavailableOnlinePlayers.remove(playerId);
+          makeAvailable(playerId);
           profileFailureReported.invalidate(playerId);
           onlineMembershipRevision.incrementAndGet();
           if (refreshSnapshots) {
@@ -421,7 +421,7 @@ public class AdaptServer extends TickedObject {
       onlineAdaptPlayers.put(playerId, a);
       refreshLearnedAdaptations(a);
       a.loggedIn();
-      unavailableOnlinePlayers.remove(playerId);
+      makeAvailable(playerId);
       profileFailureReported.invalidate(playerId);
       onlineMembershipRevision.incrementAndGet();
       if (refreshSnapshots) {
@@ -434,6 +434,18 @@ public class AdaptServer extends TickedObject {
       rollbackPlayerRuntimeActivation(playerId, p, a, error);
       throw error;
     }
+  }
+
+  /** Shows a joined player to the rest of Adapt. Learner lists built while they were hidden left them out. */
+  private void makeAvailable(UUID playerId) {
+    unavailableOnlinePlayers.remove(playerId);
+    for (String adaptationName : learnedAdaptationsByPlayer.getOrDefault(playerId, Set.of())) {
+      learnedAdaptPlayerSnapshots.remove(adaptationName);
+    }
+    for (String adaptationName : grantedByPlayer.getOrDefault(playerId, Set.of())) {
+      learnedAdaptPlayerSnapshots.remove(adaptationName);
+    }
+    learnerIndexRevision.incrementAndGet();
   }
 
   private void rollbackPlayerRuntimeActivation(
@@ -1269,7 +1281,7 @@ public class AdaptServer extends TickedObject {
     if (level > 0) {
       learned.add(adaptationName);
       levels.put(adaptationName, level);
-      playersByLearnedAdaptation.computeIfAbsent(adaptationName, unused -> ConcurrentHashMap.newKeySet()).add(playerId);
+      addToIndex(playersByLearnedAdaptation, adaptationName, playerId);
       learnedAdaptPlayerSnapshots.remove(adaptationName);
       learnerIndexRevision.incrementAndGet();
       indexHeld(playerId, player.getData());
@@ -1331,7 +1343,7 @@ public class AdaptServer extends TickedObject {
       }
     }
     for (String adaptationName : refreshed) {
-      playersByLearnedAdaptation.computeIfAbsent(adaptationName, unused -> ConcurrentHashMap.newKeySet()).add(playerId);
+      addToIndex(playersByLearnedAdaptation, adaptationName, playerId);
       learnedAdaptPlayerSnapshots.remove(adaptationName);
     }
     if (indexed.isEmpty()) {
@@ -1722,13 +1734,13 @@ public class AdaptServer extends TickedObject {
               completion.complete(PlayerDataResetResult.PURGED);
               return;
             }
-            if (current.installNewerPersistenceFence(
-                token.ownerToken(), token.epoch(), 0L)) {
+            if (current.adoptReset(
+                new PlayerData(), token.ownerToken(), token.epoch(), current.getPurgeGeneration())) {
               PlayerDataPersistenceQueue queue = AdaptCore.get().getPlayerDataPersistenceQueue();
               if (queue != null) {
                 queue.discardFencedSaves(playerId, token.ownerToken(), token.epoch());
               }
-              installPristinePlayerData(current, currentPlayer, new PlayerData());
+              refreshAfterReset(current, currentPlayer);
             }
             completion.complete(PlayerDataResetResult.LIVE);
           }
@@ -1780,16 +1792,15 @@ public class AdaptServer extends TickedObject {
             : PlayerDataResetResult.DISPATCH_REJECTED);
         return;
       }
-      if (!current.installNewerPersistenceFence(token.ownerToken(), token.epoch(), 0L)) {
+      if (!current.adoptReset(replacement, token.ownerToken(), token.epoch(), generation)) {
         PlayerDataPurgeGuard.clear(playerId);
         completion.complete(current.persistenceFenceEpoch() >= token.epoch()
             ? PlayerDataResetResult.LIVE
             : PlayerDataResetResult.DISPATCH_REJECTED);
         return;
       }
-      current.adoptPurgeGeneration(generation);
       PlayerDataPurgeGuard.clear(playerId);
-      installPristinePlayerData(current, expectedPlayer, replacement);
+      refreshAfterReset(current, expectedPlayer);
       AdaptLog.info("Reset live Adapt data for " + expectedPlayer.name() + " (" + playerId + ")");
       completion.complete(PlayerDataResetResult.LIVE);
     }
@@ -1887,25 +1898,25 @@ public class AdaptServer extends TickedObject {
     }
 
     long purgeGeneration = PlayerDataPurgeGuard.mark(playerId);
-    adaptPlayer.adoptPurgeGeneration(purgeGeneration);
     PlayerDataPurgeGuard.clear(playerId);
     prefetchedPlayerData.invalidate(playerId);
 
     PlayerData replacement = new PlayerData();
-    if (!adaptPlayer.persistResetNow(replacement)) {
+    if (!adaptPlayer.persistResetNow(replacement, purgeGeneration)) {
+      // The old data stays live, so its saves must be accepted again.
+      adaptPlayer.adoptReset(adaptPlayer.getData(), purgeGeneration);
       AdaptLog.warn("Reset player data for " + playerId + " was not durably accepted by persistence.");
       return PlayerDataResetResult.DISPATCH_REJECTED;
     }
-    installPristinePlayerData(adaptPlayer, player, replacement);
+    adaptPlayer.adoptReset(replacement, purgeGeneration);
+    refreshAfterReset(adaptPlayer, player);
     AdaptLog.info("Reset live Adapt data for " + player.name() + " (" + playerId + ")");
     return PlayerDataResetResult.LIVE;
   }
 
-  private void installPristinePlayerData(AdaptPlayer adaptPlayer, PlayerRef player,
-                                         PlayerData replacement) {
+  private void refreshAfterReset(AdaptPlayer adaptPlayer, PlayerRef player) {
     UUID playerId = player.uuid();
     AdaptPlayer.forgetLoadFailure(playerId);
-    adaptPlayer.replaceData(replacement);
     refreshLearnedAdaptations(adaptPlayer);
     tearDownPlayerRuntime(player);
     adaptPlayer.reconcileStatTrackers();
@@ -2037,11 +2048,19 @@ public class AdaptServer extends TickedObject {
       }
     }
     for (String name : held) {
-      if (playersByGrant.computeIfAbsent(name, (String granted) -> ConcurrentHashMap.newKeySet()).add(playerId)) {
-        learnedAdaptPlayerSnapshots.remove(name);
-      }
+      addToIndex(playersByGrant, name, playerId);
+      learnedAdaptPlayerSnapshots.remove(name);
     }
     learnerIndexRevision.incrementAndGet();
+  }
+
+  /** Adds the player in one step, or the last other learner leaving in between would drop the set from the index. */
+  private static void addToIndex(Map<String, Set<UUID>> index, String adaptationName, UUID playerId) {
+    index.compute(adaptationName, (String name, Set<UUID> present) -> {
+      Set<UUID> playerIds = present == null ? ConcurrentHashMap.newKeySet() : present;
+      playerIds.add(playerId);
+      return playerIds;
+    });
   }
 
   private void removeLearnedAdaptationPlayer(String adaptationName, UUID playerId) {

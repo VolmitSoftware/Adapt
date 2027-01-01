@@ -135,6 +135,7 @@ public final class WitchsBlood extends PairAbility<WitchsBlood.Config> {
   }
 
   /** A melee hit the target did not block catches the coating. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.finalDamage() <= 0D || !(e.damager() instanceof PlayerRef player)

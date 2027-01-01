@@ -44,6 +44,7 @@ public final class LightPlating extends PairAbility<LightPlating.Config> {
   }
 
   /** Runs after Titan Fists' NORMAL handler, adding what the lighter armor reading gives back. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.originalDamage() <= 0D || !(e.finalDamage() > 0D)) {

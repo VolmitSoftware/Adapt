@@ -75,6 +75,7 @@ public final class LivedExperience extends PairAbility<LivedExperience.Config> {
   }
 
   /** After armour and before the death-save handlers, which run later. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef player) || excluded.contains(e.cause())) {

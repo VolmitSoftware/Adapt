@@ -592,8 +592,8 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     long freshGeneration = PlayerDataPurgeGuard.mark(playerId);
     PlayerDataPurgeGuard.clear(playerId);
 
-    queue.queueSave(playerId, "stale", target, staleGeneration);
-    queue.queueSave(playerId, "fresh", target, freshGeneration);
+    queue.queueSave(playerId, ProfileSnapshot.of("stale"), target, staleGeneration);
+    queue.queueSave(playerId, ProfileSnapshot.of("fresh"), target, freshGeneration);
 
     assertThat(queue.getPendingSave(playerId)).isEqualTo("fresh");
     assertThat(executor.pendingTaskCount()).isOne();

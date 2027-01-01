@@ -80,6 +80,7 @@ public final class StandingShade extends PairAbility<StandingShade.Config> {
   }
 
   /** A hit the player swung themselves opens or renews the six second window. */
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || AbilityDamage.dealing() || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player)

@@ -163,6 +163,7 @@ public final class FoundationPour extends PairAbility<FoundationPour.Config> {
   }
 
   /** The client uses the off hand after every stake click, which would set one more block at the stake. */
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();

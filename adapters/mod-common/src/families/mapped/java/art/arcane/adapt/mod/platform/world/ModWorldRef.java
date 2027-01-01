@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockHit;
+import art.arcane.adapt.platform.world.BlockProbe;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.ChunkStructures;
@@ -77,7 +78,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** A loaded dimension. One instance per level; stale once the server drops the level. */
-public final class ModWorldRef implements WorldRef {
+public final class ModWorldRef implements WorldRef, BlockProbe.Source {
     private static final long DAY = 24_000L;
     /** Every armor stand slot refuses taking, adding and swapping items. */
     private static final int ALL_SLOTS_LOCKED = 0xFFFFFF;
@@ -217,6 +218,11 @@ public final class ModWorldRef implements WorldRef {
     @Override
     public BlockRef blockAt(int x, int y, int z) {
         return new ModBlockRef(this, new net.minecraft.core.BlockPos(x, y, z));
+    }
+
+    @Override
+    public BlockProbe blockProbe(Predicate<BlockStateRef> filter) {
+        return new ModBlockProbe(level, filter);
     }
 
     @Override

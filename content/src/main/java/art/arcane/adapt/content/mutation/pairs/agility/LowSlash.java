@@ -77,6 +77,7 @@ public final class LowSlash extends PairAbility<LowSlash.Config> {
     }
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.MONITOR)
   public void hang(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || e.finalDamage() <= 0D || !(e.damager() instanceof PlayerRef player)

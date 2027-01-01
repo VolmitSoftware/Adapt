@@ -91,6 +91,7 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
         .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 0.6F);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();

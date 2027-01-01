@@ -40,8 +40,11 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -180,6 +183,30 @@ class FxCrowdTest {
   }
 
   @Test
+  void aTeleportInTheCrowdDoesNotStartTheSoundCountOver() {
+    gather(CROWD);
+    playChords(decorative(FxPriority.COMBAT));
+    int first = heard(players.getFirst());
+
+    FxViewers.stale();
+    playChords(decorative(FxPriority.COMBAT));
+
+    assertThat(heard(players.getFirst())).isEqualTo(first);
+  }
+
+  @Test
+  void soundsWithinAnEffectsReachDoNotSearchForListenersAgain() {
+    gather(CROWD);
+    WorldEmitter emitter = decorative(FxPriority.COMBAT);
+    clearInvocations(world);
+
+    playChords(emitter);
+
+    verify(world, never()).uid();
+    assertThat(heard(players.getFirst())).isPositive();
+  }
+
+  @Test
   void aSnapshotBuiltBetweenTwoWindowsStillCountsOnce() {
     for (int tick = 0; tick < 2; tick++) {
       FxViewers.bumpTick();
@@ -246,6 +273,24 @@ class FxCrowdTest {
 
     assertThat(decorated).isEqualTo(FxBudget.PER_VIEWER_EMISSION_CAP / 2);
     assertThat(players).allSatisfy((PlayerRef player) -> assertThat(particles.get(player)).isEqualTo(decorated + 1));
+  }
+
+  @Test
+  void decorationInASmallGroupLeavesRoomForGameplayParticles() {
+    gather(1);
+    FxEmitter decoration = decorative(FxPriority.AMBIENT);
+    FxEmitter gameplay = decorative(FxPriority.GAMEPLAY);
+    for (int emission = 0; emission <= FxBudget.PER_VIEWER_EMISSION_CAP; emission++) {
+      decoration.particle(Particles.FLAME, 1, 0D, 0D, 0D, 0D, 0D);
+    }
+    int decorated = particles.get(players.getFirst());
+
+    for (int emission = 0; emission <= FxBudget.PER_VIEWER_EMISSION_CAP; emission++) {
+      gameplay.particle(Particles.END_ROD, 1, 0D, 0D, 0D, 0D, 0D);
+    }
+
+    assertThat(decorated).isEqualTo(FxBudget.PER_VIEWER_EMISSION_CAP);
+    assertThat(particles.get(players.getFirst())).isEqualTo(decorated + FxBudget.PER_VIEWER_EMISSION_CAP);
   }
 
   @Test

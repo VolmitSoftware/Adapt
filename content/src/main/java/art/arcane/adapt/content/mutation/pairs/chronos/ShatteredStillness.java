@@ -52,6 +52,7 @@ public final class ShatteredStillness extends PairAbility<ShatteredStillness.Con
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (!fields.any() || shattering.get() || e.cause() != DamageCause.ENTITY_ATTACK

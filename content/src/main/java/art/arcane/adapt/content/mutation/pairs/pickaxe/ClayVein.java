@@ -42,6 +42,7 @@ public final class ClayVein extends PairAbility<ClayVein.Config> {
     statLore(v, byLevel(getConfig().blocksByLevel, level), 1);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

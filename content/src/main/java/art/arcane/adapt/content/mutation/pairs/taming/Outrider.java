@@ -115,6 +115,7 @@ public final class Outrider extends PairAbility<Outrider.Config> {
     return Math.min(byLevel(getConfig().speedCapByLevel, level), over * getConfig().speedBonusPerBps);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || AbilityDamage.dealing()

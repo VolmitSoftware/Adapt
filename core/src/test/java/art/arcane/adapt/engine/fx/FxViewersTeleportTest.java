@@ -16,8 +16,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Who an effect reaches in the tick a player teleports, on a running core. */
+/** Who an effect reaches in the tick a player teleports, and what a teleport leaves of the budgets, on a running core. */
 class FxViewersTeleportTest {
+  private static final int HEARD = 3;
+  private static final int WINDOW_TICKS = 5;
+
   @TempDir
   Path data;
 
@@ -65,7 +68,48 @@ class FxViewersTeleportTest {
     assertThat(viewersAt(far)).isZero();
   }
 
+  @Test
+  void aTeleportKeepsWhatAPlayerHeardAndSaw() {
+    FxViewers.bumpTick();
+    FxViewers.Snapshot before = FxViewers.current();
+    assertThat(before.tryHear(before.indexOf(player), HEARD, HEARD)).isTrue();
+    assertThat(before.tryEmit(before.indexOf(player), 1)).isTrue();
+
+    adapt.post(new PlayerTeleportEvent(player, home, far, TeleportCause.PLUGIN));
+    FxViewers.Snapshot after = FxViewers.current();
+
+    assertThat(after).isNotSameAs(before);
+    assertThat(after.tryHear(after.indexOf(player), 1, HEARD)).isFalse();
+    assertThat(after.tryEmit(after.indexOf(player), 1)).isFalse();
+  }
+
+  @Test
+  void anEffectStartedBeforeATeleportStillCountsWithTheOnesAfterIt() {
+    FxViewers.Snapshot before = FxViewers.current();
+    adapt.post(new PlayerTeleportEvent(player, home, far, TeleportCause.PLUGIN));
+    FxViewers.Snapshot after = FxViewers.current();
+
+    assertThat(before.tryHear(before.indexOf(player), HEARD, HEARD)).isTrue();
+
+    assertThat(after.tryHear(after.indexOf(player), 1, HEARD)).isFalse();
+  }
+
+  @Test
+  void teleportsEveryTickDoNotKeepASoundWindowOpen() {
+    FxViewers.Snapshot before = FxViewers.current();
+    before.tryHear(before.indexOf(player), HEARD, HEARD);
+
+    for (int tick = 0; tick < WINDOW_TICKS; tick++) {
+      FxViewers.bumpTick();
+      adapt.post(new PlayerTeleportEvent(player, home, far, TeleportCause.PLUGIN));
+      FxViewers.current();
+    }
+
+    FxViewers.Snapshot next = FxViewers.current();
+    assertThat(next.tryHear(next.indexOf(player), 1, HEARD)).isTrue();
+  }
+
   private static int viewersAt(Loc at) {
-    return FxViewers.current().countViewers(at.world(), at.x(), at.y(), at.z(), FxViewers.DEFAULT_CULL_RADIUS);
+    return FxViewers.current().viewers(at.world(), at.x(), at.y(), at.z(), FxViewers.DEFAULT_CULL_RADIUS).length;
   }
 }

@@ -1,13 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeDisplay;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -17,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -29,6 +37,10 @@ class FaultLineTest {
   private static final double SMASH_FROM_FOUR = 20D;
   /** The same from the 10 blocks a fault counts at most. */
   private static final double SMASH_FROM_TEN = 30D;
+  private static final int CROWD = 60;
+  /** Blocks the plain heave raises at level 2, one more than a rig shown to everyone may have. */
+  private static final int HEAVED = 9;
+  private static final int LARGEST_RIG = 48;
 
   @TempDir
   Path data;
@@ -180,6 +192,75 @@ class FaultLineTest {
     }
 
     assertThat(foe.damageTaken()).isZero();
+  }
+
+  @Test
+  void inABusyCrowdEveryHeavedBlockGoesToTheSmasherAndTheSameNearestPlayers() {
+    k.learn(AbilitySlot.FIRST, 2, FaultLine.class);
+    ground("dirt");
+    earth(10);
+    DisplayRig.closeAll();
+    k.bench.world.spawnDisplays();
+    List<FakePlayer> crowd = crowd();
+    fillTheSharedPartViews();
+
+    k.smash(target, 4F);
+
+    List<FakeDisplay> heaved = heaved();
+    List<PlayerRef> watchers = watchers(heaved.getFirst());
+    assertThat(heaved).hasSize(HEAVED);
+    assertThat(watchers).hasSizeLessThan(CROWD).contains(k.bench.player)
+        .containsAll(crowd.subList(0, watchers.size() - 1));
+    assertThat(heaved).allSatisfy((FakeDisplay block) ->
+        assertThat(watchers(block)).containsExactlyElementsOf(watchers));
+    DisplayRig.closeAll();
+  }
+
+  @Test
+  void theHeaveMovesAllItsBlocksInOneRegionTaskATick() {
+    k.learn(AbilitySlot.FIRST, 2, FaultLine.class);
+    ground("dirt");
+    earth(10);
+    k.bench.world.spawnDisplays();
+    k.smash(target, 4F);
+    assertThat(heaved()).hasSize(HEAVED);
+    int before = k.bench.platform.scheduler().regionTaskLocations().size();
+
+    k.bench.advance(4);
+
+    assertThat(k.bench.platform.scheduler().regionTaskLocations().size() - before).isBetween(1, HEAVED - 1);
+    k.bench.advance(40);
+    assertThat(heaved()).noneMatch(FakeDisplay::isValid);
+  }
+
+  /** Players beside the fault, nearest first. */
+  private List<FakePlayer> crowd() {
+    List<FakePlayer> crowd = new ArrayList<>();
+    for (int index = 0; index < CROWD; index++) {
+      crowd.add(k.bench.platform.player("Crowd" + index, 6D + (index * 0.3D), Y, 0.5D));
+    }
+    return crowd;
+  }
+
+  /** Opens rigs everyone sees until large aesthetic rigs only get their smallest share. */
+  private void fillTheSharedPartViews() {
+    Loc at = k.bench.player.location();
+    for (int count = 0; count < 5; count++) {
+      DisplayRig rig = DisplayRig.open(k.bench.registry.getSkill("kinetics"), at, 48D, 200, FxKind.FUNCTIONAL,
+          k.bench.player, (PlayerRef viewer) -> true);
+      for (int part = 0; part < LARGEST_RIG; part++) {
+        rig.block(Id.minecraft("stone"), Transform.IDENTITY, null);
+      }
+      rig.reveal();
+    }
+  }
+
+  private List<FakeDisplay> heaved() {
+    return k.bench.world.displays().stream().filter((FakeDisplay display) -> display.look().equals(DIRT)).toList();
+  }
+
+  private List<PlayerRef> watchers(FakeDisplay display) {
+    return k.bench.world.players().stream().filter(display::shownTo).toList();
   }
 
   private void ground(String type) {

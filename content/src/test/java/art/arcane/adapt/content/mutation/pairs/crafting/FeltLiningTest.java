@@ -8,6 +8,7 @@ import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
@@ -25,11 +26,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Crafting leading Stealth, first ability: Felt Lining keeps you unseen to mobs while you walk, sprint and jump. */
 class FeltLiningTest {
+  private static final int ONLINE = 100;
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
   private static final String[] TYPES = {"leather_helmet", "leather_chestplate", "leather_leggings", "leather_boots"};
   private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -242,6 +246,111 @@ class FeltLiningTest {
     assertThat(one.lines().get(0)).contains("4");
     assertThat(three.lines().get(0)).contains("2");
     assertThat(one.lines().get(1)).isNotEqualTo(three.lines().get(1));
+  }
+
+  @Test
+  void aPassSchedulesOneTaskForTheLearnerAndNoneForTheOtherPlayers() {
+    setUp(1);
+    List<FakePlayer> others = new ArrayList<>();
+    for (int index = 1; index < ONLINE; index++) {
+      others.add(craft.bench.platform.player("Other" + index, 0.5D, 61D, 0.5D));
+    }
+    for (int piece = 0; piece < SLOTS.length; piece++) {
+      others.getFirst().inventory().setArmor(SLOTS[piece], line(TYPES[piece]));
+    }
+    int before = tasks(craft.bench.player);
+    int othersBefore = others.stream().mapToInt(this::tasks).sum();
+
+    felt.onTick();
+
+    assertThat(tasks(craft.bench.player) - before).isEqualTo(1);
+    assertThat(others.stream().mapToInt(this::tasks).sum()).isEqualTo(othersBefore);
+  }
+
+  @Test
+  void learningItAgainBringsThePassesAndTheUnseenStateBack() {
+    setUp(1);
+    wear(4);
+    zombie(6D, 0F);
+    learn(0);
+    assertThat(felt.hasTickDemand()).isFalse();
+    felt.onTick();
+    assertThat(watched()).isFalse();
+
+    learn(1);
+    assertThat(felt.hasTickDemand()).isTrue();
+    pulse();
+
+    assertThat(umbral.cloaked(craft.bench.player)).isTrue();
+  }
+
+  @Test
+  void theWatchOpensOnThePlayersOwnThread() {
+    setUp(1);
+    wear(4);
+    queuePass();
+    assertThat(watched()).isFalse();
+
+    craft.bench.advance(1);
+
+    assertThat(watched()).isTrue();
+  }
+
+  @Test
+  void aPlayerWhoUnlearnsItBeforeTheirTaskRunsIsNotWatched() {
+    setUp(1);
+    wear(4);
+    queuePass();
+    learn(0);
+
+    craft.bench.advance(1);
+
+    assertThat(watched()).isFalse();
+  }
+
+  @Test
+  void aPlayerWhoDiesBeforeTheirTaskRunsIsNotWatched() {
+    setUp(1);
+    wear(4);
+    queuePass();
+    craft.bench.player.setHealth(0D);
+
+    craft.bench.advance(1);
+
+    assertThat(watched()).isFalse();
+  }
+
+  @Test
+  void aPlayerWhoLeavesBeforeTheirTaskRunsIsNotWatched() {
+    setUp(1);
+    wear(4);
+    queuePass();
+    craft.bench.player.setOnline(false);
+
+    craft.bench.advance(1);
+
+    assertThat(watched()).isFalse();
+  }
+
+  /** Runs a pass whose task for the player waits for the next tick, as on Folia. */
+  private void queuePass() {
+    craft.bench.platform.scheduler().foreign(craft.bench.player);
+    felt.onTick();
+  }
+
+  /** Whether Umbral Form knows the player: its own pass schedules a task for those alone. */
+  private boolean watched() {
+    int before = tasks(craft.bench.player);
+    umbral.onTick();
+    return tasks(craft.bench.player) > before;
+  }
+
+  private int tasks(PlayerRef player) {
+    return craft.bench.platform.scheduler().entityTaskDelays(player).size();
+  }
+
+  private void learn(int level) {
+    craft.bench.kit.learn("crafting", "stealth", AbilitySlot.FIRST, level);
   }
 
   private void setUp(int level) {

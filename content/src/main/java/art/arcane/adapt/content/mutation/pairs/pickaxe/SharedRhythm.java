@@ -44,6 +44,7 @@ public final class SharedRhythm extends PairAbility<SharedRhythm.Config> {
     return true;
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     if (e.protectionProbe()) {

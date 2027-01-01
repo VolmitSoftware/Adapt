@@ -54,6 +54,7 @@ public final class PhaseDodge extends PairAbility<PhaseDodge.Config> {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.entity() instanceof PlayerRef player)

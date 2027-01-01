@@ -215,6 +215,7 @@ public final class Shieldwright extends ShieldAbility<Shieldwright.Config> {
   }
 
   /** A tower shield raised against a creature catches hits from outside vanilla's front half, up to its arc. */
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.HIGH)
   public void towerArc(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || !p.isBlocking() || !GUARDED.contains(e.cause())

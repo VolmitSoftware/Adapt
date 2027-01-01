@@ -170,6 +170,7 @@ public final class SteppingBetween extends PairAbility<SteppingBetween.Config> {
     return toSource.normalize().dot(facing.normalize()) >= Math.cos(half);
   }
 
+  @LearnerOnly(Actor.PLAYER)
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
     if ((e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)

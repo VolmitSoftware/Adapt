@@ -69,6 +69,37 @@ class FxDispatchTest {
   }
 
   @Test
+  void gameplayStillFindsAPlaceWhenDecorationFilledTheQueue() {
+    PlayerRef player = mock(PlayerRef.class);
+    AtomicReference<Runnable> drain = new AtomicReference<>();
+    AtomicInteger delivered = new AtomicInteger();
+
+    try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {
+      scheduling.when(() -> Tasks.runEntity(same(player), any(Runnable.class))).thenAnswer(invocation -> {
+        drain.set(invocation.getArgument(1));
+        return true;
+      });
+
+      FxDispatch.ViewerBatch batch = new FxDispatch.ViewerBatch(player);
+      FxDispatch.Emission decoration = FxDispatch.emission(viewer -> {
+      }, null);
+      for (int i = 0; i < FxBudget.PER_VIEWER_EMISSION_CAP * 2; i++) {
+        batch.enqueue(decoration);
+      }
+      assertThat(batch.enqueue(decoration)).isFalse();
+      for (int i = 0; i < FxBudget.PER_VIEWER_EMISSION_CAP; i++) {
+        assertThat(batch.enqueue(FxDispatch.emission(viewer -> delivered.incrementAndGet(), null, true))).isTrue();
+      }
+      assertThat(batch.enqueue(FxDispatch.emission(viewer -> delivered.incrementAndGet(), null, true))).isFalse();
+
+      drain.get().run();
+
+      assertThat(delivered.get()).isEqualTo(FxBudget.PER_VIEWER_EMISSION_CAP);
+      assertThat(batch.pendingCount()).isZero();
+    }
+  }
+
+  @Test
   void repeatedAsyncEmissionFailureIsReportedOnce() {
     PlayerRef player = mock(PlayerRef.class);
     AtomicReference<Runnable> drain = new AtomicReference<>();

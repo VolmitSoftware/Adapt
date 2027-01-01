@@ -62,6 +62,7 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
     fire(player, target, target.location(), false);
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void punch(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)

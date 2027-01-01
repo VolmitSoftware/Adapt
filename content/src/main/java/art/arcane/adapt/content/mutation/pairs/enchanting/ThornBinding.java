@@ -59,6 +59,7 @@ public final class ThornBinding extends PairAbility<ThornBinding.Config> {
     statLore(v, Format.f(byLevel(getConfig().damagePerThornsByLevel, level), 1), 1);
   }
 
+  @LearnerOnly(Actor.VICTIM)
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (TragoulReactiveDamage.isActive() || !(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0

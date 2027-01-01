@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockHit;
+import art.arcane.adapt.platform.world.BlockProbe;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.ChunkStructures;
@@ -74,7 +75,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** World handle. Equality is by Bukkit world UID; the handle goes stale when Bukkit unloads the world. */
-public final class BukkitWorldRef implements WorldRef {
+public final class BukkitWorldRef implements WorldRef, BlockProbe.Source {
   private static final double RAIN_TEMPERATURE = 0.15D;
   private static final EquipmentSlot[] LOCKABLE_SLOTS = {EquipmentSlot.HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
       EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -186,6 +187,11 @@ public final class BukkitWorldRef implements WorldRef {
   @Override
   public BlockRef blockAt(int x, int y, int z) {
     return new BukkitBlockRef(world.getBlockAt(x, y, z));
+  }
+
+  @Override
+  public @Nullable BlockProbe blockProbe(Predicate<BlockStateRef> filter) {
+    return BukkitBlockProbe.open(world, filter);
   }
 
   @Override

@@ -128,6 +128,7 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
   private record Fade(UUID mob, long until) {
   }
 
+  @LearnerOnly(Actor.DAMAGER)
   @Handle(priority = EventPriority.HIGH)
   public void ambush(EntityDamageByEntityEvent event) {
     if (!(event.damager() instanceof PlayerRef player) || !(event.entity() instanceof MobRef target)

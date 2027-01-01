@@ -9,16 +9,13 @@ import org.mockito.MockedStatic;
 
 import java.io.File;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -69,6 +66,66 @@ class AdaptPlayerCheckpointTest extends AdaptTestBase {
     }
   }
 
+  @Test
+  void anOlderWriteNeverAcknowledgesACheckpointAskedForAfterIt() {
+    twoCheckpoints((first, second, olderWrite, newerWrite) -> {
+      olderWrite.complete(null);
+      assertThat(first).isCompleted();
+      assertThat(second).isNotDone();
+
+      newerWrite.completeExceptionally(new IllegalStateException("not stored"));
+      assertThat(second).isCompletedExceptionally();
+    });
+  }
+
+  @Test
+  void theNewerWriteAnswersForTheOneItReplaced() {
+    twoCheckpoints((first, second, olderWrite, newerWrite) -> {
+      olderWrite.completeExceptionally(new IllegalStateException("superseded"));
+      assertThat(first).isNotDone();
+
+      newerWrite.complete(null);
+      assertThat(first).isCompleted();
+      assertThat(second).isCompleted();
+    });
+  }
+
+  @Test
+  void aRefusedNewerWriteLeavesTheOlderCheckpointToItsOwnWrite() {
+    twoCheckpoints((first, second, olderWrite, newerWrite) -> {
+      newerWrite.completeExceptionally(new IllegalStateException("refused"));
+      assertThat(second).isCompletedExceptionally();
+      assertThat(first).isNotDone();
+
+      olderWrite.complete(null);
+      assertThat(first).isCompleted();
+    });
+  }
+
+  private void twoCheckpoints(CheckpointScenario scenario) {
+    UUID playerId = UUID.randomUUID();
+    CompletableFuture<Void> olderWrite = new CompletableFuture<>();
+    CompletableFuture<Void> newerWrite = new CompletableFuture<>();
+    PlayerDataPersistenceQueue queue = mock(PlayerDataPersistenceQueue.class);
+    when(queue.checkpoint(eq(playerId), any(ProfileSnapshot.class), any(File.class), anyLong()))
+        .thenReturn(olderWrite, newerWrite);
+    when(core.getPlayerDataPersistenceQueue()).thenReturn(queue);
+    when(core.getAdvancementManager()).thenReturn(mock(AdvancementManager.class));
+    AdaptConfig config = localConfig();
+
+    try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
+      configured.when(AdaptConfig::get).thenReturn(config);
+      AdaptPlayer adaptPlayer = new AdaptPlayer(player(playerId), new PlayerData());
+      scenario.run(adaptPlayer.checkpoint(), adaptPlayer.checkpoint(), olderWrite, newerWrite);
+    }
+  }
+
+  @FunctionalInterface
+  private interface CheckpointScenario {
+    void run(CompletableFuture<Void> first, CompletableFuture<Void> second, CompletableFuture<Void> olderWrite,
+             CompletableFuture<Void> newerWrite);
+  }
+
   private static PlayerRef player(UUID playerId) {
     PlayerRef player = mock(PlayerRef.class);
     when(player.uuid()).thenReturn(playerId);
@@ -81,49 +138,5 @@ class AdaptPlayerCheckpointTest extends AdaptTestBase {
     when(config.getSql()).thenReturn(sqlSettings);
     when(sqlSettings.usesDatabase()).thenReturn(false);
     return config;
-  }
-
-  private static final class QueuedExecutor extends AbstractExecutorService {
-    private final Deque<Runnable> tasks = new ArrayDeque<>();
-    private boolean shutdown;
-
-    void runAll() {
-      while (!tasks.isEmpty()) {
-        tasks.removeFirst().run();
-      }
-    }
-
-    @Override
-    public void shutdown() {
-      shutdown = true;
-    }
-
-    @Override
-    public List<Runnable> shutdownNow() {
-      shutdown = true;
-      List<Runnable> pending = new ArrayList<>(tasks);
-      tasks.clear();
-      return pending;
-    }
-
-    @Override
-    public boolean isShutdown() {
-      return shutdown;
-    }
-
-    @Override
-    public boolean isTerminated() {
-      return shutdown && tasks.isEmpty();
-    }
-
-    @Override
-    public boolean awaitTermination(long timeout, TimeUnit unit) {
-      return isTerminated();
-    }
-
-    @Override
-    public void execute(Runnable command) {
-      tasks.addLast(command);
-    }
   }
 }
